@@ -10,7 +10,7 @@
 <script src="shared/config.js?v=1795000000"></script>
 <script src="shared/account.js?v=1795300000"></script>
 <script src="shared/stats.js?v=1796000000"></script>
-<script src="shared/srs.js?v=1796600000"></script><script src="shared/plan.js?v=1796100000"></script>
+<script src="shared/srs.js?v=1796600000"></script><script src="shared/xweak.js?v=1796300000"></script><script src="shared/plan.js?v=1796100000"></script>
 <script src="shared/guide.js?v=1796600000" defer></script>
 <link rel="stylesheet" href="shared/skins.css?v=1795400000">
 <link rel="stylesheet" href="shared/tabbar.css?v=1796200000">
@@ -820,10 +820,24 @@ body{letter-spacing:.01em}
     if (d.kind === "res") {
       const vals = Object.values(lsGet(d.ls + sfx(), {}));
       const ok = vals.filter(r => r && r.ok).length;
-      return { done: vals.length, ok, att: vals.length, okc: ok, weak: vals.filter(r => r && !r.ok).length };
+      // 追加ドリルも過去問と同じ苦手リスト（間隔反復、shared/xweak.js）
+      const x = KQXW.stat(d, sfx());
+      return { done: vals.length, ok, att: vals.length, okc: ok, weakMap: x.weakMap, weak: x.weak, due: x.due, next: x.next };
     }
     const S = lsGet("kc_state" + sfx(), {});
     return { done: Object.keys(S).length, ok: null, weak: 0, card: true };
+  }
+
+  // 苦手リストの合計：過去問＋追加ドリル（追加ドリルでまちがえた問題も、過去問と同じ「苦手を復習」から解く）
+  function weakAll(){
+    const k = drillData(DRILLS[0]), x = KQXW.extras(sfx());
+    const nx = [k.next, ...x.list.map(d => d.next)].filter(Boolean).sort((a, b) => a.d.localeCompare(b.d));
+    const next = nx.length ? { d: nx[0].d, n: nx.filter(n => n.d === nx[0].d).reduce((a, n) => a + n.n, 0) } : null;
+    return { ...k, weak: k.weak + x.weak, due: k.due + x.due, next, kw: k.weak, kd: k.due, xw: x.weak, xd: x.due };
+  }
+  function weakText(k){
+    if (!k.weak) return `まちがえた問題を<br>${KQSrs.RULE_SHORT}`;
+    return `今日の復習 <b class="num">${k.due}</b>問<br>苦手リスト${k.weak}問${k.xw ? `（過去問${k.kw}・追加ドリル${k.xw}）` : "（3ステージで卒業）"}`;
   }
 
   /* ---------- 日ごとの記録（stats.js の記録＋前の記録の時刻から推定） ---------- */
@@ -855,7 +869,7 @@ body{letter-spacing:.01em}
     const m = dayMap();
     $("#h-streak").textContent = streakOf(m);
     $("#h-today").textContent = fmtN((m[KQStats.ymd(Date.now())] || [0])[0]);
-    const k = drillData(DRILLS[0]);
+    const k = weakAll();
     // 21時〜朝5時は「苦手の復習」をいちばん上に（苦手リストがあるときだけ）
     const hr = new Date().getHours(), night = (hr >= 21 || hr < 5) && k.weak > 0;
     $("#h-night").hidden = !night;
@@ -873,7 +887,7 @@ body{letter-spacing:.01em}
       tag.after(old); requestAnimationFrame(() => old.classList.add("peel")); setTimeout(() => old.remove(), 300);
     }
     try { localStorage.setItem(seenKey, String(k.weak)); } catch {}
-    $("#h-weak").innerHTML = k.weak ? `今日の復習 <b class="num">${k.due}</b>問<br>苦手リスト${k.weak}問（3ステージで卒業）` : `まちがえた問題を<br>${KQSrs.RULE_SHORT}`;
+    $("#h-weak").innerHTML = weakText(k);
     $("#h-unsolved").innerHTML = `まだ解いていない<br><b class="num">${fmtN(2400 - k.done)}</b>問から20問`;
     $("#h-login").hidden = !!KQ.session() || loginNudgeOff();
     const mk = [lsGet("kokushi-rec-v1" + sfx() + "-mock", null), cloud.kakomon?.mock].filter(x => x && x.at).sort((a, b) => b.at - a.at)[0];
@@ -1064,7 +1078,7 @@ body{letter-spacing:.01em}
       const x = drillData(d);
       const pc = x.card ? null : x.att ? Math.round(x.okc / x.att * 100) : null;
       const sub = x.card ? `学習したカード ${fmtN(x.done)} / ${fmtN(d.n)}枚` : `解いた問題 ${fmtN(x.done)} / ${fmtN(d.n)}問${x.att ? `・のべ${fmtN(x.att)}回答で正解${fmtN(x.okc)}回` : ""}`;
-      const weakBtn = x.weak && d.kind === "rec" ? `<a class="mini ng" href="${d.id}/?start=weak">${x.due ? `今日の苦手の復習 ${x.due}問` : `苦手リスト ${x.weak}問（今日の復習はおわり）`}</a>` : x.weak ? `<span class="mini ng">まちがい ${x.weak}問</span>` : "";
+      const weakBtn = x.weak && (d.kind === "rec" || d.kind === "res") ? `<a class="mini ng" href="${d.id}/?start=weak">${x.due ? `今日の苦手の復習 ${x.due}問` : `苦手リスト ${x.weak}問（今日の復習はおわり）`}</a>` : x.weak ? `<span class="mini ng">まちがい ${x.weak}問</span>` : "";
       return `<div class="cat" data-id="${d.id}">
         <div class="cat-top"><span>${d.ic}</span><b>${esc(d.name)}</b><span class="pc num pc-c" style="${pc === null ? "" : KQPlan.pcAttr(pc / 100)}">${pc === null ? "" : pc + "%"}</span></div>
         <div class="cat-sub num">${sub}</div>
@@ -1141,7 +1155,7 @@ body{letter-spacing:.01em}
   /* ---------- 演習（下のタブ） ---------- */
   function paintDrill(){
     const k = drillData(DRILLS[0]);
-    $("#d-weak").innerHTML = k.weak ? `今日の復習 <b class="num">${k.due}</b>問<br>苦手リスト${k.weak}問（3ステージで卒業）` : `まちがえた問題を<br>${KQSrs.RULE_SHORT}`;
+    $("#d-weak").innerHTML = weakText(weakAll());
     $("#d-unsolved").innerHTML = `まだ解いていない<br><b class="num">${fmtN(2400 - k.done)}</b>問から20問`;
     const nb = KQStats.bm.list().length;
     $("#d-bm").innerHTML = nb ? `☆で保存した問題 <b class="num" style="font-size:inherit;margin:0">${nb}</b>問を見直す` : "☆で保存した問題を見直す";
