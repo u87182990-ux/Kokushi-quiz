@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]{display:none!important}.bmk{margin-left:auto;flex:none;border:1px solid var(--line);background:var(--sheet);color:var(--sub);border-radius:999px;padding:3px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;line-height:1.6}.bmk[aria-pressed="true"]{color:#d99a00;border-color:#e8b730;background:rgba(232,183,48,.12)}.choice.correct::after,.choice.wrongpick::after{margin-left:auto;flex:none;padding-left:8px;font-size:12.5px;font-weight:700;white-space:nowrap}.choice.correct::after{content:"✓ 正解";color:var(--ok)}.choice.wrongpick::after{content:"× あなたの回答";color:var(--ng)}.trap{display:block;margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(232,183,48,.14);border-left:4px solid #e8b730}.trap b{display:block;font-size:12.5px;color:#a77700}</style><script src="../shared/config.js?v=1795000000"></script><script src="../shared/account.js?v=1795300000"></script><script src="../shared/stats.js?v=1796000000"></script><script src="../shared/srs.js?v=1796600000"></script><script src="../shared/plan.js?v=1796100000"></script><script src="../shared/zoom.js?v=1795500000" defer></script><script src="../shared/zukai.js?v=1795700000"></script><script src="../shared/guide.js?v=1796600000" defer></script><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0f1b2d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="国試ドリル"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../shared/weekly.js?v=1796100000"></script><script src="../shared/tags.js?v=1796100000"></script><link rel="stylesheet" href="../shared/tabbar.css?v=1796200000"><script src="../shared/tabbar.js?v=1796200000" data-root="../" data-tab="drill"></script><script src="../shared/update.js" defer></script></head><body>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]{display:none!important}.bmk{margin-left:auto;flex:none;border:1px solid var(--line);background:var(--sheet);color:var(--sub);border-radius:999px;padding:3px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;line-height:1.6}.bmk[aria-pressed="true"]{color:#d99a00;border-color:#e8b730;background:rgba(232,183,48,.12)}.choice.correct::after,.choice.wrongpick::after{margin-left:auto;flex:none;padding-left:8px;font-size:12.5px;font-weight:700;white-space:nowrap}.choice.correct::after{content:"✓ 正解";color:var(--ok)}.choice.wrongpick::after{content:"× あなたの回答";color:var(--ng)}.trap{display:block;margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(232,183,48,.14);border-left:4px solid #e8b730}.trap b{display:block;font-size:12.5px;color:#a77700}</style><script src="../shared/config.js?v=1795000000"></script><script src="../shared/account.js?v=1795300000"></script><script src="../shared/stats.js?v=1796000000"></script><script src="../shared/srs.js?v=1796600000"></script><script src="../shared/xweak.js?v=1796300000"></script><script src="../shared/plan.js?v=1796100000"></script><script src="../shared/zoom.js?v=1795500000" defer></script><script src="../shared/zukai.js?v=1795700000"></script><script src="../shared/guide.js?v=1796600000" defer></script><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0f1b2d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="国試ドリル"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../shared/weekly.js?v=1796100000"></script><script src="../shared/tags.js?v=1796100000"></script><link rel="stylesheet" href="../shared/tabbar.css?v=1796200000"><script src="../shared/tabbar.js?v=1796200000" data-root="../" data-tab="drill"></script><script src="../shared/update.js" defer></script></head><body>
 <title>放射線技師 国試ドリル</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -367,6 +367,7 @@ select,input[type=search]{border:1px solid var(--line2);background:var(--sheet);
       <p style="margin:0 0 10px;color:var(--sub);font-size:13.5px">まちがえた問題はここに入ります。復習は3ステージで、<b>あした → 3日後 → 7日後</b>が復習日です。<b>復習日が来てから正解</b>すると次のステージに進み、ステージ3で正解すると卒業です。復習日より前に正解してもステージは進みません（解説を読んだ直後の正解は数えないため）。まちがえたら、いつでもステージ1（あした）にもどります。試験が近づくと間隔は短くなります。（下の「前回まちがえた問題」とは別です。こちらは1回正解すると消えます）</p>
       <p class="srs-sum" id="weak-sum"></p>
       <div class="row" style="margin-bottom:8px"><button class="btn primary" id="weak-today">今日の復習を解く</button></div>
+      <div id="xw-box" hidden></div>
       <p class="srs-legend">並びは「みんなの正答率が高いのにまちがえた問題」が先です。<span class="chip srs-mt">もったいない</span>＝正答率70%以上なのにまちがえた問題。</p>
       <div class="row" style="margin-bottom:8px">
         <button class="btn" id="weak-start">苦手リストを全部解く</button>
@@ -489,7 +490,8 @@ function todayRv(save){
 async function startReview(){
   await SRS_P;
   const t = todayRv(true);
-  if (!t.ids.length) { const n = KQSrs.nextDue(weak); show("review"); setSync("今日の苦手の復習はおわりです。" + (n ? `次は${KQSrs.dayLabel(n.d)}に${n.n}問` : "")); return; }
+  if (!t.ids.length) { /*xw*/const xq = window.KQXW ? KQXW.queue((KQS ? "@" + KQS.nick.toLowerCase() : ""), "kakomon") : []; if (xq.length) { location.href = "../" + xq[0].id + "/?start=weak"; return; }
+    const n = KQSrs.nextDue(weak); show("review"); setSync("今日の苦手の復習はおわりです。" + (n ? `次は${KQSrs.dayLabel(n.d)}に${n.n}問` : "")); return; }
   startQuiz("今日の苦手の復習", t.ids, { weak: true });
 }
 const APP = "kakomon";
@@ -684,7 +686,7 @@ function renderHome(ngIds){
   paintMockEntry();
   $("#go-review").disabled = !ngIds.length; $("#go-review").textContent = `前回まちがえた問題を解き直す（${ngIds.length}問）`;
   const wn = Q.filter(q => isWeak(q.id)).length;
-  { const rn = todayRv(false).ids.length; $("#go-weak").disabled = !rn; $("#go-weak").textContent = rn ? `今日の苦手の復習（${rn}問）` : `今日の苦手の復習はおわり（苦手リスト${wn}問）`; }
+  { const rn = todayRv(false).ids.length, xn = /*xw*/window.KQXW ? KQXW.extras((KQS ? "@" + KQS.nick.toLowerCase() : "")).due : 0; $("#go-weak").disabled = !rn && !xn; $("#go-weak").textContent = rn ? `今日の苦手の復習（${rn}問${xn ? `＋追加ドリル${xn}問` : ""}）` : xn ? `今日の苦手の復習（追加ドリル${xn}問）` : `今日の苦手の復習はおわり（苦手リスト${wn}問）`; }
 }
 
 function filteredList(){
@@ -719,7 +721,8 @@ function renderWeak(){
   const list = KQSrs.order(Q.filter(q => isWeak(q.id) && (!f || q.field === f)).map(q => q.id), weak, crowdOf).map(id => byId[id]);
   $("#weak-start").disabled = !list.length; $("#weak-start").textContent = `苦手リストを全部解く（${list.length}問）`;
   /*srs*/{ const tv = todayRv(false), nx = KQSrs.nextDue(weak), all = Q.filter(q => isWeak(q.id)).length;
-    $("#weak-today").disabled = !tv.ids.length; $("#weak-today").textContent = tv.ids.length ? `今日の復習を解く（${tv.ids.length}問）` : "今日の復習はおわり";
+    /*xw*/const xw = window.KQXW ? KQXW.extras((KQS ? "@" + KQS.nick.toLowerCase() : "")) : { due: 0 }; if (window.KQXW) KQXW.paintBox($("#xw-box"), (KQS ? "@" + KQS.nick.toLowerCase() : ""));
+    $("#weak-today").disabled = !tv.ids.length && !xw.due; $("#weak-today").textContent = tv.ids.length ? `今日の復習を解く（${tv.ids.length}問${xw.due ? `＋追加ドリル${xw.due}問` : ""}）` : xw.due ? `追加ドリルの今日の復習を解く（${xw.due}問）` : "今日の復習はおわり";
     $("#weak-sum").innerHTML = `今日の復習 <b class="num">${tv.ids.length}</b>問<small style="color:var(--sub)">（上限なし・苦手リスト${all}問）</small>${nx ? `<br><small style="color:var(--sub)">次の復習日：${KQSrs.dayLabel(nx.d)} ${nx.n}問</small>` : ""}`; }
   $("#weak-list").innerHTML = list.length ? list.map(q => itemHTML(q).replace(/<\/button>$/, `${streakHTML(q.id)}</button>`)).join("")
     : `<div class="empty">苦手な問題はありません。まちがえた問題がここに入ります。</div>`;
@@ -932,6 +935,7 @@ function finish(){
       ${wrong.length ? `<button class="btn primary" id="r-retry">まちがえた${wrong.length}問をもう一度</button>` : ""}
       <button class="btn" id="r-home">ホームへ</button>
     </div>
+    ${/*xw*/quiz.weak && window.KQXW && KQXW.queue((KQS ? "@" + KQS.nick.toLowerCase() : ""), "kakomon").length ? `<div class="row" style="margin-bottom:12px;align-items:center">${KQXW.nextHTML((KQS ? "@" + KQS.nick.toLowerCase() : ""), "kakomon")}</div>` : ""}
     ${quiz.today && quiz.today.cards ? `<div class="mk-resume" style="margin:4px 0 14px"><b>つづき：暗記カードの復習 ${quiz.today.cards}枚</b><br><span style="font-size:13px;color:var(--sub)">今日やることの残りです。復習の期限が来たカードを出します。</span><div class="row" style="margin-top:8px"><a class="btn primary" href="../kisoi/?start=due&n=${quiz.today.cards}" style="text-decoration:none">暗記カードへ進む</a></div></div>` : ""}
     ${wrong.length ? `<h3 style="margin-bottom:4px">まちがえた問題</h3><div class="list">${wrong.map(id => itemHTML(byId[id])).join("")}</div>` : ""}`;
   quiz.wrong = wrong;

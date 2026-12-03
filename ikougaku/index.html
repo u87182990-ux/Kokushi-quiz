@@ -105,7 +105,7 @@ figure img{display:block;margin:0 auto;max-width:100%;height:auto}
 </div>
 
 <script src="../shared/memo.js?v=1795300000"></script>
-<script src="data.js?v=1794900000"></script>
+<script src="../shared/srs.js?v=1796600000"></script><script src="../shared/xweak.js?v=1796300000"></script><script src="data.js?v=1794900000"></script>
 <script src="../shared/zukai.js?v=1795700000"></script>
 <script>
 (()=>{
@@ -115,6 +115,7 @@ const store = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(
                set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const KQS = window.KQ && KQ.session();
 const SFX = KQS ? "@" + KQS.nick.toLowerCase() : "";
+/*xw*/const XW = KQXW.mount("ikougaku", SFX);   // 苦手リスト（shared/xweak.js）
 let res = store.get("ime-res"+SFX,{});           // id -> {pick, ok}
 let st = Object.assign({src:"all",cat:"all",shuffle:false,wrong:false,pos:0}, store.get("ime-st"+SFX,{}));
 let order = [];
@@ -139,6 +140,7 @@ function build(){
   $("wrongBtn").setAttribute("aria-pressed",String(st.wrong));
   let list = Q.filter(q=>(st.src==="all"||q.src===st.src||(st.src==="nz"&&q.nz))&&(st.cat==="all"||q.cat===st.cat));
   if(st.wrong) list = list.filter(q=>res[q.id]&&!res[q.id].ok);
+  /*xw*/if(XW.on){ list = XW.pick(Q); if(!XW.started){ XW.started=1; st.pos=0; st.shuffle=false; } }   // 今日の苦手の復習（はじめから・並びは固定）
   order = st.shuffle? seededShuffle(list): list;
   if(st.pos>=order.length) st.pos=0;
   render();
@@ -158,9 +160,9 @@ function dots(){
     b.setAttribute("aria-label",`${i+1}問目`);b.onclick=()=>{st.pos=i;render();window.scrollTo({top:$("card").offsetTop-12})};d.appendChild(b)});
 }
 function render(){
-  store.set("ime-st"+SFX,st);stats();dots();
+  /*xw*/if(!XW.on)store.set("ime-st"+SFX,st);stats();dots();
   const c=$("card");
-  if(!order.length){c.innerHTML=`<p class="empty">${st.wrong?"間違えた問題はありません。":"条件に合う問題がありません。"}</p>`;return}
+  if(!order.length){/*xw*/if(XW.empty(c))return;c.innerHTML=`<p class="empty">${st.wrong?"間違えた問題はありません。":"条件に合う問題がありません。"}</p>`;return}
   const q=order[st.pos], r=res[q.id];
   memo.sync(q.id);
   const nums="12345";
@@ -177,12 +179,13 @@ function render(){
   c.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(q,+b.dataset.i));
   $("prev").disabled=st.pos===0;$("next").disabled=st.pos===order.length-1;
   $("prev").onclick=()=>{st.pos--;render()};$("next").onclick=()=>{st.pos++;render();window.scrollTo({top:$("card").offsetTop-12})};
-  if(r) show(q,r.pick);
+  if(r&&/*xw*/XW.showOld(q.id)) show(q,r.pick);
 }
 function answer(q,i){
-  if(window.KQStats) KQStats.hit(i===q.a);
+  const xwOk=i===q.a;/*xw*/
+  if(window.KQStats) KQStats.hit(xwOk);
   if(!(res[q.id]&&res[q.id].fresh===false)) res[q.id]={pick:i,ok:i===q.a};
-  store.set("ime-res"+SFX,res);show(q,i);stats();dots();
+  store.set("ime-res"+SFX,res);show(q,i);stats();dots();/*xw*/XW.hit(q.id,xwOk,$("after"));
 }
 function show(q,pick){
   const c=$("card");
@@ -197,7 +200,7 @@ $("shuffleBtn").onclick=()=>{st.shuffle=!st.shuffle;st.pos=0;build()};
 $("wrongBtn").onclick=()=>{st.wrong=!st.wrong;st.pos=0;build()};
 let armed=false;
 $("resetBtn").onclick=e=>{ if(!armed){armed=true;e.target.textContent="もう一度押すと消去";setTimeout(()=>{armed=false;e.target.textContent="記録を消す"},3000);return}
-  res={};store.set("ime-res"+SFX,res);armed=false;e.target.textContent="記録を消しました";build()};
+  res={};store.set("ime-res"+SFX,res);/*xw*/XW.reset();armed=false;e.target.textContent="記録を消しました";build()};
 build();
 })();
 </script>
