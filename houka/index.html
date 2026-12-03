@@ -137,6 +137,7 @@ svg .field{fill:var(--dose);fill-opacity:.18;stroke:var(--dose);stroke-width:1.2
 
   <section class="panel" aria-label="出題の設定">
         <div class="row"><span class="lbl">分野</span><span id="grpRow" class="row"></span></div>
+    <div class="row"><span class="lbl">種類</span><span id="srcRow" class="row"></span></div>
     <div class="row"><span class="lbl">項目</span><select id="catSel" aria-label="出題基準の小項目"></select></div>
     <div class="row"><span class="lbl">順番</span>
       <button class="chip" id="shuffleBtn" aria-pressed="false">シャッフル</button>
@@ -167,7 +168,7 @@ const store = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(
 const KQS = window.KQ && KQ.session();
 const SFX = KQS ? "@" + KQS.nick.toLowerCase() : "";
 let res = store.get("hk-res"+SFX,{});           // id -> {pick, ok}
-let st = Object.assign({grp:"all",cat:"all",shuffle:false,wrong:false,pos:0}, store.get("hk-st"+SFX,{}));
+let st = Object.assign({grp:"all",src:"all",cat:"all",shuffle:false,wrong:false,pos:0}, store.get("hk-st"+SFX,{}));
 let order = [];
 
 const $ = id=>document.getElementById(id);
@@ -185,12 +186,13 @@ function seededShuffle(arr){ // stable per session
 }
 function build(){
   chips($("grpRow"),[["all","すべて"],...GRPS.map(g=>[g,g+"（"+Q.filter(q=>q.grp===g).length+"）"])],"grp");
+  chips($("srcRow"),[["all","すべて"],...["過去問","オリジナル"].map(s=>[s,s+"（"+Q.filter(q=>(st.grp==="all"||q.grp===st.grp)&&q.src===s).length+"）"])],"src");
   const cats=[...new Set(Q.filter(q=>st.grp==="all"||q.grp===st.grp).map(q=>q.cat))];
   if(st.cat!=="all"&&!cats.includes(st.cat)) st.cat="all";
   $("catSel").innerHTML=`<option value="all">すべての項目</option>`+cats.map(c=>`<option${c===st.cat?" selected":""}>${c}</option>`).join("");
   $("shuffleBtn").setAttribute("aria-pressed",String(st.shuffle));
   $("wrongBtn").setAttribute("aria-pressed",String(st.wrong));
-  let list = Q.filter(q=>(st.grp==="all"||q.grp===st.grp)&&(st.cat==="all"||q.cat===st.cat));
+  let list = Q.filter(q=>(st.grp==="all"||q.grp===st.grp)&&(st.src==="all"||q.src===st.src)&&(st.cat==="all"||q.cat===st.cat));
   if(st.wrong) list = list.filter(q=>res[q.id]&&!res[q.id].ok);
   order = st.shuffle? seededShuffle(list): list;
   if(st.pos>=order.length) st.pos=0;
