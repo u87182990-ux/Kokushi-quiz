@@ -10,7 +10,7 @@
 <script src="shared/config.js?v=1795000000"></script>
 <script src="shared/account.js?v=1795300000"></script>
 <script src="shared/stats.js?v=1796000000"></script>
-<script src="shared/srs.js?v=1796600000"></script><script src="shared/xweak.js?v=1796300000"></script><script src="shared/plan.js?v=1796100000"></script>
+<script src="shared/srs.js?v=1796600000"></script><script src="shared/xweak.js?v=1796400000"></script><script src="shared/plan.js?v=1796100000"></script>
 <script src="shared/guide.js?v=1796600000" defer></script>
 <link rel="stylesheet" href="shared/skins.css?v=1795400000">
 <link rel="stylesheet" href="shared/tabbar.css?v=1796200000">
@@ -624,7 +624,7 @@ body{letter-spacing:.01em}
 
     <h2 class="sec">カテゴリー別成績<small>タップで分野ごと</small></h2>
     <div class="cats" id="s-cats"></div>
-    <p class="note" style="margin-top:12px">ことばの意味：<b>解いた問題</b>＝ちがう問題の数。<b>回答（のべ）</b>＝同じ問題を2回解いたら2回と数える。<b>正答率</b>＝正解した回数÷のべ回答（どの画面も同じ計算です）。<b>苦手</b>＝まちがえて苦手リストに入った問題（あした→3日後→7日後の復習日に正解するとステージが進み、3回で卒業。復習日より前の正解では進みません）。医用工学 計算ドリル・画像情報 杉浦先生ドリルは1問に1回だけ答える形（やり直すときは記録を消す）なので、解いた問題の数＝のべ回答になり、正答率の計算も同じです。</p>
+    <p class="note" style="margin-top:12px">ことばの意味：<b>解いた問題</b>＝ちがう問題の数。<b>回答（のべ）</b>＝同じ問題を2回解いたら2回と数える。<b>正答率</b>＝正解した回数÷のべ回答（どの画面も同じ計算です）。<b>苦手</b>＝まちがえて苦手リストに入った問題（あした→3日後→7日後の復習日に正解するとステージが進み、3回で卒業。復習日より前の正解では進みません）。画像情報 杉浦先生ドリルは1問に1回だけ答える形（やり直すときは記録を消す）なので、解いた問題の数＝のべ回答になり、正答率の計算も同じです。</p>
     <div class="sync" id="s-sync"></div>
   </section>
 
@@ -763,7 +763,7 @@ body{letter-spacing:.01em}
     { id: "prep", app: "prep", kind: "rec", ls: "kokushi-prep-rec-v1", name: "対策問題集", n: 270, ic: "🎯" },
     { id: "chiryo", app: "chiryo", kind: "rec", ls: "kokushi-chiryo-rec-v1", name: "放射線治療 下郷先生ドリル（授業）", n: 329, ic: "☢️", extra: true },
     { id: "chiryo-quiz", app: "chiryoq", kind: "rec", ls: "kokushi-chiryoq-rec-v1", name: "治療クイズ（随時更新）", n: 316, ic: "📝", extra: true },
-    { id: "ikougaku", kind: "res", ls: "ime-res", name: "医用工学 計算ドリル", n: 95, ic: "🔌", extra: true },
+    { id: "ikou-bunya", kind: "res", ls: "ib-res", name: "医用工学（分野別）", n: 186, ic: "⚡", extra: true },
     { id: "sugiura", kind: "res", ls: "sug-res", name: "画像情報 杉浦先生ドリル", n: 128, ic: "🖼️", extra: true },
     { id: "shinohara", kind: "res", ls: "shi-res", name: "画像工学 篠原先生ドリル", n: 91, ic: "📷", extra: true },
     { id: "yamauchi", kind: "res", ls: "yam-res", name: "放射線物理＋法令（山内先生 授業中スライド）", n: 244, ic: "⚛️", extra: true },
@@ -777,7 +777,7 @@ body{letter-spacing:.01em}
     { id: "kisoi", subj: "基礎医学大要", name: "基礎医 暗記カード", sub: "基礎医学大要の304枚・忘れたころに出し直し", ic: "🧠" },
     { id: "kisod", subj: "基礎医学大要", name: "基礎医ドリル", sub: "過去問360問＋オリジナル・授業の549問・14分野と小項目でしぼれる・解説多め", ic: "🩺" },
     { id: "chiryod", subj: "放射線治療技術学", name: "放射線治療ドリル", sub: "過去問236問＋出題基準の全128項目をうめるオリジナル469問・図と解説多め", ic: "🎯" },
-    { id: "ikougaku", subj: "医用工学", name: "医用工学 計算ドリル", sub: "国試の計算問題＋類題 95問・図と解説つき", ic: "🔌" },
+    { id: "ikou-bunya", subj: "医用工学", name: "医用工学（分野別）", sub: "半導体・直流・交流の186問（授業プリントの正誤・手順つき計算・過去問）・まとめページつき", ic: "⚡" },
     { id: "chiryo", subj: "下郷先生（放射線治療技術学）", name: "放射線治療 下郷先生ドリル（授業）", sub: "授業の国試・模試 329問・MU計算つき・解説多め", ic: "☢️" },
     { id: "chiryo-quiz", subj: "下郷先生（放射線治療技術学）", name: "治療クイズ（随時更新）", sub: "今日の治療クイズ 316問・選択肢ごとの解説つき", ic: "📝" },
     { id: "sugiura", subj: "杉浦先生（医用画像情報学）", name: "画像情報 杉浦先生ドリル", sub: "授業プリントの128問・選択肢ごとの解説つき", ic: "🖼️" },

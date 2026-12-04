@@ -6,7 +6,8 @@
 - `index.html` … トップ（ログイン画面）
 - `kakomon/` … 過去問クイズ
 - `prep/` … 対策問題集
-- `ikougaku/`・`kisoi/`・`sugiura/`・`yamauchi/`・`keisoku/` … 追加ドリル（トップの「追加ドリル」→「えらぶ」で、使う人だけ自分のメニューに出す。一覧は index.html の EXTRA）
+- `ikou-bunya/` … 医用工学（分野別）：半導体・直流・交流。`matome.html` が図・表・語呂のまとめ（`?cat=単元名` で問題ページに飛ぶ）。作り直しは project-files の `ikou-bunya-src/build.py <repo>`
+- `ikou-bunya/`・`kisoi/`・`sugiura/`・`yamauchi/`・`keisoku/` … 追加ドリル（トップの「追加ドリル」→「えらぶ」で、使う人だけ自分のメニューに出す。一覧は index.html の EXTRA）
 - `shared/config.js` … Supabase の URL と anon キー
 - `shared/account.js` … ニックネームで保存するしくみ
 - `supabase.sql` … Supabase の SQL Editor で1回だけ実行するもの
@@ -61,7 +62,7 @@
 - `offline.json` … 保存するファイルの一覧。**問題・画像・ページを足したり変えたりしたら、毎回 `python3 tools/offline-list.py` を実行してから push する**（忘れても、ひらいたページはこれまでどおり保存されるが、まだひらいていないページ・画像はオフラインで出ない）。
 - `sw.js` … オフラインの時は保存した控えを出す。電波が弱くて5秒待っても返事がない時も控えを先に出す。保存していないページは「まだ保存されていません」の画面。
 - 記録：オフライン中も localStorage に保存（これまでどおり）。問題ページは電波がもどった時（online）やアプリにもどった時にクラウドにつなぎ直して、たまった記録をまとめて送る。この部分は `tools/offline-patch.py` で入れている（mksite.py で作り直したら、ほかのスクリプトのあとに実行）。
-- 図解：計算ドリル（ikougaku）と過去問の計算問題の解説に、「次へ」で1手順ずつ進むSVGの図を出す。図は `shared/zukai.js`（外部ファイルなし・オフラインで動く）。過去問ページへの組みこみは `tools/add-zukai.py`（mksite.py で作り直したら、ほかのスクリプトのあとに実行）。
+- 図解：過去問の計算問題の解説に、「次へ」で1手順ずつ進むSVGの図を出す。図は `shared/zukai.js`（外部ファイルなし・オフラインで動く）。過去問ページへの組みこみは `tools/add-zukai.py`（mksite.py で作り直したら、ほかのスクリプトのあとに実行）。
 
 ## 関数電卓（2026-11-27）
 - `shared/calc.js`（`shared/update.js` が全ページで読みこむ。外部ファイルなし・オフラインで動く）。

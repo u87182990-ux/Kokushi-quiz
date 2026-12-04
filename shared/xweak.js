@@ -22,7 +22,7 @@
     { id: "yamauchi", ls: "yam-res", name: "放射線物理＋法令（山内先生）", ic: "⚛️" },
     { id: "shinohara", ls: "shi-res", name: "画像工学 篠原先生ドリル", ic: "📷" },
     { id: "sugiura", ls: "sug-res", name: "画像情報 杉浦先生ドリル", ic: "🖼️" },
-    { id: "ikougaku", ls: "ime-res", name: "医用工学 計算ドリル", ic: "🔌" }
+    { id: "ikou-bunya", ls: "ib-res", name: "医用工学（分野別）", ic: "⚡" }
   ];
   // もとから苦手リストがあるページ（rec 形式）
   const KAKO = { id: "kakomon", ls: "kokushi-rec-v1", name: "過去問クイズ", ic: "📚" };
