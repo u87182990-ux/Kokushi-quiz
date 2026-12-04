@@ -9,7 +9,7 @@ import pathlib, re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 V = "1796300000"
 MARK = "/*xw*/"
-DRILLS = ["ikougaku", "sugiura", "shinohara", "yamauchi", "keisoku", "houka", "kisod", "chiryod"]
+DRILLS = ["sugiura", "shinohara", "yamauchi", "keisoku", "houka", "kisod", "chiryod"]
 TAG = f'<script src="../shared/srs.js?v=1796600000"></script><script src="../shared/xweak.js?v={V}"></script>'
 
 
