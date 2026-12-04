@@ -6,6 +6,7 @@
 - `index.html` … トップ（ログイン画面）
 - `kakomon/` … 過去問クイズ
 - `prep/` … 対策問題集
+- `ikou-bunya/` … 医用工学（分野別）：半導体・直流・交流。`matome.html` が図・表・語呂のまとめ（`?cat=単元名` で問題ページに飛ぶ）。作り直しは project-files の `ikou-bunya-src/build.py <repo>`
 - `ikougaku/`・`kisoi/`・`sugiura/`・`yamauchi/`・`keisoku/` … 追加ドリル（トップの「追加ドリル」→「えらぶ」で、使う人だけ自分のメニューに出す。一覧は index.html の EXTRA）
 - `shared/config.js` … Supabase の URL と anon キー
 - `shared/account.js` … ニックネームで保存するしくみ
