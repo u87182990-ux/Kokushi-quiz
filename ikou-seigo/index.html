@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>医用工学 正誤演習（半導体・電子素子）</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0f1b2d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="国試ドリル"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../shared/update.js" defer></script>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Shippori+Mincho:wght@600;800&display=swap">
+<style>
+/* VOICE: 試験前に赤ペンで直した演習プリント。落ち着いて、要点だけ強く。
+   IDEA: 配られた演習プリントそのものに赤ペンの添削と板書の図が入ったもの。
+   PICTURE: 単元ごとの板書図（エネルギー帯、pn接合、記号、構造、電源回路）。
+   COLOUR and TYPE: 白い紙と黒インク、赤ペン（訂正）、n形は青・p形は赤。見出しは明朝、本文はゴシック。
+   LAYOUT: 1列の読み物。単元ごとに図→まとめ表→問題カード。上部に単元リンク。 */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#15171b);--paper:light-dark(#ffffff,#1d2026);--ink:light-dark(#1b1d22,#e9e7e2);--mut:light-dark(#5e636c,#a3a8b0);--line:light-dark(#d9d6cf,#363a42);--red:light-dark(#c62b22,#ff7b70);--redbg:light-dark(#fcebe8,#3a2220);--ok:light-dark(#18794e,#5fd39b);--okbg:light-dark(#e4f4eb,#173327);--n:light-dark(#1f5fbf,#7fb0ff);--p:light-dark(#c62b22,#ff8a80);--fill:light-dark(#f2f0eb,#262a31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Zen Kaku Gothic New","Hiragino Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Shippori Mincho","Hiragino Mincho ProN",serif;line-height:1.2;text-wrap:balance;margin:0}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(16px,4vw)}
+.scroll{overflow-x:auto}html{scroll-padding-top:64px}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--paper)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--fill);font-weight:700;white-space:nowrap}
+svg text{font-family:"Zen Kaku Gothic New",sans-serif;fill:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:6.5em}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mut);font-size:12px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+
+<style>
+.top{background:var(--paper);border-bottom:1px solid var(--line);padding:28px 0 20px}
+.top h1{font-size:clamp(30px,5vw,44px);font-weight:800}
+.top p{margin:8px 0 0;color:var(--mut);max-width:62ch}
+.tally{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:15px}
+.tally b{font-size:22px;font-family:"Shippori Mincho",serif}
+.tally .o b{color:var(--ok)}.tally .x b{color:var(--red)}
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.nav .in{display:flex;gap:6px;overflow-x:auto;padding:8px max(16px,4vw);max-width:860px;margin:0 auto;align-items:center}
+.nav a{flex:none;font-size:13px;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--paper)}
+.nav button{flex:none;font:inherit;font-size:13px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:34px}
+</style>
+<header class="top"><div class="wrap">
+<a href="../" style="display:inline-block;margin-bottom:10px;font-size:13px;color:var(--mut);text-decoration:none">← 国試ドリルのトップへ</a>
+<h1>医用工学 演習（半導体・電子素子）</h1>
+<p>2026年12月16日の演習プリント全50問の答えと解説です。問題文をタップすると○×・訂正・解説が開きます。単元ごとに図とまとめ表を入れています。</p>
+<div class="tally"><span class="o">○ <b>7</b> 問</span><span class="x">× <b>43</b> 問</span><span>○は 5・15・17・20・23・28・32</span></div>
+</div></header>
+<nav class="nav"><div class="in" id="nav"><button id="all" type="button">すべて開く</button></div></nav>
+
+<style>
+.sec{padding:34px 0 10px}
+.sec h2{font-size:clamp(24px,3.6vw,32px);font-weight:800;margin-bottom:6px}
+.sec .lead{color:var(--mut);margin:0 0 16px;max-width:66ch}
+.fig{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 16px}
+.fig svg{display:block;width:100%;height:auto}
+.fig figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+.tbl{margin:0 0 18px}
+.tbl caption{text-align:left;font-weight:700;padding-bottom:6px}
+.qs{display:flex;flex-direction:column;gap:10px;margin:6px 0 8px}
+.q{background:var(--paper);border:1px solid var(--line);border-radius:10px}
+.q>button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:2.4em 1fr 2em;gap:8px;align-items:start;width:100%;padding:12px 14px;cursor:pointer;min-height:44px}
+.q>button:focus-visible{outline:2px solid var(--n);outline-offset:2px;border-radius:10px}
+.q .no{font-family:"Shippori Mincho",serif;font-weight:800;font-size:17px}
+.q u{text-decoration-thickness:1.5px;text-underline-offset:4px}
+.q .mk{font-size:22px;font-weight:900;line-height:1.2;text-align:center;opacity:0}
+.q.open .mk{opacity:1}.q.t .mk{color:var(--ok)}.q.f .mk{color:var(--red)}
+.q .ans{display:none;border-top:1px dashed var(--line);padding:10px 14px 14px 14px;margin-left:calc(2.4em + 8px)}
+.q.open .ans{display:block}
+.fix{background:var(--redbg);border-radius:6px;padding:6px 10px;margin-bottom:8px}
+.q.t .fix{background:var(--okbg)}
+.fix b{color:var(--red)}.q.t .fix b{color:var(--ok)}
+.ans p{margin:0}
+.sym{display:inline-block;vertical-align:middle;width:70px;height:26px}
+</style>
+<main class="wrap" id="main"></main>
+
+<style>.foot{padding:26px 0 40px;color:var(--mut);font-size:13px}</style>
+<footer class="wrap foot">答えは授業プリント（医用工学 確認プリント 12〜14ページ）の整理に合わせています。3番の「価電子帯／充満帯」のように、教科書によって呼び方が違う所は解説に書いています。</footer>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+// ---------- 回路記号 ----------
+function dsym(kind,w=120,h=60){
+  const y=h/2,cx=w/2,t=13;
+  let s=`<line x1="4" y1="${y}" x2="${w-4}" y2="${y}" stroke="currentColor" stroke-width="2.4"/>`+
+   `<polygon points="${cx-t},${y-t} ${cx-t},${y+t} ${cx+t},${y}" fill="var(--paper)" stroke="currentColor" stroke-width="2.4"/>`;
+  const bx=cx+t, B=(d)=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="2.4"/>`;
+  if(kind==='plain'||kind==='led'||kind==='photo') s+=B(`M${bx} ${y-t}V${y+t}`);
+  if(kind==='zener') s+=B(`M${bx} ${y-t}V${y+t}h-7`);
+  if(kind==='tunnel') s+=B(`M${bx-7} ${y-t}h7V${y+t}h-7`);
+  if(kind==='schottky') s+=B(`M${bx+6} ${y-t+5}v-5h-6V${y+t}h-6v-5`);
+  if(kind==='varactor') s+=B(`M${bx} ${y-t}V${y+t}M${bx+7} ${y-t}V${y+t}`);
+  const ar=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1),k=6;return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="2"/><polygon points="${x2},${y2} ${x2-k*Math.cos(a-.5)},${y2-k*Math.sin(a-.5)} ${x2-k*Math.cos(a+.5)},${y2-k*Math.sin(a+.5)}" fill="currentColor"/>`};
+  if(kind==='led') s+=ar(cx+2,y-14,cx+14,y-28)+ar(cx+12,y-10,cx+24,y-24);
+  if(kind==='photo') s+=ar(cx-6,y-30,cx+2,y-17)+ar(cx+6,y-30,cx+14,y-17);
+  return `<svg viewBox="0 0 ${w} ${h}" style="color:var(--ink)">${s}</svg>`;
+}
+function npn(){return `<svg viewBox="0 0 120 120" style="color:var(--ink)"><circle cx="64" cy="60" r="36" fill="none" stroke="currentColor" stroke-width="2.4"/>
+<line x1="8" y1="60" x2="50" y2="60" stroke="currentColor" stroke-width="2.4"/><line x1="50" y1="38" x2="50" y2="82" stroke="currentColor" stroke-width="4"/>
+<path d="M50 50L80 30V8M50 70L80 90V112" fill="none" stroke="currentColor" stroke-width="2.4"/><polygon points="80,90 68,88 74,80" fill="currentColor"/>
+<text x="8" y="52" font-size="13">B</text><text x="86" y="16" font-size="13">C</text><text x="86" y="110" font-size="13">E</text></svg>`}
+
+// ---------- 単元 ----------
+const SECS=[
+{id:'band',t:'エネルギー帯とフェルミ準位',q:[1,2,3,4],lead:'電子が「いてよい」エネルギーの帯（許容帯）と、「いてはいけない」隙間（禁制帯）の話。不純物の準位とフェルミ準位の位置もここで押さえる。',
+fig:`<svg viewBox="0 0 640 300">
+<rect x="150" y="30" width="300" height="70" fill="color-mix(in srgb,var(--n) 18%,transparent)" stroke="var(--n)"/>
+<text x="300" y="70" text-anchor="middle" font-size="16" font-weight="700">伝導帯（自由電子がいる）</text>
+<rect x="150" y="200" width="300" height="70" fill="color-mix(in srgb,var(--p) 16%,transparent)" stroke="var(--p)"/>
+<text x="300" y="232" text-anchor="middle" font-size="16" font-weight="700">価電子帯（充満帯）</text>
+<text x="300" y="254" text-anchor="middle" font-size="13">最外殻の価電子がいる</text>
+<line x1="150" y1="116" x2="450" y2="116" stroke="var(--n)" stroke-dasharray="6 5" stroke-width="2"/><text x="460" y="120" font-size="13">ドナー準位（n形）</text>
+<line x1="150" y1="150" x2="450" y2="150" stroke="var(--ink)" stroke-width="2.5"/><text x="460" y="154" font-size="13" font-weight="700">フェルミ準位（存在確率 1/2）</text>
+<line x1="150" y1="184" x2="450" y2="184" stroke="var(--p)" stroke-dasharray="6 5" stroke-width="2"/><text x="460" y="188" font-size="13">アクセプタ準位（p形）</text>
+<line x1="110" y1="100" x2="110" y2="200" stroke="var(--ink)"/><path d="M104 108l6-8 6 8M104 192l6 8 6-8" fill="none" stroke="var(--ink)"/>
+<text x="100" y="146" text-anchor="end" font-size="14" font-weight="700">禁制帯</text><text x="100" y="166" text-anchor="end" font-size="12">エネルギーギャップ Eg</text>
+<text x="20" y="40" font-size="12">エネルギー ↑</text></svg>`,cap:'真性半導体のフェルミ準位は禁制帯の中央付近。n形では伝導帯側へ、p形では価電子帯側へ寄る。',
+tbl:{c:'用語の整理',h:['用語','意味'],r:[['許容帯','電子が存在できるエネルギー帯'],['禁制帯','電子が存在できない帯（ギャップ）。広いほど絶縁体に近い'],['価電子帯','最外殻の価電子がいる帯。電子で満ちていれば充満帯ともいう'],['伝導帯','電子が自由に動ける帯。ここに上がった電子が自由電子'],['フェルミ準位','電子の存在確率がちょうど 1/2 になる準位'],['ドナー準位','ドナーの余った電子の準位。伝導帯のすぐ下']]}},
+{id:'pn-type',t:'p形・n形半導体とキャリア',q:[5,6,7,15,16,17],lead:'Si（4価）に何価の不純物を入れたかで、p形かn形かが決まる。「3価→p形、5価→n形」が出発点。',
+tbl:{c:'p形とn形の比較',h:['','p形','n形'],r:[['入れる不純物','3価（B, Al, Ga, In）','5価（P, As, Sb）'],['不純物の名前','アクセプタ（電子を受け取る）','ドナー（電子を与える）'],['不純物のイオン','負イオン','正イオン'],['多数キャリア','正孔','電子'],['少数キャリア','電子','正孔'],['フェルミ準位','価電子帯に近づく','伝導帯に近づく']]},
+tbl2:{c:'キャリアの動き方',h:['名前','原因','イメージ'],r:[['拡散','キャリア密度の差','濃い所から薄い所へ広がる（インクが水に広がる）'],['ドリフト','電界','電圧に引っ張られて動く']]}},
+{id:'pn',t:'pn接合・空乏層・バイアス',q:[8,9,10,18,19,20],lead:'p形とn形をくっつけると、境目で電子と正孔が打ち消し合い、キャリアのいない空乏層ができる。そこに残るのは動けないイオンだけ。',
+fig:`<svg viewBox="0 0 640 300">
+<rect x="60" y="40" width="520" height="140" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>
+<rect x="250" y="40" width="140" height="140" fill="var(--fill)"/>
+<line x1="320" y1="40" x2="320" y2="180" stroke="var(--ink)" stroke-dasharray="4 4"/>
+<text x="155" y="30" text-anchor="middle" font-size="15" font-weight="700" style="fill:var(--p)">p形（正孔 ○）</text>
+<text x="485" y="30" text-anchor="middle" font-size="15" font-weight="700" style="fill:var(--n)">n形（電子 ●）</text>
+<text x="320" y="200" text-anchor="middle" font-size="14" font-weight="700">空乏層（キャリアなし）</text>
+<g id="holes"></g><g id="elec"></g><g id="ions"></g>
+<text x="30" y="116" text-anchor="middle" font-size="13">A</text><text x="610" y="116" text-anchor="middle" font-size="13">K</text>
+<line x1="40" y1="110" x2="60" y2="110" stroke="var(--ink)" stroke-width="2"/><line x1="580" y1="110" x2="600" y2="110" stroke="var(--ink)" stroke-width="2"/>
+<text x="155" y="232" text-anchor="middle" font-size="13">アノード（p側）</text><text x="485" y="232" text-anchor="middle" font-size="13">カソード（n側）</text>
+<text x="285" y="258" text-anchor="middle" font-size="13" style="fill:var(--p)">⊖ イオン化したアクセプタ</text>
+<text x="355" y="282" text-anchor="middle" font-size="13" style="fill:var(--n)">⊕ イオン化したドナー</text></svg>`,cap:'空乏層のp側には負イオン（アクセプタ）、n側には正イオン（ドナー）が残る。',
+tbl:{c:'順バイアスと逆バイアス',h:['','順バイアス','逆バイアス'],r:[['電圧のかけ方','p側（アノード）を＋','n側（カソード）を＋'],['電位が高いのは','p形側','n形側'],['空乏層','狭くなる','広くなる'],['電流','流れる','ほとんど流れない'],['使う素子の例','整流ダイオード、LED','ホトダイオード、ツェナー、可変容量']]}},
+{id:'diode',t:'ダイオードの種類と回路記号',q:[11,12,13,14,36,43,47,48,49],lead:'記号は「縦棒の形」と「矢印の向き」で見分ける。矢印が外へ出れば光を出す（LED）、中へ入れば光を受ける（ホトダイオード）。',
+fig:'SYMS',cap:'教科書・授業プリントの記号に合わせた模式図。縦棒の曲がり方がポイント。',
+tbl:{c:'ダイオードのまとめ',h:['名前','使う性質','バイアス','用途'],r:[['整流ダイオード','一方向にだけ電流を流す','順','整流'],['ツェナー','降伏時に電圧が一定','逆','定電圧回路'],['可変容量（バラクタ）','逆電圧で空乏層容量が変わる','逆','同調・周波数変調'],['トンネル（エサキ）','トンネル効果・負性抵抗','順','高速スイッチング・発振'],['ショットキー','金属とn形の障壁','順','高速スイッチング'],['発光（LED）','再結合のエネルギーが光になる','順','表示・照明'],['ホト（フォト）','光で逆電流が増える','逆','光の検出']]}},
+{id:'tr',t:'接合トランジスタ',q:[21,22,23,24,50],lead:'接合（バイポーラ）トランジスタは電子と正孔の2種類のキャリアで動き、ベース電流でコレクタ電流を制御する。',
+fig:'NPN',cap:'左：npn形の記号（矢印はエミッタ、外向きならnpn、内向きならpnp）。右：構造と電流の関係。',
+tbl:{c:'接地方式の比較',h:['','ベース接地','エミッタ接地','コレクタ接地'],r:[['電流増幅率','α = IC/IE（1より小さい、約0.99）','β = IC/IB（数十〜数百）','大きい'],['電圧増幅','大きい','大きい','約1（増幅しない）'],['電力増幅','中','最大','小'],['入出力の位相','同相','逆相','同相']]}},
+{id:'fet',t:'FET・MOSFET・IGBT・SCR',q:[25,26,27,28,29,30,31,32,33,38],lead:'FETはゲート電圧（電界）でドレイン電流を制御する電圧制御形。キャリアは1種類だけのユニポーラ素子。',
+fig:`<svg viewBox="0 0 640 250">
+<rect x="120" y="140" width="400" height="90" fill="color-mix(in srgb,var(--p) 14%,transparent)" stroke="var(--ink)"/>
+<text x="320" y="210" text-anchor="middle" font-size="14">p形の基板（半導体 S）</text>
+<rect x="140" y="140" width="90" height="34" fill="color-mix(in srgb,var(--n) 25%,transparent)" stroke="var(--n)"/><text x="185" y="162" text-anchor="middle" font-size="13">n⁺</text>
+<rect x="410" y="140" width="90" height="34" fill="color-mix(in srgb,var(--n) 25%,transparent)" stroke="var(--n)"/><text x="455" y="162" text-anchor="middle" font-size="13">n⁺</text>
+<rect x="230" y="122" width="180" height="18" fill="var(--fill)" stroke="var(--ink)"/><text x="320" y="135" text-anchor="middle" font-size="12">酸化膜 SiO₂（O）</text>
+<rect x="240" y="92" width="160" height="30" fill="var(--mut)"/><text x="320" y="112" text-anchor="middle" font-size="13" style="fill:var(--paper)">金属（M）</text>
+<line x1="320" y1="92" x2="320" y2="50" stroke="var(--ink)" stroke-width="2"/><text x="320" y="40" text-anchor="middle" font-size="15" font-weight="700">ゲート G</text>
+<line x1="185" y1="140" x2="185" y2="70" stroke="var(--ink)" stroke-width="2"/><text x="185" y="60" text-anchor="middle" font-size="15" font-weight="700">ソース S</text>
+<line x1="455" y1="140" x2="455" y2="70" stroke="var(--ink)" stroke-width="2"/><text x="455" y="60" text-anchor="middle" font-size="15" font-weight="700">ドレイン D</text>
+<text x="560" y="128" font-size="12" style="fill:var(--red)">酸化膜で絶縁</text><text x="560" y="146" font-size="12" style="fill:var(--red)">→入力抵抗が大きい</text></svg>`,cap:'MOS = Metal（金属）・Oxide（酸化物）・Semiconductor（半導体）の三層構造。',
+tbl:{c:'トランジスタの比較（授業プリント13ページの整理）',h:['','バイポーラ','接合形FET','MOSFET','IGBT'],r:[['端子','E・B・C','S・G・D','S・G・D','E・G・C'],['キャリア','2種類（バイポーラ）','1種類（ユニポーラ）','1種類（ユニポーラ）','—'],['制御','電流制御','電圧制御','電圧制御','電圧制御'],['入力インピーダンス','低い','高い','さらに高い','高い'],['動作速度','遅い','速い','速い','速い'],['オン抵抗・電流','オン抵抗小・大電流','オン抵抗大・大電流は苦手','オン抵抗大・大電流は苦手','オン抵抗小・大電流']]},
+tbl2:{c:'サイリスタ（SCR）',h:['項目','内容'],r:[['正式名','逆阻止三端子サイリスタ（シリコン制御整流素子）'],['構造','pnpn の4層、端子は A（アノード）・K（カソード）・G（ゲート）'],['制御','小さなゲート電流でオンにし、大電流を流す（いったんオンすると電流が切れるまでオンのまま）'],['用途','高電圧・大電流のスイッチング（直流）']]}},
+{id:'power',t:'直流電源回路',q:[39,40,41],lead:'交流から直流を作る順番は「変圧 → 整流 → 平滑」。どの回路が何をするかを波形で覚える。',
+fig:`<svg viewBox="0 0 680 210" id="pw"></svg>`,cap:'全波整流は1周期に2ピーク、半波整流は1ピーク。平滑回路はコンデンサで脈動（リプル）を小さくする。',
+tbl:{c:'電源回路の3段階',h:['段階','素子','役割'],r:[['変圧回路','変圧器','交流電圧の大きさを変える'],['整流回路','ダイオード','交流を一方向（正側）だけの脈流にする'],['平滑回路','コンデンサ（＋チョークコイル）','脈動を小さくして直流に近づける']]}},
+{id:'sensor',t:'光・熱・力・磁気の変換効果',q:[34,35,37,42,44,45,46],lead:'「何を入れて何が出るか」で整理すると混ざらない。似た名前（光導電と光電子放出、圧電とピエゾ抵抗）に注意。',
+tbl:{c:'変換効果の一覧（授業プリント14ページ）',h:['効果','入力 → 出力','代表的な素子'],r:[['光導電効果（内部光電効果）','光 → 抵抗値が下がる','光導電セル（CdS, CdSe）'],['光電子放出（外部光電効果）','光 → 電子が空間へ飛び出す','光電管、光電子増倍管'],['光起電力効果','光 → 電圧','太陽電池、ホトダイオード'],['ルミネセンス','電流 → 光','発光ダイオード'],['ゼーベック効果（熱電効果）','温度差 → 電圧','熱電対'],['ペルチェ効果','電流 → 熱の移動（発熱・吸熱）','ペルチェ素子（電子冷却）'],['サーミスタ','温度 → 抵抗値','サーミスタ（温度検出）'],['ピエゾ抵抗効果','ひずみ → 抵抗値','ストレインゲージ'],['圧電効果（ピエゾ効果）','力・ひずみ ⇄ 電圧','圧電素子（PZT）＝超音波探触子'],['ホール効果','磁界 → 電圧','ホール素子'],['磁気抵抗効果','磁界 → 抵抗値が増える','磁気抵抗素子']]}}
+];
+
+// ---------- 50問 ----------
+// [番号, 問題文（{}で下線部）, 正しいか, 訂正後の語, 解説]
+const Q=[
+[1,'半導体は温度が高くなると{抵抗}率が増加する。',0,'抵抗率が<b>減少</b>する（「導電率が増加」でも可）','温度が上がると価電子が熱で伝導帯へ上がり、キャリア（自由電子と正孔）が増える。キャリアが増えると電気が流れやすくなるので抵抗率は下がる。金属は逆で、温度が上がると抵抗率が上がる。対比で覚える。'],
+[2,'電子の存在が許されているエネルギー帯を{禁制}帯という。',0,'<b>許容</b>帯','電子がいてよい帯が許容帯、いてはいけない隙間が禁制帯（エネルギーギャップ）。半導体の禁制帯は狭く、絶縁体は広い。'],
+[3,'最も外側の価電子の存在する準位は{充満}帯である。',0,'<b>価電子</b>帯','最外殻の価電子がいるのは価電子帯。価電子帯は電子で満ちているので「充満帯」と同じ意味で使う教科書もある。授業プリントでは別の用語として並んでいるので、価電子帯と書くのが無難。'],
+[4,'{ドナー}準位は電子の存在確率が1／2の準位である。',0,'<b>フェルミ</b>準位','存在確率 1/2 はフェルミ準位の定義そのもの。ドナー準位はn形の不純物が作る、伝導帯のすぐ下の準位。'],
+[5,'p形半導体の多数キャリアは{正孔}である。',1,'正しい','3価の不純物を入れると共有結合の電子が1個足りず、正孔ができる。p形の多数キャリアは正孔、少数キャリアは電子。'],
+[6,'p形半導体の不純物を{ドナー}という。',0,'<b>アクセプタ</b>','p形の不純物は電子を受け取る（accept）のでアクセプタ。電子を与える（donate）5価の不純物がドナーで、こちらはn形。'],
+[7,'不純物としてAsを加えた半導体は{p形半導体}である。',0,'<b>n形半導体</b>','As（ヒ素）は5価なので電子が1個余り、ドナーになる。5価の P・As・Sb はn形、3価の B・Al・Ga・In はp形。'],
+[8,'pn接合の順バイアスでは{n形半導体}側の電位が高い。',0,'<b>p形半導体</b>側','順バイアスはp形（アノード）に＋、n形（カソード）に−をつなぐ。だからp側の電位が高い。逆バイアスはその反対。'],
+[9,'pn接合部の空乏層には自由なキャリアが存在{する}。',0,'存在<b>しない</b>','境目では電子と正孔が出会って再結合し、動けるキャリアがいなくなる。だから「空乏」層。残っているのは動けないイオンだけ。'],
+[10,'pn接合に逆バイアスを加えると空乏層は{小さ}くなる。',0,'<b>大き</b>く（広く）なる','逆バイアスでは正孔は−極側へ、電子は＋極側へ引き寄せられ、境目から離れる。そのため空乏層が広がり、電流はほとんど流れない。この幅の変化で容量が変わるのが可変容量ダイオード。'],
+[11,'ツェナーダイオードは降伏時に逆{電流}が一定になることを利用したダイオードである。',0,'逆<b>電圧</b>','降伏すると電流が大きく変わっても電圧はほぼ一定（ツェナー電圧）。これを定電圧回路に使う。'],
+[12,'トンネル効果を利用したダイオードを{バラクタ}ダイオードという。',0,'<b>トンネル（エサキ）</b>ダイオード','トンネル効果を使い、負性抵抗をもつのがトンネルダイオード。バラクタ（可変容量）は逆電圧で空乏層の容量が変わる性質を使う。'],
+[13,'pn接合に順バイアスを加えたとき光を発するダイオードを{ホト}ダイオードという。',0,'<b>発光</b>ダイオード（LED）','順方向に電流を流すと、電子と正孔が再結合したときのエネルギーが光になる。ホトダイオードは光を受ける側の素子。'],
+[14,'pn接合ダイオードのn形側電極を{エミッタ}という。',0,'<b>カソード</b>','ダイオードの電極は p側がアノード（A）、n側がカソード（K）。エミッタはトランジスタの端子名。'],
+[15,'n形半導体中の電気伝導は主に{電子}によって行われる。',1,'正しい','n形の多数キャリアは電子なので、電気を運ぶのは主に電子。'],
+[16,'キャリア密度の高い方から低い方へのキャリアの移動を{ドリフト}という。',0,'<b>拡散</b>','密度の差による移動が拡散。電界に引っ張られて動くのがドリフト。'],
+[17,'p形半導体中の電気伝導は主に{正孔}によって行われる。',1,'正しい','p形の多数キャリアは正孔。'],
+[18,'pn接合付近のp形領域には{正}にイオン化したアクセプタの電荷が残る。',0,'<b>負</b>にイオン化','アクセプタは電子を1個受け取るので負イオンになる。空乏層のp側は負、n側は正のイオンが残る（20と対）。'],
+[19,'pn接合ダイオードのp形側電極を{ドレイン}という。',0,'<b>アノード</b>','p側はアノード。ドレインはFETの端子名。'],
+[20,'空乏層のn形領域には正にイオン化した{ドナー}の電荷が残る。',1,'正しい','ドナーは電子を放出して正イオンになる。n側に正、p側に負のイオンが並ぶ。'],
+[21,'接合トランジスタはエミッタ、{ゲート}、コレクタの3端子をもつ。',0,'<b>ベース</b>','接合（バイポーラ）トランジスタは E・B・C。ゲートは FET や IGBT、SCR の端子。'],
+[22,'ベース接地トランジスタの電流増幅率は1より{大き}い。',0,'1より<b>小さ</b>い','ベース接地の電流増幅率 α = IC/IE。IE = IC + IB なので IC は IE より少し小さく、α は約 0.95〜0.99。エミッタ接地の β = IC/IB は数十〜数百。'],
+[23,'エミッタ接地のトランジスタの電圧増幅は{大き}い。',1,'正しい','エミッタ接地は電流・電圧ともに増幅でき、電力増幅が最も大きい。出力は入力と逆位相になる。'],
+[24,'接合トランジスタは{ユニポーラ}素子である。',0,'<b>バイポーラ</b>素子','電子と正孔の2種類（bi）のキャリアが働くのでバイポーラ。FETはキャリアが1種類のユニポーラ。'],
+[25,'電界効果トランジスタ（FET）は{電流}制御形の素子である。',0,'<b>電圧</b>制御形','FETはゲート電圧が作る電界でドレイン電流を制御する。ベース電流で制御するバイポーラトランジスタが電流制御形。'],
+[26,'FETはソース、{ベース}、ドレインの3端子をもつ。',0,'<b>ゲート</b>','FETの端子は S（ソース）・G（ゲート）・D（ドレイン）。'],
+[27,'MOS形FETは金属、{酸素}、半導体の三層構造である。',0,'<b>酸化物（酸化膜）</b>','MOS = Metal・Oxide・Semiconductor。ゲートの金属と半導体の間を酸化膜（SiO₂）で絶縁している。'],
+[28,'MOS形FETは接合形FETより入力抵抗が{大き}い。',1,'正しい','酸化膜で絶縁しているのでゲートにほとんど電流が流れず、入力抵抗は接合形よりさらに大きい。そのぶん静電気で壊れやすい。'],
+[29,'FETは接合トランジスタより動作速度が{遅い}。',0,'<b>速い</b>','授業プリントの整理では、バイポーラは「動作速度が遅い」、FETは「動作速度が速い」。'],
+[30,'FETは{バイポーラ}素子である。',0,'<b>ユニポーラ</b>素子','FETは正孔か電子のどちらか1種類のキャリアだけで動く。'],
+[31,'IGBTはMOSFETと比較してオン抵抗が{大き}い。',0,'オン抵抗が<b>小さ</b>い','IGBTは MOSFET の高速スイッチング・電圧制御と、バイポーラの大電流特性を併せもつ。オン抵抗が小さいので大電流を流せる。'],
+[32,'IGBTはFETより扱える電流が{大き}い。',1,'正しい','バイポーラの大電流特性を受け継いでいるので、FETより大きな電流を扱える。'],
+[33,'逆阻止三端子サイリスタを{サーミスタ}という。',0,'<b>SCR（サイリスタ）</b>','逆阻止三端子サイリスタは SCR（シリコン制御整流素子）。サーミスタは温度で抵抗値が変わる素子。'],
+[34,'半導体に光を照射して抵抗値を変化させる現象を{ホール}効果という。',0,'<b>光導電</b>効果','光でキャリアが増えて抵抗値が下がる現象が光導電効果（内部光電効果）。ホール効果は磁界で電圧が出る現象。'],
+[35,'半導体に光を照射して起電力を生じる現象を{ペルチェ}効果という。',0,'<b>光起電力</b>効果','pn接合に光を当てると起電力が生じる。太陽電池の原理。ペルチェ効果は電流を流すと発熱・吸熱する現象。'],
+[36,'照射光によって逆電流が増加するダイオードを{発光}ダイオードという。',0,'<b>ホト（フォト）</b>ダイオード','ホトダイオードは逆バイアスで使い、光の量に応じて逆電流が増える。'],
+[37,'半導体にひずみを加えて起電力を生じる現象を{ゼーベック}効果という。',0,'<b>圧電（ピエゾ）</b>効果','ひずみ → 電圧は圧電効果。ゼーベック効果は温度差 → 電圧。ひずみで「抵抗値」が変わるのはピエゾ抵抗効果（ストレインゲージ）なので混同しない。'],
+[38,'SCRは{ベース}電流で大電流を制御する。',0,'<b>ゲート</b>電流','SCRの端子は A・K・G。ゲートに小さな電流を流すとオンになり、アノード〜カソード間に大電流が流れる。'],
+[39,'直流電源回路で交流電圧の大きさを変える装置は{平滑}回路である。',0,'<b>変圧</b>回路','電源回路は「変圧 → 整流 → 平滑」の順。電圧の大きさを変えるのは変圧器（変圧回路）。'],
+[40,'直流電源回路で交流を正側のみに1周期に2ピークの脈流を出力する装置を{変圧}回路という。',0,'<b>全波整流</b>回路','負の半周期も正側に折り返すので1周期に2ピーク。半波整流なら1ピーク。'],
+[41,'直流電源回路で脈動を小さくし出力を直流に近づける装置を{全波整流}回路という。',0,'<b>平滑</b>回路','コンデンサ（とチョークコイル）で脈動（リプル）をならして直流に近づける。'],
+[42,'熱電対は{光電}効果を利用した素子である。',0,'<b>熱電（ゼーベック）</b>効果','2種類の金属の接合部に温度差があると起電力が生じる（ゼーベック効果）。これを温度測定に使うのが熱電対。'],
+[43,'発光ダイオードは{逆}バイアス接続すると発光する。',0,'<b>順</b>バイアス','順方向に電流を流して電子と正孔を再結合させると光る。'],
+[44,'半導体に光を照射して半導体内の電子が空間中に放出される現象を{光導電}効果という。',0,'<b>光電子放出</b>効果（外部光電効果）','電子が物質の外へ飛び出すのが光電子放出（外部光電効果）。光電管・光電子増倍管。光導電効果は物質の中で抵抗が下がる（内部光電効果）。'],
+[45,'硫化カドミウム（CdS）は{熱電}効果をもつ。',0,'<b>光導電</b>効果','CdS は光が当たると抵抗値が下がる光導電セルの材料。照度計などに使う。'],
+[46,'超音波診断装置の超音波発生には{ホール}素子を用いる。',0,'<b>圧電</b>素子','圧電素子（PZT など）は電圧をかけると振動して超音波を出し、反射波を受けると電圧を出す（送信と受信を兼ねる）。ホール素子は磁界の検出に使う。'],
+[47,'[zener] の回路記号は{トンネル}ダイオードである。',0,'<b>ツェナー</b>ダイオード','縦棒の端が折れ曲がっている記号はツェナーダイオード。トンネルダイオードは縦棒の両端が同じ向きに折れた「]」の形（49）。'],
+[48,'[photo] の回路記号は{発光}ダイオードである。',0,'<b>ホト（フォト）</b>ダイオード','矢印が外から素子に向かっている＝光を受ける記号。発光ダイオードは矢印が素子から外へ出る。'],
+[49,'[tunnel] の回路記号は{ホト}ダイオードである。',0,'<b>トンネル</b>ダイオード','縦棒の両端が折れた「]」形はトンネルダイオード。ホトダイオードには内向きの矢印が付く。'],
+[50,'[npn] の回路記号は{接合型FET}である。',0,'<b>バイポーラトランジスタ（npn形）</b>','ベース（太い縦棒）に斜めの線が2本出て、エミッタに矢印がある記号はバイポーラトランジスタ。矢印が外向きならnpn形、内向きならpnp形。接合形FETはゲートの矢印がチャネル（縦線）を指す形。']
+];
+const byNo=Object.fromEntries(Q.map(q=>[q[0],q]));
+
+const esc=s=>s;
+function qtext(t){
+  return t.replace(/\{(.+?)\}/g,'<u>$1</u>').replace(/\[(\w+)\]/,(m,k)=>`<span class="sym">${k==='npn'?npn():dsym(k,120,60)}</span>`);
+}
+function table(o){
+  if(!o) return '';
+  const wide=o.h.length>3;
+  return `<div class="tbl ${wide?'scroll':''}"><table class="${wide?'':'stack'}"><caption>${o.c}</caption><thead><tr>${o.h.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${o.r.map(r=>`<tr>${r.map((c,i)=>i===0?`<th>${c}</th>`:`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function figure(s){
+  if(!s.fig) return '';
+  let body=s.fig;
+  if(body==='SYMS'){
+    const L=[['plain','整流'],['zener','ツェナー'],['tunnel','トンネル'],['varactor','可変容量'],['schottky','ショットキー'],['led','発光（LED）'],['photo','ホト']];
+    body=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px">${L.map(([k,n])=>`<div style="text-align:center">${dsym(k)}<div style="font-size:13px;font-weight:700">${n}</div></div>`).join('')}</div>`;
+  }
+  if(body==='NPN'){
+    body=`<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;align-items:center"><div>${npn()}</div>
+<svg viewBox="0 0 420 170"><rect x="20" y="40" width="120" height="70" fill="color-mix(in srgb,var(--n) 20%,transparent)" stroke="var(--n)"/><rect x="140" y="40" width="40" height="70" fill="color-mix(in srgb,var(--p) 18%,transparent)" stroke="var(--p)"/><rect x="180" y="40" width="220" height="70" fill="color-mix(in srgb,var(--n) 20%,transparent)" stroke="var(--n)"/>
+<text x="80" y="80" text-anchor="middle" font-size="15" font-weight="700">n</text><text x="160" y="80" text-anchor="middle" font-size="15" font-weight="700">p</text><text x="290" y="80" text-anchor="middle" font-size="15" font-weight="700">n</text>
+<text x="80" y="30" text-anchor="middle" font-size="13">エミッタ E</text><text x="160" y="30" text-anchor="middle" font-size="13">ベース B（薄い）</text><text x="290" y="30" text-anchor="middle" font-size="13">コレクタ C</text>
+<text x="210" y="140" text-anchor="middle" font-size="14" font-weight="700">IE = IB + IC</text><text x="210" y="162" text-anchor="middle" font-size="12">α = IC/IE ＜ 1、β = IC/IB ≫ 1</text></svg></div>`;
+  }
+  return `<figure class="fig">${body}<figcaption>${s.cap||''}</figcaption></figure>`;
+}
+function card(n){
+  const [no,t,ok,fix,ex]=byNo[n];
+  return `<div class="q ${ok?'t':'f'}" id="q${no}"><button type="button" aria-expanded="false"><span class="no">${no}</span><span>${qtext(t)}</span><span class="mk" aria-hidden="true">${ok?'○':'×'}</span></button>
+<div class="ans"><div class="fix">${ok?'<b>○</b> 正しい文':'<b>×</b> 訂正：'+fix}</div><p>${ex}</p></div></div>`;
+}
+const main=document.getElementById('main');
+main.innerHTML=SECS.map(s=>`<section class="sec" id="${s.id}"><h2>${s.t}</h2><p class="lead">${s.lead}　<span style="white-space:nowrap">（問 ${s.q.join('・')}）</span></p>${figure(s)}${table(s.tbl)}${table(s.tbl2)}<div class="qs">${s.q.map(card).join('')}</div></section>`).join('');
+document.getElementById('nav').insertAdjacentHTML('beforeend',SECS.map(s=>`<a href="#${s.id}">${({band:'エネルギー帯',['pn-type']:'p形・n形',pn:'pn接合',diode:'ダイオード',tr:'トランジスタ',fet:'FET・SCR',power:'電源回路',sensor:'変換効果'})[s.id]}</a>`).join(''));
+
+// pn接合のキャリア
+{
+  const g=(id,h)=>document.getElementById(id).innerHTML=h;
+  let hs='',es='',io='';
+  for(let i=0;i<4;i++)for(let j=0;j<3;j++){hs+=`<circle cx="${85+i*40}" cy="${75+j*38}" r="7" fill="none" stroke="var(--p)" stroke-width="2"/>`;es+=`<circle cx="${415+i*40}" cy="${75+j*38}" r="6" fill="var(--n)"/>`}
+  for(let j=0;j<3;j++){for(let i=0;i<2;i++){io+=`<text x="${268+i*30}" y="${80+j*38}" text-anchor="middle" font-size="18" style="fill:var(--p)">⊖</text><text x="${343+i*30}" y="${80+j*38}" text-anchor="middle" font-size="18" style="fill:var(--n)">⊕</text>`}}
+  g('holes',hs);g('elec',es);g('ions',io);
+}
+// 電源回路の波形
+{
+  const s=document.getElementById('pw'),W=680,bw=150,gap=26,y0=120,A=40;
+  const box=(i,t,f)=>{const x=10+i*(bw+gap);let p='';for(let k=0;k<=60;k++){const tt=k/60*2*Math.PI*2,v=f(tt);p+=(k?'L':'M')+(x+10+k/60*(bw-20)).toFixed(1)+' '+(y0-v*A).toFixed(1)}
+    return `<rect x="${x}" y="40" width="${bw}" height="130" rx="8" fill="var(--paper)" stroke="var(--line)"/><line x1="${x+8}" y1="${y0}" x2="${x+bw-8}" y2="${y0}" stroke="var(--line)"/><path d="${p}" fill="none" stroke="var(--red)" stroke-width="2.5"/><text x="${x+bw/2}" y="28" text-anchor="middle" font-size="15" font-weight="700">${t}</text>`+(i<3?`<path d="M${x+bw+4} 105h${gap-8}m-6 -5l6 5-6 5" fill="none" stroke="var(--ink)" stroke-width="2"/>`:'')};
+  s.innerHTML=box(0,'交流入力',t=>.8*Math.sin(t))+box(1,'① 変圧',t=>.5*Math.sin(t))+box(2,'② 全波整流',t=>.5*Math.abs(Math.sin(t))+.0)+box(3,'③ 平滑',t=>.45+.05*Math.abs(Math.sin(t)));
+  s.insertAdjacentHTML('beforeend',`<text x="${10+2*(bw+gap)+bw/2}" y="192" text-anchor="middle" font-size="12">1周期に2ピーク</text><text x="${10+3*(bw+gap)+bw/2}" y="192" text-anchor="middle" font-size="12">リプルが小さい</text><text x="${10+1*(bw+gap)+bw/2}" y="192" text-anchor="middle" font-size="12">大きさだけ変わる</text>`);
+}
+// 開閉
+main.addEventListener('click',e=>{const b=e.target.closest('.q>button');if(!b)return;const q=b.parentElement;q.classList.toggle('open');b.setAttribute('aria-expanded',q.classList.contains('open'))});
+let allOpen=false;
+document.getElementById('all').addEventListener('click',e=>{allOpen=!allOpen;document.querySelectorAll('.q').forEach(q=>{q.classList.toggle('open',allOpen);q.querySelector('button').setAttribute('aria-expanded',allOpen)});e.target.textContent=allOpen?'すべて閉じる':'すべて開く'});
+}
+</script>
+</body></html>
