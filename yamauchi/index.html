@@ -150,7 +150,7 @@ svg .field{fill:var(--dose);fill-opacity:.18;stroke:var(--dose);stroke-width:1.2
 </div>
 
 <script src="../shared/memo.js?v=1795300000"></script>
-<script src="../shared/srs.js?v=1796600000"></script><script src="../shared/xweak.js?v=1796400000"></script><script src="data.js?v=1795600000"></script>
+<script src="../shared/srs.js?v=1796600000"></script><script src="../shared/xweak.js?v=1796400000"></script><script src="../shared/tip.js?v=1796700000"></script><script src="tips.js?v=1796700000"></script><script src="data.js?v=1795600000"></script>
 <script>
 (()=>{
 const Q = window.QUIZ || [];
@@ -245,7 +245,7 @@ function show(q,pick){
     if(q.a.includes(i))b.classList.add("correct");else if(pick.includes(i))b.classList.add("wrong")});
   const ok=same(pick,q.a);
   $("after").innerHTML=`<p class="verdict ${ok?"ok":"ng"}">${ok?"正解":"不正解"}　正答は ${q.a.map(i=>"12345"[i]).join("・")}${q.a.length===1?"（"+q.o[q.a[0]]+"）":""}</p>
-    <div class="exp"><h3>解説</h3>${q.e}</div>`;
+    <div class="exp"><h3>解説</h3>${q.e}${/*tip*/KQTip.h(q.id)}</div>`;
 }
 $("catSel").onchange=e=>{st.cat=e.target.value;st.pos=0;build()};
 $("nAll").textContent=Q.length;

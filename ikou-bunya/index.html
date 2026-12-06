@@ -163,7 +163,7 @@ svg .field{fill:var(--dose);fill-opacity:.18;stroke:var(--dose);stroke-width:1.2
 
 <script src="../shared/memo.js?v=1795300000"></script>
 <script src="../shared/zukai.js?v=1796100000"></script>
-<script src="../shared/srs.js?v=1796600000"></script><script src="../shared/xweak.js?v=1796400000"></script><script src="data.js?v=1796100000"></script>
+<script src="../shared/srs.js?v=1796600000"></script><script src="../shared/xweak.js?v=1796400000"></script><script src="../shared/tip.js?v=1796700000"></script><script src="tips.js?v=1796700000"></script><script src="data.js?v=1796100000"></script>
 <script>
 (()=>{
 const Q = window.QUIZ || [];
@@ -264,7 +264,7 @@ function show(q,pick){
     if(q.a.includes(i)||(q.acc&&ok0(q,pick)&&pick.includes(i)))b.classList.add("correct");else if(pick.includes(i))b.classList.add("wrong")});
   const ok=same(pick,q.a,q);
   $("after").innerHTML=`<p class="verdict ${ok?"ok":"ng"}">${ok?"正解":"不正解"}　正答は ${q.a.map(i=>"12345"[i]).join("・")}${q.a.length===1?"（"+q.o[q.a[0]]+"）":""}${q.acc?"（不適問題のため "+q.acc.filter(s=>!same0(s,q.a)).map(s=>s.map(i=>"12345"[i]).join("・")).join("、")+" も正解）":""}</p>
-    <div class="exp"><h3>解説</h3>${q.e}${q.dup?`<p class="note">${q.dup} と同じ問題です（スライドに2回出てきます）。</p>`:""}${q.kk?`<p class="kk"><span>${q.kk.same?`<b>過去問 ${q.kk.n}</b> と同じ問題です${q.kk.note?"（"+q.kk.note+"）":""}。`:`似た問題が <b>過去問 ${q.kk.n}</b> にあります。`}</span><a class="btn" href="../kakomon/?q=${q.kk.id}">過去問で解く →</a></p>`:""}</div>`;
+    <div class="exp"><h3>解説</h3>${q.e}${/*tip*/KQTip.h(q.id)}${q.dup?`<p class="note">${q.dup} と同じ問題です（スライドに2回出てきます）。</p>`:""}${q.kk?`<p class="kk"><span>${q.kk.same?`<b>過去問 ${q.kk.n}</b> と同じ問題です${q.kk.note?"（"+q.kk.note+"）":""}。`:`似た問題が <b>過去問 ${q.kk.n}</b> にあります。`}</span><a class="btn" href="../kakomon/?q=${q.kk.id}">過去問で解く →</a></p>`:""}</div>`;
   if(window.ZukaiMount) ZukaiMount($("after").querySelector(".exp"), q.zk||q.id);   // 段階図解（計算問題だけ）
 }
 $("catSel").onchange=e=>{st.cat=e.target.value;st.pos=0;build()};
