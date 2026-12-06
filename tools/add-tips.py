@@ -19,7 +19,7 @@ def rep(s, a, b):
 
 
 CSS = """/*tip*/
-.tip{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.tip{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .tip ol{margin:0;padding:0;list-style:none;display:grid;gap:4px;counter-reset:tp}
 .tip ol li{display:grid;grid-template-columns:1.6em 1fr;gap:4px;padding:0;border:0;counter-increment:tp}
 .tip ol li::before{content:counter(tp);font-family:var(--f-mono);font-weight:700;color:var(--accent)}
