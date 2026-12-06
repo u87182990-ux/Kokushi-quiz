@@ -178,7 +178,7 @@ select,input[type=search]{border:1px solid var(--line2);background:var(--sheet);
 .rd-pick small{color:var(--sub);font-size:12px}
 .rd-tags{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:8px 0 10px}
 .rd-sheet .choice{padding:10px}
-.rd-sheet .choice:not(.correct){opacity:.75}
+.rd-sheet .choice:disabled:not(.correct){opacity:.75}
 .rd-ans{margin-top:10px;padding:10px 16px;border-radius:14px;border:1px solid var(--ok);background:var(--ok-soft);font-size:15px;font-weight:700;color:var(--ok)}
 .rd-ans span{color:var(--ink);font-weight:400}
 .rd-foot{position:sticky;bottom:0;margin:16px -22px -22px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--sheet);border-top:1px solid var(--line);border-radius:0 0 14px 14px;display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
@@ -383,7 +383,7 @@ body.rd-on .kqc-fab{display:none!important}
       <p style="margin:0 0 10px;color:var(--sub);font-size:13.5px">まちがえた問題はここに入ります。復習は3ステージで、<b>あした → 3日後 → 7日後</b>が復習日です。<b>復習日が来てから正解</b>すると次のステージに進み、ステージ3で正解すると卒業です。復習日より前に正解してもステージは進みません（解説を読んだ直後の正解は数えないため）。まちがえたら、いつでもステージ1（あした）にもどります。試験が近づくと間隔は短くなります。（下の「前回まちがえた問題」とは別です。こちらは1回正解すると消えます）</p>
       <p class="srs-sum" id="weak-sum"></p>
       <div class="row" style="margin-bottom:8px"><button class="btn primary" id="weak-today">今日の復習を解く</button></div>
-      <div class="rd-pick"><button class="btn" id="weak-read">📖 解説だけ見る</button><select id="rd-order" aria-label="解説だけ見る の並び"><option value="miss">まちがえた回数が多い順</option><option value="today">今日の復習の分だけ</option></select><small>解かずに「問題・正解・解説」だけを読み返します（記録は変わりません）</small></div>
+      <div class="rd-pick"><button class="btn" id="weak-read">📖 解説だけ見る</button><select id="rd-order" aria-label="解説だけ見る の並び"><option value="miss">まちがえた回数が多い順</option><option value="today">今日の復習の分だけ</option></select><small>解かずに「問題→答えを見る→解説」で読み返します（記録は変わりません）</small></div>
       <div id="xw-box" hidden></div>
       <p class="srs-legend">並びは「みんなの正答率が高いのにまちがえた問題」が先です。<span class="chip srs-mt">もったいない</span>＝正答率70%以上なのにまちがえた問題。</p>
       <div class="row" style="margin-bottom:8px">
@@ -1286,7 +1286,7 @@ function readIds(){
 function startRead(){
   const ids = readIds();
   if (!ids.length) { alertBox("読み返す苦手な問題がありません。"); return; }
-  rd = { ids, i: 0, got: new Set(), end: false };
+  rd = { ids, i: 0, got: new Set(), end: false, open: false };
   show("read"); rdTop();
 }
 function renderRead(){
@@ -1298,8 +1298,8 @@ function renderRead(){
       <div class="row" style="justify-content:center"><button class="btn" id="rd-again">最初から見る</button><button class="btn primary" id="rd-solve">今日の復習を解く</button><button class="btn" id="rd-back">苦手リストへ</button></div></div>`;
     return;
   }
-  const q = byId[rd.ids[rd.i]], got = rd.got.has(q.id), right = new Set([...q.answer, ...(q.alt || []).flat()]);
-  const choices = q.choices.map((c, i) => `<li><button class="choice ${right.has(i + 1) ? "correct" : ""}" disabled><span class="bubble">${i + 1}</span><span>${esc(c)}</span></button></li>`).join("");
+  const q = byId[rd.ids[rd.i]], got = rd.got.has(q.id), op = rd.open, right = new Set([...q.answer, ...(q.alt || []).flat()]);
+  const choices = q.choices.map((c, i) => `<li><button class="choice ${op && right.has(i + 1) ? "correct" : ""}" ${op ? "disabled" : `data-rdopen="1"`}><span class="bubble">${i + 1}</span><span>${esc(c)}</span></button></li>`).join("");
   const imgs = (q.images || []).map(src => `<img src="${esc(src)}" alt="問題の画像" loading="lazy">`).join("");
   const w = missOf(q.id), c = rec[q.id]?.c || 0, pct = (rd.i + 1) / rd.ids.length * 100;
   el.innerHTML = `
@@ -1311,21 +1311,24 @@ function renderRead(){
     <div class="qtext">${fmt(q.question)}</div>
     ${imgs ? `<div class="qimg">${imgs}</div>` : ""}
     <ol class="choices">${choices}</ol>
-    ${q.answer.length ? `<div class="rd-ans">正解 ${[q.answer, ...(q.alt || [])].map(a => a.join("・")).join(" または ")}　<span>${q.answer.map(n => esc(q.choices[n - 1])).join("、")}</span></div>` : ""}
-    ${expHtml(q)}
+    ${!op ? `<div class="row" style="justify-content:center;margin-top:16px"><button class="btn primary" id="rd-open">答えと解説を見る</button></div>` : ""}
+    ${op && q.answer.length ? `<div class="rd-ans">正解 ${[q.answer, ...(q.alt || [])].map(a => a.join("・")).join(" または ")}　<span>${q.answer.map(n => esc(q.choices[n - 1])).join("、")}</span></div>` : ""}
+    ${op ? expHtml(q) : ""}
     <div class="rd-foot">
       <button class="btn" id="rd-prev" ${rd.i ? "" : "disabled"} aria-label="前の問題">←</button>
       <button class="btn" id="rd-got" aria-pressed="${got}">${got ? "✓ 覚えた（取り消す）" : "覚えた ✓"}</button>
-      <button class="btn primary" id="rd-next">${rd.i + 1 < rd.ids.length ? "次へ →" : "おわり"}</button>
+      <button class="btn ${op ? "primary" : ""}" id="rd-next">${rd.i + 1 < rd.ids.length ? "次へ →" : "おわり"}</button>
       <span class="rd-hint">左右にスワイプでも進めます</span>
     </div>`;
-  if (window.ZukaiMount) ZukaiMount(el.querySelector(".exp"), q.id);
+  if (op && window.ZukaiMount) ZukaiMount(el.querySelector(".exp"), q.id);
 }
+function readOpen(){ if (!rd || rd.open) return; rd.open = true; const y = window.scrollY; renderRead(); window.scrollTo(0, y); }
 function readGo(d){
   if (!rd) return;
   if (rd.end) { rd.end = false; rd.i = rd.ids.length - 1; }
   else if (d > 0 && rd.i + 1 >= rd.ids.length) rd.end = true;
   else rd.i = Math.max(0, rd.i + d);
+  rd.open = false;
   renderRead(); rdTop();
 }
 const rdTop = () => { const el = $("#rd-sheet"); if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 8)); };
@@ -1338,12 +1341,14 @@ function readGot(){
 }
 document.addEventListener("click", e => {
   const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.rdopen) return readOpen();
   switch (t.id) {
     case "weak-read": return startRead();
     case "rd-prev": return readGo(-1);
     case "rd-next": return readGo(1);
     case "rd-got": return readGot();
-    case "rd-again": rd.i = 0; rd.end = false; return renderRead();
+    case "rd-open": return readOpen();
+    case "rd-again": rd.i = 0; rd.end = false; rd.open = false; return renderRead();
     case "rd-solve": return startReview();
     case "rd-quit": case "rd-back": rd = null; return show("review");
   }
@@ -1352,7 +1357,7 @@ document.addEventListener("click", e => {
   $("#rd-sheet").addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
   $("#rd-sheet").addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
     if (Math.abs(dx) > 60 && Math.abs(dy) < 40 && !e.target.closest(".zk,.memo")) readGo(dx < 0 ? 1 : -1); }, { passive: true }); }
-document.addEventListener("keydown", e => { if (view === "read" && rd && !e.target.matches("input,select")) { if (e.key === "ArrowRight") readGo(1); if (e.key === "ArrowLeft") readGo(-1); } });
+document.addEventListener("keydown", e => { if (view === "read" && rd && !e.target.matches("input,select")) { if (e.key === "ArrowRight") readGo(1); if (e.key === "ArrowLeft") readGo(-1); if (e.key === " " || e.key === "Enter") { e.preventDefault(); readOpen(); } } });
 
 /* ---------- 読み込み ---------- */
 function load(data){
