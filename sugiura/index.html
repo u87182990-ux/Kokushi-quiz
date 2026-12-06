@@ -118,7 +118,7 @@ figure img{display:block;margin:0 auto;max-width:100%;height:auto}
 </div>
 
 <script src="../shared/memo.js?v=1795300000"></script>
-<script src="../shared/srs.js?v=1796600000"></script><script src="../shared/xweak.js?v=1796400000"></script><script src="data.js?v=1794900000"></script>
+<script src="../shared/srs.js?v=1796600000"></script><script src="../shared/xweak.js?v=1796400000"></script><script src="../shared/tip.js?v=1796700000"></script><script src="tips.js?v=1796700000"></script><script src="data.js?v=1794900000"></script>
 <script>
 (()=>{
 const Q = window.QUIZ || [];
@@ -211,7 +211,7 @@ function show(q,pick){
     if(q.a.includes(i))b.classList.add("correct");else if(pick.includes(i))b.classList.add("wrong")});
   const ok=same(pick,q.a);
   $("after").innerHTML=`<p class="verdict ${ok?"ok":"ng"}">${ok?"正解":"不正解"}　正答は ${q.a.map(i=>"12345"[i]).join("・")}${q.a.length===1&&q.id!=="F01"?"（"+q.o[q.a[0]]+"）":""}</p>
-    <div class="exp"><h3>解説</h3>${q.e}</div>`;
+    <div class="exp"><h3>解説</h3>${q.e}${/*tip*/KQTip.h(q.id)}</div>`;
 }
 $("shuffleBtn").onclick=()=>{st.shuffle=!st.shuffle;st.pos=0;build()};
 $("wrongBtn").onclick=()=>{st.wrong=!st.wrong;st.pos=0;build()};
