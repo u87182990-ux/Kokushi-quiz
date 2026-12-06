@@ -173,6 +173,22 @@ select,input[type=search]{border:1px solid var(--line2);background:var(--sheet);
 .streak i.on{background:var(--ok)}
 .wk-note{font-size:13.5px;font-weight:700}.srs-row{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.srs-due{font-size:11.5px;color:var(--sub);white-space:nowrap}.srs-due.now{color:var(--ng);font-weight:700}.chip.srs-mt{color:var(--ng);background:var(--ng-soft);font-weight:700}.srs-sum{font-size:13.5px;margin:0 0 8px}.srs-sum b{font-size:16px}.srs-legend{margin:0 0 8px;font-size:12px;color:var(--sub)}
 .panel.weak{border-color:var(--ng);box-shadow:inset 4px 0 0 var(--ng)}
+/* 解説だけ見る（苦手リストの読み返し） */
+.rd-pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
+.rd-pick small{color:var(--sub);font-size:12px}
+.rd-tags{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:8px 0 10px}
+.rd-sheet .choice{padding:10px}
+.rd-sheet .choice:not(.correct){opacity:.75}
+.rd-ans{margin-top:10px;padding:10px 16px;border-radius:14px;border:1px solid var(--ok);background:var(--ok-soft);font-size:15px;font-weight:700;color:var(--ok)}
+.rd-ans span{color:var(--ink);font-weight:400}
+.rd-foot{position:sticky;bottom:0;margin:16px -22px -22px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--sheet);border-top:1px solid var(--line);border-radius:0 0 14px 14px;display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+.rd-foot .btn{border-radius:14px}
+.rd-foot #rd-got[aria-pressed="true"]{color:var(--ok);border-color:var(--ok);background:var(--ok-soft)}
+.rd-hint{text-align:center;font-size:12px;color:var(--sub);margin-top:4px;grid-column:1/-1}
+.rd-done{text-align:center;padding:16px 0}
+.rd-done b{font-size:32px}
+#view-read .sheet{border-radius:14px}
+body.rd-on .kqc-fab{display:none!important}
 /* 手書きメモ */
 .memo{background:var(--sheet);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -367,6 +383,7 @@ select,input[type=search]{border:1px solid var(--line2);background:var(--sheet);
       <p style="margin:0 0 10px;color:var(--sub);font-size:13.5px">まちがえた問題はここに入ります。復習は3ステージで、<b>あした → 3日後 → 7日後</b>が復習日です。<b>復習日が来てから正解</b>すると次のステージに進み、ステージ3で正解すると卒業です。復習日より前に正解してもステージは進みません（解説を読んだ直後の正解は数えないため）。まちがえたら、いつでもステージ1（あした）にもどります。試験が近づくと間隔は短くなります。（下の「前回まちがえた問題」とは別です。こちらは1回正解すると消えます）</p>
       <p class="srs-sum" id="weak-sum"></p>
       <div class="row" style="margin-bottom:8px"><button class="btn primary" id="weak-today">今日の復習を解く</button></div>
+      <div class="rd-pick"><button class="btn" id="weak-read">📖 解説だけ見る</button><select id="rd-order" aria-label="解説だけ見る の並び"><option value="miss">まちがえた回数が多い順</option><option value="today">今日の復習の分だけ</option></select><small>解かずに「問題・正解・解説」だけを読み返します（記録は変わりません）</small></div>
       <div id="xw-box" hidden></div>
       <p class="srs-legend">並びは「みんなの正答率が高いのにまちがえた問題」が先です。<span class="chip srs-mt">もったいない</span>＝正答率70%以上なのにまちがえた問題。</p>
       <div class="row" style="margin-bottom:8px">
@@ -393,6 +410,9 @@ select,input[type=search]{border:1px solid var(--line2);background:var(--sheet);
   </section>
 
   <!-- 出題 -->
+  <section class="view" id="view-read" hidden>
+    <div class="sheet rd-sheet" id="rd-sheet"></div>
+  </section>
   <section class="view" id="view-quiz" hidden>
     <div class="sheet" id="sheet"></div>
     <div class="memo" id="memo">
@@ -639,7 +659,7 @@ function show(v){
   /*wk*/if (window.KQWeekly) { if (view === "weekly" && v !== "weekly") KQWeekly.leave(); if (v === "weekly") KQWeekly.open(); }
   if (window.KQTab) KQTab.set(v === "mock" || v === "weekly" ? "mock" : "drill");
   if (view === "mock" && v !== "mock") mockLeave();
-  view = v; document.body.classList.toggle("in-quiz", v === "quiz" || (v === "mock" && mockScreen === "exam"));
+  view = v; document.body.classList.toggle("rd-on", v === "read"); document.body.classList.toggle("in-quiz", v === "quiz" || v === "read" || (v === "mock" && mockScreen === "exam"));
   const memoHost = v === "mock" ? $("#view-mock") : v === "weekly" ? $("#view-weekly") : $("#view-quiz");
   if ($("#memo").parentNode !== memoHost) memoHost.appendChild($("#memo"));
   if (v !== "mock" && v !== "weekly") $("#memo").hidden = false;
@@ -658,6 +678,7 @@ function render(){
   if (view === "review") renderReview(ngIds);
   if (view === "review") renderWeak();
   if (view === "quiz") renderQuiz();
+  if (view === "read") renderRead();
   if (view === "mock") renderMock();
 }
 
@@ -719,7 +740,7 @@ function streakHTML(id){
 function renderWeak(){
   const f = $("#weak-field").value;
   const list = KQSrs.order(Q.filter(q => isWeak(q.id) && (!f || q.field === f)).map(q => q.id), weak, crowdOf).map(id => byId[id]);
-  $("#weak-start").disabled = !list.length; $("#weak-start").textContent = `苦手リストを全部解く（${list.length}問）`;
+  $("#weak-start").disabled = !list.length; { const rn = readIds().length; $("#weak-read").disabled = !rn; $("#weak-read").textContent = `📖 解説だけ見る（${rn}問）`; } $("#weak-start").textContent = `苦手リストを全部解く（${list.length}問）`;
   /*srs*/{ const tv = todayRv(false), nx = KQSrs.nextDue(weak), all = Q.filter(q => isWeak(q.id)).length;
     /*xw*/const xw = window.KQXW ? KQXW.extras((KQS ? "@" + KQS.nick.toLowerCase() : "")) : { due: 0 }; if (window.KQXW) KQXW.paintBox($("#xw-box"), (KQS ? "@" + KQS.nick.toLowerCase() : ""));
     $("#weak-today").disabled = !tv.ids.length && !xw.due; $("#weak-today").textContent = tv.ids.length ? `今日の復習を解く（${tv.ids.length}問${xw.due ? `＋追加ドリル${xw.due}問` : ""}）` : xw.due ? `追加ドリルの今日の復習を解く（${xw.due}問）` : "今日の復習はおわり";
@@ -1245,11 +1266,93 @@ document.addEventListener("click", e => {
 $("#f-q").addEventListener("input", renderList);
 $("#review-field").addEventListener("change", render);
 $("#weak-field").addEventListener("change", render);
+$("#rd-order").addEventListener("change", render);
 document.addEventListener("keydown", e => {
   if (view !== "quiz" || !quiz || e.target.matches("input,select")) return;
   if (/^[1-9]$/.test(e.key) && !quiz.done && +e.key <= byId[quiz.ids[quiz.i]].choices.length) pick(+e.key);
   if (e.key === "Enter") { const b = $("#q-answer:not(:disabled)") || $("#q-next"); if (b) { e.preventDefault(); b.click(); } }
 });
+
+
+/* ---------- 解説だけ見る（苦手リストを解かずに読み返す。記録・ステージは変えない。「覚えた」だけ苦手リストから外す） ---------- */
+let rd = null;   // {ids, i, got:Set, end}
+const missOf = id => rec[id]?.w || 0;
+function readIds(){
+  const f = $("#weak-field").value, o = $("#rd-order").value;
+  if (o === "today") return todayRv(false).ids.filter(id => !f || byId[id]?.field === f);
+  return Q.filter(q => isWeak(q.id) && (!f || q.field === f)).map(q => q.id)
+    .sort((a, b) => missOf(b) - missOf(a) || KQSrs.score(crowdOf(b)) - KQSrs.score(crowdOf(a)) || (weak[a]?.t || 0) - (weak[b]?.t || 0));
+}
+function startRead(){
+  const ids = readIds();
+  if (!ids.length) { alertBox("読み返す苦手な問題がありません。"); return; }
+  rd = { ids, i: 0, got: new Set(), end: false };
+  show("read"); rdTop();
+}
+function renderRead(){
+  if (!rd) return show("review");
+  const el = $("#rd-sheet");
+  if (rd.end) {
+    el.innerHTML = `<div class="rd-done"><p style="margin:0 0 8px">ひととおり読みました</p><b class="num">${rd.ids.length}</b><span class="num">問</span>
+      <p style="margin:8px 0 16px;color:var(--sub);font-size:13.5px">覚えた（苦手リストから外した）：${rd.got.size}問<br>のこりの苦手：${Q.filter(q => isWeak(q.id)).length}問</p>
+      <div class="row" style="justify-content:center"><button class="btn" id="rd-again">最初から見る</button><button class="btn primary" id="rd-solve">今日の復習を解く</button><button class="btn" id="rd-back">苦手リストへ</button></div></div>`;
+    return;
+  }
+  const q = byId[rd.ids[rd.i]], got = rd.got.has(q.id), right = new Set([...q.answer, ...(q.alt || []).flat()]);
+  const choices = q.choices.map((c, i) => `<li><button class="choice ${right.has(i + 1) ? "correct" : ""}" disabled><span class="bubble">${i + 1}</span><span>${esc(c)}</span></button></li>`).join("");
+  const imgs = (q.images || []).map(src => `<img src="${esc(src)}" alt="問題の画像" loading="lazy">`).join("");
+  const w = missOf(q.id), c = rec[q.id]?.c || 0, pct = (rd.i + 1) / rd.ids.length * 100;
+  el.innerHTML = `
+    <div class="jhead"><div class="jsrc"><b class="qno">第${q.kai}回 ${esc(q.session || "")} ${q.session ? "" : "問"}${q.no}</b><span>${esc(q.field)}</span></div>
+      <div class="jtools"><button class="btn" id="rd-quit" style="padding:4px 10px;font-size:13px">やめる</button></div></div>
+    <div class="jprog num"><span>📖 解説だけ見る　${rd.i + 1} / ${rd.ids.length}問</span><span>${Math.round(pct)}%</span></div>
+    <div class="prog"><i style="width:${pct}%"></i></div>
+    <div class="rd-tags"><span class="chip ng">まちがい ${w}回</span>${c ? `<span class="chip ok">正解 ${c}回</span>` : ""}${KQSrs.mtag(crowdOf(q.id))}${weak[q.id] ? KQSrs.badge(weak[q.id]) : ""}</div>
+    <div class="qtext">${fmt(q.question)}</div>
+    ${imgs ? `<div class="qimg">${imgs}</div>` : ""}
+    <ol class="choices">${choices}</ol>
+    ${q.answer.length ? `<div class="rd-ans">正解 ${[q.answer, ...(q.alt || [])].map(a => a.join("・")).join(" または ")}　<span>${q.answer.map(n => esc(q.choices[n - 1])).join("、")}</span></div>` : ""}
+    ${expHtml(q)}
+    <div class="rd-foot">
+      <button class="btn" id="rd-prev" ${rd.i ? "" : "disabled"} aria-label="前の問題">←</button>
+      <button class="btn" id="rd-got" aria-pressed="${got}">${got ? "✓ 覚えた（取り消す）" : "覚えた ✓"}</button>
+      <button class="btn primary" id="rd-next">${rd.i + 1 < rd.ids.length ? "次へ →" : "おわり"}</button>
+      <span class="rd-hint">左右にスワイプでも進めます</span>
+    </div>`;
+  if (window.ZukaiMount) ZukaiMount(el.querySelector(".exp"), q.id);
+}
+function readGo(d){
+  if (!rd) return;
+  if (rd.end) { rd.end = false; rd.i = rd.ids.length - 1; }
+  else if (d > 0 && rd.i + 1 >= rd.ids.length) rd.end = true;
+  else rd.i = Math.max(0, rd.i + d);
+  renderRead(); rdTop();
+}
+const rdTop = () => { const el = $("#rd-sheet"); if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 8)); };
+// 覚えた：卒業と同じ扱い（out=1）。もう一度まちがえたら、またステージ1で苦手リストに入る
+function readGot(){
+  const id = rd.ids[rd.i];
+  if (rd.got.has(id)) { const w = weak[id]; if (w) { delete w.out; KQSrs.fix(w); } rd.got.delete(id); renderRead(); }
+  else { if (weak[id]) { weak[id].out = 1; weak[id].t = Date.now(); delete weak[id].due; } rd.got.add(id); readGo(1); }
+  saveWeak(); weakDirty = true; flush();
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) return;
+  switch (t.id) {
+    case "weak-read": return startRead();
+    case "rd-prev": return readGo(-1);
+    case "rd-next": return readGo(1);
+    case "rd-got": return readGot();
+    case "rd-again": rd.i = 0; rd.end = false; return renderRead();
+    case "rd-solve": return startReview();
+    case "rd-quit": case "rd-back": rd = null; return show("review");
+  }
+});
+{ let sx = 0, sy = 0;
+  $("#rd-sheet").addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  $("#rd-sheet").addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 60 && Math.abs(dy) < 40 && !e.target.closest(".zk,.memo")) readGo(dx < 0 ? 1 : -1); }, { passive: true }); }
+document.addEventListener("keydown", e => { if (view === "read" && rd && !e.target.matches("input,select")) { if (e.key === "ArrowRight") readGo(1); if (e.key === "ArrowLeft") readGo(-1); } });
 
 /* ---------- 読み込み ---------- */
 function load(data){
