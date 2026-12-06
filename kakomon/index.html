@@ -159,6 +159,13 @@ select,input[type=search]{border:1px solid var(--line2);background:var(--sheet);
 .crowd-msg{font-size:13.5px}
 .crowd-src{font-size:11px;color:var(--sub)}
 /* 解説 */
+/*tip*/
+.tip{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.tip ol{margin:0;padding:0;list-style:none;display:grid;gap:4px;counter-reset:tp}
+.tip ol li{display:grid;grid-template-columns:1.6em 1fr;gap:4px;padding:0;border:0;counter-increment:tp}
+.tip ol li::before{content:counter(tp);font-family:var(--f-mono);font-weight:700;color:var(--accent)}
+.tip .tip-x{display:block;margin-top:8px;font-size:14px}
+.tip .tip-x b{font-size:12.5px;color:var(--sub);margin-right:4px}
 .exp{margin-top:12px;padding:16px 18px;border-radius:12px;background:var(--paper);font-size:15px;line-height:1.8}
 .exp-h{display:inline-block;font-family:var(--f-disp);font-weight:900;font-size:13px;letter-spacing:.08em;color:var(--accent);margin-bottom:6px}
 .exp p{margin:0 0 12px;white-space:pre-line}
@@ -923,11 +930,20 @@ function crowdHtml(q, ok, need){
 function weakNote(w, ok){
   return w && w.res ? `<span class="wk-note">${KQSrs.note(w.res)}</span>` : "";
 }
+/*tip*/
+let TIPS = null;
+fetch("tips.json").then(r => r.ok ? r.json() : null).then(d => { if (d) { TIPS = d; if (view === "quiz" && quiz && quiz.done) renderQuiz(); else if (view === "read" && rd && rd.open) renderRead(); } }).catch(() => {});
+function tipHtml(q){
+  const t = TIPS && TIPS[q.id]; if (!t || !t.s) return "";
+  return `<div class="tip"><div class="exp-h">💡 こう解く</div><ol>${t.s.map(x => `<li><span>${fmt(x)}</span></li>`).join("")}</ol>`
+    + (t.g ? `<span class="tip-x"><b>🎵 語呂</b>${fmt(t.g)}</span>` : "")
+    + (t.t ? `<span class="tip-x"><b>⚠ ひっかけ</b>${fmt(t.t)}</span>` : "") + `</div>`;
+}
 function expHtml(q){
   const e = q.exp; if (!e) return "";
   const right = new Set([...q.answer, ...(q.alt || []).flat()]);
   const rows = e.c.map((t, i) => `<li><b class="${right.has(i + 1) ? "mk ok" : "mk ng"}">${right.has(i + 1) ? "○" : "✕"} ${i + 1}</b><span>${fmt(t)}</span></li>`).join("");
-  return `<div class="exp"><div class="exp-h">解説</div><p>${fmt(e.p).replace(/【よくある間違い】([^<]*)/, '<span class="trap"><b>よくある間違い</b>$1</span>')}</p><ul>${rows}</ul></div>`;
+  return `<div class="exp"><div class="exp-h">解説</div><p>${fmt(e.p).replace(/【よくある間違い】([^<]*)/, '<span class="trap"><b>よくある間違い</b>$1</span>')}</p><ul>${rows}</ul>${tipHtml(q)}</div>`;
 }
 function pick(n){
   const q = byId[quiz.ids[quiz.i]], need = needOf(q);
