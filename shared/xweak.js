@@ -9,7 +9,8 @@
  *  使いかた（各ドリルのページ、tools/add-xweak.py が /*xw*\/ 目印で入れる）:
  *    const XW = KQXW.mount("houka", SFX);
  *    build() の中：if(XW.on) list = XW.pick(Q);
- *    render() の中：if(r && XW.showOld(q.id)) show(...)
+ *    render() の中：if(r && XW.showOld(q.id, st.wrong)) show(...)
+ *    「間違えた問題だけ」ボタン：XW.fresh()
  *    answer() の中：XW.hit(q.id, ok, 解説の箱)
  */
 (function(){
@@ -95,6 +96,7 @@
     // 今日の復習は開いたときに固定（解いている途中で並びが変わらないように）
     const today = on ? KQSrs.pick(Object.keys(weak), weak, null) : [];
     const answered = new Set();
+    let seenW = new Set();   // 「間違えた問題だけ」を始めてから答えた問題
     const save = () => put(key, weak);
     const dueNow = () => Object.keys(weak).filter(i => KQSrs.isDue(weak[i])).length;
 
@@ -125,7 +127,10 @@
       // 今日の復習の問題（Q の中から、固定した順に）
       pick(Q){ const m = new Map(Q.map(q => [q.id, q])); return today.map(i => m.get(i)).filter(Boolean); },
       // 今日の復習中は、前に答えた記録を見せずに解き直す
-      showOld(qid){ return !on || answered.has(qid); },
+      // 「間違えた問題だけ」（wrong=true）も、前の答えは見せずに解き直す。この回で答えた問題だけ判定を出す
+      showOld(qid, wrong){ return on ? answered.has(qid) : wrong ? seenW.has(qid) : true; },
+      // 「間違えた問題だけ」を押したら、解き直しを最初から
+      fresh(){ seenW = new Set(); },
       // 今日の復習で0問のとき
       empty(el){
         if (!on) return false;
@@ -133,7 +138,7 @@
         return true;
       },
       hit(qid, ok, after){
-        answered.add(qid);
+        answered.add(qid); seenW.add(qid);
         const r = KQSrs.answer(weak[qid], ok);
         if (r) { weak[qid] = r.w; save(); }
         if (after && r) { const p = document.createElement("p"); p.className = "note xw-note"; p.style.margin = "8px 0"; p.textContent = "🔁 " + KQSrs.note(r); after.prepend(p); }
