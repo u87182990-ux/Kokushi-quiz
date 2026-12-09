@@ -7,7 +7,7 @@ kakomon を mksite.py で作り直したときは add-srs.py のあとに実行�
 """
 import pathlib, re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-V = "1796300000"
+V = "1796500000"
 MARK = "/*xw*/"
 DRILLS = ["sugiura", "shinohara", "yamauchi", "keisoku", "houka", "kisod", "chiryod"]
 TAG = f'<script src="../shared/srs.js?v=1796600000"></script><script src="../shared/xweak.js?v={V}"></script>'
@@ -42,7 +42,8 @@ def drill(d):
         rep(r'store\.set\("([a-z]+)-st"\+SFX,st\);stats\(\);dots\(\);',
             MARK + r'if(!XW.on)store.set("\1-st"+SFX,st);stats();dots();', rx=True)
         rep("  if(!order.length){c.innerHTML=", f"  if(!order.length){{{MARK}if(XW.empty(c))return;c.innerHTML=")
-        rep(r"\n  if\(r\) show\(", "\n  if(r&&" + MARK + "XW.showOld(q.id)) show(", rx=True)
+        rep(r"\n  if\(r\) show\(", "\n  if(r&&" + MARK + "XW.showOld(q.id,st.wrong)) show(", rx=True)
+        rep('$("wrongBtn").onclick=()=>{st.wrong=!st.wrong;', '$("wrongBtn").onclick=()=>{st.wrong=!st.wrong;' + MARK + 'XW.fresh();')
         rep(r"  if\(window\.KQStats\) KQStats\.hit\(([^\n]*)\);\n",
             r"  const xwOk=\1;" + MARK + r"\n  if(window.KQStats) KQStats.hit(xwOk);\n", rx=True)
         rep(r'(\n  store\.set\("[a-z]+-res"\+SFX,res\);show\(q,(?:p|i)\);stats\(\);dots\(\);)',

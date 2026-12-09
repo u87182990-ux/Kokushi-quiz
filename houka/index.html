@@ -158,7 +158,7 @@ svg .field{fill:var(--dose);fill-opacity:.18;stroke:var(--dose);stroke-width:1.2
 <script src="../shared/memo.js?v=1795300000"></script>
 <script src="../shared/zukai.js?v=1796100000"></script>
 <script src="zukai-houka.js?v=1796100000"></script>
-<script src="../shared/srs.js?v=1796600000"></script><script src="../shared/xweak.js?v=1796400000"></script><script src="../shared/tip.js?v=1796700000"></script><script src="tips.js?v=1796700000"></script><script src="data.js?v=1796100000"></script>
+<script src="../shared/srs.js?v=1796600000"></script><script src="../shared/xweak.js?v=1796500000"></script><script src="../shared/tip.js?v=1796700000"></script><script src="tips.js?v=1796700000"></script><script src="data.js?v=1796100000"></script>
 <script>
 (()=>{
 const Q = window.QUIZ || [];
@@ -238,7 +238,7 @@ function render(){
   });
   $("prev").disabled=st.pos===0;$("next").disabled=st.pos===order.length-1;
   $("prev").onclick=()=>{st.pos--;render()};$("next").onclick=()=>{st.pos++;render();window.scrollTo({top:$("card").offsetTop-12})};
-  if(r&&/*xw*/XW.showOld(q.id)) show(q,Array.isArray(r.pick)?r.pick:[r.pick]);
+  if(r&&/*xw*/XW.showOld(q.id,st.wrong)) show(q,Array.isArray(r.pick)?r.pick:[r.pick]);
 }
 const same0=(p,a)=>p.length===a.length&&p.every(x=>a.includes(x));
 const same=(p,a,q)=>same0(p,a)||!!(q&&q.acc&&q.acc.some(s=>same0(p,s)));
@@ -262,7 +262,7 @@ function show(q,pick){
 $("catSel").onchange=e=>{st.cat=e.target.value;st.pos=0;build()};
 $("nAll").textContent=Q.length;
 $("shuffleBtn").onclick=()=>{st.shuffle=!st.shuffle;st.pos=0;build()};
-$("wrongBtn").onclick=()=>{st.wrong=!st.wrong;st.pos=0;build()};
+$("wrongBtn").onclick=()=>{st.wrong=!st.wrong;/*xw*/XW.fresh();st.pos=0;build()};
 let armed=false;
 $("resetBtn").onclick=e=>{ if(!armed){armed=true;e.target.textContent="もう一度押すと消去";setTimeout(()=>{armed=false;e.target.textContent="記録を消す"},3000);return}
   res={};store.set("hk-res"+SFX,res);/*xw*/XW.reset();armed=false;e.target.textContent="記録を消しました";build()};
