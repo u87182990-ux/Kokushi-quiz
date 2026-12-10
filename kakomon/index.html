@@ -509,6 +509,8 @@ let SRS_R = null; const SRS_SRC = "rates.json";
 const SRS_P = (SRS_SRC ? fetch(SRS_SRC).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null)).then(d => { SRS_R = (d && d.r) || {}; if (typeof view !== "undefined" && (view === "review" || view === "home")) render(); });
 const crowdOf = id => { const q = byId[id], k = q ? q.id : null; return k != null && SRS_R && SRS_R[k] != null ? SRS_R[k] : null; };
 // 今日の復習（1日30問まで）。save=true で今日の30問を決めて保存（正答率を読みこんだあとだけ）
+// 出題から外した問題（questions.json にない id）の苦手記録は「次の復習」に数えない
+const weakQ = () => Object.fromEntries(Object.entries(weak || {}).filter(([id]) => byId[id]));
 function todayRv(save){
   const t = KQSrs.todays(Q.map(q => q.id), weak, crowdOf, rv);
   if (t.made && save && SRS_R) { rv = t.rv; saveRv(); weakDirty = true; flush(); }
@@ -518,7 +520,7 @@ async function startReview(){
   await SRS_P;
   const t = todayRv(true);
   if (!t.ids.length) { /*xw*/const xq = window.KQXW ? KQXW.queue((KQS ? "@" + KQS.nick.toLowerCase() : ""), "kakomon") : []; if (xq.length) { location.href = "../" + xq[0].id + "/?start=weak"; return; }
-    const n = KQSrs.nextDue(weak); show("review"); setSync("今日の苦手の復習はおわりです。" + (n ? `次は${KQSrs.dayLabel(n.d)}に${n.n}問` : "")); return; }
+    const n = KQSrs.nextDue(weakQ()); show("review"); setSync("今日の苦手の復習はおわりです。" + (n ? `次は${KQSrs.dayLabel(n.d)}に${n.n}問` : "")); return; }
   startQuiz("今日の苦手の復習", t.ids, { weak: true });
 }
 const APP = "kakomon";
@@ -748,7 +750,7 @@ function renderWeak(){
   const f = $("#weak-field").value;
   const list = KQSrs.order(Q.filter(q => isWeak(q.id) && (!f || q.field === f)).map(q => q.id), weak, crowdOf).map(id => byId[id]);
   $("#weak-start").disabled = !list.length; { const rn = readIds().length; $("#weak-read").disabled = !rn; $("#weak-read").textContent = `📖 解説だけ見る（${rn}問）`; } $("#weak-start").textContent = `苦手リストを全部解く（${list.length}問）`;
-  /*srs*/{ const tv = todayRv(false), nx = KQSrs.nextDue(weak), all = Q.filter(q => isWeak(q.id)).length;
+  /*srs*/{ const tv = todayRv(false), nx = KQSrs.nextDue(weakQ()), all = Q.filter(q => isWeak(q.id)).length;
     /*xw*/const xw = window.KQXW ? KQXW.extras((KQS ? "@" + KQS.nick.toLowerCase() : "")) : { due: 0 }; if (window.KQXW) KQXW.paintBox($("#xw-box"), (KQS ? "@" + KQS.nick.toLowerCase() : ""));
     $("#weak-today").disabled = !tv.ids.length && !xw.due; $("#weak-today").textContent = tv.ids.length ? `今日の復習を解く（${tv.ids.length}問${xw.due ? `＋追加ドリル${xw.due}問` : ""}）` : xw.due ? `追加ドリルの今日の復習を解く（${xw.due}問）` : "今日の復習はおわり";
     $("#weak-sum").innerHTML = `今日の復習 <b class="num">${tv.ids.length}</b>問<small style="color:var(--sub)">（上限なし・苦手リスト${all}問）</small>${nx ? `<br><small style="color:var(--sub)">次の復習日：${KQSrs.dayLabel(nx.d)} ${nx.n}問</small>` : ""}`; }

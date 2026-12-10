@@ -464,7 +464,7 @@ body{letter-spacing:.01em}
         <div><b class="num warm" id="h-streak">0</b><span>🔥 連続日数</span></div>
         <div><b class="num" id="h-today">0</b><span>今日の回答（のべ）</span></div>
       </div>
-      <p class="hero-note">全問題数＝過去問2,400問＋対策問題集270問（追加ドリルは別）</p>
+      <p class="hero-note">全問題数＝過去問2,399問＋対策問題集270問（追加ドリルは別）</p>
     </div>
 
     <div class="blk panel exam" id="h-exam" data-blk="exam">
@@ -516,7 +516,7 @@ body{letter-spacing:.01em}
     <div class="blk" data-blk="modes">
     <h2 class="sec">演習モード</h2>
     <div class="modes">
-      <a class="mode" href="kakomon/"><span class="ic">📚</span><b>過去問クイズ</b><span>第67〜78回<br>全2,400問・解説つき</span></a>
+      <a class="mode" href="kakomon/"><span class="ic">📚</span><b>過去問クイズ</b><span>第67〜78回<br>全2,399問・解説つき</span></a>
       <a class="mode" href="kakomon/?start=random"><span class="ic">🎲</span><b>ランダム10問</b><span>過去問から<br>サクッと10問</span></a>
       <a class="mode" href="kakomon/?start=weak"><span class="fusen" id="h-weak-tag" hidden></span><span class="ic">🔁</span><b>苦手を復習</b><span id="h-weak">まちがえた問題を<br>復習日に正解でステージが進み、3回で卒業</span></a>
       <a class="mode" href="kakomon/?start=unsolved"><span class="ic">✨</span><b>まだ解いてない</b><span id="h-unsolved">はじめての問題から<br>20問</span></a>
@@ -767,7 +767,7 @@ body{letter-spacing:.01em}
   /* ---------- ドリルの一覧 ---------- */
   // kind: rec = 過去問型（クラウド保存）、res = 計算ドリル型、card = 暗記カード
   const DRILLS = [
-    { id: "kakomon", app: "kakomon", kind: "rec", ls: "kokushi-rec-v1", name: "過去問クイズ", n: 2400, ic: "📚" },
+    { id: "kakomon", app: "kakomon", kind: "rec", ls: "kokushi-rec-v1", name: "過去問クイズ", n: 2399, ic: "📚" },
     { id: "prep", app: "prep", kind: "rec", ls: "kokushi-prep-rec-v1", name: "対策問題集", n: 270, ic: "🎯" },
     { id: "chiryo", app: "chiryo", kind: "rec", ls: "kokushi-chiryo-rec-v1", name: "放射線治療 下郷先生ドリル（授業）", n: 329, ic: "☢️", extra: true },
     { id: "chiryo-quiz", app: "chiryoq", kind: "rec", ls: "kokushi-chiryoq-rec-v1", name: "治療クイズ（随時更新）", n: 316, ic: "📝", extra: true },
@@ -815,10 +815,14 @@ body{letter-spacing:.01em}
     for (const [id, r] of Object.entries(b || {})) if (r && (!out[id] || (r.t || 0) > (out[id].t || 0))) out[id] = r;
     return out;
   }
+  // 出題から外した問題（元データは tools/hidden/ に保存）
+  const KQ_HIDE = { kakomon: ["78-am-15"] };
   function drillData(d){
     if (d.kind === "rec") {
       const rec = merged(lsGet(d.ls + sfx(), {}), cloud[d.app]?.rec);
       const weak = merged(lsGet(d.ls + sfx() + "-weak", {}), cloud[d.app]?.weak);
+      // 出題から外した問題（画像がなくて解けない 78回午前15）の記録は数に入れない
+      for (const id of KQ_HIDE[d.app] || []) { delete rec[id]; delete weak[id]; }
       // 苦手リストの間隔反復（shared/srs.js）：前の記録はステージ1・復習日あしたとして数える。rv＝今日の復習（1日30問）
       KQSrs.fixAll(weak);
       const rv = KQSrs.mergeRv(lsGet(d.ls + sfx() + "-rv", null), cloud[d.app]?.rv);
@@ -896,7 +900,7 @@ body{letter-spacing:.01em}
     }
     try { localStorage.setItem(seenKey, String(k.weak)); } catch {}
     $("#h-weak").innerHTML = weakText(k);
-    $("#h-unsolved").innerHTML = `まだ解いていない<br><b class="num">${fmtN(2400 - k.done)}</b>問から20問`;
+    $("#h-unsolved").innerHTML = `まだ解いていない<br><b class="num">${fmtN(Math.max(0, 2399 - k.done))}</b>問から20問`;
     $("#h-login").hidden = !!KQ.session() || loginNudgeOff();
     const mk = [lsGet("kokushi-rec-v1" + sfx() + "-mock", null), cloud.kakomon?.mock].filter(x => x && x.at).sort((a, b) => b.at - a.at)[0];
     $("#h-mock").innerHTML = mk && mk.status === "run" && mk.ids ? `<b class="num" style="font-size:inherit;margin:0">中断中：${Object.keys(mk.ans || {}).length} / ${mk.ids.length}問</b>・タップで続きから` : "本番と同じ200問・タイマーつき・中断しても続きから";
@@ -1164,7 +1168,7 @@ body{letter-spacing:.01em}
   function paintDrill(){
     const k = drillData(DRILLS[0]);
     $("#d-weak").innerHTML = weakText(weakAll());
-    $("#d-unsolved").innerHTML = `まだ解いていない<br><b class="num">${fmtN(2400 - k.done)}</b>問から20問`;
+    $("#d-unsolved").innerHTML = `まだ解いていない<br><b class="num">${fmtN(Math.max(0, 2399 - k.done))}</b>問から20問`;
     const nb = KQStats.bm.list().length;
     $("#d-bm").innerHTML = nb ? `☆で保存した問題 <b class="num" style="font-size:inherit;margin:0">${nb}</b>問を見直す` : "☆で保存した問題を見直す";
     const tg = KQTags.count("kokushi-rec-v1" + sfx(), cloud.kakomon?.tag), tn = tg[1] + tg[2] + tg[3];
