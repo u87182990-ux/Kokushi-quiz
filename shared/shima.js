@@ -1,17 +1,21 @@
 /* 見た目「雪とシマエナガ」（html[data-skin="e"]）のときだけ、ホームのカードの端に
    食べ物シマエナガ（りょうさんの絵）を小さくすわらせる。
-   ・開くたびに「顔ぶれ（5種）× 背景（4種）＝20通り」の組み合わせからランダム。
+   ・開くたびに「顔ぶれ（9種）× 背景（4種）× すわる位置・向き」の組み合わせからランダム。
      前回と同じ顔ぶれ・同じ背景は続けて出さない（kq-shima-last）
    ・飾りなので読み上げない（alt=""・aria-hidden）、タップも邪魔しない（pointer-events:none）。動かない
    ・ほかの見た目にもどしたら消す */
 (function () {
   var ALL = ["ebi", "ikura", "negitoro", "tamago", "maguro", "salmon", "onigiri", "dango", "taiyaki", "taiyaki-an", "anpan", "anpan-yoko", "daifuku"];
-  // 顔ぶれ（birds が空なら13種類からランダム）
+  // 顔ぶれ（birds が空なら13種類を順ぐりに）。13種類それぞれが3つ以上の顔ぶれに入るようにしてある
   var CAST = [
     { id: "sushi", name: "おすし屋さん", birds: ["ebi", "ikura", "negitoro", "tamago", "maguro", "salmon"] },
     { id: "wagashi", name: "和菓子の茶屋", birds: ["dango", "taiyaki", "taiyaki-an", "daifuku", "onigiri", "anpan"] },
     { id: "oyatsu", name: "あったかおやつ", birds: ["anpan", "anpan-yoko", "taiyaki", "taiyaki-an", "dango", "tamago"] },
     { id: "obento", name: "おべんとう", birds: ["onigiri", "tamago", "salmon", "ebi", "anpan-yoko", "daifuku"] },
+    { id: "kaiten", name: "回転ずしのあとのデザート", birds: ["maguro", "negitoro", "ikura", "dango", "daifuku", "taiyaki"] },
+    { id: "ensoku", name: "雪の日のえんそく", birds: ["onigiri", "anpan-yoko", "maguro", "taiyaki-an", "ikura", "anpan"] },
+    { id: "yatai", name: "冬の屋台", birds: ["taiyaki", "dango", "ebi", "salmon", "anpan", "negitoro"] },
+    { id: "kohaku", name: "紅白ごはん", birds: ["maguro", "daifuku", "salmon", "onigiri", "ebi", "tamago"] },
     { id: "mix", name: "ごちゃまぜ", birds: [] }
   ];
   // 背景（flake は skins.css のまま。ほかはここで上書き）
@@ -21,6 +25,7 @@
     { id: "hill", name: "雪の丘" },
     { id: "crystal", name: "結晶もよう" }
   ];
+  var POS = ["tr", "tl", "br", "bl"];
   var N = 6;   // ホームに出す数（カードが少なければそのぶん減る）
   var KEY = "kq-shima-last", scene = null;
   var root = (document.currentScript && document.currentScript.src || "").replace(/shared\/shima\.js.*$/, "");
@@ -43,7 +48,8 @@
     var lastB = last.birds || [], birds;
     if (cast.birds.length) birds = shuffle(cast.birds);
     else birds = shuffle(ALL.filter(function (n) { return lastB.indexOf(n) < 0; })).concat(shuffle(ALL.filter(function (n) { return lastB.indexOf(n) >= 0; })));
-    scene = { cast: cast, bg: bg, birds: birds.slice(0, N) };
+    var pos = shuffle(POS).concat(shuffle(POS));   // すわる位置もランダム（右上・左上・右下・左下）
+    scene = { cast: cast, bg: bg, birds: birds.slice(0, N), pos: pos.slice(0, N), flip: birds.slice(0, N).map(function () { return Math.random() < .35; }) };
     try { localStorage.setItem(KEY, JSON.stringify({ cast: cast.id, bg: bg.id, birds: scene.birds })); } catch (_) {}
     return scene;
   }
@@ -63,7 +69,10 @@
     s.textContent =
       ".shima-host{position:relative}" +
       ".shima{position:absolute;right:10px;top:-36px;height:52px;width:auto;max-width:132px;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none;z-index:1}" +
-      ".shima.l{right:auto;left:10px}" +
+      ".shima.tl{right:auto;left:10px}" +
+      ".shima.br{top:auto;bottom:-40px}" +
+      ".shima.bl{top:auto;bottom:-40px;right:auto;left:10px}" +
+      ".shima.f{transform:scaleX(-1)}" +
       ".shima-scene{margin:4px 0 0;font-size:12px;color:var(--sub)}" +
       bgCss("#dbeaf5", "#e3eef7", "rgba(143,193,227,.35)", "#f7fbfe") +
       "@media (prefers-color-scheme:dark){" + bgCss("#1a2d40", "#13212e", "rgba(134,196,238,.16)", "#16273a") + "}";
@@ -93,7 +102,7 @@
     if (sc.bg.id !== "flake") document.documentElement.dataset.shimaBg = sc.bg.id;
     hosts().forEach(function (h, i) {
       var img = document.createElement("img");
-      img.className = "shima" + (i % 2 ? " l" : "");
+      img.className = "shima " + sc.pos[i] + (sc.flip[i] ? " f" : "");
       img.src = root + "shared/shima/" + sc.birds[i % sc.birds.length] + ".webp";
       img.alt = ""; img.setAttribute("aria-hidden", "true"); img.decoding = "async";
       h.classList.add("shima-host"); h.appendChild(img);
