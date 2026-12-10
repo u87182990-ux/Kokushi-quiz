@@ -307,7 +307,7 @@
     var off = blocked(), o = {}, m = mode();
     Object.keys(u).forEach(function (k) {
       var own = k.indexOf("g:") === 0;
-      if (m === "g" ? own && k !== "g:bg" : !own && off.indexOf(k) < 0) o[k] = u[k];
+      if (off.indexOf(k) < 0 && (m === "g" ? own && k !== "g:bg" : !own)) o[k] = u[k];
     });
     return o;
   }
@@ -488,7 +488,7 @@
       '<div class="own-row"><label class="ban-in"><span><b>ミニキャラの表から切り抜く</b>（表を1枚えらぶと、1人ずつ「どの場面でも」に入ります）</span><input type="file" accept="image/*" data-own-sheet="1"></label></div>' +
       '<div class="own-row"><label class="ban-in"><span><b>背景画像</b>（なくてもOK。うすく重ねて読みやすくします）</span><input type="file" accept="image/*" data-own-bg="1"></label><div class="ban-thumbs" data-list="bg"></div></div>' +
       '<div class="ban-amt" role="group" aria-label="キャラの多さ"><span>キャラの多さ</span>' + [["l", "大"], ["m", "中"], ["s", "小"]].map(function (x) { return '<button type="button" class="btn" data-amt="' + x[0] + '">' + x[1] + "</button>"; }).join("") + "</div>" +
-      '<p class="ban-note">画像をタップすると消せます。</p><p class="msg" id="own-msg" role="status" aria-live="polite"></p>';
+      '<p class="ban-note">キャラをタップすると「出さない」にできます（もう一度タップでもどる）。</p><div class="row-btns"><button class="btn" type="button" id="own-clear">自分のキャラを全部消す</button></div><p class="msg" id="own-msg" role="status" aria-live="polite"></p>';
     (document.getElementById("ban-box") || pick).after(box);
     box.hidden = mode() !== "g";
     var msg = box.querySelector("#own-msg");
@@ -496,7 +496,12 @@
       load().then(function (u) {
         SCENES.concat([["bg"]]).forEach(function (x) {
           var ks = Object.keys(u).filter(function (k) { return x[0] === "bg" ? k === "g:bg" : k.indexOf("g:" + x[0] + ":") === 0; });
-          box.querySelector('[data-list="' + x[0] + '"]').innerHTML = ks.map(function (k) { return '<button type="button" class="ban-th" data-del="' + k + '"><img src="' + u[k] + '" alt="">消す</button>'; }).join("");
+          var off = blocked();
+          box.querySelector('[data-list="' + x[0] + '"]').innerHTML = ks.map(function (k) {
+            if (x[0] === "bg") return '<button type="button" class="ban-th" data-del="' + k + '"><img src="' + u[k] + '" alt="">消す</button>';
+            var o = off.indexOf(k) >= 0;
+            return '<button type="button" class="ban-th' + (o ? " off" : "") + '" data-blk="' + k + '" aria-pressed="' + !o + '"><img src="' + u[k] + '" alt="">' + (o ? "<small>出さない</small>" : "") + "</button>";
+          }).join("");
         });
       });
       box.querySelectorAll("[data-amt]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.amt === amt())); });
@@ -508,6 +513,19 @@
         .catch(function (er) { msg.textContent = "うまく読めませんでした：" + (er && er.message || er); });
     });
     box.addEventListener("click", function (e) {
+      var bk = e.target.closest("[data-blk]");
+      if (bk) {
+        var off = blocked(), k = bk.dataset.blk, i = off.indexOf(k);
+        if (i >= 0) off.splice(i, 1); else off.push(k);
+        try { localStorage.setItem("kq-ban-off", JSON.stringify(off)); } catch (_) {}
+        msg.textContent = i >= 0 ? "また出すようにしました。" : "出さないようにしました。"; scene = null; list(); return;
+      }
+      if (e.target.id === "own-clear") {
+        if (e.target.dataset.sure !== "1") { e.target.dataset.sure = "1"; e.target.textContent = "本当に全部消す"; return; }
+        load().then(function (u) { return tx("readwrite", function (st) { Object.keys(u).forEach(function (k) { if (k.indexOf("g:") === 0) st.delete(k); }); }); })
+          .then(function () { URLS = null; e.target.dataset.sure = ""; e.target.textContent = "自分のキャラを全部消す"; msg.textContent = "消しました。"; list(); scene = null; paintHome(); ownBg(); });
+        return;
+      }
       var d = e.target.closest("[data-del]");
       if (d) { delKey(d.dataset.del).then(function () { msg.textContent = "消しました。"; list(); scene = null; paintHome(); ownBg(); }); return; }
       var b = e.target.closest("[data-amt]"); if (!b) return;
