@@ -1,7 +1,7 @@
 /* 勉強タイマー（全ページ共通・shared/update.js が読みこむ）
    ・いまは本人専用：?timer=on をつけて一度ひらいた端末だけに出る（?timer=off で消える）。印は localStorage kq-timer-on
    ・集中 25/50/90分・休憩 5/15分・1〜4セット or ずっと。一時停止／再開・リセット（いまの区切りを最初から）・終了
-   ・合図はベルの音だけ：休憩に入る＝低くやわらかいベル1回、集中に入る＝明るいベル2回
+   ・合図は音だけ：3秒前から ピッ・ピッ・ピッ → ちょうどで大きめの ピー（休憩へ＝低め、集中へ＝高め）
    ・「終わる時刻」を覚えて逆算するので、画面を消したり別アプリに行って戻っても残り時間はずれない
      （ページを移っても同じタイマーが続く。状態は localStorage kq-timer-v1）
    ・集中を1回やりきったら「今日の勉強時間」（kq-time-v1）に足す。ただしその集中のあいだに
@@ -105,24 +105,24 @@
     return ac;
   }
   function unlock() { var c = ctx(); if (c && c.state !== "running") { try { c.resume(); } catch (_) {} } }
-  function strike(c, t, freq, vol, len, nodes) {
-    // ベルらしく：基音＋少しずれた倍音を、すっと立ち上げてゆっくり消す
-    var parts = [[1, 1], [2.01, .35], [3.02, .12], [4.17, .06]];
-    var g = c.createGain(); g.connect(c.destination);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
-    parts.forEach(function (p) {
-      var o = c.createOscillator(), og = c.createGain();
-      o.type = "sine"; o.frequency.value = freq * p[0]; og.gain.value = p[1];
-      o.connect(og); og.connect(g); o.start(t); o.stop(t + len + 0.05);
-      if (nodes) nodes.push(o);
-    });
+  // 電子音「ピッ」：短く・はっきり（ベルより聞きとりやすい）
+  function beep(c, t, freq, vol, len, nodes) {
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = "triangle"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.setValueAtTime(vol, t + len - 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + len + 0.02);
+    if (nodes) nodes.push(o);
   }
-  function ring(kind, t, nodes) {
+  // 区切りの合図：3秒前から ピッ・ピッ・ピッ（小さめ）→ ちょうどで ピー（大きめ・長め）
+  // 休憩に入る（と、全部おわり）＝低めの音、集中に入る＝高めの音
+  function ring(kind, t, nodes, onlyLast) {
     var c = ctx(); if (!c) return;
-    if (kind === "hi") { strike(c, t, 1318.5, .22, 1.4, nodes); strike(c, t + .45, 1318.5, .22, 1.6, nodes); }   // 明るいベル2回
-    else strike(c, t, 392, .32, 3.2, nodes);                                                                       // 低くやわらかいベル1回
+    var f = kind === "hi" ? 1320 : 880;
+    if (!onlyLast) for (var k = 3; k >= 1; k--) { var tk = t - k; if (tk > c.currentTime + 0.02) beep(c, tk, f, 0.25, 0.12, nodes); }
+    beep(c, t, f, 0.6, 0.9, nodes);
   }
-  function bell(kind) { var c = ctx(); if (!c) return; unlock(); ring(kind, c.currentTime + .05); }
+  function bell(kind) { var c = ctx(); if (!c) return; unlock(); ring(kind, c.currentTime + .05, null, true); }
   function plan() {   // 次の合図を予約し直す
     schedNodes.forEach(function (o) { try { o.stop(); } catch (_) {} });
     schedNodes = []; sched = 0;
@@ -501,7 +501,7 @@
     // ほかのタブ・ページで操作した時
     addEventListener("storage", function (e) { if (e.key === HIDE_KEY) { place(); meBox(); } if (e.key === KEY) { S = Object.assign(def(), jget(KEY, {})); plan(); draw(); } });
     // 音の許可はさわった時にしかもらえないので、最初のタップで準備して、次の合図を予約
-    addEventListener("pointerdown", function () { var c = ctx(); if (c && c.state !== "running") { try { c.resume().then(plan); } catch (_) {} } }, { capture: true, passive: true });
+    addEventListener("pointerdown", function () { var c = ctx(); if (!c) return; if (c.state !== "running") { try { c.resume().then(plan); } catch (_) {} } else if (!sched) plan(); }, { capture: true, passive: true });
   }
 
   window.KQTimer = {
