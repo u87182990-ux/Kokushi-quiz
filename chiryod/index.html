@@ -133,7 +133,7 @@ svg .field{fill:var(--dose);fill-opacity:.18;stroke:var(--dose);stroke-width:1.2
 .exp .kk .btn{padding:6px 14px;font-size:.85rem;text-decoration:none}
 .top{font-size:.85rem;color:var(--muted);text-decoration:none}.top:hover{color:var(--ink)}
 </style>
-<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0f1b2d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="国試ドリル"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../shared/update.js" defer></script></head><body>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0f1b2d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="国試ドリル"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../shared/motion.js?v=1797100000"></script><script src="../shared/update.js" defer></script></head><body>
 <div class="wrap">
   <header>
     <a class="top" href="../">← トップへ</a>
@@ -250,7 +250,7 @@ function answer(q,p){
   const xwOk=same(p,q.a,q);/*xw*/
   if(window.KQStats) KQStats.hit(xwOk);
   res[q.id]={pick:p,ok:same(p,q.a,q)};
-  store.set("cd-res"+SFX,res);show(q,p);stats();dots();/*xw*/XW.hit(q.id,xwOk,$("after"));
+  store.set("cd-res"+SFX,res);show(q,p);if(window.KQMotion)KQMotion.judge($("card"),xwOk);stats();dots();/*xw*/XW.hit(q.id,xwOk,$("after"));
 }
 const ok0=(q,pick)=>same(pick,q.a,q);
 function show(q,pick){
