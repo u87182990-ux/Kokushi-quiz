@@ -12,8 +12,8 @@
 <script src="shared/stats.js?v=1796000000"></script>
 <script src="shared/srs.js?v=1796600000"></script><script src="shared/xweak.js?v=1796500000"></script><script src="shared/plan.js?v=1796100000"></script>
 <script src="shared/guide.js?v=1796600000" defer></script>
-<link rel="stylesheet" href="shared/skins.css?v=1795400000">
-<link rel="stylesheet" href="shared/tabbar.css?v=1796200000">
+<link rel="stylesheet" href="shared/skins.css?v=1796900000">
+<link rel="stylesheet" href="shared/tabbar.css?v=1796900000">
 <script src="shared/tabbar.js?v=1796200000" data-root="" data-tab="home"></script>
 <script src="shared/weekly.js?v=1796100000"></script>
 <script src="shared/tags.js?v=1796100000"></script>
@@ -24,7 +24,8 @@ window.SKIN_FONTS = {
   a: "Shippori+Mincho+B1:wght@600;800&family=IBM+Plex+Sans+JP:wght@400;500;700",
   b: "Klee+One:wght@400;600",
   c: "IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+JP:wght@400;500;700",
-  d: "Barlow+Condensed:wght@500;600;700"
+  d: "Barlow+Condensed:wght@500;600;700",
+  e: "Zen+Maru+Gothic:wght@500;700;900"
 };
 window.applySkin = t => {
   const de = document.documentElement;
@@ -680,6 +681,7 @@ body{letter-spacing:.01em}
         <button type="button" data-theme="b"><b>方眼ノート</b><small>ノートと手書き。青ペンと赤ペン</small></button>
         <button type="button" data-theme="c"><b>モノ</b><small>白と黒だけ。静かで締まった画面</small></button>
         <button type="button" data-theme="d"><b>読影室</b><small>フィルムのように数字が光る</small></button>
+        <button type="button" data-theme="e"><b>雪とシマエナガ</b><small>白と氷色の静かな冬。雪の結晶つき</small></button>
         <button type="button" data-theme="simple"><b>シンプル</b><small>飾りを減らして、すっきり一覧に</small></button>
       </div>
       <p class="note" style="margin-bottom:8px"><b>ホームに出すもの</b>（チェックを外すとかくれます・↑↓で順番）</p>
@@ -1279,7 +1281,7 @@ body{letter-spacing:.01em}
     const l = avGet().look || {};
     const order = (Array.isArray(l.order) ? l.order : []).filter(k => BLKS[k]);
     for (const k of BLK_DEF) if (!order.includes(k)) order.splice(BLK_DEF.indexOf(k), 0, k);
-    return { theme: ["simple", "a", "b", "c", "d"].includes(l.theme) ? l.theme : "", order, hide: (Array.isArray(l.hide) ? l.hide : []).filter(k => BLKS[k]) };
+    return { theme: ["simple", "a", "b", "c", "d", "e"].includes(l.theme) ? l.theme : "", order, hide: (Array.isArray(l.hide) ? l.hide : []).filter(k => BLKS[k]) };
   }
   let lookTimer = null;
   function lookPut(l){
