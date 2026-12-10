@@ -171,6 +171,25 @@
       return tx("readwrite", function (s) { list.forEach(function (x) { s.put(x[1], x[0]); }); }).then(function () { URLS = null; return list.length; });
     });
   }
+  // どのシートかを見分ける：縦長＝表情集、緑の枠が多い＝公式、うすむらさきの地が多い＝勉強、それ以外＝技師
+  function guess(im) {
+    if (im.naturalHeight > im.naturalWidth) return "hyojo";
+    var c = document.createElement("canvas"); c.width = 96; c.height = 64;
+    var g = c.getContext("2d"); g.drawImage(im, 0, 0, 96, 64);
+    var a = g.getImageData(0, 0, 96, 64).data, n = 96 * 64, gr = 0, lv = 0;
+    for (var i = 0; i < n; i++) {
+      var r = a[i * 4], gg = a[i * 4 + 1], b = a[i * 4 + 2];
+      if (gg > r + 25 && gg > b + 10) gr++;
+      if (b > gg + 12 && r > gg + 4 && gg > 200) lv++;
+    }
+    return gr / n > 0.03 ? "koshiki" : lv / n > 0.08 ? "benkyo" : "gishi";
+  }
+  function addMany(files) {
+    var done = [];
+    return Array.prototype.reduce.call(files, function (pr, f) {
+      return pr.then(function () { return readImg(f); }).then(function (im) { var id = guess(im); done.push(id); return addSheet(id, f); });
+    }, Promise.resolve()).then(function () { return done; });
+  }
   function clearAll() { return tx("readwrite", function (s) { s.clear(); }).then(function () { URLS = null; }); }
 
   /* ---------- 共通 ---------- */
@@ -375,12 +394,14 @@
     if (document.getElementById("ban-box")) return;
     var box = document.createElement("div"); box.id = "ban-box"; box.className = "ban-box";
     box.innerHTML = '<p class="ban-h"><b>B案の絵</b>（この端末の中だけに保存。サイトには上がりません）</p>' +
-      SHEETS.map(function (s) { return '<label class="ban-in"><span>' + s.name + '</span><input type="file" accept="image/*" data-sheet="' + s.id + '"></label>'; }).join("") +
+      '<label class="ban-in"><span><b>4枚まとめて選ぶ</b>（どれがどのシートかは自動で見分けます）</span><input type="file" accept="image/*" multiple data-many="1"></label>' +
+      '<details class="ban-one"><summary>1枚ずつ選ぶ</summary>' +
+      SHEETS.map(function (s) { return '<label class="ban-in"><span>' + s.name + '</span><input type="file" accept="image/*" data-sheet="' + s.id + '"></label>'; }).join("") + '</details>' +
       '<div class="ban-thumbs" id="ban-thumbs"></div><div class="row-btns"><button class="btn" type="button" id="ban-clear">読みこんだ絵を消す</button></div><p class="msg" id="ban-msg" role="status" aria-live="polite"></p>';
     pick.after(box);
     var st = document.createElement("style");
     st.textContent = ".ban-box{margin:0 0 16px;padding:10px 16px;border:1px solid var(--line);border-radius:14px}.ban-h{margin:0 0 8px;font-size:13px;color:var(--sub)}.ban-h b{color:var(--ink);font-size:15px}" +
-      ".ban-in{display:grid;gap:4px;margin:0 0 8px;font-size:13px}.ban-in input{font:inherit;font-size:12px}" +
+      ".ban-one{margin:0 0 8px;font-size:13px}.ban-one summary{cursor:pointer;color:var(--sub);margin-bottom:8px}.ban-in{display:grid;gap:4px;margin:0 0 8px;font-size:13px}.ban-in input{font:inherit;font-size:12px}" +
       ".ban-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin:8px 0}.ban-thumbs figure{margin:0;text-align:center;font-size:10px;color:var(--sub)}.ban-thumbs img{height:56px;max-width:100%;object-fit:contain;display:block;margin:0 auto 4px;background:var(--paper);border-radius:10px}";
     document.head.appendChild(st);
     var msg = box.querySelector("#ban-msg");
@@ -388,10 +409,20 @@
       load().then(function (u) {
         var ks = Object.keys(POSES).filter(function (k) { return u[k]; });
         box.querySelector("#ban-thumbs").innerHTML = ks.map(function (k) { return '<figure><img src="' + u[k] + '" alt="">' + NAMES[k] + "</figure>"; }).join("");
-        if (!ks.length) msg.textContent = "シート画像を選ぶと、1体ずつ切り抜いてこの端末に保存します。";
+        if (!ks.length) msg.textContent = "シート画像（4枚）を選ぶと、1体ずつ切り抜いてこの端末に保存します。";
       });
     }
     box.addEventListener("change", function (e) {
+      var many = e.target.closest("input[data-many]");
+      if (many && many.files.length) {
+        msg.textContent = "切り抜き中…";
+        addMany(many.files).then(function (ids) {
+          var nm = ids.map(function (id) { return SHEETS.filter(function (x) { return x.id === id; })[0].name; });
+          msg.textContent = nm.join("・") + " を読みこみました。" + (ids.length < 4 ? "（のこりも選んでね）" : "");
+          many.value = ""; thumbs(); scene = null; paintHome();
+        }).catch(function (er) { msg.textContent = "うまく読めませんでした：" + (er && er.message || er); });
+        return;
+      }
       var inp = e.target.closest("input[data-sheet]"); if (!inp || !inp.files[0]) return;
       msg.textContent = "切り抜き中…";
       addSheet(inp.dataset.sheet, inp.files[0]).then(function (n) { msg.textContent = n + "体を保存しました。"; inp.value = ""; thumbs(); scene = null; paintHome(); })
