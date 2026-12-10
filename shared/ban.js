@@ -243,7 +243,10 @@
     document.querySelectorAll(".ban-host").forEach(function (h) { h.classList.remove("ban-host"); });
     delete document.documentElement.dataset.banBg;
   }
-  // キャラの多さ（大＝いままで・中・小）。端末ごと
+  // キャラの多さ。端末ごと。大＝ホーム5か所＋見出し・解く画面は出題中/判定/解説、中＝ホーム2か所＋見出し・出題中/判定、小＝見出しだけ・判定だけ
+  // 出さないキャラ（設定の一覧でタップして切りかえ）。端末ごと
+  function blocked() { try { return JSON.parse(localStorage.getItem("kq-ban-off") || "[]") || []; } catch (_) { return []; } }
+  function usable(u) { var off = blocked(), o = {}; Object.keys(u).forEach(function (k) { if (off.indexOf(k) < 0) o[k] = u[k]; }); return o; }
   function amt() { try { return localStorage.getItem("kq-ban-amt") || "l"; } catch (_) { return "l"; } }
   // 場面ごとに合うポーズ。この中からランダム（同じ問題のあいだは同じ子）
   var POOL = { ok: ["joy", "yorokobu", "doya", "gokaku", "jump", "bigjump"], ng: ["shock", "kuyashii", "odoroku", "tired"], think: ["think", "desk", "kincho"], exp: ["point", "sign", "dosi", "doya"], mock: ["hachi", "kincho"], hi: ["wave", "stand", "jump", "bigjump"] };
@@ -277,6 +280,7 @@
     if (!isF()) return;
     css();
     load().then(function (u) {
+      u = usable(u);
       if (!isF()) return;
       clearHome();
       var sc = pickScene(u);
@@ -288,7 +292,7 @@
         var hero = view.querySelector(".hero p");
         if (hero) { var p = document.createElement("p"); p.className = "ban-scene"; p.textContent = "きょうの背景：" + sc.bg.name; hero.after(p); }
       }
-      var texts = textRects(view);
+      var texts = textRects(view), heroOk = false;
       // タブごとの顔ぶれ（ホームは昼夜で変える）
       var SET = { mock: ["hachi", "kincho", "gokaku", "doya"], drill: ["desk", "think", "point", "apron", "dosi", "sign", "dokuei"], me: ["doya", "yorokobu", "stand", "gokaku", "roll", "jump"], stats: ["gokaku", "yorokobu", "doya", "point", "bigjump"], bm: ["point", "desk", "think", "stand"] };
       var cast = id === "home" ? sc.cast : shuffle((SET[id] || DAY).filter(function (k) { return u[k]; }));
@@ -296,16 +300,18 @@
         // 見出しのそばで手をふる
         var heroBox = view.querySelector(".hero");
         if (heroBox && !heroBox.hidden) {
+          // （見出しに置けなかったら、小のときはカードに1つ置く）
           var hr = heroBox.getBoundingClientRect();
           var hk = pickFor(heroBox, "hi", u);
-          if (hk) ["tr", "br", "tl", "bl"].some(function (pp) { var b = spot(pp, hr, wOf(hk)); if (texts.some(function (t) { return hit(b, t); })) return false; put(heroBox, u[hk], pp, b, texts); return true; });
+          if (hk) heroOk = ["tr", "br", "tl", "bl"].some(function (pp) { var b = spot(pp, hr, wOf(hk)); if (texts.some(function (t) { return hit(b, t); })) return false; put(heroBox, u[hk], pp, b, texts); return true; });
         }
       }
       // 見えているカード（パネル・おすすめ・演習モード・今日やること）に1体ずつ。足りなければ顔ぶれをくり返す
-      var cards = Array.prototype.filter.call(view.querySelectorAll(".panel, .reco, .mode, .todo"), function (c) { return !c.closest("[hidden]") && c.offsetParent !== null && !c.parentElement.closest(".panel, .reco, .mode, .todo"); }).slice(0, { l: 12, m: 5, s: 1 }[amt()] || 12);
+      var cards = Array.prototype.filter.call(view.querySelectorAll(".panel, .reco, .mode, .todo"), function (c) { return !c.closest("[hidden]") && c.offsetParent !== null && !c.parentElement.closest(".panel, .reco, .mode, .todo"); });
+      var want = { l: 5, m: 2, s: heroOk ? 0 : 1 }[amt()];   // 置けたカードがこの数になるまで、上から順に試す
       var k = 0;
       cards.forEach(function (h, i) {
-        if (!cast.length) return;
+        if (!cast.length || k >= want) return;
         var r = h.getBoundingClientRect(), p0 = sc.pos[i % sc.pos.length], order = [p0].concat(shuffle(["tr", "tl", "br", "bl"].filter(function (x) { return x !== p0; })));
         for (var j = 0; j < order.length; j++) {
           var ck = cast[k % cast.length], box = spot(order[j], r, wOf(ck));
@@ -351,18 +357,26 @@
     var ch = first(".choices, .opts");
     if (ch) { if (a !== "s") out.push([ch.parentElement, pickFor(ch, "think", u), ["tr", "br", "tl", "bl"]]); return out; }
     var top = first("h1"); top = top && (top.closest("header, section, .panel, .card, .hero") || top.parentElement);
-    if (top && a === "l") out.push([top, subject(u), ["br", "tr", "bl", "tl"]]);
+    // 始める前の画面の技師ポーズは出さない（2026-12-10 りょうさん「全部−1」）
     return out;
   }
   function inBox(r, w, h) { h = h || 56; var top = r.top + (r.height - h) / 2; return { top: top, bottom: top + h, left: r.right - 8 - w, right: r.right - 8 }; }
   function paintQuiz() {
     if (!isF()) { document.querySelectorAll("img.ban").forEach(function (i) { i.remove(); }); return; }
     load().then(function (u) {
+      u = usable(u);
       if (!Object.keys(u).length) return;
       css();
       var pl = plan(u).filter(function (x) { return x[0] && u[x[1]]; });
       var sig = pl.map(function (x) { return x[1]; }).join(","), still = pl.every(function (x) { var i = x[0].querySelector("img.ban"); return i && i.dataset.k === x[1]; });
-      if (sig === lastSig && still) return;   // 同じ絵がもう置いてあれば何もしない
+      if (sig === lastSig && still) {   // 同じ絵がもう置いてあれば、あとから出た文字にかぶっていないかだけ見る
+        var imgs = Array.prototype.slice.call(document.querySelectorAll("img.ban"));
+        imgs.forEach(function (i) { i.style.display = "none"; });
+        var tx = textRects(document.body);
+        imgs.forEach(function (i) { i.style.display = ""; });
+        var over = imgs.some(function (i) { var r = i.getBoundingClientRect(); return tx.some(function (t) { return hit({ top: r.top, bottom: r.bottom, left: r.left, right: r.right }, t); }); });
+        if (!over) return;
+      }
       lastSig = sig;
       document.querySelectorAll("img.ban").forEach(function (i) { i.remove(); });
       document.querySelectorAll(".ban-host").forEach(function (h) { h.classList.remove("ban-host"); });
@@ -407,19 +421,21 @@
       '<details class="ban-one"><summary>1枚ずつ選ぶ</summary>' +
       SHEETS.map(function (s) { return '<label class="ban-in"><span>' + s.name + '</span><input type="file" accept="image/*" data-sheet="' + s.id + '"></label>'; }).join("") + '</details>' +
       '<div class="ban-amt" role="group" aria-label="キャラの多さ"><span>キャラの多さ</span>' + [["l", "大"], ["m", "中"], ["s", "小"]].map(function (x) { return '<button type="button" class="btn" data-amt="' + x[0] + '">' + x[1] + "</button>"; }).join("") + "</div>" +
-      '<div class="ban-thumbs" id="ban-thumbs"></div><div class="row-btns"><button class="btn" type="button" id="ban-clear">読みこんだ絵を消す</button></div><p class="msg" id="ban-msg" role="status" aria-live="polite"></p>';
+      '<p class="ban-note" id="ban-note" hidden>タップすると「出さない」にできます（もう一度タップでもどる）</p><div class="ban-thumbs" id="ban-thumbs"></div><div class="row-btns"><button class="btn" type="button" id="ban-clear">読みこんだ絵を消す</button></div><p class="msg" id="ban-msg" role="status" aria-live="polite"></p>';
     pick.after(box); box.hidden = !isF();
     var st = document.createElement("style");
     st.textContent = ".ban-box{margin:0 0 16px;padding:10px 16px;border:1px solid var(--line);border-radius:14px}.ban-h{margin:0 0 8px;font-size:13px;color:var(--sub)}.ban-h b{color:var(--ink);font-size:15px}" +
       ".ban-amt{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px}.ban-amt span{color:var(--sub);margin-right:4px}.ban-amt button{min-width:48px;padding:4px 10px}.ban-amt button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}" +
       ".ban-one{margin:0 0 8px;font-size:13px}.ban-one summary{cursor:pointer;color:var(--sub);margin-bottom:8px}.ban-in{display:grid;gap:4px;margin:0 0 8px;font-size:13px}.ban-in input{font:inherit;font-size:12px}" +
-      ".ban-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin:8px 0}.ban-thumbs figure{margin:0;text-align:center;font-size:10px;color:var(--sub)}.ban-thumbs img{height:56px;max-width:100%;object-fit:contain;display:block;margin:0 auto 4px;background:var(--paper);border-radius:10px}";
+      ".ban-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin:8px 0}.ban-note{margin:8px 0 0;font-size:12px;color:var(--sub)}.ban-th{margin:0;padding:4px 0;border:0;background:none;font:inherit;text-align:center;font-size:10px;color:var(--sub);cursor:pointer}.ban-th small{display:block;font-size:10px;color:var(--ng,#d23c3c)}.ban-th.off img{opacity:.25}.ban-thumbs img{height:56px;max-width:100%;object-fit:contain;display:block;margin:0 auto 4px;background:var(--paper);border-radius:10px}";
     document.head.appendChild(st);
     var msg = box.querySelector("#ban-msg");
     function thumbs() {
       load().then(function (u) {
         var ks = Object.keys(POSES).filter(function (k) { return u[k]; });
-        box.querySelector("#ban-thumbs").innerHTML = ks.map(function (k) { return '<figure><img src="' + u[k] + '" alt="">' + NAMES[k] + "</figure>"; }).join("");
+        var off = blocked();
+        box.querySelector("#ban-thumbs").innerHTML = ks.map(function (k) { var o = off.indexOf(k) >= 0; return '<button type="button" class="ban-th' + (o ? " off" : "") + '" data-k="' + k + '" aria-pressed="' + !o + '"><img src="' + u[k] + '" alt="">' + NAMES[k] + (o ? "<small>出さない</small>" : "") + "</button>"; }).join("");
+        box.querySelector("#ban-note").hidden = !ks.length;
         if (!ks.length) msg.textContent = "シート画像（4枚）を選ぶと、1体ずつ切り抜いてこの端末に保存します。";
       });
     }
@@ -441,6 +457,14 @@
     });
     function amtPaint() { box.querySelectorAll("[data-amt]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.amt === amt())); }); }
     box.addEventListener("click", function (e) {
+      var th = e.target.closest(".ban-th");
+      if (th) {
+        var off = blocked(), k = th.dataset.k, i = off.indexOf(k);
+        if (i >= 0) off.splice(i, 1); else off.push(k);
+        try { localStorage.setItem("kq-ban-off", JSON.stringify(off)); } catch (_) {}
+        msg.textContent = "「" + NAMES[k] + "」を" + (i >= 0 ? "また出すようにしました。" : "出さないようにしました。");
+        scene = null; thumbs(); return;
+      }
       var b = e.target.closest("[data-amt]"); if (!b) return;
       try { localStorage.setItem("kq-ban-amt", b.dataset.amt); } catch (_) {}
       amtPaint(); paintHome(); msg.textContent = "キャラの多さを「" + b.textContent + "」にしました（大＝いちばん多い）。";
