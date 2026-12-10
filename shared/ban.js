@@ -15,6 +15,8 @@
     if (q === "off") localStorage.removeItem(LS);
   } catch (_) {}
   var ON = false; try { ON = localStorage.getItem(LS) === "1"; } catch (_) {}
+  // ホーム画面のアプリはSafariと保存場所が別。ログインしてB案を選んだ記録（クラウド）が届いた端末でも設定を出す
+  try { if (((((window.KQ && KQ.avatar.get()) || {}).look) || {}).theme === "f") { ON = true; localStorage.setItem(LS, "1"); } } catch (_) {}
 
   /* ---------- シートと切り抜き位置（シートの幅・高さに対する割合。どの解像度でも同じ） ---------- */
   var SHEETS = [
@@ -365,6 +367,7 @@
 
   /* ---------- 設定（マイページの「見た目」の中。?ban=on の端末だけ） ---------- */
   function setup() {
+    try { if (!ON && ((((window.KQ && KQ.avatar.get()) || {}).look) || {}).theme === "f") { ON = true; localStorage.setItem(LS, "1"); } } catch (_) {}
     var pick = document.getElementById("look-theme"); if (!pick) return;
     var btn = pick.querySelector('button[data-theme="f"]');
     if (!ON) { if (btn) btn.remove(); return; }
