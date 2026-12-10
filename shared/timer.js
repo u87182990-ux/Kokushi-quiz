@@ -179,9 +179,10 @@
   ".kqt.brk .kqt-dots i{border-color:var(--kqt-ok)}.kqt.brk .kqt-dots i.on{background:var(--kqt-ok)}.kqt.idle .kqt-dots i{border-color:var(--kqt-line)}" +
   ".kqt-mini{position:fixed}.kqt-mini .mb{position:absolute;left:0;bottom:0;height:3px;background:var(--kqt-acc);pointer-events:none}" +
   ".kqt-mini.brk .mb{background:var(--kqt-ok)}.kqt-mini.paused .mb{background:var(--kqt-sub)}.kqt-mini .mb[hidden]{display:none}" +
-  ".kqt-btns{display:flex;gap:8px;margin:16px 0}" +
-  ".kqt-btns button{flex:1;height:48px;border-radius:14px;border:1px solid var(--kqt-line);background:none;color:inherit;font-family:inherit;font-size:15px;font-weight:700;line-height:1;cursor:pointer}" +
-  ".kqt-btns .main{flex:2;background:var(--kqt-acc);border-color:var(--kqt-acc);color:var(--kqt-acc-ink)}" +
+  ".kqt-btns{margin:16px 0}" +
+  ".kqt-btns .main{display:block;width:100%;height:52px;border-radius:14px;border:1px solid var(--kqt-acc);background:var(--kqt-acc);color:var(--kqt-acc-ink);font-family:inherit;font-size:16px;font-weight:700;line-height:1;cursor:pointer}" +
+  ".kqt-sub{display:flex;justify-content:center;gap:8px;margin-top:8px}.kqt-sub[hidden]{display:none}" +
+  ".kqt-sub button{height:32px;padding:0 16px;border-radius:14px;border:1px solid var(--kqt-line);background:none;color:var(--kqt-sub);font-family:inherit;font-size:13px;font-weight:600;line-height:1;cursor:pointer}" +
   ".kqt-btns button:active{filter:brightness(.94)}" +
   ".kqt-sec{border-top:1px solid var(--kqt-line);padding-top:10px}" +
   ".kqt-row{display:flex;align-items:center;gap:8px;margin:8px 0}" +
@@ -242,7 +243,7 @@
       '<div class="kqt-top"><b>勉強タイマー・BGM</b><button type="button" class="kqt-x" data-a="close" aria-label="とじる">' + IC_X + "</button></div>" +
       '<div class="kqt-use"><span><b>タイマー</b><small>音楽だけ使う時はオフに</small></span><button type="button" class="kqt-tg" data-a="use" role="switch" aria-label="タイマーを使う"></button></div>' +
       '<div class="kqt-tb"><div class="kqt-now"><div class="kqt-ph"></div><div class="kqt-big" aria-live="off"></div><div class="kqt-bar" role="progressbar" aria-label="残り時間"><i></i></div><div class="kqt-dots" aria-hidden="true"></div></div>' +
-      '<div class="kqt-btns"><button type="button" data-a="reset">リセット</button><button type="button" class="main" data-a="main"></button><button type="button" data-a="stop">終了</button></div>' +
+      '<div class="kqt-btns"><button type="button" class="main" data-a="main"></button><div class="kqt-sub"><button type="button" data-a="reset">リセット</button><button type="button" data-a="stop">終了</button></div></div>' +
       '<div class="kqt-sec">' + seg("focus", FOCUS, "集中") + seg("brk", BRK, "休憩") + seg("sets", SETS, "セット数") +
       '<p class="kqt-lock">動いている間は変えられません（「終了」で変えられます）</p>' +
       '<p class="kqt-today">今日の集中　<b class="n"></b></p></div></div>' +
@@ -338,8 +339,7 @@
       el.dots.innerHTML = h; el.dots.hidden = !n;
     }
     el.main.textContent = idle ? "スタート" : S.run ? "一時停止" : "再開";
-    el.reset.disabled = idle; el.stop.disabled = idle;
-    el.reset.style.opacity = idle ? ".45" : ""; el.stop.style.opacity = idle ? ".45" : "";
+    el.reset.parentNode.hidden = idle;   // 待機中はリセット・終了を出さない
     box.querySelectorAll(".kqt-seg").forEach(function (sg) {
       var k = sg.getAttribute("data-k");
       var list = k === "focus" ? FOCUS : k === "brk" ? BRK : SETS, own = list.indexOf(S[k]) < 0;
