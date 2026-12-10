@@ -1,5 +1,5 @@
 /* 勉強用BGM（shared/timer.js が読みこむ。タイマーと同じく、みんなに公開）
-   ・曲は bgm/01.m4a〜27.m4a（AAC 96kbps に変換して約65MB。12・13は環境音、14〜27はおうちクリスマス）。ページを開いただけでは読みこまない（再生した曲だけ取る）
+   ・曲は bgm/01.m4a〜27.m4a（元の音源からAAC 160kbps・高音そのままで作りなおし、約110MB。12・13は環境音、14〜27はおうちクリスマス）。ページを開いただけでは読みこまない（再生した曲だけ取る）
    ・単曲ループ（トグル）／おまかせ再生（入れた曲だけランダム・同じ曲が続かない）／音量
    ・どの曲をおまかせに入れるか・音量などは端末に保存（localStorage kq-bgm-v1）
    ・画面を消しても止まらないよう <audio> で鳴らす。ロック画面・コントロールセンターから再生／停止（Media Session）
@@ -286,7 +286,7 @@
   }
 
   /* ---------- オフライン用の保存 ---------- */
-  var BOX = "kq-bgm-v3", busy = false, have = 0, iOS = !volWorks && /iP(hone|ad|od)|Mac/.test(navigator.userAgent);
+  var BOX = "kq-bgm-v4", busy = false, have = 0, iOS = !volWorks && /iP(hone|ad|od)|Mac/.test(navigator.userAgent);
   function swOn() { return !!(navigator.serviceWorker && navigator.serviceWorker.controller && window.caches); }
   function savedList() {
     if (!window.caches) return Promise.resolve([]);
@@ -303,7 +303,7 @@
       var tot = TRACKS.filter(function (_, i) { return shown(i); }).length;
       have = ok.filter(function (v, i) { return v && shown(i); }).length;
       st.textContent = msg || (have >= tot ? "全" + tot + "曲 保存ずみ。オフラインでも流れます"
-        : "保存ずみ " + have + " / " + tot + " 曲（流した曲は自動で保存）。" + "BGMを使う人は、うらで自動保存（約65MB）");
+        : "保存ずみ " + have + " / " + tot + " 曲（流した曲は自動で保存）。" + "BGMを使う人は、うらで自動保存（約110MB）");
       bt.disabled = busy || have >= tot;
       bt.textContent = busy ? "保存中…" : have >= tot ? "保存ずみ" : "全部保存";
     });
