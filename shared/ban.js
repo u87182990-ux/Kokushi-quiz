@@ -155,6 +155,16 @@
       var x3 = i % W, y3 = (i - x3) / W;
       if (x3 < minx) minx = x3; if (x3 > maxx) maxx = x3; if (y3 < miny) miny = y3; if (y3 > maxy) maxy = y3;
     }
+    // ふちをなめらかに：透明のとなりの点は半透明に（白っぽいふち＝もとの背景のにじみはさらに薄く）
+    var al = new Uint8Array(n); for (i = 0; i < n; i++) al[i] = a[i * 4 + 3];
+    for (i = 0; i < n; i++) {
+      if (!al[i]) continue;
+      var x4 = i % W, y4 = (i - x4) / W;
+      var edge = (x4 > 0 && !al[i - 1]) || (x4 < W - 1 && !al[i + 1]) || (y4 > 0 && !al[i - W]) || (y4 < H - 1 && !al[i + W]);
+      if (!edge) continue;
+      var r4 = a[i * 4], g4 = a[i * 4 + 1], b4 = a[i * 4 + 2], mx4 = Math.max(r4, g4, b4), mn4 = Math.min(r4, g4, b4);
+      a[i * 4 + 3] = mx4 >= 200 && mx4 - mn4 <= 48 ? 60 : 170;
+    }
     g.putImageData(d, 0, 0);
     if (maxx <= minx) return c;
     var o = document.createElement("canvas"); o.width = maxx - minx + 1; o.height = maxy - miny + 1;
