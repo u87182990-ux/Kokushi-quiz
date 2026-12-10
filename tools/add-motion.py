@@ -2,10 +2,11 @@
 """控えめな動き（shared/motion.js：数字のカウントアップ・バーの伸び）を過去問ページに入れる（何回実行してもOK）。
 mksite.py で作り直したら、ほかの add-*.py のあとに実行 → tools/offline-list.py。
   ・<head> に motion.js（週間模試 shared/weekly.js も、これがあれば動く）
-  ・模試の結果（renderMockResult）：点数・得点率・午前/午後・分野ごとの % に data-cu、最後に KQMotion.play"""
+  ・模試の結果（renderMockResult）：点数・得点率・午前/午後・分野ごとの % に data-cu、最後に KQMotion.play
+  ・答え合わせの直後に KQMotion.judge（正解＝ふわっと、不正解＝横揺れ1回）：過去問型4ページ＋追加ドリル"""
 import pathlib, re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-V = "1797000000"
+V = "1797100000"
 p = ROOT / "kakomon" / "index.html"
 s = p.read_text(encoding="utf-8")
 
@@ -36,3 +37,36 @@ end = '''${h.wrong.length > 60 ? `<div class="empty">ほか ${h.wrong.length - 6
 rep(end, end[:-2] + '\n  if (window.KQMotion) KQMotion.play(box, "mk" + h.id + "-" + h.at);\n}')
 p.write_text(s, encoding="utf-8")
 print("ok kakomon")
+
+
+# 答え合わせの小さな動き（項目2）
+TAG = f'<script src="../shared/motion.js?v={V}"></script>'
+UPD = '<script src="../shared/update.js" defer></script>'
+
+
+def put_tag(t):
+    t = re.sub(r'<script src="\.\./shared/motion\.js[^"]*"></script>', "", t)
+    if '<script src="../shared/weekly.js' in t:
+        return t.replace('<script src="../shared/weekly.js', TAG + '<script src="../shared/weekly.js', 1)
+    assert UPD in t
+    return t.replace(UPD, TAG + UPD, 1)
+
+
+A = "quiz.wk[quiz.i] = weakRecord(q.id, ok, quiz.weak); render();"
+for d in ["kakomon", "prep", "chiryo", "chiryo-quiz"]:
+    p = ROOT / d / "index.html"
+    t = put_tag(p.read_text(encoding="utf-8"))
+    if A + " if (window.KQMotion)" not in t:
+        assert t.count(A) == 1, d
+        t = t.replace(A, A + ' if (window.KQMotion) KQMotion.judge($("#view-quiz"), ok);')
+    p.write_text(t, encoding="utf-8")
+    print("ok judge", d)
+for d in ["kisod", "chiryod", "houka", "yamauchi", "shinohara", "sugiura", "keisoku", "ikou-bunya"]:
+    p = ROOT / d / "index.html"
+    t = put_tag(p.read_text(encoding="utf-8"))
+    m = re.search(r'store\.set\("[a-z-]+res"\+SFX,res\);show\(q,p\);', t)
+    assert m, d
+    if not t[m.end():].startswith("if(window.KQMotion)"):
+        t = t[:m.end()] + 'if(window.KQMotion)KQMotion.judge($("card"),xwOk);' + t[m.end():]
+    p.write_text(t, encoding="utf-8")
+    print("ok judge", d)
