@@ -6,7 +6,7 @@ mksite.py で作り直したら、ほかの add-*.py のあとに実行 → tool
   ・答え合わせの直後に KQMotion.judge（正解＝ふわっと、不正解＝横揺れ1回）：過去問型4ページ＋追加ドリル"""
 import pathlib, re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-V = "1797100000"
+V = "1797200000"
 p = ROOT / "kakomon" / "index.html"
 s = p.read_text(encoding="utf-8")
 
