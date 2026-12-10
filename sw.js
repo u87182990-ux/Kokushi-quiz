@@ -6,7 +6,7 @@
    ・Supabase（記録の保存）など、ほかのサイトへの通信にはさわらない */
 const CACHE = "kq-v1";
 const SLOW_MS = 5000;
-const BGM_CACHE = "kq-bgm-v2";   // BGM の音源（一度流した曲だけ保存。kq-v1 とは別の箱）
+const BGM_CACHE = "kq-bgm-v3";   // BGM の音源（一度流した曲だけ保存。kq-v1 とは別の箱）
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => {
