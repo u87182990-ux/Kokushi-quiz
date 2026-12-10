@@ -197,7 +197,7 @@
       h.ids.forEach((id, i) => { const t = TH[id] || "そのほか"; const v = g.get(t) || { f: t, ok: 0, n: 0 }; v.n++; v.ok += h.ok[i]; g.set(t, v); });
       rows.push(...[...g.values()].sort((a, b) => a.ok / a.n - b.ok / b.n || b.n - a.n));
     }
-    const bar = r => { const p = r.ok / r.n; return `<div class="wk-frow${r.all ? " all" : ""}" style="${pcA(p)}"><span class="wk-fn">${esc(r.f)}</span><b class="pc-c num">${Math.round(p * 100)}%</b><em class="num">${r.ok}/${r.n}</em><span class="wk-fbar"><i class="pc-bg" style="width:${p * 100}%"></i><u></u></span></div>`; };
+    const bar = r => { const p = r.ok / r.n; return `<div class="wk-frow${r.all ? " all" : ""}" style="${pcA(p)}"><span class="wk-fn">${esc(r.f)}</span><b class="pc-c num" data-cu>${Math.round(p * 100)}%</b><em class="num">${r.ok}/${r.n}</em><span class="wk-fbar"><i class="pc-bg" style="width:${p * 100}%"></i><u></u></span></div>`; };
     const rate = id => RATES && RATES.r[id] != null ? RATES.r[id] : null;
     const LV = (DIFF && DIFF.levels) || ["やさしい", "やややさしい", "ふつう", "やや難しい", "難しい"];
     const crowd = id => rate(id) != null ? `<span class="num">${rate(id)}%</span>` : DIFF && DIFF.d[id] ? `<span class="wk-ai"><small>難易度（AI推定）</small>${LV[DIFF.d[id] - 1]}</span>` : "–";
@@ -206,8 +206,8 @@
     box.innerHTML = `<div class="panel wk-card">
       <h2 class="wk-title">週間模試レポート（${esc(h.label)}）<br><span>［${esc(h.field)}］</span></h2>
       <div class="wk-tiles">
-        <div><b class="num pc-c" style="${pcA(pct)}">${h.score}<small>/${h.n}</small></b><span>得点</span></div>
-        <div><b class="num">${Math.round(pct * 100)}%</b><span>得点率</span></div>
+        <div><b class="num pc-c" data-cu style="${pcA(pct)}">${h.score}<small>/${h.n}</small></b><span>得点</span></div>
+        <div><b class="num" data-cu>${Math.round(pct * 100)}%</b><span>得点率</span></div>
         <div><b class="num">${mmss(h.used)}</b><span>所要時間</span></div>
       </div>
       <p class="wk-pass" style="color:${diff >= 0 ? "var(--ok)" : "var(--ng)"}">${diff >= 0 ? `合格ライン（6割＝${line}点）を ${diff}点 上回りました` : `合格ライン（6割＝${line}点）まで あと ${-diff}点`}</p>
@@ -228,6 +228,7 @@
         <button class="btn" id="wk-back">週間模試のページへ</button>
       </div>
     </div>`;
+    if (window.KQMotion) KQMotion.play(box, "wk" + h.wk + "-" + h.at);
   }
   // 総評：自分のデータだけからルールで作る（順位・得点分布・みんなの平均時間はデータがないので出さない）
   function review(h, themes, rate){
