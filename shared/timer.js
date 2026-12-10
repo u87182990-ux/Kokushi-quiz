@@ -12,6 +12,7 @@
   if (window.KQTimer) return;
   var KEY = "kq-timer-v1", LOG = "kq-timer-log-v1", RANG = "kq-timer-rang";
   var FOCUS = [25, 50, 90], BRK = [5, 15], SETS = [1, 2, 3, 4, 0];   // 0 = ずっと
+  var LIM = { focus: 180, brk: 60 };   // 「自分で」決める時の上限（分）
   function lsGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
   function jget(k, d) { try { var v = JSON.parse(lsGet(k) || "null"); return v && typeof v === "object" ? v : d; } catch (_) { return d; } }
@@ -183,6 +184,9 @@
   ".kqt-seg button{flex:1;height:36px;border:0;border-radius:10px;background:none;color:inherit;font-family:inherit;font-size:14px;font-weight:600;line-height:1;cursor:pointer;padding:0}" +
   ".kqt-seg button[aria-pressed=true]{background:var(--kqt-acc);color:var(--kqt-acc-ink)}" +
   ".kqt-seg button:disabled{opacity:.45;cursor:default}" +
+  ".kqt-cin{display:flex;align-items:center;gap:8px;margin:0 0 8px 72px;font-size:13px;color:var(--kqt-sub)}" +
+  ".kqt-cin input{width:72px;height:36px;box-sizing:border-box;border:1px solid var(--kqt-line);border-radius:10px;background:none;color:var(--kqt-ink);font:inherit;font-size:16px;font-weight:700;text-align:center;padding:0 4px}" +
+  ".kqt-cin button{margin-left:auto;height:36px;padding:0 16px;border-radius:10px;border:1px solid var(--kqt-acc);background:var(--kqt-acc);color:var(--kqt-acc-ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}" +
   ".kqt-lock{font-size:12px;color:var(--kqt-sub);margin:4px 0 0}" +
   ".kqt-today{font-size:13px;color:var(--kqt-sub);margin:10px 0 0;text-align:center}" +
   ".kqt-today b{color:var(--kqt-ink);font-variant-numeric:tabular-nums}" +
@@ -202,7 +206,9 @@
   function seg(name, list, label) {
     return '<div class="kqt-row"><span>' + label + '</span><div class="kqt-seg" data-k="' + name + '">' +
       list.map(function (v) { return '<button type="button" data-v="' + v + '">' + (name === "sets" ? (v ? v : "ずっと") : v + "分") + "</button>"; }).join("") +
-      "</div></div>";
+      (name === "sets" ? "" : '<button type="button" data-v="c" class="cus">自分で</button>') +
+      "</div></div>" +
+      (name === "sets" ? "" : '<div class="kqt-cin" data-k="' + name + '" hidden><input type="number" inputmode="numeric" min="1" max="' + LIM[name] + '" step="1" aria-label="' + label + 'の分数"><span>分（1〜' + LIM[name] + '）</span><button type="button" data-a="ok">決定</button></div>');
   }
   function build() {
     var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
@@ -239,10 +245,23 @@
       if (a === "stop") return stop();
       if (a === "hide") { close(); return setHidden(true); }
       if (a === "home") { POS = null; try { localStorage.removeItem(POS_KEY); } catch (_) {} place(); return draw(); }
+      if (a === "ok") return cusOk(b.parentNode);
       var sg = b.parentNode.getAttribute("data-k");
-      if (sg) setOpt(sg, +b.getAttribute("data-v"));
+      if (sg && b.getAttribute("data-v") === "c") {   // 「自分で」：入力欄を出す
+        var ci = box.querySelector('.kqt-cin[data-k="' + sg + '"]'), inp = ci.querySelector("input");
+        ci.hidden = !ci.hidden; inp.value = S[sg];
+        if (!ci.hidden) { try { inp.focus(); inp.select(); } catch (_) {} }
+        return;
+      }
+      if (sg) { var c2 = box.querySelector('.kqt-cin[data-k="' + sg + '"]'); if (c2) c2.hidden = true; setOpt(sg, +b.getAttribute("data-v")); }
     });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !box.hidden) close(); });
+    box.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.closest(".kqt-cin")) { e.preventDefault(); cusOk(e.target.closest(".kqt-cin")); } });
+  }
+  function cusOk(ci) {
+    var k = ci.getAttribute("data-k"), v = Math.round(+ci.querySelector("input").value);
+    if (!(v >= 1)) v = 1; if (v > LIM[k]) v = LIM[k];
+    ci.hidden = true; setOpt(k, v);
   }
   function open() { unlock(); bg.hidden = false; box.hidden = false; draw(); try { window.dispatchEvent(new CustomEvent("kqt-open")); } catch (_) {} try { el.main.focus({ preventScroll: true }); } catch (_) {} }
   function close() { bg.hidden = true; box.hidden = true; try { mT.focus({ preventScroll: true }); } catch (_) {} }
@@ -277,7 +296,13 @@
     el.reset.style.opacity = idle ? ".45" : ""; el.stop.style.opacity = idle ? ".45" : "";
     box.querySelectorAll(".kqt-seg").forEach(function (sg) {
       var k = sg.getAttribute("data-k");
-      sg.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.getAttribute("data-v") === S[k])); b.disabled = !idle; });
+      var list = k === "focus" ? FOCUS : k === "brk" ? BRK : SETS, own = list.indexOf(S[k]) < 0;
+      sg.querySelectorAll("button").forEach(function (b) {
+        var c = b.getAttribute("data-v") === "c";
+        b.setAttribute("aria-pressed", String(c ? own : +b.getAttribute("data-v") === S[k])); b.disabled = !idle;
+        if (c) b.textContent = own ? S[k] + "分" : "自分で";
+      });
+      if (!idle) { var ci = box.querySelector('.kqt-cin[data-k="' + k + '"]'); if (ci) ci.hidden = true; }
     });
     el.lock.hidden = idle;
     el.home.hidden = !POS;
