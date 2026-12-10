@@ -10,7 +10,8 @@
   "use strict";
   if (window.KQBgm) return;
   var KEY = "kq-bgm-v1";
-  var ROOT = new URL("../", document.currentScript ? document.currentScript.src : location.href);
+  var meS = document.currentScript || document.querySelector('script[src*="shared/bgm.js"]');
+  var ROOT = new URL("../", meS && meS.src ? meS.src : location.href);
   var TRACKS = [
     "雨のローファイ1", "雨のローファイ2", "暖炉ジャズ1", "暖炉ジャズ2", "海辺のボサノバ1", "海辺のボサノバ2",
     "カフェジャズ", "まったりジャズ", "ベースジャズ", "ほんわかピアノ", "ローファイビート"
