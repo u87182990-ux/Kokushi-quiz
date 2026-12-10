@@ -25,7 +25,7 @@
   var url = function (i) { return new URL("bgm/" + (i < 9 ? "0" : "") + (i + 1) + ".m4a", ROOT).href; };
 
   function load() { try { var v = JSON.parse(localStorage.getItem(KEY) || "null"); if (v && typeof v === "object") return v; } catch (_) {} return {}; }
-  var S = Object.assign({ on: false, cur: 0, pos: 0, loop: false, shuffle: false, pick: TRACKS.map(function () { return 1; }), vol: 0.7, last: -1 }, load());
+  var S = Object.assign({ off: false, on: false, cur: 0, pos: 0, loop: false, shuffle: false, pick: TRACKS.map(function () { return 1; }), vol: 0.7, last: -1 }, load());
   if (!Array.isArray(S.pick) || S.pick.length !== TRACKS.length) S.pick = TRACKS.map(function () { return 1; });
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} }
 
@@ -103,7 +103,7 @@
     } catch (_) {}
   }
   if (ms) {
-    var h = { play: function () { play(null); }, pause: pause, stop: pause, nexttrack: next, previoustrack: prev };
+    var h = { play: function () { if (!S.off) play(null); }, pause: pause, stop: pause, nexttrack: next, previoustrack: prev };
     Object.keys(h).forEach(function (k) { try { ms.setActionHandler(k, h[k]); } catch (_) {} });
   }
 
@@ -111,7 +111,7 @@
   var CSS = "" +
   ".kqb{border-top:1px solid var(--kqt-line);margin-top:16px;padding-top:10px}" +
   ".kqb-h{display:flex;align-items:center;justify-content:space-between;gap:8px}" +
-  ".kqb-h b{font-size:16px}" +
+  ".kqb-h b{font-size:16px}.kqb-h{padding:0}.kqb-body[hidden]{display:none}" +
   ".kqb-now{display:flex;align-items:center;gap:10px;margin:10px 0}" +
   ".kqb-now .nm{flex:1;min-width:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
   ".kqb-now .nm small{display:block;font-size:12px;font-weight:400;color:var(--kqt-sub);margin-top:4px}" +
@@ -150,7 +150,8 @@
     var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
     sec = document.createElement("div"); sec.className = "kqb";
     sec.innerHTML =
-      '<div class="kqb-h"><b>BGM</b></div>' +
+      '<div class="kqb-sw kqb-h"><span><b>BGM</b><small class="offnote">音楽なしで、タイマーだけ使う時はオフに</small></span>' + tg(!S.off, "BGMを使う").replace("kqb-tg", "kqb-tg use") + "</div>" +
+      '<div class="kqb-body">' +
       '<div class="kqb-now"><div class="nm"><span></span><small></small></div>' +
         '<button type="button" class="kqb-ic main" data-a="pp"></button><button type="button" class="kqb-ic" data-a="next" aria-label="次の曲">' + IC_NEXT + "</button></div>" +
       '<p class="kqb-tap" hidden>画面のどこかをさわると、続きから流れます</p>' +
@@ -161,7 +162,7 @@
       '<ul class="kqb-list">' + TRACKS.map(function (t, i) {
         return '<li data-i="' + i + '"><button type="button" class="pl"><i></i>' + (i + 1) + ". " + t + "</button>" + tg(S.pick[i], t + "をおまかせに入れる") + "</li>";
       }).join("") + "</ul>" +
-      '<p class="kqb-cr">7〜11 の曲のクレジット<br>' + CREDITS.map(function (c) { return c[0] + "＝" + c[1] + ' / Licensed under <a href="' + c[3] + '" target="_blank" rel="noopener">' + c[2] + "</a>"; }).join("<br>") + "<br>（このサイト用に音質を変換しています）</p>";
+      '<p class="kqb-cr">7〜11 の曲のクレジット<br>' + CREDITS.map(function (c) { return c[0] + "＝" + c[1] + ' / Licensed under <a href="' + c[3] + '" target="_blank" rel="noopener">' + c[2] + "</a>"; }).join("<br>") + "<br>（このサイト用に音質を変換しています）</p></div>";
     box.appendChild(sec);
     el.nm = sec.querySelector(".nm span"); el.sub = sec.querySelector(".nm small"); el.pp = sec.querySelector('[data-a="pp"]');
     el.tap = sec.querySelector(".kqb-tap"); el.vol = sec.querySelector(".kqb-vol input");
@@ -173,6 +174,7 @@
       var b = e.target.closest("button"); if (!b) return;
       if (b.getAttribute("data-a") === "pp") { if (S.on && !au.paused) pause(); else play(null); return; }
       if (b.getAttribute("data-a") === "next") return next();
+      if (b.classList.contains("use")) { S.off = !S.off; if (S.off && S.on) pause(); save(); return draw(); }
       if (b.classList.contains("loop")) { S.loop = !S.loop; au.loop = S.loop; save(); return draw(); }
       if (b.classList.contains("shuf")) { S.shuffle = !S.shuffle; save(); return draw(); }
       var li = b.closest("li"); if (!li) return;
@@ -185,6 +187,8 @@
   function draw() {
     if (!sec) return;
     var playing = S.on && !au.paused;
+    sec.querySelector(".use").setAttribute("aria-checked", String(!S.off));
+    sec.querySelector(".kqb-body").hidden = !!S.off;
     el.nm.textContent = (S.cur + 1) + ". " + TRACKS[S.cur];
     el.sub.textContent = playing ? (S.loop ? "再生中・単曲ループ" : S.shuffle ? "再生中・おまかせ" : "再生中") : "止まっています";
     el.pp.innerHTML = playing ? IC_PAUSE : IC_PLAY; el.pp.setAttribute("aria-label", playing ? "BGMを止める" : "BGMを流す");
@@ -205,5 +209,5 @@
   if (!attach()) { var n = 0, t = setInterval(function () { if (attach() || ++n > 40) clearInterval(t); }, 250); }
   addEventListener("kqt-open", function () { attach(); draw(); });
   // ほかのページで流していた続き
-  if (S.on) { setSrc(S.cur); au.preload = "auto"; play(null, S.pos || 0); }
+  if (S.on && !S.off) { setSrc(S.cur); au.preload = "auto"; play(null, S.pos || 0); }
 })();
