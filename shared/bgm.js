@@ -23,6 +23,14 @@
     "おうちクリスマス1", "おうちクリスマス2", "おうちクリスマス3", "おうちクリスマス4", "おうちクリスマス5", "おうちクリスマス6", "おうちクリスマス7",
     "おうちクリスマス8", "おうちクリスマス9", "おうちクリスマス10", "おうちクリスマス11", "おうちクリスマス12", "おうちクリスマス13", "おうちクリスマス14"
   ];
+  // ジャンル（曲を選ぶの中でまとめて表示。ジャンルごとにおまかせのオン・オフ）。新しい曲を足したら、どれかに番号（0から）を入れる
+  var GENRES = [
+    ["ローファイ", [0, 1, 10]],
+    ["ジャズ・ピアノ", [2, 3, 6, 7, 8, 9]],
+    ["ボサノバ", [4, 5]],
+    ["環境音", [11, 12]],
+    ["おうちクリスマス", [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26]]
+  ];
   var CREDITS = [
     ["カフェジャズ", "\"Airport Lounge\" by Kevin MacLeod (incompetech.com)", "CC BY 4.0", "http://creativecommons.org/licenses/by/4.0/"],
     ["まったりジャズ", "\"Backed Vibes Clean\" by Kevin MacLeod (incompetech.com)", "CC BY 4.0", "http://creativecommons.org/licenses/by/4.0/"],
@@ -167,11 +175,11 @@
   ".kqb-now.on .nm{color:var(--kqt-ink)}" +
   ".kqb-now .nm small{display:block;font-size:12px;font-weight:400;color:var(--kqt-sub);margin-top:4px}" +
   ".kqb-pick{margin-top:8px}" +
-  ".kqb-pick summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:8px 0}" +
-  ".kqb-pick summary::-webkit-details-marker{display:none}" +
-  ".kqb-pick summary .cnt{flex:1;font-size:12px;font-weight:400;color:var(--kqt-sub)}" +
-  ".kqb-pick summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--kqt-sub);border-bottom:2px solid var(--kqt-sub);transform:rotate(45deg);margin-right:4px}" +
-  ".kqb-pick[open] summary::after{transform:rotate(-135deg)}" +
+  ".kqb-pick>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:8px 0}" +
+  ".kqb-pick>summary::-webkit-details-marker{display:none}" +
+  ".kqb-pick>summary .cnt{flex:1;font-size:12px;font-weight:400;color:var(--kqt-sub)}" +
+  ".kqb-pick>summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--kqt-sub);border-bottom:2px solid var(--kqt-sub);transform:rotate(45deg);margin-right:4px}" +
+  ".kqb-pick[open]>summary::after{transform:rotate(-135deg)}" +
   ".kqb-ic{width:44px;height:44px;flex:none;border-radius:14px;border:1px solid var(--kqt-line);background:none;color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}" +
   ".kqb-ic.main{background:var(--kqt-acc);border-color:var(--kqt-acc);color:var(--kqt-acc-ink)}" +
   ".kqb-ic svg{width:20px;height:20px}" +
@@ -198,6 +206,14 @@
   ".kqb-edn{font-size:12px;color:var(--kqt-sub);margin:0 4px 8px}" +
   ".kqb-list li.hid .pl{opacity:.45;text-decoration:line-through}" +
   ".kqb-list li[hidden]{display:none}" +
+  ".kqb-g{margin-top:8px}.kqb-g[hidden]{display:none}" +
+  ".kqb-g>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:8px 11px 8px 4px;font-size:14px;font-weight:600}" +
+  ".kqb-g>summary::-webkit-details-marker{display:none}" +
+  ".kqb-g>summary::before{content:'';width:6px;height:6px;flex:none;border-right:2px solid var(--kqt-sub);border-bottom:2px solid var(--kqt-sub);transform:rotate(-45deg);margin:0 4px}" +
+  ".kqb-g[open]>summary::before{transform:rotate(45deg)}" +
+  ".kqb-g .gn{flex:none}.kqb-g .gc{flex:1;font-size:12px;font-weight:400;color:var(--kqt-sub)}" +
+  ".kqb-g .gt{width:40px;height:24px}.kqb-g .gt::after{width:18px;height:18px}.kqb-g .gt[aria-checked=true]::after{transform:translateX(16px)}" +
+  ".kqb-g .gt.part{background:var(--kqt-line);border-color:var(--kqt-acc)}" +
   ".kqb-tap{font-size:12px;color:var(--kqt-acc);margin:0 0 4px}" +
   ".kqb-cr{font-size:10px;line-height:1.6;color:var(--kqt-sub);margin:10px 0 0;overflow-wrap:anywhere}" +
   ".kqb-cr a{color:inherit}" +
@@ -225,9 +241,13 @@
       '<details class="kqb-pick"><summary>曲を選ぶ<span class="cnt"></span></summary>' +
       '<div class="kqb-lh"><span>曲（タップで再生）</span><span class="r"><span class="lab">おまかせに入れる</span><button type="button" class="kqb-ed" data-a="edit">編集</button></span></div>' +
       '<p class="kqb-edn" hidden>いらない曲は「かくす」で一覧から消せます（おまかせ・次の曲にも出なくなります）</p>' +
-      '<ul class="kqb-list">' + TRACKS.map(function (t, i) {
-        return '<li data-i="' + i + '"><button type="button" class="pl"><i></i>' + (i + 1) + ". " + t + "</button>" + tg(S.pick[i], t + "をおまかせに入れる") + '<button type="button" class="kqb-hd" data-a="hide"></button></li>';
-      }).join("") + "</ul></details>" +
+      GENRES.map(function (g, k) {
+        return '<details class="kqb-g" data-g="' + k + '"><summary><span class="gn">' + g[0] + '</span><span class="gc"></span>' +
+          tg(1, g[0] + "をまとめておまかせに入れる").replace("kqb-tg", "kqb-tg gt") + '</summary><ul class="kqb-list">' + g[1].map(function (i) {
+          var t = TRACKS[i];
+          return '<li data-i="' + i + '"><button type="button" class="pl"><i></i>' + (i + 1) + ". " + t + "</button>" + tg(S.pick[i], t + "をおまかせに入れる") + '<button type="button" class="kqb-hd" data-a="hide"></button></li>';
+        }).join("") + "</ul></details>";
+      }).join("") + "</details>" +
       '<div class="kqb-sw kqb-off"><span>オフライン用に保存<small class="st"></small></span><button type="button" class="kqb-ic kqb-dl" data-a="dl">全部保存</button></div>' +
       '<p class="kqb-cr">7〜11 の曲のクレジット<br>' + CREDITS.map(function (c) { return c[0] + "＝" + c[1] + ' / Licensed under <a href="' + c[3] + '" target="_blank" rel="noopener">' + c[2] + "</a>"; }).join("<br>") + "<br>（このサイト用に音質を変換しています）</p></div>";
     box.insertBefore(sec, box.querySelector(".kqt-more"));   // 詳細設定より上に
@@ -251,6 +271,12 @@
       if (b.classList.contains("use")) { S.off = !S.off; if (S.off && S.on) pause(); save(); return draw(); }
       if (b.classList.contains("loop")) { S.loop = !S.loop; au.loop = S.loop; save(); return draw(); }
       if (b.classList.contains("shuf")) { S.shuffle = !S.shuffle; nxFor = -1; save(); prefetchNext(); return draw(); }
+      if (b.classList.contains("gt")) {   // ジャンルまとめて：全部入っていれば全部外す、そうでなければ全部入れる
+        e.preventDefault();
+        var gi = GENRES[+b.closest(".kqb-g").getAttribute("data-g")][1].filter(shown);
+        var all = gi.length && gi.every(function (i) { return S.pick[i]; });
+        gi.forEach(function (i) { S.pick[i] = all ? 0 : 1; }); nxFor = -1; save(); return draw();
+      }
       var li = b.closest("li"); if (!li) return;
       var i = +li.getAttribute("data-i");
       if (b.classList.contains("kqb-tg")) { S.pick[i] = S.pick[i] ? 0 : 1; nxFor = -1; save(); return draw(); }
@@ -327,6 +353,15 @@
     el.tap.hidden = !(waiting && S.on);
     sec.querySelector(".loop").setAttribute("aria-checked", String(!!S.loop));
     sec.querySelector(".shuf").setAttribute("aria-checked", String(!!S.shuffle));
+    sec.querySelectorAll(".kqb-g").forEach(function (d) {
+      var g = GENRES[+d.getAttribute("data-g")][1], vi = g.filter(shown), on = vi.filter(function (i) { return S.pick[i]; }).length;
+      d.hidden = !editing && !vi.length;
+      d.querySelector(".gc").textContent = vi.length + "曲" + (on && on < vi.length ? "（" + on + "曲入れる）" : "");
+      var t = d.querySelector(".gt"); t.hidden = editing || !vi.length;
+      t.setAttribute("aria-checked", String(on > 0 && on === vi.length));
+      t.classList.toggle("part", on > 0 && on < vi.length);
+      if (g.indexOf(S.cur) >= 0 && !d.dataset.opened) { d.open = true; d.dataset.opened = "1"; }   // いまの曲のジャンルは最初から開いておく
+    });
     sec.querySelectorAll(".kqb-list li").forEach(function (li) {
       var i = +li.getAttribute("data-i"), cur = i === S.cur;
       li.classList.toggle("cur", cur);
