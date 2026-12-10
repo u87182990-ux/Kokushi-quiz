@@ -9,7 +9,7 @@
    ・7〜11はフリー音源（CC BY）。クレジットをパネルに小さく出す
    ・オフライン：流した曲はそのまま端末に保存（sw.js の箱 kq-bgm-v1）。全曲は「オフライン用に全曲保存」ボタンで。
      Wi-Fi だと分かる端末（Android の Chrome など）は、Wi-Fi の間だけうらで自動保存。
-     iPhone はWi-Fiかどうかをサイトから知る方法がないので、自動ではしない（外で勝手に電波を使わないため） */
+     iPhone のようにWi-Fiか分からない端末は、BGMを1回でも流したことがある人だけ自動で保存（2026-12-10 りょうさん） */
 (function () {
   "use strict";
   if (window.KQBgm) return;
@@ -72,7 +72,8 @@
     au.loop = !!S.loop;
     if (from == null && !(au.currentTime > 0) && S.pos > 0) from = S.pos;   // 止めた所・前のページの続きから
     if (from != null) seek(from);
-    S.on = true; save();
+    var first = !S.used; S.on = true; S.used = 1; save();
+    if (first) setTimeout(function () { if (autoOK()) saveAll(false); }, 5000);   // はじめて流した時から保存を始める
     var p = au.play();
     if (p && p.catch) p.catch(function () { waitTap(); });
     meta(); draw();
@@ -276,7 +277,7 @@
       var tot = TRACKS.filter(function (_, i) { return shown(i); }).length;
       have = ok.filter(function (v, i) { return v && shown(i); }).length;
       st.textContent = msg || (have >= tot ? "全" + tot + "曲 保存ずみ。オフラインでも流れます"
-        : "保存ずみ " + have + " / " + tot + " 曲（流した曲は自動で保存）。" + (iOS ? "Wi-Fi の時に「全部保存」を押してね（約65MB）" : "Wi-Fi の時はうらで自動保存（約65MB）"));
+        : "保存ずみ " + have + " / " + tot + " 曲（流した曲は自動で保存）。" + "BGMを使う人は、うらで自動保存（約65MB）");
       bt.disabled = busy || have >= tot;
       bt.textContent = busy ? "保存中…" : have >= tot ? "保存ずみ" : "全部保存";
     });
@@ -287,7 +288,7 @@
     savedList().then(function (ok) {
       var todo = TRACKS.map(function (_, i) { return i; }).filter(function (i) { return !ok[i] && shown(i); });
       var step = function () {
-        if (!todo.length || (!byHand && !onWifi())) { busy = false; return offDraw(); }
+        if (!todo.length || (!byHand && !autoOK())) { busy = false; return offDraw(); }
         var i = todo.shift();
         fetch(url(i) + "?save=1").catch(function () {}).then(function () { offDraw("保存中… " + (TRACKS.length - todo.length) + " / " + TRACKS.length); step(); });
       };
@@ -298,8 +299,15 @@
     var c = navigator.connection;
     return !!(c && (c.type === "wifi" || c.type === "ethernet") && !c.saveData);
   }
-  // Wi-Fi だと分かる端末だけ、開いて少したってから自動で保存（BGMを使わない設定の人はしない）
-  setTimeout(function () { if (!S.off && onWifi()) saveAll(false); }, 8000);
+  // 自動で保存してよいか：Wi-Fi と分かる時はOK。モバイル通信と分かる時・データ節約中はしない。
+  // iPhone のように分からない端末は、BGMを1回でも流したことがある人だけ（2026-12-10 りょうさん）
+  function autoOK() {
+    var c = navigator.connection;
+    if (c && c.saveData) return false;
+    if (c && c.type && c.type !== "unknown") return c.type === "wifi" || c.type === "ethernet";
+    return !!S.used;
+  }
+  setTimeout(function () { if (!S.off && autoOK()) saveAll(false); }, 8000);
 
   function draw() {
     if (!sec) return;
