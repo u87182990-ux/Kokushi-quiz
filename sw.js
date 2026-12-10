@@ -6,11 +6,12 @@
    ・Supabase（記録の保存）など、ほかのサイトへの通信にはさわらない */
 const CACHE = "kq-v1";
 const SLOW_MS = 5000;
+const BGM_CACHE = "kq-bgm-v1";   // BGM の音源（一度流した曲だけ保存。kq-v1 とは別の箱）
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k);
+    for (const k of await caches.keys()) if (k !== CACHE && k !== BGM_CACHE) await caches.delete(k);
     await self.clients.claim();
   })());
 });
@@ -62,12 +63,49 @@ async function staleWhileRevalidate(e) {
   return net;
 }
 
+// BGM：曲はまるごと1回だけ取って箱（BGM_CACHE）に保存し、そこから出す（途中から読む Range にもこたえる）。
+// 流すために取った分をそのまま保存するので、保存のためにもう1回通信することはない → 次からオフラインでも流れる。
+// ?save=1 は「流さずに保存だけ」（その他 → BGM の「オフライン用に全曲保存」・Wi-Fi の時の自動保存）。
+const bgmGetting = {};
+function bgmGet(cache, href) {
+  if (!bgmGetting[href]) {
+    bgmGetting[href] = fetch(href).then(res => {
+      if (!res.ok || res.status !== 200) throw new Error("bgm " + res.status);
+      return cache.put(href, res);
+    }).finally(() => { delete bgmGetting[href]; });
+  }
+  return bgmGetting[href];
+}
+async function bgm(e) {
+  const req = e.request;
+  const key = new URL(req.url); const saveOnly = key.searchParams.has("save"); key.search = "";
+  const cache = await caches.open(BGM_CACHE);
+  let hit = await cache.match(key.href);
+  if (!hit) {
+    try { await bgmGet(cache, key.href); hit = await cache.match(key.href); }
+    catch (err) { if (saveOnly) return new Response(null, { status: 503 }); return fetch(req); }
+  }
+  if (saveOnly) return new Response(null, { status: 204 });
+  if (!hit) return fetch(req);
+  const blob = await hit.blob();
+  const size = blob.size;
+  const type = hit.headers.get("Content-Type") || "audio/mp4";
+  const m = /bytes=(\d*)-(\d*)/.exec(req.headers.get("Range") || "");
+  if (!m) return new Response(blob, { status: 200, headers: { "Content-Type": type, "Content-Length": String(size), "Accept-Ranges": "bytes" } });
+  let a, b;
+  if (m[1] === "") { a = Math.max(0, size - Number(m[2] || 0)); b = size - 1; }
+  else { a = Number(m[1]); b = m[2] === "" ? size - 1 : Math.min(Number(m[2]), size - 1); }
+  if (a >= size || a > b) return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + size } });
+  return new Response(blob.slice(a, b + 1), { status: 206, headers: {
+    "Content-Type": type, "Content-Length": String(b - a + 1), "Content-Range": "bytes " + a + "-" + b + "/" + size, "Accept-Ranges": "bytes" } });
+}
+
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (/\/bgm\//.test(url.pathname)) return;   // BGM の音源は ブラウザにまかせる（途中から読む Range が必要・大きいので控えにしない）
+  if (/\/bgm\/.+\.m4a$/.test(url.pathname)) { e.respondWith(bgm(e)); return; }
   if (/\.(png|jpe?g|gif|webp|svg|ico)$/i.test(url.pathname)) e.respondWith(staleWhileRevalidate(e));
   else e.respondWith(networkFirst(e));
 });
