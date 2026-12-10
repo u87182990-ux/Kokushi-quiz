@@ -133,7 +133,6 @@
     chime(c, t, kind, nodes);
   }
   // ちょうどの合図：木琴・鉄琴のような「オクターブ重ね」の音で、上がっていく短いフレーズ（最後の音をのばす）
-  // 休憩へ・全部おわり＝ファ・ラ・ド・ミ♭・ソ（0.27秒ずつ）、集中へ＝ド・ソ｜ミ・レ・ミ（タタン・タタン・ターン）
   function mallet(c, t, freq, vol, len, nodes) {
     [[1, 1], [2, 0.8], [4, 0.12]].forEach(function (h) {
       var o = c.createOscillator(), g = c.createGain(), v = vol * h[1], d = len / (h[0] > 2 ? 2.5 : 1);
@@ -144,12 +143,10 @@
       if (nodes) nodes.push(o);
     });
   }
-  var CHIME = {
-    lo: [[0, 349.23], [0.27, 440], [0.54, 523.25], [0.81, 622.25], [1.08, 783.99]],
-    hi: [[0, 523.25], [0.14, 783.99], [0.43, 659.25], [0.57, 587.33], [0.85, 659.25]]
-  };
+  // 始まりも終わりも同じフレーズ：ミ・ファ・ラ・ド・ミ♭・ソ（0.27秒ずつ上がって、最後のソをのばす）
+  var CHIME = [[0, 329.63], [0.27, 349.23], [0.54, 440], [0.81, 523.25], [1.08, 622.25], [1.35, 783.99]];
   function chime(c, t, kind, nodes) {
-    var seq = CHIME[kind === "hi" ? "hi" : "lo"];
+    var seq = CHIME;
     seq.forEach(function (n, i) { var last = i === seq.length - 1; mallet(c, t + n[0], n[1], last ? 0.3 : 0.26, last ? 1.4 : 0.45, nodes); });
   }
   function bell(kind) { var c = ctx(); if (!c) return; unlock(); ring(kind, c.currentTime + .05, null, true); }
