@@ -44,4 +44,8 @@ body.kt-on .kqg:not(.kqg-t):not(.kqg-free){bottom:calc(80px + env(safe-area-inse
 .kt[data-skin="d"]{--kt-bg:rgba(12,20,25,.94);--kt-line:#16222a;--kt-sub:#8aa3ae;--kt-on:#9fe6ff;--kt-on-bg:rgba(159,230,255,.12)}
 @media (prefers-color-scheme:dark){.kt[data-skin="d"]{--kt-bg:rgba(13,23,29,.94);--kt-line:#243641;--kt-sub:#7f97a2;--kt-on:#7fd8f2;--kt-on-bg:#0f2129}}
 
+/* E 雪とシマエナガ：白と氷色 */
+.kt[data-skin="e"]{--kt-bg:rgba(255,255,255,.94);--kt-line:#d4e5f1;--kt-sub:#5b7186;--kt-on:#3b8ac4;--kt-on-bg:#e3f0f9;--kt-shadow:none}
+@media (prefers-color-scheme:dark){.kt[data-skin="e"]{--kt-bg:rgba(19,33,46,.94);--kt-line:#20354a;--kt-sub:#93abc0;--kt-on:#86c4ee;--kt-on-bg:#18304a}}
+
 @media (prefers-reduced-motion:reduce){.kt a{transition:none}}
