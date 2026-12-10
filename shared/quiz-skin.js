@@ -54,7 +54,7 @@
   document.head.appendChild(l);
   if (t === "f") {   // B案：キャラ（端末の中の絵）
     var sc = document.createElement("script"); sc.defer = true;
-    sc.src = ((document.currentScript && document.currentScript.src) || "").replace(/quiz-skin\.js.*$/, "ban.js?v=1797800000");
+    sc.src = ((document.currentScript && document.currentScript.src) || "").replace(/quiz-skin\.js.*$/, "ban.js?v=1797900000");
     document.head.appendChild(sc);
   }
 })();

@@ -1,6 +1,6 @@
 /* 見た目「B案」（html[data-skin="f"]）＝りょうさん専用。キャラの絵はサイトに置かず、
    この端末で読みこんだシート画像から1体ずつ切り抜いて、端末の中（IndexedDB）だけに保存する。
-   ・設定ボタンは ?ban=on で開いた端末だけに出る（localStorage kq-ban-on）。?ban=off で消える
+   ・「B案」の名前（ボタン）はみんなに出す。絵は各自が自分の端末で読みこむ（サイトには絵を置かない）。?ban=off で開いた端末はボタンを消す（localStorage kq-ban-on="0"）
    ・ホーム：見出しのそばで手をふる＋カードの端にランダム（文字にかぶらない角だけ）、背景もランダム
    ・解く画面：右下に小さく。出題中＝考え中／正解＝よろこぶ＋丸／不正解＝ショック・悔しい／
      解説を読んでいる（判定より下までスクロール）＝指さし／模試の前＝ハチマキ・緊張／
@@ -12,9 +12,9 @@
   try {
     var q = new URLSearchParams(location.search).get("ban");
     if (q === "on") localStorage.setItem(LS, "1");
-    if (q === "off") localStorage.removeItem(LS);
+    if (q === "off") localStorage.setItem(LS, "0");
   } catch (_) {}
-  var ON = false; try { ON = localStorage.getItem(LS) === "1"; } catch (_) {}
+  var ON = true; try { ON = localStorage.getItem(LS) !== "0"; } catch (_) {}
   // ホーム画面のアプリはSafariと保存場所が別。ログインしてB案を選んだ記録（クラウド）が届いた端末でも設定を出す
   try { if (((((window.KQ && KQ.avatar.get()) || {}).look) || {}).theme === "f") { ON = true; localStorage.setItem(LS, "1"); } } catch (_) {}
 
@@ -391,14 +391,15 @@
     var btn = pick.querySelector('button[data-theme="f"]');
     if (!ON) { if (btn) btn.remove(); return; }
     if (btn) btn.hidden = false;
-    if (document.getElementById("ban-box")) return;
+    var old = document.getElementById("ban-box");
+    if (old) { old.hidden = !isF(); return; }   // 読みこみ欄はB案を選んでいるときだけ
     var box = document.createElement("div"); box.id = "ban-box"; box.className = "ban-box";
-    box.innerHTML = '<p class="ban-h"><b>B案の絵</b>（この端末の中だけに保存。サイトには上がりません）</p>' +
+    box.innerHTML = '<p class="ban-h"><b>B案の絵</b>（自分で持っているシート画像を選んでね。この端末の中だけに保存され、サイトには上がりません）</p>' +
       '<label class="ban-in"><span><b>4枚まとめて選ぶ</b>（どれがどのシートかは自動で見分けます）</span><input type="file" accept="image/*" multiple data-many="1"></label>' +
       '<details class="ban-one"><summary>1枚ずつ選ぶ</summary>' +
       SHEETS.map(function (s) { return '<label class="ban-in"><span>' + s.name + '</span><input type="file" accept="image/*" data-sheet="' + s.id + '"></label>'; }).join("") + '</details>' +
       '<div class="ban-thumbs" id="ban-thumbs"></div><div class="row-btns"><button class="btn" type="button" id="ban-clear">読みこんだ絵を消す</button></div><p class="msg" id="ban-msg" role="status" aria-live="polite"></p>';
-    pick.after(box);
+    pick.after(box); box.hidden = !isF();
     var st = document.createElement("style");
     st.textContent = ".ban-box{margin:0 0 16px;padding:10px 16px;border:1px solid var(--line);border-radius:14px}.ban-h{margin:0 0 8px;font-size:13px;color:var(--sub)}.ban-h b{color:var(--ink);font-size:15px}" +
       ".ban-one{margin:0 0 8px;font-size:13px}.ban-one summary{cursor:pointer;color:var(--sub);margin-bottom:8px}.ban-in{display:grid;gap:4px;margin:0 0 8px;font-size:13px}.ban-in input{font:inherit;font-size:12px}" +
