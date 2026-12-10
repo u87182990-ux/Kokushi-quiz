@@ -8,6 +8,7 @@
    KQMotion.judge(box, ok)：答え合わせの直後に1回だけ。色とラベル（正解＝緑「正解」／誤答＝赤「あなたの回答」）は変えない
      ・正解：正解の選択肢が、ごく小さく（98%→100%）ふわっと出る 0.2秒
      ・不正解：自分の誤答の選択肢が、横に1回だけ小さく揺れる 0.24秒（弾まない）
+   KQMotion.swap(box, dir)：「次へ」(dir=1)／「前へ」(dir=-1) で問題が切りかわったとき 0.18秒のフェード＋スライド
    「視差効果を減らす」（prefers-reduced-motion）の端末では何もしない。新しいライブラリなし。 */
 (function () {
   "use strict";
@@ -99,5 +100,11 @@
     });
   }
 
-  window.KQMotion = { play: play, judge: judge };
+  // 問題の切り替え：「次へ」で新しい問題が右から8pxすべりながら出る（0.18秒）。「前へ」は左から
+  function swap(el, dir) {
+    if (!el || !el.animate || reduced()) return;
+    el.animate([{ opacity: 0, transform: "translateX(" + (dir < 0 ? -8 : 8) + "px)" }, { opacity: 1, transform: "none" }], { duration: 180, easing: EASE });
+  }
+
+  window.KQMotion = { play: play, judge: judge, swap: swap };
 })();

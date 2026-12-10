@@ -6,7 +6,7 @@ mksite.py で作り直したら、ほかの add-*.py のあとに実行 → tool
   ・答え合わせの直後に KQMotion.judge（正解＝ふわっと、不正解＝横揺れ1回）：過去問型4ページ＋追加ドリル"""
 import pathlib, re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-V = "1797200000"
+V = "1797300000"
 p = ROOT / "kakomon" / "index.html"
 s = p.read_text(encoding="utf-8")
 
@@ -70,3 +70,25 @@ for d in ["kisod", "chiryod", "houka", "yamauchi", "shinohara", "sugiura", "keis
         t = t[:m.end()] + 'if(window.KQMotion)KQMotion.judge($("card"),xwOk);' + t[m.end():]
     p.write_text(t, encoding="utf-8")
     print("ok judge", d)
+
+
+# 問題の切り替え（項目5）
+B = "if (quiz.i + 1 < quiz.ids.length) { quiz.i++; quiz.picked = new Set(); quiz.done = false; render(); window.scrollTo(0, 0);"
+for d in ["kakomon", "prep", "chiryo", "chiryo-quiz"]:
+    p = ROOT / d / "index.html"
+    t = p.read_text(encoding="utf-8")
+    if B + " if (window.KQMotion)" not in t:
+        assert t.count(B) == 1, d
+        t = t.replace(B, B + ' if (window.KQMotion) KQMotion.swap($("#sheet"), 1);')
+    p.write_text(t, encoding="utf-8")
+    print("ok swap", d)
+P0 = '$("prev").onclick=()=>{st.pos--;render()};$("next").onclick=()=>{st.pos++;render();'
+P1 = '$("prev").onclick=()=>{st.pos--;render();if(window.KQMotion)KQMotion.swap($("card"),-1)};$("next").onclick=()=>{st.pos++;render();if(window.KQMotion)KQMotion.swap($("card"),1);'
+for d in ["kisod", "chiryod", "houka", "yamauchi", "shinohara", "sugiura", "keisoku", "ikou-bunya"]:
+    p = ROOT / d / "index.html"
+    t = p.read_text(encoding="utf-8")
+    if P1 not in t:
+        assert t.count(P0) == 1, d
+        t = t.replace(P0, P1)
+    p.write_text(t, encoding="utf-8")
+    print("ok swap", d)
