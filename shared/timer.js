@@ -124,13 +124,32 @@
     o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + len + 0.02);
     if (nodes) nodes.push(o);
   }
-  // 区切りの合図：3秒前から ピッ・ピッ・ピッ（小さめ）→ ちょうどで ピー（大きめ・長め）
+  // 区切りの合図：3秒前から ピッ・ピッ・ピッ（小さめ）→ ちょうどで ポロロン↑（chime）
   // 休憩に入る（と、全部おわり）＝低めの音、集中に入る＝高めの音
   function ring(kind, t, nodes, onlyLast) {
     var c = ctx(); if (!c) return;
     var f = kind === "hi" ? 1320 : 880;
     if (!onlyLast) for (var k = 3; k >= 1; k--) { var tk = t - k; if (tk > c.currentTime + 0.02) beep(c, tk, f, 0.25, 0.12, nodes); }
-    beep(c, t, f, 0.6, 0.9, nodes);
+    chime(c, t, kind, nodes);
+  }
+  // ちょうどの合図：オルゴール風の「ポロロン↑」（4音で上がって、最後の和音をのばす）
+  // 休憩へ・全部おわり＝ド・ミ・ソ・ド→高いドとソ、集中へ＝ラ・レ・ファ#・ラ→高いレとラ（少し明るめ）
+  function pluck(c, t, freq, vol, len, nodes) {
+    [[1, 1], [2, 0.28], [3, 0.08]].forEach(function (h) {
+      var o = c.createOscillator(), g = c.createGain(), v = vol * h[1];
+      o.type = "sine"; o.frequency.value = freq * h[0];
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + len / h[0]);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + len + 0.05);
+      if (nodes) nodes.push(o);
+    });
+  }
+  function chime(c, t, kind, nodes) {
+    var run = kind === "hi" ? [440, 587.33, 739.99, 880] : [523.25, 659.25, 783.99, 1046.5];
+    var top = kind === "hi" ? [1174.66, 1760] : [1046.5, 1567.98];
+    run.forEach(function (f, i) { pluck(c, t + i * 0.16, f, 0.32, 0.7, nodes); });
+    var tt = t + run.length * 0.16 + 0.04;
+    top.forEach(function (f) { pluck(c, tt, f, 0.3, 1.8, nodes); });
   }
   function bell(kind) { var c = ctx(); if (!c) return; unlock(); ring(kind, c.currentTime + .05, null, true); }
   function plan() {   // 次の合図を予約し直す
