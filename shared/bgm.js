@@ -6,7 +6,7 @@
    ・サイトを開いた時は必ず止まった状態（再生ボタンを押した時だけ流れる）。
    ・このサイトはページが分かれているので、ページを移ると音がいったん切れる。
      移った先で、続きの位置から自動で再生しなおす（ブラウザが自動再生を止めた時は、画面のどこかを1回さわると続きから）
-   ・7〜11はフリー音源（CC BY）。クレジットをパネルに小さく出す
+   ・7〜11はフリー音源（CC BY）。クレジットはパネル下の「曲のクレジット」（たたみ）
    ・オフライン：流した曲はそのまま端末に保存（sw.js の箱 kq-bgm-v1）。全曲は「オフライン用に全曲保存」ボタンで。
      Wi-Fi だと分かる端末（Android の Chrome など）は、Wi-Fi の間だけうらで自動保存。
      iPhone のようにWi-Fiか分からない端末は、BGMを1回でも流したことがある人だけ自動で保存（2026-12-10 りょうさん） */
@@ -217,6 +217,7 @@
   ".kqb-tap{font-size:12px;color:var(--kqt-acc);margin:0 0 4px}" +
   ".kqb-cr{font-size:10px;line-height:1.6;color:var(--kqt-sub);margin:10px 0 0;overflow-wrap:anywhere}" +
   ".kqb-cr a{color:inherit}" +
+  ".kqb-cr>summary{cursor:pointer;list-style:none;text-decoration:underline}.kqb-cr>summary::-webkit-details-marker{display:none}" +
   ".kqb-dl{width:auto;padding:0 10px;font:inherit;font-size:13px;font-weight:600}.kqb-dl:disabled{opacity:.5;cursor:default}" +
   "@media (prefers-reduced-motion:reduce){.kqb-tg,.kqb-tg::after{transition:none}}";
   var IC_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>';
@@ -249,7 +250,7 @@
         }).join("") + "</ul></details>";
       }).join("") + "</details>" +
       '<div class="kqb-sw kqb-off"><span>オフライン用に保存<small class="st"></small></span><button type="button" class="kqb-ic kqb-dl" data-a="dl">全部保存</button></div>' +
-      '<p class="kqb-cr">7〜11 の曲のクレジット<br>' + CREDITS.map(function (c) { return c[0] + "＝" + c[1] + ' / Licensed under <a href="' + c[3] + '" target="_blank" rel="noopener">' + c[2] + "</a>"; }).join("<br>") + "<br>（このサイト用に音質を変換しています）</p></div>";
+      '<details class="kqb-cr"><summary>曲のクレジット</summary>' + CREDITS.map(function (c) { return c[0] + "＝" + c[1] + ' / Licensed under <a href="' + c[3] + '" target="_blank" rel="noopener">' + c[2] + "</a>"; }).join("<br>") + "<br>（このサイト用に音質を変換しています）</details></div>";
     box.insertBefore(sec, box.querySelector(".kqt-more"));   // 詳細設定より上に
     el.nm = sec.querySelector(".nm span"); el.sub = sec.querySelector(".nm small"); el.pp = sec.querySelector('[data-a="pp"]');
     el.tap = sec.querySelector(".kqb-tap"); el.vol = sec.querySelector(".kqb-vol input");
