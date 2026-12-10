@@ -60,6 +60,8 @@ html[data-skin="a"] .mode.wide::after{content:"→";color:var(--ink);grid-column
 html[data-skin="a"] .mode.wide>*{grid-column:1}
 /* 2列カードの題名は少し小さく（NEWが1行ではみ出しにくく） */
 html[data-skin="a"] .mode:not(.wide) b{font-size:17px}
+/* 数が奇数のとき、最後のカードを横いっぱいにして右半分の空きを出さない */
+html[data-skin="a"] .modes .mode:last-child:nth-child(odd):not(.wide){grid-column:1/-1;border-right:0}
 html[data-skin="a"] .mode br{display:none}
 html[data-skin="a"] .mode .fusen{background:var(--hi);color:#151513;border-radius:0;transform:none;top:12px;right:8px}
 html[data-skin="a"] .chips{gap:0 16px}
@@ -106,7 +108,7 @@ html[data-skin="b"] .hero-nums{border-color:var(--line2);border-style:dashed}
 html[data-skin="b"] .hero-nums div+div{border-left:1px dashed var(--line2)}
 html[data-skin="b"] .hero-nums b{font-family:var(--f-disp);font-weight:600;font-size:38px;color:var(--accent)}
 html[data-skin="b"] .hero-nums b.warm{color:var(--warm)}
-html[data-skin="b"] .exam-top>div:first-child b{font-family:var(--f-disp);font-weight:600;color:var(--warm);position:relative}
+html[data-skin="b"] .exam-top>div:first-child b{font-family:var(--f-disp);font-weight:600;color:var(--warm);position:relative;margin:0 4px 0 8px}
 html[data-skin="b"] .exam-top>div:first-child b::after{content:"";position:absolute;inset:-4px -8px -2px -8px;border:2px solid var(--warm);border-radius:50% 46% 52% 48%/56% 50% 50% 46%;transform:rotate(-5deg);opacity:.7}
 html[data-skin="b"] .exam-pace b,html[data-skin="b"] .exam-pace em{font-family:var(--f-disp);font-weight:600;color:var(--accent)}
 html[data-skin="b"] .sec{font-family:var(--f-disp);font-weight:600;font-size:19px}
@@ -164,7 +166,7 @@ html[data-skin="c"] .exam-row input,html[data-skin="c"] .exam-row select{border-
 html[data-skin="c"] .sec{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--sub);text-transform:uppercase;border-bottom:1px solid var(--line);padding-bottom:8px}
 html[data-skin="c"] .sec::before{display:none}
 html[data-skin="c"] .modes{gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--line);gap:1px}
-html[data-skin="c"] .mode{border:0;border-radius:0;background:var(--sheet);justify-items:start;text-align:left;min-height:104px;padding:16px;align-content:space-between}
+html[data-skin="c"] .mode{border:0;border-radius:0;background:var(--sheet);justify-items:start;text-align:left;min-height:104px;padding:16px;align-content:start}
 html[data-skin="c"] .mode b{font-size:15px;font-weight:700;order:-1}
 html[data-skin="c"] .mode span{font-size:11px}
 html[data-skin="c"] .mode .num{font-size:20px;font-weight:600;color:var(--ink)}
@@ -233,7 +235,7 @@ html[data-skin="d"] .sec small{font-family:var(--f-num);letter-spacing:.1em}
 html[data-skin="d"] .mode b{color:var(--film-ink);font-weight:700}
 html[data-skin="d"] .mode span{color:var(--film-sub)}
 html[data-skin="d"] .mode .num{color:var(--lum);font-size:22px;font-weight:600}
-html[data-skin="d"] .mode .ic{filter:grayscale(1) brightness(1.6) contrast(.9);opacity:.85}
+html[data-skin="d"] .mode .ic{filter:grayscale(1) brightness(1.15);opacity:.9}
 html[data-skin="d"] .mode.wide::after{color:var(--lum)}
 html[data-skin="d"] .mode .fusen{background:var(--warm);color:var(--film);border-radius:2px;transform:none;font-family:var(--f-num);font-size:14px;letter-spacing:.04em}
 html[data-skin="d"] .chip{border-radius:4px;background:var(--sheet);border-color:var(--line2)}
