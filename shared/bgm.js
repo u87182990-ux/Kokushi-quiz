@@ -233,7 +233,7 @@
   }
 
   /* ---------- オフライン用の保存 ---------- */
-  var BOX = "kq-bgm-v1", busy = false, have = 0, iOS = !volWorks && /iP(hone|ad|od)|Mac/.test(navigator.userAgent);
+  var BOX = "kq-bgm-v2", busy = false, have = 0, iOS = !volWorks && /iP(hone|ad|od)|Mac/.test(navigator.userAgent);
   function swOn() { return !!(navigator.serviceWorker && navigator.serviceWorker.controller && window.caches); }
   function savedList() {
     if (!window.caches) return Promise.resolve([]);
