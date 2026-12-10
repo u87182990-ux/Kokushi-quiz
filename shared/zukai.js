@@ -1796,7 +1796,8 @@ const CSS = `.zk{--zk-ink:var(--ink);--zk-muted:var(--muted,var(--sub));--zk-rul
 .zk-btn.pri{border-color:var(--zk-ink)}
 .zk-btn:disabled{opacity:.4;cursor:default}
 .zk-btn:focus-visible{outline:2px solid var(--zk-blue);outline-offset:2px}
-.zk [data-s]{opacity:0;transition:opacity .2s}
+.zk [data-s]{opacity:0;transition:opacity .2s cubic-bezier(.25,1,.5,1)}
+@media (prefers-reduced-motion:reduce){.zk [data-s]{transition:none}}
 .zk [data-s].on{opacity:1}
 .zk [data-s].on.dim{opacity:.3}
 .zk path{fill:none}
@@ -1852,15 +1853,17 @@ window.ZukaiMount = function(host, id){
     <div class="zk-b"><button type="button" class="zk-btn" data-d="-1">← 戻る</button><button type="button" class="zk-btn pri" data-d="1">次へ →</button></div>`;
   const layers = [...box.querySelectorAll("[data-s]")];
   const prev = box.querySelector('[data-d="-1"]'), next = box.querySelector('[data-d="1"]');
-  function draw(){
+  function draw(moved){
     layers.forEach(g=>{ const s=+g.dataset.s, dm=+g.dataset.dim||99;
       g.classList.toggle("on", s<=cur); g.classList.toggle("dim", cur>=dm); g.classList.toggle("now", s===cur); });
     box.querySelector(".zk-n").textContent = `手順 ${cur} / ${n}`;
     box.querySelector(".zk-t").innerHTML = z.s[cur-1];
+    if (moved && box.querySelector(".zk-t").animate && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches))
+      box.querySelector(".zk-t").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "cubic-bezier(.25,1,.5,1)" }); // 説明文だけ入れかわる。図の既存部分は動かさない
     prev.disabled = cur===1; next.textContent = cur===n ? "最初から ↺" : "次へ →";
   }
-  prev.onclick = ()=>{ if(cur>1){cur--;draw()} };
-  next.onclick = ()=>{ cur = cur===n ? 1 : cur+1; draw(); };
+  prev.onclick = ()=>{ if(cur>1){cur--;draw(true)} };
+  next.onclick = ()=>{ cur = cur===n ? 1 : cur+1; draw(true); };
   draw();
   host.insertBefore(box, host.children[1] || null);   // 「解説」見出しのすぐ下
 };

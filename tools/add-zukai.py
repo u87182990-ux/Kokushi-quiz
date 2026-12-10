@@ -4,7 +4,7 @@
 import os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VER = "1795700000"
+VER = "1797300000"
 TAG = '<script src="../shared/zukai.js?v=' + VER + '"></script>'
 HOOK_OLD = '    </div>`;\n}\nfunction weakNote(w, ok){'
 HOOK_NEW = ('    </div>`;\n  if (done && window.ZukaiMount) ZukaiMount(document.querySelector("#sheet .exp"), q.id);\n'
