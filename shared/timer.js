@@ -187,12 +187,19 @@
   ".kqt-cin{display:flex;align-items:center;gap:8px;margin:0 0 8px 72px;font-size:13px;color:var(--kqt-sub)}" +
   ".kqt-cin input{width:72px;height:36px;box-sizing:border-box;border:1px solid var(--kqt-line);border-radius:10px;background:none;color:var(--kqt-ink);font:inherit;font-size:16px;font-weight:700;text-align:center;padding:0 4px}" +
   ".kqt-cin button{margin-left:auto;height:36px;padding:0 16px;border-radius:10px;border:1px solid var(--kqt-acc);background:var(--kqt-acc);color:var(--kqt-acc-ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}" +
+  ".kqt-use{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0 0;font-size:14px}" +
+  ".kqt-use b{font-size:16px}.kqt-use small{display:block;font-size:12px;color:var(--kqt-sub);margin-top:4px}" +
+  ".kqt-tb[hidden]{display:none}" +
+  ".kqt-tg{position:relative;width:48px;height:28px;flex:none;border-radius:999px;border:1px solid var(--kqt-line);background:var(--kqt-line);cursor:pointer;padding:0;transition:background-color .2s}" +
+  ".kqt-tg::after{content:'';position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:999px;background:#fff;transition:transform .2s}" +
+  ".kqt-tg[aria-checked=true]{background:var(--kqt-acc);border-color:var(--kqt-acc)}.kqt-tg[aria-checked=true]::after{transform:translateX(20px)}" +
   ".kqt-lock{font-size:12px;color:var(--kqt-sub);margin:4px 0 0}" +
   ".kqt-today{font-size:13px;color:var(--kqt-sub);margin:10px 0 0;text-align:center}" +
   ".kqt-today b{color:var(--kqt-ink);font-variant-numeric:tabular-nums}" +
   ".kqt button:focus-visible,.kqt-mini button:focus-visible{outline:2px solid var(--kqt-acc);outline-offset:2px}";
 
   var IC_T = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>';
+  var IC_M = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>';
   var IC_P = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1"/><rect x="13.9" y="5" width="3.6" height="14" rx="1"/></svg>';
   var IC_R = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>';
   var IC_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -218,20 +225,26 @@
     document.body.appendChild(mini);
     mT = mini.querySelector(".t"); mPP = mini.querySelector(".pp");
     mT.onclick = function () { if (!dragged) open(); };
-    mPP.onclick = function () { if (dragged) return; if (S.run) pause(); else resume(); };
+    mPP.onclick = function () {
+      if (dragged) return;
+      var B = window.KQBgm;
+      if (S.phase === "idle" && B) { if (B.playing()) B.pause(); else B.play(null); setTimeout(draw, 50); return; }
+      if (S.run) pause(); else resume();
+    };
     drag();
 
     bg = document.createElement("div"); bg.className = "kqt-bg"; bg.hidden = true; bg.onclick = close;
     box = document.createElement("div"); box.className = "kqt"; box.hidden = true;
-    box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "勉強タイマー");
+    box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "勉強タイマー・BGM");
     box.innerHTML =
-      '<div class="kqt-top"><b>勉強タイマー</b><button type="button" class="kqt-x" data-a="close" aria-label="とじる">' + IC_X + "</button></div>" +
-      '<div class="kqt-now"><div class="kqt-ph"></div><div class="kqt-big" aria-live="off"></div><div class="kqt-bar"><i></i></div></div>' +
+      '<div class="kqt-top"><b>勉強タイマー・BGM</b><button type="button" class="kqt-x" data-a="close" aria-label="とじる">' + IC_X + "</button></div>" +
+      '<div class="kqt-use"><span><b>タイマー</b><small>音楽だけ使う時はオフに</small></span><button type="button" class="kqt-tg" data-a="use" role="switch" aria-label="タイマーを使う"></button></div>' +
+      '<div class="kqt-tb"><div class="kqt-now"><div class="kqt-ph"></div><div class="kqt-big" aria-live="off"></div><div class="kqt-bar"><i></i></div></div>' +
       '<div class="kqt-btns"><button type="button" data-a="reset">リセット</button><button type="button" class="main" data-a="main"></button><button type="button" data-a="stop">終了</button></div>' +
       '<div class="kqt-sec">' + seg("focus", FOCUS, "集中") + seg("brk", BRK, "休憩") + seg("sets", SETS, "セット数") +
       '<p class="kqt-lock">動いている間は変えられません（「終了」で変えられます）</p>' +
-      '<p class="kqt-today">今日の集中　<b class="n"></b></p>' +
-      '<p class="kqt-pos">小さい表示は、長めにおさえて動かすと好きな場所に置けます。<button type="button" data-a="home">元の場所にもどす</button><button type="button" data-a="hide">小さい表示を消す</button></p></div>';
+      '<p class="kqt-today">今日の集中　<b class="n"></b></p></div></div>' +
+      '<p class="kqt-pos">小さい表示は、長めにおさえて動かすと好きな場所に置けます。<button type="button" data-a="home">元の場所にもどす</button><button type="button" data-a="hide">小さい表示を消す</button></p>';
     document.body.appendChild(bg); document.body.appendChild(box);
     el.ph = box.querySelector(".kqt-ph"); el.big = box.querySelector(".kqt-big"); el.bar = box.querySelector(".kqt-bar i");
     el.main = box.querySelector('[data-a="main"]'); el.reset = box.querySelector('[data-a="reset"]'); el.stop = box.querySelector('[data-a="stop"]');
@@ -243,6 +256,7 @@
       if (a === "main") { if (S.phase === "idle") start(); else if (S.run) pause(); else resume(); return; }
       if (a === "reset") return reset();
       if (a === "stop") return stop();
+      if (a === "use") { setTOff(!tOff()); return; }
       if (a === "hide") { close(); return setHidden(true); }
       if (a === "home") { POS = null; try { localStorage.removeItem(POS_KEY); } catch (_) {} place(); return draw(); }
       if (a === "ok") return cusOk(b.parentNode);
@@ -263,7 +277,7 @@
     if (!(v >= 1)) v = 1; if (v > LIM[k]) v = LIM[k];
     ci.hidden = true; setOpt(k, v);
   }
-  function open() { unlock(); bg.hidden = false; box.hidden = false; draw(); try { el.main.focus({ preventScroll: true }); } catch (_) {} }
+  function open() { unlock(); bg.hidden = false; box.hidden = false; draw(); try { window.dispatchEvent(new CustomEvent("kqt-open")); } catch (_) {} try { el.main.focus({ preventScroll: true }); } catch (_) {} }
   function close() { bg.hidden = true; box.hidden = true; try { mT.focus({ preventScroll: true }); } catch (_) {} }
 
   function phaseText() {
@@ -277,16 +291,24 @@
     // ミニ表示
     mini.classList.toggle("brk", S.phase === "break");
     mini.classList.toggle("paused", !idle && !S.run);
+    // タイマーが止まっていて、BGMを使う時は、小さい表示がBGMの操作になる（音楽だけの人用）
+    var B = window.KQBgm, music = idle && B && !B.state().off && (tOff() || B.playing());
     mini.querySelector(".ic").hidden = !idle;
     mini.querySelector(".dot").hidden = idle;
-    var tx = idle ? "タイマー" : fmt(r);
+    var icn = music ? "m" : "t", ic = mini.querySelector(".ic");
+    if (ic.getAttribute("data-s") !== icn) { ic.setAttribute("data-s", icn); ic.innerHTML = music ? IC_M : IC_T; }
+    var tx = music ? "BGM" : idle ? "タイマー" : fmt(r);
     var tn = mini.querySelector(".tx"); if (tn.textContent !== tx) tn.textContent = tx;
-    mT.setAttribute("aria-label", idle ? "勉強タイマーをひらく" : phaseText() + " 残り" + fmt(r) + "（タイマーをひらく）");
-    mPP.hidden = idle;
-    var pp = S.run ? "p" : "r";
-    if (mPP.getAttribute("data-s") !== pp) { mPP.setAttribute("data-s", pp); mPP.innerHTML = S.run ? IC_P : IC_R; mPP.setAttribute("aria-label", S.run ? "一時停止" : "再開"); }
+    mT.setAttribute("aria-label", music ? "BGMの操作をひらく" : idle ? "勉強タイマーをひらく" : phaseText() + " 残り" + fmt(r) + "（タイマーをひらく）");
+    mPP.hidden = idle && !music;
+    var on = music ? B.playing() : S.run, pp = on ? "p" : "r";
+    if (mPP.getAttribute("data-s") !== pp) { mPP.setAttribute("data-s", pp); mPP.innerHTML = on ? IC_P : IC_R; }
+    mPP.setAttribute("aria-label", music ? (on ? "BGMを止める" : "BGMを流す") : on ? "一時停止" : "再開");
     if (box.hidden) return;
     // パネル
+    var to = tOff();
+    box.querySelector(".kqt-tb").hidden = to;
+    box.querySelector('[data-a="use"]').setAttribute("aria-checked", String(!to));
     box.classList.toggle("brk", S.phase === "break"); box.classList.toggle("idle", idle); box.classList.toggle("paused", !idle && !S.run);
     el.ph.textContent = phaseText();
     el.big.textContent = fmt(r);
@@ -316,6 +338,9 @@
      ・案内キャラが左下にいて電卓が右に行った時は、右側に */
   /* ---------- 好きな場所へ動かす（長めにおさえる or 少し動かしてから引っぱる）----------
      位置は画面の幅・高さに対する割合で端末に保存（kq-timer-pos）。どのページでも同じ場所 */
+  var TOFF_KEY = "kq-timer-notimer";   // タイマーを使わない（音楽だけ）
+  function tOff() { return lsGet(TOFF_KEY) === "1"; }
+  function setTOff(v) { try { if (v) localStorage.setItem(TOFF_KEY, "1"); else localStorage.removeItem(TOFF_KEY); } catch (_) {} if (v && S.phase !== "idle") stop(); draw(); }
   var HIDE_KEY = "kq-timer-hide";
   function isHidden() { return lsGet(HIDE_KEY) === "1"; }
   function setHidden(h) { try { if (h) localStorage.setItem(HIDE_KEY, "1"); else localStorage.removeItem(HIDE_KEY); } catch (_) {} place(); meBox(); }
@@ -429,7 +454,14 @@
   window.KQTimer = {
     state: function () { return JSON.parse(JSON.stringify(S)); },
     start: start, pause: pause, resume: resume, reset: reset, stop: stop, open: function () { open(); },
+    panel: function () { return box; },
     _step: step, _bell: bell
   };
+  // BGM（shared/bgm.js）… パネルの下に曲の欄を足す
+  (function () {
+    var me = document.currentScript, sc = document.createElement("script");
+    sc.src = new URL("bgm.js", me ? me.src : location.href).href; sc.async = true;
+    (document.head || document.documentElement).appendChild(sc);
+  })();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
