@@ -94,22 +94,61 @@
     return cards.slice(0, N);
   }
 
+
+  // 絵の横幅（高さ52pxのとき）。素材の縦横比から
+  var RATIO = { "ebi": 1.31, "ikura": .92, "negitoro": .98, "tamago": 1.16, "maguro": 1.22, "salmon": 1.11, "onigiri": 1.9, "dango": .9, "taiyaki": 1.18, "taiyaki-an": 1.22, "anpan": .85, "anpan-yoko": 1.1, "daifuku": 3.05 };
+  function birdW(n) { return Math.min(132, 52 * (RATIO[n] || 1)); }
+  // .shima の CSS と同じ置きかた（右上 tr・左上 tl・右下 br・左下 bl）
+  function spot(p, r, w) {
+    var top = p[0] === "t" ? r.top - 36 : r.bottom + 40 - 52;
+    var left = p[1] === "r" ? r.right - 10 - w : r.left + 10;
+    return { top: top, left: left, bottom: top + 52, right: left + w };
+  }
+  function hit(a, b) { var m = 2; return a.left < b.right + m && a.right > b.left - m && a.top < b.bottom + m && a.bottom > b.top - m; }
+  function textRects(root) {
+    var out = [];
+    if (!root) return out;
+    var tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, rg = document.createRange();
+    while ((n = tw.nextNode())) {
+      if (!n.nodeValue.trim()) continue;
+      var el = n.parentElement; if (!el || el.closest("[hidden]")) continue;
+      rg.selectNodeContents(n);
+      Array.prototype.forEach.call(rg.getClientRects(), function (r) { if (r.width && r.height) out.push(r); });
+    }
+    root.querySelectorAll("button, input, select, .btn, .go, .ic, svg, canvas, .meter, .pc-bg, .rc-grid button").forEach(function (e) {
+      var r = e.getBoundingClientRect(); if (r.width && r.height) out.push(r);
+    });
+    return out;
+  }
+
   function paint() {
     clear();
     if (document.documentElement.dataset.skin !== "e") return;
     css();
     var sc = pick();
     if (sc.bg.id !== "flake") document.documentElement.dataset.shimaBg = sc.bg.id;
-    hosts().forEach(function (h, i) {
-      var img = document.createElement("img");
-      img.className = "shima " + sc.pos[i] + (sc.flip[i] ? " f" : "");
-      img.src = root + "shared/shima/" + sc.birds[i % sc.birds.length] + ".webp";
-      img.alt = ""; img.setAttribute("aria-hidden", "true"); img.decoding = "async";
-      h.classList.add("shima-host"); h.appendChild(img);
-    });
     // ホームの見出しの下に、今回の組み合わせを小さく
     var hero = document.querySelector("#v-home .hero p");
     if (hero) { var p = document.createElement("p"); p.className = "shima-scene"; p.textContent = "きょうの雪景色：" + sc.cast.name + " × " + sc.bg.name; hero.after(p); }
+    // 文字（とボタン・アイコン）の位置を先に測っておき、かぶらない角だけにすわらせる
+    var home = document.getElementById("v-home"), texts = textRects(home), k = 0;
+    hosts().forEach(function (h, i) {
+      var r = h.getBoundingClientRect(), name = sc.birds[k % sc.birds.length], w = birdW(name);
+      var order = [sc.pos[i]].concat(shuffle(POS.filter(function (p) { return p !== sc.pos[i]; })));
+      for (var j = 0; j < order.length; j++) {
+        var box = spot(order[j], r, w);
+        if (!texts.some(function (t) { return hit(box, t); })) {
+          var img = document.createElement("img");
+          img.className = "shima " + order[j] + (sc.flip[i] ? " f" : "");
+          img.src = root + "shared/shima/" + name + ".webp";
+          img.alt = ""; img.setAttribute("aria-hidden", "true"); img.decoding = "async";
+          h.classList.add("shima-host"); h.appendChild(img);
+          texts.push(box); k++;   // ほかの子とも重ならないように
+          return;
+        }
+      }
+      // 4つの角がどれも文字にかかるカードには置かない
+    });
   }
 
   window.KQShima = { paint: paint, _scenes: { CAST: CAST, BG: BG } };
