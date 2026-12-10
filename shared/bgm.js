@@ -77,8 +77,22 @@
     if (!c.length) return S.pick[S.cur] ? S.cur : 0;
     return c[Math.floor(Math.random() * c.length)];
   }
+  // 次に流す曲を先に決めて、先に端末へ取っておく（曲の終わりで読みこみ待ちにならない。
+  // iPhone は画面を消している時に読みこみが長いと、次の曲へ進めないことがあるため）
+  var nx = -1, nxFor = -1;
+  function upNext() {
+    if (nxFor !== S.cur || nx < 0 || (S.shuffle && !S.pick[nx] && nx !== S.cur)) {
+      nx = S.shuffle ? pickNext() : (S.cur + 1) % TRACKS.length; nxFor = S.cur;
+    }
+    return nx;
+  }
+  function prefetchNext() {
+    if (S.loop || !navigator.serviceWorker || !navigator.serviceWorker.controller || !navigator.onLine) return;
+    var n = upNext(); if (n === S.cur) return;
+    try { fetch(url(n) + "?save=1").catch(function () {}); } catch (_) {}
+  }
   function next() {
-    var n = S.shuffle ? pickNext() : (S.cur + 1) % TRACKS.length;
+    var n = upNext(); nxFor = -1;
     if (n === S.cur) { S.pos = 0; play(null, 0); } else play(n);
   }
   function prev() {
@@ -87,6 +101,7 @@
   }
   au.addEventListener("ended", function () { if (!S.loop) next(); });
   au.addEventListener("play", function () { setState("playing"); draw(); });
+  au.addEventListener("playing", function () { setTimeout(prefetchNext, 3000); });
   au.addEventListener("pause", function () { setState("paused"); draw(); });
 
   // 自動再生が止められた時：次に画面をさわった時に続きから
@@ -205,10 +220,10 @@
       if (b.getAttribute("data-a") === "dl") return saveAll(true);
       if (b.classList.contains("use")) { S.off = !S.off; if (S.off && S.on) pause(); save(); return draw(); }
       if (b.classList.contains("loop")) { S.loop = !S.loop; au.loop = S.loop; save(); return draw(); }
-      if (b.classList.contains("shuf")) { S.shuffle = !S.shuffle; save(); return draw(); }
+      if (b.classList.contains("shuf")) { S.shuffle = !S.shuffle; nxFor = -1; save(); prefetchNext(); return draw(); }
       var li = b.closest("li"); if (!li) return;
       var i = +li.getAttribute("data-i");
-      if (b.classList.contains("kqb-tg")) { S.pick[i] = S.pick[i] ? 0 : 1; save(); return draw(); }
+      if (b.classList.contains("kqb-tg")) { S.pick[i] = S.pick[i] ? 0 : 1; nxFor = -1; save(); return draw(); }
       if (i === S.cur && S.on && !au.paused) pause(); else if (i === S.cur) play(null); else play(i);
     });
     draw(); offDraw();
