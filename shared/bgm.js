@@ -35,6 +35,10 @@
   if (!Array.isArray(S.pick)) S.pick = [];
   S.pick = TRACKS.map(function (_, i) { return i < S.pick.length ? (S.pick[i] ? 1 : 0) : 1; });   // 曲が増えたら、新しい曲は「入れる」で足す（前の選び方はそのまま）
   if (!(S.cur >= 0 && S.cur < TRACKS.length)) S.cur = 0;
+  // いらない曲を「かくす」（曲を選ぶ → 編集）。かくした曲は一覧・おまかせ・次の曲・全部保存に出ない
+  S.hide = TRACKS.map(function (_, i) { return Array.isArray(S.hide) && S.hide[i] ? 1 : 0; });
+  function shown(i) { return !S.hide[i]; }
+  var editing = false;
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {}
     try { if (S.on) sessionStorage.setItem("kq-bgm-live", String(Date.now())); else sessionStorage.removeItem("kq-bgm-live"); } catch (_) {}
@@ -76,16 +80,20 @@
   function pause() { au.pause(); S.on = false; S.pos = au.currentTime || S.pos; save(); draw(); }
   // おまかせ：入れた曲から、いまの曲以外をランダム。1曲しか入れていなければその曲
   function pickNext() {
-    var c = []; S.pick.forEach(function (v, i) { if (v && i !== S.cur) c.push(i); });
-    if (!c.length) return S.pick[S.cur] ? S.cur : 0;
+    var c = []; S.pick.forEach(function (v, i) { if (v && shown(i) && i !== S.cur) c.push(i); });
+    if (!c.length) return S.pick[S.cur] && shown(S.cur) ? S.cur : seqNext();
     return c[Math.floor(Math.random() * c.length)];
   }
   // 次に流す曲を先に決めて、先に端末へ取っておく（曲の終わりで読みこみ待ちにならない。
   // iPhone は画面を消している時に読みこみが長いと、次の曲へ進めないことがあるため）
   var nx = -1, nxFor = -1;
+  function seqNext() {   // 番号順で次の、かくしていない曲
+    for (var k = 1; k <= TRACKS.length; k++) { var j = (S.cur + k) % TRACKS.length; if (shown(j)) return j; }
+    return S.cur;
+  }
   function upNext() {
-    if (nxFor !== S.cur || nx < 0 || (S.shuffle && !S.pick[nx] && nx !== S.cur)) {
-      nx = S.shuffle ? pickNext() : (S.cur + 1) % TRACKS.length; nxFor = S.cur;
+    if (nxFor !== S.cur || nx < 0 || !shown(nx) || (S.shuffle && !S.pick[nx] && nx !== S.cur)) {
+      nx = S.shuffle ? pickNext() : seqNext(); nxFor = S.cur;
     }
     return nx;
   }
@@ -177,7 +185,13 @@
   ".kqb-list .pl i{width:16px;flex:none;font-style:normal;color:var(--kqt-acc);font-size:12px}" +
   ".kqb-list li.cur .pl{font-weight:700;color:var(--kqt-acc)}" +
   ".kqb-list .kqb-tg{width:40px;height:24px}.kqb-list .kqb-tg::after{width:18px;height:18px}.kqb-list .kqb-tg[aria-checked=true]::after{transform:translateX(16px)}" +
-  ".kqb-lh{display:flex;justify-content:space-between;font-size:12px;color:var(--kqt-sub);margin:10px 4px 4px}" +
+  ".kqb-lh{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--kqt-sub);margin:10px 4px 4px}" +
+  ".kqb-lh .r{display:flex;align-items:center;gap:8px}" +
+  ".kqb-ed,.kqb-hd{border:1px solid var(--kqt-line);background:none;color:inherit;font:inherit;font-size:12px;font-weight:600;border-radius:14px;padding:4px 10px;cursor:pointer;flex:none}" +
+  ".kqb-ed.on{background:var(--kqt-acc);border-color:var(--kqt-acc);color:var(--kqt-acc-ink)}" +
+  ".kqb-edn{font-size:12px;color:var(--kqt-sub);margin:0 4px 8px}" +
+  ".kqb-list li.hid .pl{opacity:.45;text-decoration:line-through}" +
+  ".kqb-list li[hidden]{display:none}" +
   ".kqb-tap{font-size:12px;color:var(--kqt-acc);margin:0 0 4px}" +
   ".kqb-cr{font-size:10px;line-height:1.6;color:var(--kqt-sub);margin:10px 0 0;overflow-wrap:anywhere}" +
   ".kqb-cr a{color:inherit}" +
@@ -203,9 +217,10 @@
       '<div class="kqb-sw"><span>おまかせ再生<small>「曲を選ぶ」で入れた曲だけ、ランダムに流し続ける</small></span>' + tg(S.shuffle, "おまかせ再生").replace("kqb-tg", "kqb-tg shuf") + "</div>" +
       (volWorks ? '<label class="kqb-vol">音量<input type="range" min="0" max="100" step="1"></label>' : '<div class="kqb-vol">音量<small>iPhone・iPad では本体の音量ボタンで調整します</small></div>') +
       '<details class="kqb-pick"><summary>曲を選ぶ<span class="cnt"></span></summary>' +
-      '<div class="kqb-lh"><span>曲（タップで再生）</span><span>おまかせに入れる</span></div>' +
+      '<div class="kqb-lh"><span>曲（タップで再生）</span><span class="r"><span class="lab">おまかせに入れる</span><button type="button" class="kqb-ed" data-a="edit">編集</button></span></div>' +
+      '<p class="kqb-edn" hidden>いらない曲は「かくす」で一覧から消せます（おまかせ・次の曲にも出なくなります）</p>' +
       '<ul class="kqb-list">' + TRACKS.map(function (t, i) {
-        return '<li data-i="' + i + '"><button type="button" class="pl"><i></i>' + (i + 1) + ". " + t + "</button>" + tg(S.pick[i], t + "をおまかせに入れる") + "</li>";
+        return '<li data-i="' + i + '"><button type="button" class="pl"><i></i>' + (i + 1) + ". " + t + "</button>" + tg(S.pick[i], t + "をおまかせに入れる") + '<button type="button" class="kqb-hd" data-a="hide"></button></li>';
       }).join("") + "</ul></details>" +
       '<div class="kqb-sw kqb-off"><span>オフライン用に保存<small class="st"></small></span><button type="button" class="kqb-ic kqb-dl" data-a="dl">全部保存</button></div>' +
       '<p class="kqb-cr">7〜11 の曲のクレジット<br>' + CREDITS.map(function (c) { return c[0] + "＝" + c[1] + ' / Licensed under <a href="' + c[3] + '" target="_blank" rel="noopener">' + c[2] + "</a>"; }).join("<br>") + "<br>（このサイト用に音質を変換しています）</p></div>";
@@ -221,6 +236,12 @@
       if (b.getAttribute("data-a") === "pp") { if (S.on && !au.paused) pause(); else play(null); return; }
       if (b.getAttribute("data-a") === "next") return next();
       if (b.getAttribute("data-a") === "dl") return saveAll(true);
+      if (b.getAttribute("data-a") === "edit") { editing = !editing; return draw(); }
+      if (b.getAttribute("data-a") === "hide") {
+        var hi = +b.closest("li").getAttribute("data-i");
+        if (!S.hide[hi] && S.hide.filter(function (v) { return !v; }).length <= 1) return;   // 最後の1曲はかくせない
+        S.hide[hi] = S.hide[hi] ? 0 : 1; nxFor = -1; save(); offDraw(); return draw();
+      }
       if (b.classList.contains("use")) { S.off = !S.off; if (S.off && S.on) pause(); save(); return draw(); }
       if (b.classList.contains("loop")) { S.loop = !S.loop; au.loop = S.loop; save(); return draw(); }
       if (b.classList.contains("shuf")) { S.shuffle = !S.shuffle; nxFor = -1; save(); prefetchNext(); return draw(); }
@@ -233,7 +254,7 @@
   }
 
   /* ---------- オフライン用の保存 ---------- */
-  var BOX = "kq-bgm-v1", busy = false, have = 0, iOS = !volWorks && /iP(hone|ad|od)|Mac/.test(navigator.userAgent);
+  var BOX = "kq-bgm-v2", busy = false, have = 0, iOS = !volWorks && /iP(hone|ad|od)|Mac/.test(navigator.userAgent);
   function swOn() { return !!(navigator.serviceWorker && navigator.serviceWorker.controller && window.caches); }
   function savedList() {
     if (!window.caches) return Promise.resolve([]);
@@ -247,18 +268,19 @@
     var st = sec.querySelector(".kqb-off .st"), bt = sec.querySelector(".kqb-dl");
     if (!swOn()) { st.textContent = "このブラウザでは使えません"; bt.disabled = true; return; }
     savedList().then(function (ok) {
-      have = ok.filter(Boolean).length;
-      st.textContent = msg || (have >= TRACKS.length ? "全" + TRACKS.length + "曲 保存ずみ。オフラインでも流れます"
-        : "保存ずみ " + have + " / " + TRACKS.length + " 曲（流した曲は自動で保存）。" + (iOS ? "Wi-Fi の時に「全部保存」を押してね（約32MB）" : "Wi-Fi の時はうらで自動保存（約32MB）"));
-      bt.disabled = busy || have >= TRACKS.length;
-      bt.textContent = busy ? "保存中…" : have >= TRACKS.length ? "保存ずみ" : "全部保存";
+      var tot = TRACKS.filter(function (_, i) { return shown(i); }).length;
+      have = ok.filter(function (v, i) { return v && shown(i); }).length;
+      st.textContent = msg || (have >= tot ? "全" + tot + "曲 保存ずみ。オフラインでも流れます"
+        : "保存ずみ " + have + " / " + tot + " 曲（流した曲は自動で保存）。" + (iOS ? "Wi-Fi の時に「全部保存」を押してね（約32MB）" : "Wi-Fi の時はうらで自動保存（約32MB）"));
+      bt.disabled = busy || have >= tot;
+      bt.textContent = busy ? "保存中…" : have >= tot ? "保存ずみ" : "全部保存";
     });
   }
   function saveAll(byHand) {
     if (busy || !swOn() || !navigator.onLine) { if (byHand) offDraw(navigator.onLine ? null : "いまオフラインです。電波のある所で押してね"); return; }
     busy = true; offDraw();
     savedList().then(function (ok) {
-      var todo = TRACKS.map(function (_, i) { return i; }).filter(function (i) { return !ok[i]; });
+      var todo = TRACKS.map(function (_, i) { return i; }).filter(function (i) { return !ok[i] && shown(i); });
       var step = function () {
         if (!todo.length || (!byHand && !onWifi())) { busy = false; return offDraw(); }
         var i = todo.shift();
@@ -282,8 +304,12 @@
     el.nm.textContent = (playing ? "♪ " : "") + TRACKS[S.cur];
     el.sub.textContent = playing ? (S.loop ? "再生中・単曲ループ" : S.shuffle ? "再生中・おまかせ" : "再生中") : "止まっています";
     sec.querySelector(".kqb-now").classList.toggle("on", playing);
-    var np = S.pick.filter(function (v) { return v; }).length;
-    sec.querySelector(".kqb-pick .cnt").textContent = "おまかせに入れる曲 " + np + " / " + TRACKS.length;
+    var vis = TRACKS.filter(function (_, i) { return shown(i); }).length, nh = TRACKS.length - vis;
+    var np = S.pick.filter(function (v, i) { return v && shown(i); }).length;
+    sec.querySelector(".kqb-pick .cnt").textContent = "おまかせに入れる曲 " + np + " / " + vis + (nh ? "（かくした曲 " + nh + "）" : "");
+    var ed = sec.querySelector(".kqb-ed"); ed.textContent = editing ? "完了" : "編集"; ed.classList.toggle("on", editing);
+    sec.querySelector(".kqb-lh .lab").hidden = editing;
+    sec.querySelector(".kqb-edn").hidden = !editing;
     el.pp.innerHTML = playing ? IC_PAUSE : IC_PLAY; el.pp.setAttribute("aria-label", playing ? "BGMを止める" : "BGMを流す");
     el.tap.hidden = !(waiting && S.on);
     sec.querySelector(".loop").setAttribute("aria-checked", String(!!S.loop));
@@ -293,6 +319,11 @@
       li.classList.toggle("cur", cur);
       li.querySelector(".pl i").textContent = cur && playing ? "♪" : "";
       li.querySelector(".kqb-tg").setAttribute("aria-checked", String(!!S.pick[i]));
+      li.hidden = !editing && !!S.hide[i];
+      li.classList.toggle("hid", !!S.hide[i]);
+      li.querySelector(".kqb-tg").hidden = editing;
+      var hb = li.querySelector(".kqb-hd"); hb.hidden = !editing;
+      hb.textContent = S.hide[i] ? "もどす" : "かくす"; hb.setAttribute("aria-label", TRACKS[i] + (S.hide[i] ? "を一覧にもどす" : "をかくす"));
     });
   }
 
