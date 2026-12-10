@@ -5,7 +5,10 @@
    ・画面を消しても止まらないよう <audio> で鳴らす。ロック画面・コントロールセンターから再生／停止（Media Session）
    ・このサイトはページが分かれているので、ページを移ると音がいったん切れる。
      移った先で、続きの位置から自動で再生しなおす（ブラウザが自動再生を止めた時は、画面のどこかを1回さわると続きから）
-   ・7〜11はフリー音源（CC BY）。クレジットをパネルに小さく出す */
+   ・7〜11はフリー音源（CC BY）。クレジットをパネルに小さく出す
+   ・オフライン：流した曲はそのまま端末に保存（sw.js の箱 kq-bgm-v1）。全曲は「オフライン用に全曲保存」ボタンで。
+     Wi-Fi だと分かる端末（Android の Chrome など）は、Wi-Fi の間だけうらで自動保存。
+     iPhone はWi-Fiかどうかをサイトから知る方法がないので、自動ではしない（外で勝手に電波を使わないため） */
 (function () {
   "use strict";
   if (window.KQBgm) return;
@@ -150,6 +153,7 @@
   ".kqb-tap{font-size:12px;color:var(--kqt-acc);margin:0 0 4px}" +
   ".kqb-cr{font-size:10px;line-height:1.6;color:var(--kqt-sub);margin:10px 0 0;overflow-wrap:anywhere}" +
   ".kqb-cr a{color:inherit}" +
+  ".kqb-dl{width:auto;padding:0 10px;font:inherit;font-size:13px;font-weight:600}.kqb-dl:disabled{opacity:.5;cursor:default}" +
   "@media (prefers-reduced-motion:reduce){.kqb-tg,.kqb-tg::after{transition:none}}";
   var IC_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>';
   var IC_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1"/><rect x="13.9" y="5" width="3.6" height="14" rx="1"/></svg>';
@@ -175,6 +179,7 @@
       '<ul class="kqb-list">' + TRACKS.map(function (t, i) {
         return '<li data-i="' + i + '"><button type="button" class="pl"><i></i>' + (i + 1) + ". " + t + "</button>" + tg(S.pick[i], t + "をおまかせに入れる") + "</li>";
       }).join("") + "</ul></details>" +
+      '<div class="kqb-sw kqb-off"><span>オフライン用に保存<small class="st"></small></span><button type="button" class="kqb-ic kqb-dl" data-a="dl">全部保存</button></div>' +
       '<p class="kqb-cr">7〜11 の曲のクレジット<br>' + CREDITS.map(function (c) { return c[0] + "＝" + c[1] + ' / Licensed under <a href="' + c[3] + '" target="_blank" rel="noopener">' + c[2] + "</a>"; }).join("<br>") + "<br>（このサイト用に音質を変換しています）</p></div>";
     box.insertBefore(sec, box.querySelector(".kqt-more"));   // 詳細設定より上に
     el.nm = sec.querySelector(".nm span"); el.sub = sec.querySelector(".nm small"); el.pp = sec.querySelector('[data-a="pp"]');
@@ -187,6 +192,7 @@
       var b = e.target.closest("button"); if (!b) return;
       if (b.getAttribute("data-a") === "pp") { if (S.on && !au.paused) pause(); else play(null); return; }
       if (b.getAttribute("data-a") === "next") return next();
+      if (b.getAttribute("data-a") === "dl") return saveAll(true);
       if (b.classList.contains("use")) { S.off = !S.off; if (S.off && S.on) pause(); save(); return draw(); }
       if (b.classList.contains("loop")) { S.loop = !S.loop; au.loop = S.loop; save(); return draw(); }
       if (b.classList.contains("shuf")) { S.shuffle = !S.shuffle; save(); return draw(); }
@@ -195,8 +201,51 @@
       if (b.classList.contains("kqb-tg")) { S.pick[i] = S.pick[i] ? 0 : 1; save(); return draw(); }
       if (i === S.cur && S.on && !au.paused) pause(); else if (i === S.cur) play(null); else play(i);
     });
-    draw();
+    draw(); offDraw();
   }
+
+  /* ---------- オフライン用の保存 ---------- */
+  var BOX = "kq-bgm-v1", busy = false, have = 0, iOS = !volWorks && /iP(hone|ad|od)|Mac/.test(navigator.userAgent);
+  function swOn() { return !!(navigator.serviceWorker && navigator.serviceWorker.controller && window.caches); }
+  function savedList() {
+    if (!window.caches) return Promise.resolve([]);
+    return caches.open(BOX).then(function (c) { return c.keys(); }).then(function (ks) {
+      var names = ks.map(function (r) { return new URL(r.url).pathname.split("/").pop(); });
+      return TRACKS.map(function (_, i) { return names.indexOf(url(i).split("/").pop()) >= 0; });
+    }).catch(function () { return []; });
+  }
+  function offDraw(msg) {
+    if (!sec) return;
+    var st = sec.querySelector(".kqb-off .st"), bt = sec.querySelector(".kqb-dl");
+    if (!swOn()) { st.textContent = "このブラウザでは使えません"; bt.disabled = true; return; }
+    savedList().then(function (ok) {
+      have = ok.filter(Boolean).length;
+      st.textContent = msg || (have >= TRACKS.length ? "全" + TRACKS.length + "曲 保存ずみ。オフラインでも流れます"
+        : "保存ずみ " + have + " / " + TRACKS.length + " 曲（流した曲は自動で保存）。" + (iOS ? "Wi-Fi の時に「全部保存」を押してね（約28MB）" : "Wi-Fi の時はうらで自動保存（約28MB）"));
+      bt.disabled = busy || have >= TRACKS.length;
+      bt.textContent = busy ? "保存中…" : have >= TRACKS.length ? "保存ずみ" : "全部保存";
+    });
+  }
+  function saveAll(byHand) {
+    if (busy || !swOn() || !navigator.onLine) { if (byHand) offDraw(navigator.onLine ? null : "いまオフラインです。電波のある所で押してね"); return; }
+    busy = true; offDraw();
+    savedList().then(function (ok) {
+      var todo = TRACKS.map(function (_, i) { return i; }).filter(function (i) { return !ok[i]; });
+      var step = function () {
+        if (!todo.length || (!byHand && !onWifi())) { busy = false; return offDraw(); }
+        var i = todo.shift();
+        fetch(url(i) + "?save=1").catch(function () {}).then(function () { offDraw("保存中… " + (TRACKS.length - todo.length) + " / " + TRACKS.length); step(); });
+      };
+      step();
+    });
+  }
+  function onWifi() {
+    var c = navigator.connection;
+    return !!(c && (c.type === "wifi" || c.type === "ethernet") && !c.saveData);
+  }
+  // Wi-Fi だと分かる端末だけ、開いて少したってから自動で保存（BGMを使わない設定の人はしない）
+  setTimeout(function () { if (!S.off && onWifi()) saveAll(false); }, 8000);
+
   function draw() {
     if (!sec) return;
     var playing = S.on && !au.paused;
@@ -223,7 +272,7 @@
 
   function attach() { if (window.KQTimer && KQTimer.panel && KQTimer.panel()) { build(KQTimer.panel()); return true; } return false; }
   if (!attach()) { var n = 0, t = setInterval(function () { if (attach() || ++n > 40) clearInterval(t); }, 250); }
-  addEventListener("kqt-open", function () { attach(); draw(); });
+  addEventListener("kqt-open", function () { attach(); draw(); offDraw(); });
   // ほかのページで流していた続き
   if (S.on && !S.off) { setSrc(S.cur); au.preload = "auto"; play(null, S.pos || 0); }
 })();
