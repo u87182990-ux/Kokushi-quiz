@@ -3,6 +3,7 @@
    ・単曲ループ（トグル）／おまかせ再生（入れた曲だけランダム・同じ曲が続かない）／音量
    ・どの曲をおまかせに入れるか・音量などは端末に保存（localStorage kq-bgm-v1）
    ・画面を消しても止まらないよう <audio> で鳴らす。ロック画面・コントロールセンターから再生／停止（Media Session）
+   ・サイトを開いた時は必ず止まった状態（再生ボタンを押した時だけ流れる）。
    ・このサイトはページが分かれているので、ページを移ると音がいったん切れる。
      移った先で、続きの位置から自動で再生しなおす（ブラウザが自動再生を止めた時は、画面のどこかを1回さわると続きから）
    ・7〜11はフリー音源（CC BY）。クレジットをパネルに小さく出す
@@ -31,7 +32,16 @@
   function load() { try { var v = JSON.parse(localStorage.getItem(KEY) || "null"); if (v && typeof v === "object") return v; } catch (_) {} return {}; }
   var S = Object.assign({ off: false, on: false, cur: 0, pos: 0, loop: false, shuffle: false, pick: TRACKS.map(function () { return 1; }), vol: 0.7, last: -1 }, load());
   if (!Array.isArray(S.pick) || S.pick.length !== TRACKS.length) S.pick = TRACKS.map(function () { return 1; });
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {}
+    try { if (S.on) sessionStorage.setItem("kq-bgm-live", String(Date.now())); else sessionStorage.removeItem("kq-bgm-live"); } catch (_) {}
+  }
+  // サイトを開きなおした時は、前に流していても止まった状態から（音が急に出る事故をふせぐ）。
+  // 続きから自動で流すのは、流している最中にページを移った時だけ（同じタブ・30秒以内）。
+  (function () {
+    var live = 0; try { live = +sessionStorage.getItem("kq-bgm-live") || 0; } catch (_) {}
+    if (S.on && !(live && Date.now() - live < 30000)) { S.on = false; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} }
+  })();
 
   var au = new Audio();
   au.preload = "none";
