@@ -17,6 +17,7 @@
 <script src="shared/tabbar.js?v=1796200000" data-root="" data-tab="home"></script>
 <script src="shared/weekly.js?v=1796100000"></script>
 <script src="shared/tags.js?v=1796100000"></script>
+<script src="shared/shima.js?v=1796900000"></script>
 <script>
 /* 見た目の設定（シンプル）を、画面が出る前に当てる（ちらつき防止） */
 /* 見た目（4種類は書体も）を、画面が出る前に当てる（ちらつき防止） */
@@ -1295,6 +1296,7 @@ body{letter-spacing:.01em}
     const l = lookGet(), home = $("#v-home");
     applySkin(l.theme); if (window.KQTab) KQTab.skin();
     for (const k of l.order) { const b = home.querySelector(`.blk[data-blk="${k}"]`); if (b) { home.appendChild(b); b.hidden = l.hide.includes(k); } }
+    if (window.KQShima) requestAnimationFrame(KQShima.paint);   // 雪とシマエナガのときだけ、カードの端にシマエナガ
   }
   function paintLook(){
     const l = lookGet();
