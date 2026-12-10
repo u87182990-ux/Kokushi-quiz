@@ -47,6 +47,18 @@
   calc.async = true;
   (document.head || document.documentElement).appendChild(calc);
 
+  // 勉強タイマー（shared/timer.js）… いまは本人専用。?timer=on で一度ひらいた端末だけ（?timer=off で消える）
+  try {
+    var tm = /[?&]timer=(on|off)\b/.exec(location.search);
+    if (tm) { if (tm[1] === "on") localStorage.setItem("kq-timer-on", "1"); else localStorage.removeItem("kq-timer-on"); }
+    if (localStorage.getItem("kq-timer-on") === "1") {
+      var tmr = document.createElement("script");
+      tmr.src = new URL("shared/timer.js", root).href;
+      tmr.async = true;
+      (document.head || document.documentElement).appendChild(tmr);
+    }
+  } catch (_) {}
+
   if (!window.fetch || !window.performance || !performance.getEntriesByType) return;
 
   var CHECK_EVERY_MS = 30 * 60 * 1000;
