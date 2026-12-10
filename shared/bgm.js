@@ -112,9 +112,16 @@
   ".kqb{border-top:1px solid var(--kqt-line);margin-top:16px;padding-top:10px}" +
   ".kqb-h{display:flex;align-items:center;justify-content:space-between;gap:8px}" +
   ".kqb-h b{font-size:16px}.kqb-h{padding:0}.kqb-body[hidden]{display:none}" +
-  ".kqb-now{display:flex;align-items:center;gap:10px;margin:10px 0}" +
-  ".kqb-now .nm{flex:1;min-width:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+  ".kqb-now{display:flex;align-items:center;gap:8px;margin:10px 0}" +
+  ".kqb-now .nm{flex:1;min-width:0;margin-left:4px;font-size:13px;font-weight:600;color:var(--kqt-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+  ".kqb-now.on .nm{color:var(--kqt-ink)}" +
   ".kqb-now .nm small{display:block;font-size:12px;font-weight:400;color:var(--kqt-sub);margin-top:4px}" +
+  ".kqb-pick{margin-top:8px}" +
+  ".kqb-pick summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:8px 0}" +
+  ".kqb-pick summary::-webkit-details-marker{display:none}" +
+  ".kqb-pick summary .cnt{flex:1;font-size:12px;font-weight:400;color:var(--kqt-sub)}" +
+  ".kqb-pick summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--kqt-sub);border-bottom:2px solid var(--kqt-sub);transform:rotate(45deg);margin-right:4px}" +
+  ".kqb-pick[open] summary::after{transform:rotate(-135deg)}" +
   ".kqb-ic{width:44px;height:44px;flex:none;border-radius:14px;border:1px solid var(--kqt-line);background:none;color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}" +
   ".kqb-ic.main{background:var(--kqt-acc);border-color:var(--kqt-acc);color:var(--kqt-acc-ink)}" +
   ".kqb-ic svg{width:20px;height:20px}" +
@@ -152,16 +159,17 @@
     sec.innerHTML =
       '<div class="kqb-sw kqb-h"><span><b>BGM</b><small class="offnote">音楽なしで、タイマーだけ使う時はオフに</small></span>' + tg(!S.off, "BGMを使う").replace("kqb-tg", "kqb-tg use") + "</div>" +
       '<div class="kqb-body">' +
-      '<div class="kqb-now"><div class="nm"><span></span><small></small></div>' +
-        '<button type="button" class="kqb-ic main" data-a="pp"></button><button type="button" class="kqb-ic" data-a="next" aria-label="次の曲">' + IC_NEXT + "</button></div>" +
+      '<div class="kqb-now"><button type="button" class="kqb-ic main" data-a="pp"></button><button type="button" class="kqb-ic" data-a="next" aria-label="次の曲">' + IC_NEXT + "</button>" +
+        '<div class="nm"><span></span><small></small></div></div>' +
       '<p class="kqb-tap" hidden>画面のどこかをさわると、続きから流れます</p>' +
       '<div class="kqb-sw"><span>単曲ループ<small>いまの曲をくり返す</small></span>' + tg(S.loop, "単曲ループ").replace("kqb-tg", "kqb-tg loop") + "</div>" +
-      '<div class="kqb-sw"><span>おまかせ再生<small>下で「入れる」にした曲だけ、ランダムに流し続ける</small></span>' + tg(S.shuffle, "おまかせ再生").replace("kqb-tg", "kqb-tg shuf") + "</div>" +
+      '<div class="kqb-sw"><span>おまかせ再生<small>「曲を選ぶ」で入れた曲だけ、ランダムに流し続ける</small></span>' + tg(S.shuffle, "おまかせ再生").replace("kqb-tg", "kqb-tg shuf") + "</div>" +
       (volWorks ? '<label class="kqb-vol">音量<input type="range" min="0" max="100" step="1"></label>' : '<div class="kqb-vol">音量<small>iPhone・iPad では本体の音量ボタンで調整します</small></div>') +
+      '<details class="kqb-pick"><summary>曲を選ぶ<span class="cnt"></span></summary>' +
       '<div class="kqb-lh"><span>曲（タップで再生）</span><span>おまかせに入れる</span></div>' +
       '<ul class="kqb-list">' + TRACKS.map(function (t, i) {
         return '<li data-i="' + i + '"><button type="button" class="pl"><i></i>' + (i + 1) + ". " + t + "</button>" + tg(S.pick[i], t + "をおまかせに入れる") + "</li>";
-      }).join("") + "</ul>" +
+      }).join("") + "</ul></details>" +
       '<p class="kqb-cr">7〜11 の曲のクレジット<br>' + CREDITS.map(function (c) { return c[0] + "＝" + c[1] + ' / Licensed under <a href="' + c[3] + '" target="_blank" rel="noopener">' + c[2] + "</a>"; }).join("<br>") + "<br>（このサイト用に音質を変換しています）</p></div>";
     box.insertBefore(sec, box.querySelector(".kqt-more"));   // 詳細設定より上に
     el.nm = sec.querySelector(".nm span"); el.sub = sec.querySelector(".nm small"); el.pp = sec.querySelector('[data-a="pp"]');
@@ -189,8 +197,11 @@
     var playing = S.on && !au.paused;
     sec.querySelector(".use").setAttribute("aria-checked", String(!S.off));
     sec.querySelector(".kqb-body").hidden = !!S.off;
-    el.nm.textContent = (S.cur + 1) + ". " + TRACKS[S.cur];
+    el.nm.textContent = (playing ? "♪ " : "") + TRACKS[S.cur];
     el.sub.textContent = playing ? (S.loop ? "再生中・単曲ループ" : S.shuffle ? "再生中・おまかせ" : "再生中") : "止まっています";
+    sec.querySelector(".kqb-now").classList.toggle("on", playing);
+    var np = S.pick.filter(function (v) { return v; }).length;
+    sec.querySelector(".kqb-pick .cnt").textContent = "おまかせに入れる曲 " + np + " / " + TRACKS.length;
     el.pp.innerHTML = playing ? IC_PAUSE : IC_PLAY; el.pp.setAttribute("aria-label", playing ? "BGMを止める" : "BGMを流す");
     el.tap.hidden = !(waiting && S.on);
     sec.querySelector(".loop").setAttribute("aria-checked", String(!!S.loop));
