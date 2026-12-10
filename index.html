@@ -1208,7 +1208,7 @@ body{letter-spacing:.01em}
     if (window.KQTab) KQTab.set(TAB_OF[cur] || cur);
     $("#top-title").textContent = TITLES[cur];
     document.querySelector(".topbar .logo i").hidden = cur !== "home";
-    if (cur === "home") { paintHome(); loadCloud().then(r => { if (r && location.hash.replace("#", "") === "") paintHome(); }); }
+    if (cur === "home") { paintHome(); if (window.KQShima) requestAnimationFrame(KQShima.paint); loadCloud().then(r => { if (r && location.hash.replace("#", "") === "") paintHome(); }); }   // マイページで見た目を変えてからホームに来たときも、シマエナガを出す
     if (cur === "stats") { paintStats(); loadCloud().then(r => { if (r) paintStats(); }); }
     if (cur === "bm") { paintBm(); loadCloud().then(r => { if (r) paintBm(); }); }
     if (cur === "drill") { paintDrill(); loadCloud().then(r => { if (r) paintDrill(); }); }
