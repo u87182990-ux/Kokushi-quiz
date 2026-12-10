@@ -163,7 +163,7 @@
         return '<li data-i="' + i + '"><button type="button" class="pl"><i></i>' + (i + 1) + ". " + t + "</button>" + tg(S.pick[i], t + "をおまかせに入れる") + "</li>";
       }).join("") + "</ul>" +
       '<p class="kqb-cr">7〜11 の曲のクレジット<br>' + CREDITS.map(function (c) { return c[0] + "＝" + c[1] + ' / Licensed under <a href="' + c[3] + '" target="_blank" rel="noopener">' + c[2] + "</a>"; }).join("<br>") + "<br>（このサイト用に音質を変換しています）</p></div>";
-    box.appendChild(sec);
+    box.insertBefore(sec, box.querySelector(".kqt-more"));   // 詳細設定より上に
     el.nm = sec.querySelector(".nm span"); el.sub = sec.querySelector(".nm small"); el.pp = sec.querySelector('[data-a="pp"]');
     el.tap = sec.querySelector(".kqb-tap"); el.vol = sec.querySelector(".kqb-vol input");
     if (el.vol) {

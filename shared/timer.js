@@ -152,8 +152,13 @@
   ".kqt-mini.brk .dot{background:var(--kqt-ok)}.kqt-mini.paused .dot{background:#8a94a3}" +
   ".kqt-mini{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}" +
   ".kqt-mini.drag{outline:2px solid var(--kqt-acc);outline-offset:2px;cursor:grabbing}" +
-  ".kqt-pos{font-size:12px;color:var(--kqt-sub);margin:10px 0 0;text-align:center}" +
-  ".kqt-pos button{display:inline-block;margin:8px 4px 0;border:1px solid var(--kqt-line);background:none;color:inherit;font:inherit;font-size:13px;font-weight:700;padding:8px 16px;border-radius:14px;cursor:pointer}" +
+  ".kqt-more{border-top:1px solid var(--kqt-line);margin-top:16px;padding-top:10px}" +
+  ".kqt-more summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;color:var(--kqt-sub);padding:4px 0}" +
+  ".kqt-more summary::-webkit-details-marker{display:none}" +
+  ".kqt-more summary::after{content:'';width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-right:4px}" +
+  ".kqt-more[open] summary::after{transform:rotate(-135deg)}" +
+  ".kqt-pos{font-size:12px;color:var(--kqt-sub);margin:10px 0 0}" +
+  ".kqt-pos button{display:block;margin:8px 0 0;border:1px solid var(--kqt-line);background:none;color:inherit;font:inherit;font-size:13px;font-weight:700;padding:8px 16px;border-radius:14px;cursor:pointer}" +
   ".kqt-mini.lift{bottom:calc(80px + env(safe-area-inset-bottom))}" +
   ".kqt-mini.r{left:auto;right:max(16px,env(safe-area-inset-right))}" +
   "html.kqt-on body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}" +
@@ -253,7 +258,10 @@
       '<div class="kqt-sec">' + seg("focus", FOCUS, "集中") + seg("brk", BRK, "休憩") + seg("sets", SETS, "セット数") +
       '<p class="kqt-lock">動いている間は変えられません（「終了」で変えられます）</p>' +
       '<p class="kqt-today">今日の集中　<b class="n"></b></p></div></div>' +
-      '<p class="kqt-pos">小さい表示は、長めにおさえて動かすと好きな場所に置けます。<button type="button" data-a="home">元の場所にもどす</button><button type="button" data-a="hide">小さい表示を消す</button></p>';
+      '<details class="kqt-more"><summary>詳細設定</summary>' +
+        '<div class="kqt-use"><span><b>小さい表示</b><small>画面のすみの残り時間・一時停止</small></span><button type="button" class="kqt-tg" data-a="vis" role="switch" aria-label="小さい表示"></button></div>' +
+        '<p class="kqt-pos">小さい表示は、長めにおさえて動かすと好きな場所に置けます。<button type="button" data-a="home">元の場所にもどす</button></p>' +
+      "</details>";
     document.body.appendChild(bg); document.body.appendChild(box);
     el.ph = box.querySelector(".kqt-ph"); el.big = box.querySelector(".kqt-big"); el.bar = box.querySelector(".kqt-bar i"); el.dots = box.querySelector(".kqt-dots"); el.barW = box.querySelector(".kqt-bar");
     el.main = box.querySelector('[data-a="main"]'); el.reset = box.querySelector('[data-a="reset"]'); el.stop = box.querySelector('[data-a="stop"]');
@@ -266,7 +274,7 @@
       if (a === "reset") return reset();
       if (a === "stop") return stop();
       if (a === "use") { setTOff(!tOff()); return; }
-      if (a === "hide") { close(); return setHidden(true); }
+      if (a === "vis") { setHidden(!isHidden()); return draw(); }
       if (a === "home") { POS = null; try { localStorage.removeItem(POS_KEY); } catch (_) {} place(); return draw(); }
       var sg = b.parentNode.getAttribute("data-k");
       if (b.classList.contains("st")) return;   // ＋−は下の pointerdown で
@@ -364,6 +372,7 @@
     });
     el.lock.hidden = idle;
     el.home.hidden = !POS;
+    box.querySelector('[data-a="vis"]').setAttribute("aria-checked", String(!isHidden()));
     var lg = jget(LOG, {})[ymd(now)] || [0, 0];
     el.today.textContent = lg[0] ? lg[1] + "分（" + lg[0] + "セット）" : "まだありません";
   }
