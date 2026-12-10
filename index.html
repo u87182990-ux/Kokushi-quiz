@@ -18,7 +18,7 @@
 <script src="shared/weekly.js?v=1796100000"></script>
 <script src="shared/tags.js?v=1796100000"></script>
 <script src="shared/shima.js?v=1796900000"></script>
-<script src="shared/ban.js?v=1798100000"></script>
+<script src="shared/ban.js?v=1798200000"></script>
 <script>
 /* 見た目の設定（シンプル）を、画面が出る前に当てる（ちらつき防止） */
 /* 見た目（4種類は書体も）を、画面が出る前に当てる（ちらつき防止） */
@@ -28,7 +28,8 @@ window.SKIN_FONTS = {
   c: "IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+JP:wght@400;500;700",
   d: "Barlow+Condensed:wght@500;600;700",
   e: "Zen+Maru+Gothic:wght@500;700;900",
-  f: "M+PLUS+Rounded+1c:wght@500;700;800"
+  f: "M+PLUS+Rounded+1c:wght@500;700;800",
+  g: "Zen+Maru+Gothic:wght@500;700;900"
 };
 window.applySkin = t => {
   const de = document.documentElement;
@@ -691,6 +692,7 @@ body{letter-spacing:.01em}
         <button type="button" data-theme="d"><b>読影室</b><small>フィルムのように数字が光る</small></button>
         <button type="button" data-theme="e"><b>雪とシマエナガ</b><small>白と氷色の静かな冬。雪の結晶つき</small></button>
         <button type="button" data-theme="f" hidden><b>B案</b><small>むらさきのキャラ。絵は自分で読みこむ</small></button>
+        <button type="button" data-theme="g" hidden><b>春の校門</b><small>青空と桜。キャラは自分の画像を入れる</small></button>
         <button type="button" data-theme="simple"><b>シンプル</b><small>飾りを減らして、すっきり一覧に</small></button>
       </div>
       <p class="note" style="margin-bottom:8px"><b>ホームに出すもの</b>（チェックを外すとかくれます・↑↓で順番）</p>
@@ -1295,7 +1297,7 @@ body{letter-spacing:.01em}
     const l = avGet().look || {};
     const order = (Array.isArray(l.order) ? l.order : []).filter(k => BLKS[k]);
     for (const k of BLK_DEF) if (!order.includes(k)) order.splice(BLK_DEF.indexOf(k), 0, k);
-    return { theme: ["simple", "a", "b", "c", "d", "e", "f"].includes(l.theme) ? l.theme : "", order, hide: (Array.isArray(l.hide) ? l.hide : []).filter(k => BLKS[k]) };
+    return { theme: ["simple", "a", "b", "c", "d", "e", "f", "g"].includes(l.theme) ? l.theme : "", order, hide: (Array.isArray(l.hide) ? l.hide : []).filter(k => BLKS[k]) };
   }
   let lookTimer = null;
   function lookPut(l){

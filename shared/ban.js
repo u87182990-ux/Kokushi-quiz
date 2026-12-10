@@ -114,7 +114,13 @@
     var g = c.getContext("2d"); g.drawImage(im, x, y, w, h, 0, 0, W, H);
     if (!p[5]) return round(c);
     var d = g.getImageData(0, 0, W, H), a = d.data, n = W * H;
-    var lite = function (i) { var r = a[i * 4], gg = a[i * 4 + 1], b = a[i * 4 + 2], mx = Math.max(r, gg, b), mn = Math.min(r, gg, b); return mx >= 200 && mx - mn <= 48; };
+    var lite = function (i) { var r = a[i * 4], gg = a[i * 4 + 1], b = a[i * 4 + 2], mx = Math.max(r, gg, b), mn = Math.min(r, gg, b); return p[6] ? mx >= 232 && mx - mn <= 22 : mx >= 200 && mx - mn <= 48; };   // 自分の画像は肌色をぬかないように白に近い色だけ
+    if (p[5] === "auto") {   // 自分の画像：まわりが白っぽい単色なら背景をぬく。もう透明ならそのまま。それ以外は角丸の小窓
+      var ed = 0, tr = 0, en = 0;
+      for (var q = 0; q < n; q++) { var qx = q % W, qy = (q - qx) / W; if (qx && qy && qx < W - 1 && qy < H - 1) continue; en++; if (a[q * 4 + 3] < 20) tr++; else if (lite(q)) ed++; }
+      if (tr / en > 0.5) return c;
+      if (ed / en < 0.7) return round(c);
+    }
     // 1) まわりから、明るくて色のうすい所（＝パネルの地）をぬりつぶして消す。顔の白は黒い線に囲まれているので残る
     var bg = new Uint8Array(n), st = [], i, k;
     for (i = 0; i < W; i++) { st.push(i, (H - 1) * W + i); }
@@ -127,7 +133,7 @@
       if (xx > 0) st.push(k - 1); if (xx < W - 1) st.push(k + 1); if (yy > 0) st.push(k - W); if (yy < H - 1) st.push(k + W);
     }
     // 2) 腕と体のすき間など、閉じこめられた地も、地と同じ色なら消す（白い顔は色がちがうので残る）
-    if (sn) {
+    if (sn && !p[6]) {   // （自分の画像では、肌など明るい色に穴があかないよう、この手順はしない）
       sr /= sn; sg /= sn; sb /= sn;
       for (i = 0; i < n; i++) if (!bg[i]) { var dr = a[i * 4] - sr, dg = a[i * 4 + 1] - sg, db2 = a[i * 4 + 2] - sb; if (dr * dr + dg * dg + db2 * db2 < 140) bg[i] = 1; }
     }
@@ -145,7 +151,7 @@
     }
     var big = Math.max.apply(null, sizes), minx = W, miny = H, maxx = 0, maxy = 0;
     for (i = 0; i < n; i++) {
-      if (bg[i] || sizes[lab[i]] < big * 0.015) { a[i * 4 + 3] = 0; continue; }
+      if (bg[i] || sizes[lab[i]] < big * (p[6] ? 0.04 : 0.015)) { a[i * 4 + 3] = 0; continue; }
       var x3 = i % W, y3 = (i - x3) / W;
       if (x3 < minx) minx = x3; if (x3 > maxx) maxx = x3; if (y3 < miny) miny = y3; if (y3 > maxy) maxy = y3;
     }
@@ -156,7 +162,7 @@
     return o;
   }
   function round(c) {   // 装置がうしろにある絵：角丸14pxの小窓に
-    var o = document.createElement("canvas"); o.width = c.width; o.height = c.height;
+    var o = document.createElement("canvas"); o.width = c.width; o.height = c.height; o.dataset.card = "1";
     var g = o.getContext("2d"), r = 14 * c.width / 120;
     g.beginPath(); g.moveTo(r, 0); g.arcTo(c.width, 0, c.width, c.height, r); g.arcTo(c.width, c.height, 0, c.height, r); g.arcTo(0, c.height, 0, 0, r); g.arcTo(0, 0, c.width, 0, r); g.closePath();
     g.clip(); g.drawImage(c, 0, 0); return o;
@@ -190,12 +196,53 @@
       return pr.then(function () { return readImg(f); }).then(function (im) { var id = guess(im); done.push(id); return addSheet(id, f); });
     }, Promise.resolve()).then(function () { return done; });
   }
-  function clearAll() { return tx("readwrite", function (s) { s.clear(); }).then(function () { URLS = null; }); }
+  // 自分のキャラ：場面ごとに何枚でも。キーは g:<場面>:<時刻>（小窓のものは末尾 :c）
+  var SCENES = [["all", "どの場面でも（ランダム）"], ["hi", "ホーム（あいさつ）"], ["think", "考え中（出題中）"], ["ok", "正解"], ["ng", "不正解"], ["exp", "解説"], ["mock", "模試の前"]];
+  function addOwn(scene, files) {
+    return Array.prototype.reduce.call(files, function (pr, f, i) {
+      return pr.then(function () { return readImg(f); }).then(function (im) {
+        var c = cutOne(im, { w: im.naturalWidth, h: im.naturalHeight }, [0, 0, 0, im.naturalWidth, im.naturalHeight, "auto", 1]);
+        var key = "g:" + scene + ":" + Date.now() + i + (c.dataset && c.dataset.card ? ":c" : "");
+        return blob(c).then(function (b) { return tx("readwrite", function (s) { s.put(b, key); }); });
+      });
+    }, Promise.resolve()).then(function () { URLS = null; });
+  }
+  function addBg(file) {
+    return readImg(file).then(function (im) {
+      var s = Math.min(1, 1600 / im.naturalWidth), c = document.createElement("canvas");
+      c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      return new Promise(function (ok) { c.toBlob(ok, "image/jpeg", 0.85); });
+    }).then(function (b) { return tx("readwrite", function (s) { s.put(b, "g:bg"); }); }).then(function () { URLS = null; });
+  }
+  // ミニキャラの表（りょうさんの表 859×2576 の割合）から1人ずつ切り抜く。表の形がちがうときは1枚ずつ入れてもらう
+  var SHEET_G = { w: 859, h: 2576, cells: [
+    [8, 12, 222, 372], [222, 12, 438, 372], [438, 12, 648, 372], [650, 12, 852, 372],
+    [6, 525, 208, 918], [206, 525, 410, 918], [410, 525, 628, 918], [628, 525, 852, 918],
+    [0, 1128, 206, 1492], [206, 1128, 418, 1492], [414, 1128, 652, 1492], [654, 1128, 856, 1492],
+    [4, 1634, 210, 1952], [210, 1634, 436, 1952], [452, 1634, 642, 1952], [644, 1634, 842, 1952],
+    [26, 2140, 294, 2518], [298, 2140, 572, 2518], [588, 2140, 846, 2518]] };
+  function addOwnSheet(file) {
+    return readImg(file).then(function (im) {
+      var r = im.naturalHeight / im.naturalWidth;
+      if (Math.abs(r - SHEET_G.h / SHEET_G.w) > 0.15) throw new Error("表の形がちがうみたいです（1枚ずつの欄から入れてください）");
+      var t = Date.now();
+      return Promise.all(SHEET_G.cells.map(function (c, i) {
+        return blob(cutOne(im, SHEET_G, [0].concat(c).concat([1, 1]))).then(function (b) { return ["g:all:" + t + "-" + i, b]; });
+      }));
+    }).then(function (list) { return tx("readwrite", function (s) { list.forEach(function (x) { s.put(x[1], x[0]); }); }).then(function () { URLS = null; return list.length; }); });
+  }
+  function delKey(k) { return tx("readwrite", function (s) { s.delete(k); }).then(function () { URLS = null; }); }
+  function clearAll() {   // B案の絵だけ消す（自分のキャラは残す）
+    return load().then(function (u) { return tx("readwrite", function (s) { Object.keys(u).forEach(function (k) { if (k.indexOf("g:") !== 0) s.delete(k); }); }); }).then(function () { URLS = null; });
+  }
 
   /* ---------- 共通 ---------- */
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function pickOne(a) { return a[Math.floor(Math.random() * a.length)]; }
-  function isF() { return document.documentElement.dataset.skin === "f"; }
+  // f＝B案（シートから切り抜き）、g＝自分のキャラ（場面ごとに好きな画像）
+  function mode() { var t = document.documentElement.dataset.skin; return t === "f" || t === "g" ? t : null; }
+  function isF() { return !!mode(); }
   var BG = [{ id: "dot", name: "水玉" }, { id: "tile", name: "検査室のタイル" }, { id: "kira", name: "キラキラ" }, { id: "plain", name: "むらさき無地" }];
   function star(c) { return "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2c.6 5.4 4.6 9.4 10 10-5.4.6-9.4 4.6-10 10-.6-5.4-4.6-9.4-10-10 5.4-.6 9.4-4.6 10-10z' fill='" + c.replace("#", "%23") + "'/%3E%3C/svg%3E\")"; }
   function bgCss(dot, line, st1, st2) {
@@ -246,12 +293,26 @@
   // キャラの多さ。端末ごと。大＝ホーム5か所＋見出し・解く画面は出題中/判定/解説、中＝ホーム2か所＋見出し・出題中/判定、小＝見出しだけ・判定だけ
   // 出さないキャラ（設定の一覧でタップして切りかえ）。端末ごと
   function blocked() { try { return JSON.parse(localStorage.getItem("kq-ban-off") || "[]") || []; } catch (_) { return []; } }
-  function usable(u) { var off = blocked(), o = {}; Object.keys(u).forEach(function (k) { if (off.indexOf(k) < 0) o[k] = u[k]; }); return o; }
+  function usable(u) {
+    var off = blocked(), o = {}, m = mode();
+    Object.keys(u).forEach(function (k) {
+      var own = k.indexOf("g:") === 0;
+      if (m === "g" ? own && k !== "g:bg" : !own && off.indexOf(k) < 0) o[k] = u[k];
+    });
+    return o;
+  }
+  // 自分のキャラの場面ごとの候補（その場面が空なら ホーム → ぜんぶ の順で代わりに）
+  function ownPool(name, u) {
+    var ks = Object.keys(u), c = ks.filter(function (k) { return k.indexOf("g:" + name + ":") === 0 || k.indexOf("g:all:") === 0; });   // 「どの場面でも」の子もまぜる
+    if (!c.length) c = ks.filter(function (k) { return k.indexOf("g:hi:") === 0; });
+    return c.length ? c : ks;
+  }
+  function isCard(k) { return POSES[k] ? !POSES[k][5] : /:c$/.test(k); }
   function amt() { try { return localStorage.getItem("kq-ban-amt") || "l"; } catch (_) { return "l"; } }
   // 場面ごとに合うポーズ。この中からランダム（同じ問題のあいだは同じ子）
   var POOL = { ok: ["joy", "yorokobu", "doya", "gokaku", "jump", "bigjump"], ng: ["shock", "kuyashii", "odoroku", "tired"], think: ["think", "desk", "kincho"], exp: ["point", "sign", "dosi", "doya"], mock: ["hachi", "kincho"], hi: ["wave", "stand", "jump", "bigjump"] };
   function pickFor(el, pool, u) {
-    var c = POOL[pool].filter(function (k) { return u[k]; }); if (!c.length) return null;
+    var c = mode() === "g" ? ownPool(pool, u) : POOL[pool].filter(function (k) { return u[k]; }); if (!c.length) return null;
     var key = "ban" + pool;
     if (el.dataset[key] && u[el.dataset[key]]) return el.dataset[key];
     return (el.dataset[key] = pickOne(c));
@@ -262,7 +323,7 @@
     var last = {}; try { last = JSON.parse(localStorage.getItem("kq-ban-last") || "{}") || {}; } catch (_) {}
     var bg = pickOne(BG.filter(function (b) { return b.id !== last.bg; }));
     var h = new Date().getHours(), night = h >= 21 || h < 5;
-    var cast = shuffle((night ? NIGHT : DAY).filter(function (k) { return u[k]; }));
+    var cast = mode() === "g" ? shuffle(ownPool("hi", u).concat(ownPool("ok", u)).filter(function (k, i, a) { return a.indexOf(k) === i; })) : shuffle((night ? NIGHT : DAY).filter(function (k) { return u[k]; }));
     scene = { bg: bg, cast: cast, pos: shuffle(["tr", "tl", "br", "bl"]).concat(shuffle(["tr", "tl", "br", "bl"])), flip: cast.map(function () { return Math.random() < .3; }) };
     try { localStorage.setItem("kq-ban-last", JSON.stringify({ bg: bg.id })); } catch (_) {}
     return scene;
@@ -284,18 +345,19 @@
       if (!isF()) return;
       clearHome();
       var sc = pickScene(u);
-      if (sc.bg.id !== "plain") document.documentElement.dataset.banBg = sc.bg.id;
+      if (mode() === "f" && sc.bg.id !== "plain") document.documentElement.dataset.banBg = sc.bg.id;
       var view = Array.prototype.filter.call(document.querySelectorAll("section.view[id^=v-]"), function (v) { return !v.hidden; })[0];
       if (!view || !Object.keys(u).length) return;
       var id = view.id.slice(2);
       if (id === "home") {   // 先に入れてから測る（あとで入れると下のカードがずれる）
         var hero = view.querySelector(".hero p");
-        if (hero) { var p = document.createElement("p"); p.className = "ban-scene"; p.textContent = "きょうの背景：" + sc.bg.name; hero.after(p); }
+        if (hero && mode() === "f") { var p = document.createElement("p"); p.className = "ban-scene"; p.textContent = "きょうの背景：" + sc.bg.name; hero.after(p); }
       }
       var texts = textRects(view), heroOk = false;
       // タブごとの顔ぶれ（ホームは昼夜で変える）
       var SET = { mock: ["hachi", "kincho", "gokaku", "doya"], drill: ["desk", "think", "point", "apron", "dosi", "sign", "dokuei"], me: ["doya", "yorokobu", "stand", "gokaku", "roll", "jump"], stats: ["gokaku", "yorokobu", "doya", "point", "bigjump"], bm: ["point", "desk", "think", "stand"] };
-      var cast = id === "home" ? sc.cast : shuffle((SET[id] || DAY).filter(function (k) { return u[k]; }));
+      var OWN = { mock: ["mock", "hi"], drill: ["think", "exp"], me: ["hi", "ok"], stats: ["ok", "hi"], bm: ["exp", "think"] };
+      var cast = id === "home" ? sc.cast : mode() === "g" ? shuffle((OWN[id] || ["hi"]).reduce(function (a, n) { return a.concat(ownPool(n, u)); }, []).filter(function (k, i, a) { return a.indexOf(k) === i; })) : shuffle((SET[id] || DAY).filter(function (k) { return u[k]; }));
       if (id === "home") {
         // 見出しのそばで手をふる
         var heroBox = view.querySelector(".hero");
@@ -303,7 +365,7 @@
           // （見出しに置けなかったら、小のときはカードに1つ置く）
           var hr = heroBox.getBoundingClientRect();
           var hk = pickFor(heroBox, "hi", u);
-          if (hk) heroOk = ["tr", "br", "tl", "bl"].some(function (pp) { var b = spot(pp, hr, wOf(hk)); if (texts.some(function (t) { return hit(b, t); })) return false; put(heroBox, u[hk], pp, b, texts); return true; });
+          if (hk) heroOk = ["tr", "br", "tl", "bl"].some(function (pp) { var b = spot(pp, hr, wOf(hk)); if (texts.some(function (t) { return hit(b, t); })) return false; put(heroBox, u[hk], pp + (isCard(hk) ? " card" : ""), b, texts); return true; });
         }
       }
       // 見えているカード（パネル・おすすめ・演習モード・今日やること）に1体ずつ。足りなければ顔ぶれをくり返す
@@ -315,7 +377,7 @@
         var r = h.getBoundingClientRect(), p0 = sc.pos[i % sc.pos.length], order = [p0].concat(shuffle(["tr", "tl", "br", "bl"].filter(function (x) { return x !== p0; })));
         for (var j = 0; j < order.length; j++) {
           var ck = cast[k % cast.length], box = spot(order[j], r, wOf(ck));
-          if (!texts.some(function (t) { return hit(box, t); })) { put(h, u[ck], order[j] + (sc.flip[k % sc.flip.length] ? " f" : ""), box, texts); k++; return; }
+          if (!texts.some(function (t) { return hit(box, t); })) { put(h, u[ck], order[j] + (sc.flip[k % sc.flip.length] && !isCard(ck) ? " f" : "") + (isCard(ck) ? " card" : ""), box, texts); k++; return; }
         }
       });
     });
@@ -387,7 +449,7 @@
         for (var j = 0; j < tries.length; j++) {
           var host = tries[j][0], p = tries[j][1], r = host.getBoundingClientRect(), box = p === "in" ? inBox(r, w) : p === "in2" ? inBox(r, Math.round(w * 40 / 56), 40) : spot(p, r, w);
           if (texts.some(function (t) { return hit(box, t); })) continue;
-          put(host, u[k], (p === "in2" ? "in s40" : p) + (POSES[k] && !POSES[k][5] ? " card" : ""), box, texts);
+          put(host, u[k], (p === "in2" ? "in s40" : p) + (isCard(k) ? " card" : ""), box, texts);
           host.lastElementChild.dataset.k = k;
           return;
         }
@@ -407,7 +469,46 @@
   }
 
   /* ---------- 設定（マイページの「見た目」の中。?ban=on の端末だけ） ---------- */
+  function setupOwn(pick) {
+    var box = document.getElementById("own-box");
+    if (box) { box.hidden = mode() !== "g"; return; }
+    box = document.createElement("div"); box.id = "own-box"; box.className = "ban-box";
+    box.innerHTML = '<p class="ban-h"><b>自分のキャラ</b>（好きな画像を場面ごとに入れてね。この端末の中だけに保存され、サイトには上がりません。1枚に1人だと、白っぽい背景は自動でぬきます）</p>' +
+      SCENES.map(function (x) { return '<div class="own-row"><label class="ban-in"><span><b>' + x[1] + '</b></span><input type="file" accept="image/*" multiple data-own="' + x[0] + '"></label><div class="ban-thumbs" data-list="' + x[0] + '"></div></div>'; }).join("") +
+      '<div class="own-row"><label class="ban-in"><span><b>ミニキャラの表から切り抜く</b>（表を1枚えらぶと、1人ずつ「どの場面でも」に入ります）</span><input type="file" accept="image/*" data-own-sheet="1"></label></div>' +
+      '<div class="own-row"><label class="ban-in"><span><b>背景画像</b>（なくてもOK。うすく重ねて読みやすくします）</span><input type="file" accept="image/*" data-own-bg="1"></label><div class="ban-thumbs" data-list="bg"></div></div>' +
+      '<div class="ban-amt" role="group" aria-label="キャラの多さ"><span>キャラの多さ</span>' + [["l", "大"], ["m", "中"], ["s", "小"]].map(function (x) { return '<button type="button" class="btn" data-amt="' + x[0] + '">' + x[1] + "</button>"; }).join("") + "</div>" +
+      '<p class="ban-note">画像をタップすると消せます。</p><p class="msg" id="own-msg" role="status" aria-live="polite"></p>';
+    (document.getElementById("ban-box") || pick).after(box);
+    box.hidden = mode() !== "g";
+    var msg = box.querySelector("#own-msg");
+    function list() {
+      load().then(function (u) {
+        SCENES.concat([["bg"]]).forEach(function (x) {
+          var ks = Object.keys(u).filter(function (k) { return x[0] === "bg" ? k === "g:bg" : k.indexOf("g:" + x[0] + ":") === 0; });
+          box.querySelector('[data-list="' + x[0] + '"]').innerHTML = ks.map(function (k) { return '<button type="button" class="ban-th" data-del="' + k + '"><img src="' + u[k] + '" alt="">消す</button>'; }).join("");
+        });
+      });
+      box.querySelectorAll("[data-amt]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.amt === amt())); });
+    }
+    box.addEventListener("change", function (e) {
+      var inp = e.target.closest("input[data-own], input[data-own-bg], input[data-own-sheet]"); if (!inp || !inp.files.length) return;
+      msg.textContent = "読みこみ中…";
+      (inp.dataset.ownBg ? addBg(inp.files[0]) : inp.dataset.ownSheet ? addOwnSheet(inp.files[0]) : addOwn(inp.dataset.own, inp.files)).then(function () { msg.textContent = "保存しました。"; inp.value = ""; list(); scene = null; paintHome(); ownBg(); })
+        .catch(function (er) { msg.textContent = "うまく読めませんでした：" + (er && er.message || er); });
+    });
+    box.addEventListener("click", function (e) {
+      var d = e.target.closest("[data-del]");
+      if (d) { delKey(d.dataset.del).then(function () { msg.textContent = "消しました。"; list(); scene = null; paintHome(); ownBg(); }); return; }
+      var b = e.target.closest("[data-amt]"); if (!b) return;
+      try { localStorage.setItem("kq-ban-amt", b.dataset.amt); } catch (_) {}
+      list(); paintHome(); msg.textContent = "キャラの多さを「" + b.textContent + "」にしました。";
+    });
+    list();
+  }
   function setup() {
+    var pk = document.getElementById("look-theme");
+    if (pk) { var gb = pk.querySelector('button[data-theme="g"]'); if (gb) gb.hidden = false; setupOwn(pk); }
     try { if (!ON && ((((window.KQ && KQ.avatar.get()) || {}).look) || {}).theme === "f") { ON = true; localStorage.setItem(LS, "1"); } } catch (_) {}
     var pick = document.getElementById("look-theme"); if (!pick) return;
     var btn = pick.querySelector('button[data-theme="f"]');
@@ -424,7 +525,7 @@
       '<p class="ban-note" id="ban-note" hidden>タップすると「出さない」にできます（もう一度タップでもどる）</p><div class="ban-thumbs" id="ban-thumbs"></div><div class="row-btns"><button class="btn" type="button" id="ban-clear">読みこんだ絵を消す</button></div><p class="msg" id="ban-msg" role="status" aria-live="polite"></p>';
     pick.after(box); box.hidden = !isF();
     var st = document.createElement("style");
-    st.textContent = ".ban-box{margin:0 0 16px;padding:10px 16px;border:1px solid var(--line);border-radius:14px}.ban-h{margin:0 0 8px;font-size:13px;color:var(--sub)}.ban-h b{color:var(--ink);font-size:15px}" +
+    st.textContent = ".own-row{margin:0 0 8px}.ban-box{margin:0 0 16px;padding:10px 16px;border:1px solid var(--line);border-radius:14px}.ban-h{margin:0 0 8px;font-size:13px;color:var(--sub)}.ban-h b{color:var(--ink);font-size:15px}" +
       ".ban-amt{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px}.ban-amt span{color:var(--sub);margin-right:4px}.ban-amt button{min-width:48px;padding:4px 10px}.ban-amt button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}" +
       ".ban-one{margin:0 0 8px;font-size:13px}.ban-one summary{cursor:pointer;color:var(--sub);margin-bottom:8px}.ban-in{display:grid;gap:4px;margin:0 0 8px;font-size:13px}.ban-in input{font:inherit;font-size:12px}" +
       ".ban-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin:8px 0}.ban-note{margin:8px 0 0;font-size:12px;color:var(--sub)}.ban-th{margin:0;padding:4px 0;border:0;background:none;font:inherit;text-align:center;font-size:10px;color:var(--sub);cursor:pointer}.ban-th small{display:block;font-size:10px;color:var(--ng,#d23c3c)}.ban-th.off img{opacity:.25}.ban-thumbs img{height:56px;max-width:100%;object-fit:contain;display:block;margin:0 auto 4px;background:var(--paper);border-radius:10px}";
@@ -474,9 +575,21 @@
     thumbs();
   }
 
-  function paint() { if (document.getElementById("v-home")) { setup(); paintHome(); } else paintQuiz(); }
+  // 自分のキャラ：背景画像（端末の中だけ）。読みやすいように上から白っぽい空色を重ねる
+  function ownBg() {
+    var st = document.getElementById("kq-own-bg");
+    if (mode() !== "g") { if (st) st.remove(); return; }
+    load().then(function (u) {
+      if (!u["g:bg"]) { if (st) st.remove(); return; }
+      if (!st) { st = document.createElement("style"); st.id = "kq-own-bg"; document.head.appendChild(st); }
+      st.textContent = 'html[data-skin="g"] body{background:linear-gradient(rgba(238,249,251,.82),rgba(238,249,251,.82)) fixed,url("' + u["g:bg"] + '") center/cover no-repeat fixed}' +
+        '@media (prefers-color-scheme:dark){html[data-skin="g"] body{background:linear-gradient(rgba(16,30,44,.86),rgba(16,30,44,.86)) fixed,url("' + u["g:bg"] + '") center/cover no-repeat fixed}}';
+    });
+  }
+  function paint() {
+    ownBg(); if (document.getElementById("v-home")) { setup(); paintHome(); } else paintQuiz(); }
   addEventListener("hashchange", function () { if (document.getElementById("v-home")) setTimeout(paintHome, 50); });
   window.KQBan = { paint: paint, addSheet: addSheet, clear: clearAll, _poses: POSES };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setup(); startQuiz(); });
-  else { setup(); startQuiz(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setup(); ownBg(); startQuiz(); });
+  else { setup(); ownBg(); startQuiz(); }
 })();

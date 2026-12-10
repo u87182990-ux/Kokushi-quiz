@@ -340,3 +340,45 @@ html[data-skin="f"] .meter{background:var(--h0)} html[data-skin="f"] .meter i{ba
 html[data-skin="f"] .reco-main .go{background:var(--accent);color:var(--accent-ink)}
 html[data-skin="f"] .wk-tiles>div{background:var(--accent-soft);border-color:var(--line)}
 html[data-skin="f"] body{background:var(--paper)}
+
+/* =========================================================
+   G 春の校門 … 青空・白い雲・桜・新緑。上は空色、下は花びらの道の温かい色（りょうさん指定 2026-12-10）
+   キャラは自分の画像（shared/ban.js の「自分のキャラ」）。紫グラデなし。カードは白・角丸14px・うすい水色の影（りょうさん指定）
+   ========================================================= */
+html[data-skin="g"]{
+  --paper:#eef9fb; --sheet:#ffffff; --ink:#24344e; --sub:#5b6b80; --line:#d6edf2; --line2:#b5dde6;
+  --accent:#1f97ab; --accent-ink:#ffffff; --accent-soft:#e2f4f8; --warm:#d9a441;
+  --box:#24344e; --box-ink:#eef9fb; --box-sub:#a9c3d3; --glow:#f7b8c4; --bar:rgba(255,255,255,.92);
+  --h0:#e2f1f4; --h1:#c4e7ee; --h2:#8fd3e0; --h3:#35b6c9; --h4:#1f8597;
+  --ok:#3f8f4a; --ng:#cf5b5b; --ng-soft:#fbecec;
+  --sakura:#f7b8c4; --sky:#35b6c9; --leaf:#7fb069; --gold:#d9a441;
+  --f-disp:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Zen Kaku Gothic New",sans-serif;
+}
+@media (prefers-color-scheme:dark){html[data-skin="g"]{
+  --paper:#0f1d2b; --sheet:#162737; --ink:#e6f1f6; --sub:#98aebf; --line:#22394c; --line2:#2e4b62;
+  --accent:#6fd0de; --accent-ink:#0f1d2b; --accent-soft:#173447; --warm:#e8b860;
+  --box:#1b3043; --box-ink:#e6f1f6; --box-sub:#98aebf; --bar:rgba(15,29,43,.92);
+  --h0:#1a2c3d; --h1:#1d4a5c; --h2:#24707f; --h3:#35b6c9; --h4:#6fd0de;
+  --ok:#7fc98a; --ng:#f08a8a; --ng-soft:#3a1f24}}
+html[data-skin="g"] body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3c3 3 4 7 0 12-4-5-3-9 0-12z' fill='%23f7c6cf' transform='rotate(25 12 12)'/%3E%3C/svg%3E") right 18px top 160px/18px no-repeat fixed,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3c3 3 4 7 0 12-4-5-3-9 0-12z' fill='%23f9d3da' transform='rotate(25 12 12)'/%3E%3C/svg%3E") left 24px top 58%/14px no-repeat fixed,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3c3 3 4 7 0 12-4-5-3-9 0-12z' fill='%23f7c6cf' transform='rotate(25 12 12)'/%3E%3C/svg%3E") right 44px bottom 120px/16px no-repeat fixed,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3c3 3 4 7 0 12-4-5-3-9 0-12z' fill='%23f9d3da' transform='rotate(25 12 12)'/%3E%3C/svg%3E") left 50px bottom 70px/12px no-repeat fixed,radial-gradient(60% 40% at 15% 2%,rgba(255,255,255,.9),transparent 70%),radial-gradient(50% 30% at 85% 6%,rgba(255,255,255,.85),transparent 70%) top/100% 420px no-repeat fixed,linear-gradient(180deg,#d9f1f6 0%,#eef9fb 38%,#f6f6f2 78%,#f8ece8 100%) fixed}
+@media (prefers-color-scheme:dark){html[data-skin="g"] body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3c3 3 4 7 0 12-4-5-3-9 0-12z' fill='%235a3a44' transform='rotate(25 12 12)'/%3E%3C/svg%3E") right 18px top 160px/18px no-repeat fixed,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3c3 3 4 7 0 12-4-5-3-9 0-12z' fill='%234a3039' transform='rotate(25 12 12)'/%3E%3C/svg%3E") left 24px top 58%/14px no-repeat fixed,linear-gradient(180deg,#0e2232 0%,#0f1d2b 45%,#1c1d27 100%) fixed}}
+html[data-skin="g"] .topbar{color:var(--ink);font-weight:700}
+html[data-skin="g"] .topbar .logo i{background:var(--sakura)}
+html[data-skin="g"] .hero h1{color:var(--ink);font-weight:900}
+html[data-skin="g"] .hero-nums b,html[data-skin="g"] .exam-top b{color:var(--accent)}
+html[data-skin="g"] .hero-nums b.warm{color:var(--gold)}
+html[data-skin="g"] .sec::before,html[data-skin="g"] .panel h2::before{background:var(--sakura)}
+html[data-skin="g"] .todo{background:var(--sky);color:#24344e;box-shadow:0 2px 8px rgba(53,182,201,.18)}
+html[data-skin="g"] .todo .ic{background:rgba(255,255,255,.4)}
+html[data-skin="g"] .todo.done{background:var(--leaf)}
+html[data-skin="g"] .todo.night{background:var(--box);color:var(--box-ink);box-shadow:none}
+html[data-skin="g"] .todo.night .ic{background:rgba(247,184,196,.16);color:var(--sakura)}
+html[data-skin="g"] .panel,html[data-skin="g"] .reco,html[data-skin="g"] .mode{background:var(--sheet);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 8px rgba(53,182,201,.12)}
+html[data-skin="g"] .mode:hover{border-color:var(--line2)}
+html[data-skin="g"] .mode .fusen{background:#fdeef1;color:#b4566a;border:1px solid var(--sakura);transform:none;border-radius:14px}
+html[data-skin="g"] .chip{border-color:var(--line)}
+html[data-skin="g"] .nudge{background:var(--accent-soft);border:1px solid var(--line)}
+html[data-skin="g"] .meter{background:var(--h0)} html[data-skin="g"] .meter i{background:var(--sky)}
+html[data-skin="g"] .reco-main .go{background:var(--sky);color:#24344e}
+html[data-skin="g"] .wk-tiles>div{background:var(--accent-soft);border-color:var(--line)}
+@media (prefers-color-scheme:dark){html[data-skin="g"] .panel,html[data-skin="g"] .reco,html[data-skin="g"] .mode{box-shadow:none}html[data-skin="g"] .mode .fusen{background:#3a2530;color:var(--sakura)}}

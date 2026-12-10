@@ -25,7 +25,11 @@
     /* B案（りょうさん専用）。キャラは shared/ban.js が端末の中の絵から出す */
     f: { font: "M+PLUS+Rounded+1c:wght@500;700;800", fd: '"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif',
       L: { p:"#f5f0fb", s:"#ffffff", i:"#2a1748", u:"#6b5a85", l:"#e6dbf3", l2:"#cfbbea", a:"#8a3fe0", ai:"#ffffff", as:"#f0e5fc", b:"#2a1748", bi:"#f5f0fb", g:"#e7d3fb" },
-      D: { p:"#140d1f", s:"#1d1430", i:"#ede5f8", u:"#a796c0", l:"#2e2245", l2:"#3f2f5e", a:"#b98af5", ai:"#140d1f", as:"#2a1d42", b:"#241839", bi:"#ede5f8", g:"#e7d3fb" } }
+      D: { p:"#140d1f", s:"#1d1430", i:"#ede5f8", u:"#a796c0", l:"#2e2245", l2:"#3f2f5e", a:"#b98af5", ai:"#140d1f", as:"#2a1d42", b:"#241839", bi:"#ede5f8", g:"#e7d3fb" } },
+    /* 春の校門（自分のキャラ）。正解・不正解の色もやわらかく */
+    g: { font: "Zen+Maru+Gothic:wght@500;700;900", fd: '"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif',
+      L: { p:"#eef9fb", s:"#ffffff", i:"#24344e", u:"#5b6b80", l:"#d6edf2", l2:"#b5dde6", a:"#1f97ab", ai:"#ffffff", as:"#e2f4f8", b:"#24344e", bi:"#eef9fb", g:"#f7b8c4", o:"#3f8f4a", os:"#e8f4e3", n:"#cf5b5b", ns:"#fbecec" },
+      D: { p:"#0f1d2b", s:"#162737", i:"#e6f1f6", u:"#98aebf", l:"#22394c", l2:"#2e4b62", a:"#6fd0de", ai:"#0f1d2b", as:"#173447", b:"#1b3043", bi:"#e6f1f6", g:"#f7b8c4", o:"#7fc98a", os:"#173126", n:"#f08a8a", ns:"#3a1f24" } }
   };
   var s = SK[t];
   if (!s) return;
@@ -39,7 +43,7 @@
       "--ground:" + c.p, "--grid:" + c.l, "--muted:" + c.u, "--rule:" + c.l, "--chip:" + c.as, "--focus:" + c.a,
       /* 基礎医 暗記カード */
       "--bg:" + c.p, "--card:" + c.s, "--soft:" + c.as
-    ].join(";");
+    ].concat(c.o ? ["--ok:" + c.o, "--ok-soft:" + c.os, "--ng:" + c.n, "--ng-soft:" + c.ns, "--red:" + c.n] : []).join(";");
   }
   var fonts = (s.fd ? "--f-disp:" + s.fd + ";--f-display:" + s.fd + ";" : "") + (s.fb ? "--f-body:" + s.fb + ";" : "");
   var de = document.documentElement, r = ':root[data-skin="' + t + '"]';
@@ -52,9 +56,9 @@
   var l = document.createElement("link"); l.rel = "stylesheet";
   l.href = "https://fonts.googleapis.com/css2?family=" + s.font + "&display=swap";
   document.head.appendChild(l);
-  if (t === "f") {   // B案：キャラ（端末の中の絵）
+  if (t === "f" || t === "g") {   // B案：キャラ（端末の中の絵）
     var sc = document.createElement("script"); sc.defer = true;
-    sc.src = ((document.currentScript && document.currentScript.src) || "").replace(/quiz-skin\.js.*$/, "ban.js?v=1798100000");
+    sc.src = ((document.currentScript && document.currentScript.src) || "").replace(/quiz-skin\.js.*$/, "ban.js?v=1798200000");
     document.head.appendChild(sc);
   }
 })();
