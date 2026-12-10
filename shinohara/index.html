@@ -176,7 +176,7 @@ svg .field{fill:var(--dose);fill-opacity:.18;stroke:var(--dose);stroke-width:1.2
 .exp .kk .btn{padding:6px 14px;font-size:.85rem;text-decoration:none}
 .top{font-size:.85rem;color:var(--muted);text-decoration:none}.top:hover{color:var(--ink)}
 </style>
-<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0f1b2d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="国試ドリル"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../shared/motion.js?v=1797200000"></script><script src="../shared/update.js" defer></script></head><body>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0f1b2d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="国試ドリル"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../shared/motion.js?v=1797300000"></script><script src="../shared/update.js" defer></script></head><body>
 <div class="wrap">
   <header>
     <a class="top" href="../">← トップへ</a>
@@ -282,7 +282,7 @@ function render(){
     if(picks.length===q.a.length) answer(q,picks.slice());
   });
   $("prev").disabled=st.pos===0;$("next").disabled=st.pos===order.length-1;
-  $("prev").onclick=()=>{st.pos--;render()};$("next").onclick=()=>{st.pos++;render();window.scrollTo({top:$("card").offsetTop-12})};
+  $("prev").onclick=()=>{st.pos--;render();if(window.KQMotion)KQMotion.swap($("card"),-1)};$("next").onclick=()=>{st.pos++;render();if(window.KQMotion)KQMotion.swap($("card"),1);window.scrollTo({top:$("card").offsetTop-12})};
   if(r&&/*xw*/XW.showOld(q.id,st.wrong)) show(q,Array.isArray(r.pick)?r.pick:[r.pick]);
 }
 const same0=(p,a)=>p.length===a.length&&p.every(x=>a.includes(x));
