@@ -47,11 +47,12 @@
   calc.async = true;
   (document.head || document.documentElement).appendChild(calc);
 
-  // 勉強タイマー（shared/timer.js）… いまは本人専用。?timer=on で一度ひらいた端末だけ（?timer=off で消える）
+  // 勉強タイマー・BGM（shared/timer.js）… 2026-12-10 からみんなに公開。?timer=off で開いた端末では読みこまない（?timer=on でもどる）
+  //   小さい表示を消したい人は「その他」→「勉強タイマー・BGM」→「小さい表示を消す」
   try {
     var tm = /[?&]timer=(on|off)\b/.exec(location.search);
-    if (tm) { if (tm[1] === "on") localStorage.setItem("kq-timer-on", "1"); else localStorage.removeItem("kq-timer-on"); }
-    if (localStorage.getItem("kq-timer-on") === "1") {
+    if (tm) { if (tm[1] === "on") localStorage.setItem("kq-timer-on", "1"); else localStorage.setItem("kq-timer-on", "0"); }
+    if (localStorage.getItem("kq-timer-on") !== "0") {
       var tmr = document.createElement("script");
       tmr.src = new URL("shared/timer.js", root).href;
       tmr.async = true;
