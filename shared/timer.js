@@ -236,7 +236,7 @@
     });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !box.hidden) close(); });
   }
-  function open() { unlock(); bg.hidden = false; box.hidden = false; draw(); try { el.main.focus({ preventScroll: true }); } catch (_) {} }
+  function open() { unlock(); bg.hidden = false; box.hidden = false; draw(); try { window.dispatchEvent(new CustomEvent("kqt-open")); } catch (_) {} try { el.main.focus({ preventScroll: true }); } catch (_) {} }
   function close() { bg.hidden = true; box.hidden = true; try { mT.focus({ preventScroll: true }); } catch (_) {} }
 
   function phaseText() {
@@ -319,7 +319,14 @@
   window.KQTimer = {
     state: function () { return JSON.parse(JSON.stringify(S)); },
     start: start, pause: pause, resume: resume, reset: reset, stop: stop, open: function () { open(); },
+    panel: function () { return box; },
     _step: step, _bell: bell
   };
+  // BGM（shared/bgm.js）… パネルの下に曲の欄を足す
+  (function () {
+    var me = document.currentScript, sc = document.createElement("script");
+    sc.src = new URL("bgm.js", me ? me.src : location.href).href; sc.async = true;
+    (document.head || document.documentElement).appendChild(sc);
+  })();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

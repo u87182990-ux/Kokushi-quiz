@@ -1,0 +1,209 @@
+/* 勉強用BGM（shared/timer.js が読みこむ。タイマーと同じく本人専用）
+   ・曲は bgm/01.m4a〜11.m4a（AAC 96kbps に変換して約28MB）。ページを開いただけでは読みこまない（再生した曲だけ取る）
+   ・単曲ループ（トグル）／おまかせ再生（入れた曲だけランダム・同じ曲が続かない）／音量
+   ・どの曲をおまかせに入れるか・音量などは端末に保存（localStorage kq-bgm-v1）
+   ・画面を消しても止まらないよう <audio> で鳴らす。ロック画面・コントロールセンターから再生／停止（Media Session）
+   ・このサイトはページが分かれているので、ページを移ると音がいったん切れる。
+     移った先で、続きの位置から自動で再生しなおす（ブラウザが自動再生を止めた時は、画面のどこかを1回さわると続きから）
+   ・7〜11はフリー音源（CC BY）。クレジットをパネルに小さく出す */
+(function () {
+  "use strict";
+  if (window.KQBgm) return;
+  var KEY = "kq-bgm-v1";
+  var ROOT = new URL("../", document.currentScript ? document.currentScript.src : location.href);
+  var TRACKS = [
+    "雨のローファイ1", "雨のローファイ2", "暖炉ジャズ1", "暖炉ジャズ2", "海辺のボサノバ1", "海辺のボサノバ2",
+    "カフェジャズ", "まったりジャズ", "ベースジャズ", "ほんわかピアノ", "ローファイビート"
+  ];
+  var CREDITS = [
+    ["カフェジャズ", "\"Airport Lounge\" by Kevin MacLeod (incompetech.com)", "CC BY 4.0", "http://creativecommons.org/licenses/by/4.0/"],
+    ["まったりジャズ", "\"Backed Vibes Clean\" by Kevin MacLeod (incompetech.com)", "CC BY 4.0", "http://creativecommons.org/licenses/by/4.0/"],
+    ["ベースジャズ", "\"Bass Vibes\" by Kevin MacLeod (incompetech.com)", "CC BY 4.0", "http://creativecommons.org/licenses/by/4.0/"],
+    ["ほんわかピアノ", "\"Almost Bliss\" by Kevin MacLeod (incompetech.com)", "CC BY 4.0", "http://creativecommons.org/licenses/by/4.0/"],
+    ["ローファイビート", "\"Perspective\" by Sappheiros", "CC BY 3.0", "https://creativecommons.org/licenses/by/3.0/"]
+  ];
+  var url = function (i) { return new URL("bgm/" + (i < 9 ? "0" : "") + (i + 1) + ".m4a", ROOT).href; };
+
+  function load() { try { var v = JSON.parse(localStorage.getItem(KEY) || "null"); if (v && typeof v === "object") return v; } catch (_) {} return {}; }
+  var S = Object.assign({ on: false, cur: 0, pos: 0, loop: false, shuffle: false, pick: TRACKS.map(function () { return 1; }), vol: 0.7, last: -1 }, load());
+  if (!Array.isArray(S.pick) || S.pick.length !== TRACKS.length) S.pick = TRACKS.map(function () { return 1; });
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} }
+
+  var au = new Audio();
+  au.preload = "none";
+  au.setAttribute("playsinline", "");
+  au.volume = S.vol;
+  var volWorks = (function () { try { var a = new Audio(); a.volume = 0.5; return Math.abs(a.volume - 0.5) < 0.01; } catch (_) { return false; } })();
+  if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) volWorks = false;  // iPhone/iPad は本体の音量だけ
+
+  function setSrc(i) {
+    if (au.getAttribute("data-i") === String(i)) return;
+    au.setAttribute("data-i", String(i));
+    au.src = url(i);
+  }
+  function play(i, from) {
+    if (i != null && i !== S.cur) { S.last = S.cur; S.cur = i; S.pos = 0; from = 0; }
+    setSrc(S.cur);
+    au.loop = !!S.loop;
+    if (from == null && !(au.currentTime > 0) && S.pos > 0) from = S.pos;   // 止めた所・前のページの続きから
+    if (from != null) seek(from);
+    S.on = true; save();
+    var p = au.play();
+    if (p && p.catch) p.catch(function () { waitTap(); });
+    meta(); draw();
+  }
+  function seek(t) {
+    var go = function () { try { au.currentTime = t; } catch (_) {} };
+    if (au.readyState >= 1) go(); else au.addEventListener("loadedmetadata", go, { once: true });
+  }
+  function pause() { au.pause(); S.on = false; S.pos = au.currentTime || S.pos; save(); draw(); }
+  // おまかせ：入れた曲から、いまの曲以外をランダム。1曲しか入れていなければその曲
+  function pickNext() {
+    var c = []; S.pick.forEach(function (v, i) { if (v && i !== S.cur) c.push(i); });
+    if (!c.length) return S.pick[S.cur] ? S.cur : 0;
+    return c[Math.floor(Math.random() * c.length)];
+  }
+  function next() {
+    var n = S.shuffle ? pickNext() : (S.cur + 1) % TRACKS.length;
+    if (n === S.cur) { S.pos = 0; play(null, 0); } else play(n);
+  }
+  function prev() {
+    if ((au.currentTime || 0) > 3 || S.last < 0) { play(null, 0); return; }
+    play(S.last);
+  }
+  au.addEventListener("ended", function () { if (!S.loop) next(); });
+  au.addEventListener("play", function () { setState("playing"); draw(); });
+  au.addEventListener("pause", function () { setState("paused"); draw(); });
+
+  // 自動再生が止められた時：次に画面をさわった時に続きから
+  var waiting = false;
+  function waitTap() {
+    if (waiting) return; waiting = true; draw();
+    var go = function () {
+      removeEventListener("pointerdown", go, true); removeEventListener("keydown", go, true);
+      waiting = false;
+      if (S.on) { var p = au.play(); if (p && p.catch) p.catch(function () {}); }
+      draw();
+    };
+    addEventListener("pointerdown", go, true); addEventListener("keydown", go, true);
+  }
+
+  // 位置を覚えておく（ページを移った時の続き用）
+  setInterval(function () { if (!au.paused) { S.pos = au.currentTime || 0; save(); } }, 2000);
+  addEventListener("pagehide", function () { if (S.on) { S.pos = au.currentTime || S.pos; save(); } });
+
+  /* ---------- ロック画面・コントロールセンター ---------- */
+  var ms = navigator.mediaSession;
+  function setState(s) { try { if (ms) ms.playbackState = s; } catch (_) {} }
+  function meta() {
+    if (!ms || !window.MediaMetadata) return;
+    try {
+      ms.metadata = new MediaMetadata({ title: TRACKS[S.cur], artist: "国試ドリル 勉強BGM", album: "国試ドリル",
+        artwork: [{ src: new URL("icons/c/icon-192.png", ROOT).href, sizes: "192x192", type: "image/png" }] });
+    } catch (_) {}
+  }
+  if (ms) {
+    var h = { play: function () { play(null); }, pause: pause, stop: pause, nexttrack: next, previoustrack: prev };
+    Object.keys(h).forEach(function (k) { try { ms.setActionHandler(k, h[k]); } catch (_) {} });
+  }
+
+  /* ---------- パネル（タイマーのパネルの下に足す） ---------- */
+  var CSS = "" +
+  ".kqb{border-top:1px solid var(--kqt-line);margin-top:16px;padding-top:10px}" +
+  ".kqb-h{display:flex;align-items:center;justify-content:space-between;gap:8px}" +
+  ".kqb-h b{font-size:16px}" +
+  ".kqb-now{display:flex;align-items:center;gap:10px;margin:10px 0}" +
+  ".kqb-now .nm{flex:1;min-width:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+  ".kqb-now .nm small{display:block;font-size:12px;font-weight:400;color:var(--kqt-sub);margin-top:4px}" +
+  ".kqb-ic{width:44px;height:44px;flex:none;border-radius:14px;border:1px solid var(--kqt-line);background:none;color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}" +
+  ".kqb-ic.main{background:var(--kqt-acc);border-color:var(--kqt-acc);color:var(--kqt-acc-ink)}" +
+  ".kqb-ic svg{width:20px;height:20px}" +
+  ".kqb-sw{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;font-size:14px;font-weight:600}" +
+  ".kqb-sw small{display:block;font-size:12px;font-weight:400;color:var(--kqt-sub);margin-top:4px}" +
+  ".kqb-tg{position:relative;width:48px;height:28px;flex:none;border-radius:999px;border:1px solid var(--kqt-line);background:var(--kqt-line);cursor:pointer;padding:0;transition:background-color .2s}" +
+  ".kqb-tg::after{content:'';position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:999px;background:#fff;transition:transform .2s}" +
+  ".kqb-tg[aria-checked=true]{background:var(--kqt-acc);border-color:var(--kqt-acc)}" +
+  ".kqb-tg[aria-checked=true]::after{transform:translateX(20px)}" +
+  ".kqb-vol{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:14px;font-weight:600}" +
+  ".kqb-vol input{flex:1;accent-color:var(--kqt-acc)}" +
+  ".kqb-vol small{font-weight:400;color:var(--kqt-sub);font-size:12px}" +
+  ".kqb-list{list-style:none;margin:4px 0 0;padding:0;border:1px solid var(--kqt-line);border-radius:14px}" +
+  ".kqb-list li{display:flex;align-items:center;gap:8px;padding:4px 10px;border-top:1px solid var(--kqt-line)}" +
+  ".kqb-list li:first-child{border-top:0}" +
+  ".kqb-list .pl{flex:1;min-width:0;text-align:left;border:0;background:none;color:inherit;font:inherit;font-size:14px;padding:8px 0;cursor:pointer;display:flex;align-items:center;gap:8px}" +
+  ".kqb-list .pl i{width:16px;flex:none;font-style:normal;color:var(--kqt-acc);font-size:12px}" +
+  ".kqb-list li.cur .pl{font-weight:700;color:var(--kqt-acc)}" +
+  ".kqb-list .kqb-tg{width:40px;height:24px}.kqb-list .kqb-tg::after{width:18px;height:18px}.kqb-list .kqb-tg[aria-checked=true]::after{transform:translateX(16px)}" +
+  ".kqb-lh{display:flex;justify-content:space-between;font-size:12px;color:var(--kqt-sub);margin:10px 4px 4px}" +
+  ".kqb-tap{font-size:12px;color:var(--kqt-acc);margin:0 0 4px}" +
+  ".kqb-cr{font-size:10px;line-height:1.6;color:var(--kqt-sub);margin:10px 0 0;overflow-wrap:anywhere}" +
+  ".kqb-cr a{color:inherit}" +
+  "@media (prefers-reduced-motion:reduce){.kqb-tg,.kqb-tg::after{transition:none}}";
+  var IC_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>';
+  var IC_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1"/><rect x="13.9" y="5" width="3.6" height="14" rx="1"/></svg>';
+  var IC_NEXT = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 6.2v11.6a1 1 0 0 0 1.55.83L14 13.2V17a1 1 0 0 0 2 0V7a1 1 0 0 0-2 0v3.8L6.55 5.37A1 1 0 0 0 5 6.2z" transform="translate(2 0)"/></svg>';
+
+  var sec = null, el = {};
+  function tg(on, lab) { return '<button type="button" class="kqb-tg" role="switch" aria-checked="' + !!on + '" aria-label="' + lab + '"></button>'; }
+  function build(box) {
+    if (sec || !box) return;
+    var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
+    sec = document.createElement("div"); sec.className = "kqb";
+    sec.innerHTML =
+      '<div class="kqb-h"><b>BGM</b></div>' +
+      '<div class="kqb-now"><div class="nm"><span></span><small></small></div>' +
+        '<button type="button" class="kqb-ic main" data-a="pp"></button><button type="button" class="kqb-ic" data-a="next" aria-label="次の曲">' + IC_NEXT + "</button></div>" +
+      '<p class="kqb-tap" hidden>画面のどこかをさわると、続きから流れます</p>' +
+      '<div class="kqb-sw"><span>単曲ループ<small>いまの曲をくり返す</small></span>' + tg(S.loop, "単曲ループ").replace("kqb-tg", "kqb-tg loop") + "</div>" +
+      '<div class="kqb-sw"><span>おまかせ再生<small>下で「入れる」にした曲だけ、ランダムに流し続ける</small></span>' + tg(S.shuffle, "おまかせ再生").replace("kqb-tg", "kqb-tg shuf") + "</div>" +
+      (volWorks ? '<label class="kqb-vol">音量<input type="range" min="0" max="100" step="1"></label>' : '<div class="kqb-vol">音量<small>iPhone・iPad では本体の音量ボタンで調整します</small></div>') +
+      '<div class="kqb-lh"><span>曲（タップで再生）</span><span>おまかせに入れる</span></div>' +
+      '<ul class="kqb-list">' + TRACKS.map(function (t, i) {
+        return '<li data-i="' + i + '"><button type="button" class="pl"><i></i>' + (i + 1) + ". " + t + "</button>" + tg(S.pick[i], t + "をおまかせに入れる") + "</li>";
+      }).join("") + "</ul>" +
+      '<p class="kqb-cr">7〜11 の曲のクレジット<br>' + CREDITS.map(function (c) { return c[0] + "＝" + c[1] + ' / Licensed under <a href="' + c[3] + '" target="_blank" rel="noopener">' + c[2] + "</a>"; }).join("<br>") + "<br>（このサイト用に音質を変換しています）</p>";
+    box.appendChild(sec);
+    el.nm = sec.querySelector(".nm span"); el.sub = sec.querySelector(".nm small"); el.pp = sec.querySelector('[data-a="pp"]');
+    el.tap = sec.querySelector(".kqb-tap"); el.vol = sec.querySelector(".kqb-vol input");
+    if (el.vol) {
+      el.vol.value = Math.round(S.vol * 100);
+      el.vol.addEventListener("input", function () { S.vol = el.vol.value / 100; au.volume = S.vol; save(); });
+    }
+    sec.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      if (b.getAttribute("data-a") === "pp") { if (S.on && !au.paused) pause(); else play(null); return; }
+      if (b.getAttribute("data-a") === "next") return next();
+      if (b.classList.contains("loop")) { S.loop = !S.loop; au.loop = S.loop; save(); return draw(); }
+      if (b.classList.contains("shuf")) { S.shuffle = !S.shuffle; save(); return draw(); }
+      var li = b.closest("li"); if (!li) return;
+      var i = +li.getAttribute("data-i");
+      if (b.classList.contains("kqb-tg")) { S.pick[i] = S.pick[i] ? 0 : 1; save(); return draw(); }
+      if (i === S.cur && S.on && !au.paused) pause(); else if (i === S.cur) play(null); else play(i);
+    });
+    draw();
+  }
+  function draw() {
+    if (!sec) return;
+    var playing = S.on && !au.paused;
+    el.nm.textContent = (S.cur + 1) + ". " + TRACKS[S.cur];
+    el.sub.textContent = playing ? (S.loop ? "再生中・単曲ループ" : S.shuffle ? "再生中・おまかせ" : "再生中") : "止まっています";
+    el.pp.innerHTML = playing ? IC_PAUSE : IC_PLAY; el.pp.setAttribute("aria-label", playing ? "BGMを止める" : "BGMを流す");
+    el.tap.hidden = !(waiting && S.on);
+    sec.querySelector(".loop").setAttribute("aria-checked", String(!!S.loop));
+    sec.querySelector(".shuf").setAttribute("aria-checked", String(!!S.shuffle));
+    sec.querySelectorAll(".kqb-list li").forEach(function (li) {
+      var i = +li.getAttribute("data-i"), cur = i === S.cur;
+      li.classList.toggle("cur", cur);
+      li.querySelector(".pl i").textContent = cur && playing ? "♪" : "";
+      li.querySelector(".kqb-tg").setAttribute("aria-checked", String(!!S.pick[i]));
+    });
+  }
+
+  window.KQBgm = { play: play, pause: pause, next: next, state: function () { return JSON.parse(JSON.stringify(S)); }, playing: function () { return S.on && !au.paused; }, _au: au };
+
+  function attach() { if (window.KQTimer && KQTimer.panel && KQTimer.panel()) { build(KQTimer.panel()); return true; } return false; }
+  if (!attach()) { var n = 0, t = setInterval(function () { if (attach() || ++n > 40) clearInterval(t); }, 250); }
+  addEventListener("kqt-open", function () { attach(); draw(); });
+  // ほかのページで流していた続き
+  if (S.on) { setSrc(S.cur); au.preload = "auto"; play(null, S.pos || 0); }
+})();
