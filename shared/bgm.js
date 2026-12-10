@@ -38,6 +38,7 @@
   // いらない曲を「かくす」（曲を選ぶ → 編集）。かくした曲は一覧・おまかせ・次の曲・全部保存に出ない
   S.hide = TRACKS.map(function (_, i) { return Array.isArray(S.hide) && S.hide[i] ? 1 : 0; });
   function shown(i) { return !S.hide[i]; }
+  if (!shown(S.cur)) S.cur = seqNext();   // かくした曲が「いまの曲」に残っていたら、次の曲にしておく
   var editing = false;
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {}
@@ -63,6 +64,7 @@
     au.src = url(i);
   }
   function play(i, from) {
+    if (i == null && !shown(S.cur)) i = seqNext();   // いまの曲をかくしていたら、次のかくしていない曲から
     if (i != null && i !== S.cur) { S.last = S.cur; S.cur = i; S.pos = 0; from = 0; }
     setSrc(S.cur);
     au.loop = !!S.loop;
@@ -108,6 +110,7 @@
   }
   function prev() {
     if ((au.currentTime || 0) > 3 || S.last < 0) { play(null, 0); return; }
+    if (!shown(S.last)) { play(null, 0); return; }   // 前の曲をかくしていたら、いまの曲の頭へ
     play(S.last);
   }
   au.addEventListener("ended", function () { if (!S.loop) next(); });
