@@ -60,6 +60,9 @@ html[data-skin="a"] .mode.wide::after{content:"→";color:var(--ink);grid-column
 html[data-skin="a"] .mode.wide>*{grid-column:1}
 /* 2列カードの題名は少し小さく（NEWが1行ではみ出しにくく） */
 html[data-skin="a"] .mode:not(.wide) b{font-size:17px}
+/* NEW は題名の上の小さい札に（長い題名でも NEW だけ次の行に落ちない） */
+html[data-skin="a"] .mode b:has(i.new),html[data-skin="c"] .mode b:has(i.new){display:flex;flex-direction:column-reverse;align-items:flex-start;gap:4px}
+html[data-skin="a"] .mode b i.new,html[data-skin="c"] .mode b i.new{margin-left:0;vertical-align:0}
 /* 数が奇数のとき、最後のカードを横いっぱいにして右半分の空きを出さない */
 html[data-skin="a"] .modes .mode:last-child:nth-child(odd):not(.wide){grid-column:1/-1;border-right:0}
 html[data-skin="a"] .mode br{display:none}
