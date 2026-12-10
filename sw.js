@@ -67,6 +67,7 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (/\/bgm\//.test(url.pathname)) return;   // BGM の音源は ブラウザにまかせる（途中から読む Range が必要・大きいので控えにしない）
   if (/\.(png|jpe?g|gif|webp|svg|ico)$/i.test(url.pathname)) e.respondWith(staleWhileRevalidate(e));
   else e.respondWith(networkFirst(e));
 });
