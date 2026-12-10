@@ -12,7 +12,7 @@
   if (window.KQTimer) return;
   var KEY = "kq-timer-v1", LOG = "kq-timer-log-v1", RANG = "kq-timer-rang";
   var FOCUS = [25, 50, 90], BRK = [5, 15], SETS = [1, 2, 3, 4, 0];   // 0 = ずっと
-  var LIM = { focus: 180, brk: 60 };   // 「自分で」決める時の上限（分）
+  var LIM = { focus: 180, brk: 60 };   // 「カスタム」決める時の上限（分）
   function lsGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
   function jget(k, d) { try { var v = JSON.parse(lsGet(k) || "null"); return v && typeof v === "object" ? v : d; } catch (_) { return d; } }
@@ -93,6 +93,7 @@
     save(); plan(); draw();
   }
   function stop() { S.phase = "idle"; S.run = false; S.left = 0; S.set = 1; save(); plan(); draw(); }
+  var cus = {};   // 「カスタム」を選んでいるか（このパネルを開いている間）
   function list0(k) { return k === "focus" ? FOCUS : k === "brk" ? BRK : SETS; }
   function setOpt(k, v) { if (S.phase !== "idle") return; S[k] = v; save(); draw(); }
 
@@ -196,7 +197,7 @@
   ".kqt-seg button{flex:1;height:36px;border:0;border-radius:10px;background:none;color:inherit;font-family:inherit;font-size:14px;font-weight:600;line-height:1;cursor:pointer;padding:0}" +
   ".kqt-seg button[aria-pressed=true]{background:var(--kqt-acc);color:var(--kqt-acc-ink)}" +
   ".kqt-seg button:disabled{opacity:.45;cursor:default}" +
-  ".kqt-cin{display:flex;align-items:center;justify-content:center;gap:16px;margin:0 0 8px 72px}" +
+  ".kqt-cin{display:flex;align-items:center;justify-content:center;gap:16px;margin:0 0 8px}" +
   ".kqt-cin .st{width:44px;height:36px;border-radius:10px;border:1px solid var(--kqt-line);background:none;color:var(--kqt-ink);font:inherit;font-size:20px;font-weight:700;line-height:1;cursor:pointer;padding:0;touch-action:manipulation;-webkit-user-select:none;user-select:none}" +
   ".kqt-cin .st:disabled{opacity:.35;cursor:default}" +
   ".kqt-cin output{min-width:64px;text-align:center;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}" +
@@ -226,7 +227,7 @@
   function seg(name, list, label) {
     return '<div class="kqt-row"><span>' + label + '</span><div class="kqt-seg" data-k="' + name + '">' +
       list.map(function (v) { return '<button type="button" data-v="' + v + '">' + (name === "sets" ? (v ? v : "ずっと") : v + "分") + "</button>"; }).join("") +
-      (name === "sets" ? "" : '<button type="button" data-v="c" class="cus">自分で</button>') +
+      (name === "sets" ? "" : '<button type="button" data-v="c" class="cus">カスタム</button>') +
       "</div></div>" +
       (name === "sets" ? "" : '<div class="kqt-cin" data-k="' + name + '" hidden>' +
         '<button type="button" class="st" data-d="-1" aria-label="' + label + 'を短く">−</button><output aria-live="polite"></output><button type="button" class="st" data-d="1" aria-label="' + label + 'を長く">＋</button></div>');
@@ -278,12 +279,12 @@
       if (a === "home") { POS = null; try { localStorage.removeItem(POS_KEY); } catch (_) {} place(); return draw(); }
       var sg = b.parentNode.getAttribute("data-k");
       if (b.classList.contains("st")) return;   // ＋−は下の pointerdown で
-      if (sg && b.getAttribute("data-v") === "c") {   // 「自分で」：［−］分［＋］を出す（変えたらすぐ反映）
+      if (sg && b.getAttribute("data-v") === "c") {   // 「カスタム」：［−］分［＋］を出す（変えたらすぐ反映）
         var ci = box.querySelector('.kqt-cin[data-k="' + sg + '"]');
-        ci.hidden = list0(sg).indexOf(S[sg]) < 0 ? false : !ci.hidden; draw();
+        cus[sg] = true; ci.hidden = false; draw();
         return;
       }
-      if (sg) { var c2 = box.querySelector('.kqt-cin[data-k="' + sg + '"]'); if (c2) c2.hidden = true; setOpt(sg, +b.getAttribute("data-v")); }
+      if (sg) { var c2 = box.querySelector('.kqt-cin[data-k="' + sg + '"]'); if (c2) c2.hidden = true; cus[sg] = false; setOpt(sg, +b.getAttribute("data-v")); }
     });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !box.hidden) close(); });
     // ステッパー：押すたびに1段、おさえたままだと続けて変わる。範囲（1〜180分／1〜60分）からははみ出さない
@@ -303,7 +304,14 @@
     ["pointerup", "pointercancel", "pointerleave"].forEach(function (t) { box.addEventListener(t, repStop); });
     box.addEventListener("keydown", function (e) { var b = e.target.closest && e.target.closest(".st"); if (b && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); stepOnce(b); } });
   }
-  function open() { unlock(); bg.hidden = false; box.hidden = false; draw(); try { window.dispatchEvent(new CustomEvent("kqt-open")); } catch (_) {} try { el.main.focus({ preventScroll: true }); } catch (_) {} }
+  function bgmCheck() {
+    var n = box.querySelector(".kqt-berr");
+    var bad = !document.querySelector(".kqb") && window.__kqbErr;
+    if (!bad) { if (n) n.remove(); return; }
+    if (!n) { n = document.createElement("p"); n.className = "kqt-berr kqt-lock"; box.insertBefore(n, box.querySelector(".kqt-more")); }
+    n.textContent = "BGM：" + window.__kqbErr + "（ページを読みこみ直すと直ることがあります）";
+  }
+  function open() { setTimeout(bgmCheck, 300); unlock(); bg.hidden = false; box.hidden = false; draw(); try { window.dispatchEvent(new CustomEvent("kqt-open")); } catch (_) {} try { el.main.focus({ preventScroll: true }); } catch (_) {} }
   function close() { bg.hidden = true; box.hidden = true; try { mT.focus({ preventScroll: true }); } catch (_) {} }
 
   function phaseText() {
@@ -356,11 +364,11 @@
     el.reset.parentNode.hidden = idle;   // 待機中はリセット・終了を出さない
     box.querySelectorAll(".kqt-seg").forEach(function (sg) {
       var k = sg.getAttribute("data-k");
-      var list = k === "focus" ? FOCUS : k === "brk" ? BRK : SETS, own = list.indexOf(S[k]) < 0;
+      var list = k === "focus" ? FOCUS : k === "brk" ? BRK : SETS, own = list.indexOf(S[k]) < 0 || !!cus[k];   // 「カスタム」を押したら、その値が 90分 などと同じでも「カスタム」側を選んだ表示に
       sg.querySelectorAll("button").forEach(function (b) {
         var c = b.getAttribute("data-v") === "c";
-        b.setAttribute("aria-pressed", String(c ? own : +b.getAttribute("data-v") === S[k])); b.disabled = !idle;
-        if (c) b.textContent = own ? S[k] + "分" : "自分で";
+        b.setAttribute("aria-pressed", String(c ? own : !own && +b.getAttribute("data-v") === S[k])); b.disabled = !idle;
+        if (c) b.textContent = "カスタム";
       });
       var ci = box.querySelector('.kqt-cin[data-k="' + k + '"]');
       if (ci) {
@@ -504,9 +512,13 @@
   };
   // BGM（shared/bgm.js）… パネルの下に曲の欄を足す
   (function () {
-    var me = document.currentScript, sc = document.createElement("script");
-    sc.src = new URL("bgm.js", me ? me.src : location.href).href; sc.async = true;
+    // 自分（shared/timer.js）の場所から bgm.js を探す。currentScript が取れないブラウザでも同じ場所になるように
+    var me = document.currentScript || document.querySelector('script[src*="shared/timer.js"]'), sc = document.createElement("script");
+    var base = me && me.src ? me.src : new URL("shared/timer.js", document.querySelector('script[src*="shared/update.js"]') ? document.querySelector('script[src*="shared/update.js"]').src.replace(/shared\/update\.js.*$/, "") : location.href).href;
+    sc.src = new URL("bgm.js", base).href; sc.async = true;
+    sc.onerror = function () { window.__kqbErr = "BGMのファイルを読みこめませんでした"; };
     (document.head || document.documentElement).appendChild(sc);
+    addEventListener("error", function (e) { if (e && e.filename && /bgm\.js/.test(e.filename)) window.__kqbErr = String(e.message || "error"); });
   })();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
