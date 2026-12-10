@@ -243,6 +243,16 @@
     document.querySelectorAll(".ban-host").forEach(function (h) { h.classList.remove("ban-host"); });
     delete document.documentElement.dataset.banBg;
   }
+  // キャラの多さ（大＝いままで・中・小）。端末ごと
+  function amt() { try { return localStorage.getItem("kq-ban-amt") || "l"; } catch (_) { return "l"; } }
+  // 場面ごとに合うポーズ。この中からランダム（同じ問題のあいだは同じ子）
+  var POOL = { ok: ["joy", "yorokobu", "doya", "gokaku", "jump", "bigjump"], ng: ["shock", "kuyashii", "odoroku", "tired"], think: ["think", "desk", "kincho"], exp: ["point", "sign", "dosi", "doya"], mock: ["hachi", "kincho"], hi: ["wave", "stand", "jump", "bigjump"] };
+  function pickFor(el, pool, u) {
+    var c = POOL[pool].filter(function (k) { return u[k]; }); if (!c.length) return null;
+    var key = "ban" + pool;
+    if (el.dataset[key] && u[el.dataset[key]]) return el.dataset[key];
+    return (el.dataset[key] = pickOne(c));
+  }
   var DAY = ["stand", "jump", "bigjump", "doya", "yorokobu", "apron", "dosi", "sign", "point", "roll"], NIGHT = ["tired", "nemui", "stand", "doya", "apron", "think"];
   function pickScene(u) {
     if (scene) return scene;
@@ -285,13 +295,14 @@
       if (id === "home") {
         // 見出しのそばで手をふる
         var heroBox = view.querySelector(".hero");
-        if (heroBox && !heroBox.hidden && u.wave) {
+        if (heroBox && !heroBox.hidden) {
           var hr = heroBox.getBoundingClientRect();
-          ["tr", "br", "tl", "bl"].some(function (pp) { var b = spot(pp, hr, wOf("wave")); if (texts.some(function (t) { return hit(b, t); })) return false; put(heroBox, u.wave, pp, b, texts); return true; });
+          var hk = pickFor(heroBox, "hi", u);
+          if (hk) ["tr", "br", "tl", "bl"].some(function (pp) { var b = spot(pp, hr, wOf(hk)); if (texts.some(function (t) { return hit(b, t); })) return false; put(heroBox, u[hk], pp, b, texts); return true; });
         }
       }
       // 見えているカード（パネル・おすすめ・演習モード・今日やること）に1体ずつ。足りなければ顔ぶれをくり返す
-      var cards = Array.prototype.filter.call(view.querySelectorAll(".panel, .reco, .mode, .todo"), function (c) { return !c.closest("[hidden]") && c.offsetParent !== null && !c.parentElement.closest(".panel, .reco, .mode, .todo"); }).slice(0, 12);
+      var cards = Array.prototype.filter.call(view.querySelectorAll(".panel, .reco, .mode, .todo"), function (c) { return !c.closest("[hidden]") && c.offsetParent !== null && !c.parentElement.closest(".panel, .reco, .mode, .todo"); }).slice(0, { l: 12, m: 5, s: 1 }[amt()] || 12);
       var k = 0;
       cards.forEach(function (h, i) {
         if (!cast.length) return;
@@ -305,7 +316,7 @@
   }
 
   /* ---------- 解く画面（固定しない：カードや判定の枠の角に置いて、画面といっしょに流れる） ---------- */
-  var ngPick = {}, subj = null, mockK = null, lastSig = "";
+  var subj = null, lastSig = "";
   function vis(el) { return el && !el.closest("[hidden]") && el.offsetParent !== null; }
   function first(sel) { return Array.prototype.filter.call(document.querySelectorAll(sel), vis)[0]; }
   function subject(u) {
@@ -325,25 +336,22 @@
   }
   // [置く場所, 絵] のリスト
   function plan(u) {
-    var out = [], verdict = first(".verdict.ok,.verdict.ng,.jres.ok,.jres.ng");
+    var out = [], a = amt(), verdict = first(".verdict.ok,.verdict.ng,.jres.ok,.jres.ng");
     if (verdict) {
-      var k;
-      if (verdict.classList.contains("ok")) k = "joy";
-      else { var id = verdict.dataset.banId || (verdict.dataset.banId = Math.random().toString(36).slice(2)); k = ngPick[id] || (ngPick[id] = pickOne(["shock", "kuyashii"])); }
-      out.push([verdict, k, ["in", "tr", "br"], verdict.querySelector(".big")]);
-      var exp = first(".exp"); if (exp) out.push([exp, "point", ["tr", "br", "tl", "bl"]]);
+      out.push([verdict, pickFor(verdict, verdict.classList.contains("ok") ? "ok" : "ng", u), ["in", "tr", "br"], verdict.querySelector(".big")]);
+      var exp = first(".exp"); if (exp && a === "l") out.push([exp, pickFor(exp, "exp", u), ["tr", "br", "tl", "bl"]]);
       return out;
     }
     var mv = document.getElementById("view-mock");
     if (vis(mv) && !mv.classList.contains("exam")) {
       var mh = mv.querySelector(".mk-hero") || mv.querySelector(".panel") || mv;
-      out.push([mh, mockK || (mockK = pickOne(["hachi", "kincho"])), ["tr", "br", "tl", "bl"]]);
+      if (a !== "s") out.push([mh, pickFor(mh, "mock", u), ["tr", "br", "tl", "bl"]]);
       return out;
     }
     var ch = first(".choices, .opts");
-    if (ch) { out.push([ch.parentElement, "think", ["tr", "br", "tl", "bl"]]); return out; }
+    if (ch) { if (a !== "s") out.push([ch.parentElement, pickFor(ch, "think", u), ["tr", "br", "tl", "bl"]]); return out; }
     var top = first("h1"); top = top && (top.closest("header, section, .panel, .card, .hero") || top.parentElement);
-    if (top) out.push([top, subject(u), ["br", "tr", "bl", "tl"]]);
+    if (top && a === "l") out.push([top, subject(u), ["br", "tr", "bl", "tl"]]);
     return out;
   }
   function inBox(r, w, h) { h = h || 56; var top = r.top + (r.height - h) / 2; return { top: top, bottom: top + h, left: r.right - 8 - w, right: r.right - 8 }; }
@@ -398,10 +406,12 @@
       '<label class="ban-in"><span><b>4枚まとめて選ぶ</b>（どれがどのシートかは自動で見分けます）</span><input type="file" accept="image/*" multiple data-many="1"></label>' +
       '<details class="ban-one"><summary>1枚ずつ選ぶ</summary>' +
       SHEETS.map(function (s) { return '<label class="ban-in"><span>' + s.name + '</span><input type="file" accept="image/*" data-sheet="' + s.id + '"></label>'; }).join("") + '</details>' +
+      '<div class="ban-amt" role="group" aria-label="キャラの多さ"><span>キャラの多さ</span>' + [["l", "大"], ["m", "中"], ["s", "小"]].map(function (x) { return '<button type="button" class="btn" data-amt="' + x[0] + '">' + x[1] + "</button>"; }).join("") + "</div>" +
       '<div class="ban-thumbs" id="ban-thumbs"></div><div class="row-btns"><button class="btn" type="button" id="ban-clear">読みこんだ絵を消す</button></div><p class="msg" id="ban-msg" role="status" aria-live="polite"></p>';
     pick.after(box); box.hidden = !isF();
     var st = document.createElement("style");
     st.textContent = ".ban-box{margin:0 0 16px;padding:10px 16px;border:1px solid var(--line);border-radius:14px}.ban-h{margin:0 0 8px;font-size:13px;color:var(--sub)}.ban-h b{color:var(--ink);font-size:15px}" +
+      ".ban-amt{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px}.ban-amt span{color:var(--sub);margin-right:4px}.ban-amt button{min-width:48px;padding:4px 10px}.ban-amt button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}" +
       ".ban-one{margin:0 0 8px;font-size:13px}.ban-one summary{cursor:pointer;color:var(--sub);margin-bottom:8px}.ban-in{display:grid;gap:4px;margin:0 0 8px;font-size:13px}.ban-in input{font:inherit;font-size:12px}" +
       ".ban-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin:8px 0}.ban-thumbs figure{margin:0;text-align:center;font-size:10px;color:var(--sub)}.ban-thumbs img{height:56px;max-width:100%;object-fit:contain;display:block;margin:0 auto 4px;background:var(--paper);border-radius:10px}";
     document.head.appendChild(st);
@@ -429,6 +439,13 @@
       addSheet(inp.dataset.sheet, inp.files[0]).then(function (n) { msg.textContent = n + "体を保存しました。"; inp.value = ""; thumbs(); scene = null; paintHome(); })
         .catch(function (er) { msg.textContent = "うまく読めませんでした：" + (er && er.message || er); });
     });
+    function amtPaint() { box.querySelectorAll("[data-amt]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.amt === amt())); }); }
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-amt]"); if (!b) return;
+      try { localStorage.setItem("kq-ban-amt", b.dataset.amt); } catch (_) {}
+      amtPaint(); paintHome(); msg.textContent = "キャラの多さを「" + b.textContent + "」にしました（大＝いちばん多い）。";
+    });
+    amtPaint();
     box.querySelector("#ban-clear").onclick = function () { clearAll().then(function () { msg.textContent = "消しました。"; thumbs(); paintHome(); }); };
     thumbs();
   }
