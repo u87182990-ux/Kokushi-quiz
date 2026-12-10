@@ -4,6 +4,9 @@
      ・バー：.pc-bg（正答率の色つきバー）と .mk-line i。width 0 → 本来の幅まで伸ばす
    画面に入ったときに1回だけ動く（下のほうは、スクロールして見えたときに動く）。
    HTML には最初から最終値が入っているので、動かない端末でも数字は正しい。
+   KQMotion.judge(box, ok)：答え合わせの直後に1回だけ。色とラベル（正解＝緑「正解」／誤答＝赤「あなたの回答」）は変えない
+     ・正解：正解の選択肢が、ごく小さく（98%→100%）ふわっと出る 0.2秒
+     ・不正解：自分の誤答の選択肢が、横に1回だけ小さく揺れる 0.24秒（弾まない）
    「視差効果を減らす」（prefers-reduced-motion）の端末では何もしない。新しいライブラリなし。 */
 (function () {
   "use strict";
@@ -62,5 +65,16 @@
     els.forEach(function (el) { io.observe(el); });
   }
 
-  window.KQMotion = { play: play };
+  var FB = 200, FB_EASE = "cubic-bezier(0.25, 1, 0.5, 1)";
+  function judge(root, ok) {
+    if (!root || reduced()) return;
+    var els = root.querySelectorAll(ok ? ".choice.correct, .opt.correct" : ".choice.wrongpick, .opt.wrong");
+    els.forEach(function (el) {
+      if (!el.animate) return;
+      if (ok) el.animate([{ transform: "scale(.98)", opacity: .6 }, { transform: "none", opacity: 1 }], { duration: FB, easing: FB_EASE });
+      else el.animate([{ transform: "none" }, { transform: "translateX(-4px)", offset: .25 }, { transform: "translateX(4px)", offset: .6 }, { transform: "none" }], { duration: 240, easing: "ease-out" });
+    });
+  }
+
+  window.KQMotion = { play: play, judge: judge };
 })();
