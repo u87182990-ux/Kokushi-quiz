@@ -1,5 +1,5 @@
 /* 勉強用BGM（shared/timer.js が読みこむ。タイマーと同じく、みんなに公開）
-   ・曲は bgm/01.m4a〜11.m4a（AAC 96kbps に変換して約28MB）。ページを開いただけでは読みこまない（再生した曲だけ取る）
+   ・曲は bgm/01.m4a〜13.m4a（AAC 96kbps に変換して約32MB。12・13は環境音）。ページを開いただけでは読みこまない（再生した曲だけ取る）
    ・単曲ループ（トグル）／おまかせ再生（入れた曲だけランダム・同じ曲が続かない）／音量
    ・どの曲をおまかせに入れるか・音量などは端末に保存（localStorage kq-bgm-v1）
    ・画面を消しても止まらないよう <audio> で鳴らす。ロック画面・コントロールセンターから再生／停止（Media Session）
@@ -18,7 +18,8 @@
   var ROOT = new URL("../", meS && meS.src ? meS.src : location.href);
   var TRACKS = [
     "雨のローファイ1", "雨のローファイ2", "暖炉ジャズ1", "暖炉ジャズ2", "海辺のボサノバ1", "海辺のボサノバ2",
-    "カフェジャズ", "まったりジャズ", "ベースジャズ", "ほんわかピアノ", "ローファイビート"
+    "カフェジャズ", "まったりジャズ", "ベースジャズ", "ほんわかピアノ", "ローファイビート",
+    "環境音：図書館の静けさ", "環境音：流氷の海"
   ];
   var CREDITS = [
     ["カフェジャズ", "\"Airport Lounge\" by Kevin MacLeod (incompetech.com)", "CC BY 4.0", "http://creativecommons.org/licenses/by/4.0/"],
@@ -31,7 +32,9 @@
 
   function load() { try { var v = JSON.parse(localStorage.getItem(KEY) || "null"); if (v && typeof v === "object") return v; } catch (_) {} return {}; }
   var S = Object.assign({ off: false, on: false, cur: 0, pos: 0, loop: false, shuffle: false, pick: TRACKS.map(function () { return 1; }), vol: 0.7, last: -1 }, load());
-  if (!Array.isArray(S.pick) || S.pick.length !== TRACKS.length) S.pick = TRACKS.map(function () { return 1; });
+  if (!Array.isArray(S.pick)) S.pick = [];
+  S.pick = TRACKS.map(function (_, i) { return i < S.pick.length ? (S.pick[i] ? 1 : 0) : 1; });   // 曲が増えたら、新しい曲は「入れる」で足す（前の選び方はそのまま）
+  if (!(S.cur >= 0 && S.cur < TRACKS.length)) S.cur = 0;
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {}
     try { if (S.on) sessionStorage.setItem("kq-bgm-live", String(Date.now())); else sessionStorage.removeItem("kq-bgm-live"); } catch (_) {}
@@ -246,7 +249,7 @@
     savedList().then(function (ok) {
       have = ok.filter(Boolean).length;
       st.textContent = msg || (have >= TRACKS.length ? "全" + TRACKS.length + "曲 保存ずみ。オフラインでも流れます"
-        : "保存ずみ " + have + " / " + TRACKS.length + " 曲（流した曲は自動で保存）。" + (iOS ? "Wi-Fi の時に「全部保存」を押してね（約28MB）" : "Wi-Fi の時はうらで自動保存（約28MB）"));
+        : "保存ずみ " + have + " / " + TRACKS.length + " 曲（流した曲は自動で保存）。" + (iOS ? "Wi-Fi の時に「全部保存」を押してね（約32MB）" : "Wi-Fi の時はうらで自動保存（約32MB）"));
       bt.disabled = busy || have >= TRACKS.length;
       bt.textContent = busy ? "保存中…" : have >= TRACKS.length ? "保存ずみ" : "全部保存";
     });
