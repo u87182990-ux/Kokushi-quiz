@@ -93,6 +93,7 @@
     save(); plan(); draw();
   }
   function stop() { S.phase = "idle"; S.run = false; S.left = 0; S.set = 1; save(); plan(); draw(); }
+  function list0(k) { return k === "focus" ? FOCUS : k === "brk" ? BRK : SETS; }
   function setOpt(k, v) { if (S.phase !== "idle") return; S[k] = v; save(); draw(); }
 
   /* ---------- ベル（Web Audio・外部ファイルなし） ----------
@@ -189,9 +190,10 @@
   ".kqt-seg button{flex:1;height:36px;border:0;border-radius:10px;background:none;color:inherit;font-family:inherit;font-size:14px;font-weight:600;line-height:1;cursor:pointer;padding:0}" +
   ".kqt-seg button[aria-pressed=true]{background:var(--kqt-acc);color:var(--kqt-acc-ink)}" +
   ".kqt-seg button:disabled{opacity:.45;cursor:default}" +
-  ".kqt-cin{display:flex;align-items:center;gap:8px;margin:0 0 8px 72px;font-size:13px;color:var(--kqt-sub)}" +
-  ".kqt-cin input{width:72px;height:36px;box-sizing:border-box;border:1px solid var(--kqt-line);border-radius:10px;background:none;color:var(--kqt-ink);font:inherit;font-size:16px;font-weight:700;text-align:center;padding:0 4px}" +
-  ".kqt-cin button{margin-left:auto;height:36px;padding:0 16px;border-radius:10px;border:1px solid var(--kqt-acc);background:var(--kqt-acc);color:var(--kqt-acc-ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}" +
+  ".kqt-cin{display:flex;align-items:center;justify-content:center;gap:16px;margin:0 0 8px 72px}" +
+  ".kqt-cin .st{width:44px;height:36px;border-radius:10px;border:1px solid var(--kqt-line);background:none;color:var(--kqt-ink);font:inherit;font-size:20px;font-weight:700;line-height:1;cursor:pointer;padding:0;touch-action:manipulation;-webkit-user-select:none;user-select:none}" +
+  ".kqt-cin .st:disabled{opacity:.35;cursor:default}" +
+  ".kqt-cin output{min-width:64px;text-align:center;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}" +
   ".kqt-use{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0 0;font-size:14px}" +
   ".kqt-use b{font-size:16px}.kqt-use small{display:block;font-size:12px;color:var(--kqt-sub);margin-top:4px}" +
   ".kqt-tb[hidden]{display:none}" +
@@ -220,7 +222,8 @@
       list.map(function (v) { return '<button type="button" data-v="' + v + '">' + (name === "sets" ? (v ? v : "ずっと") : v + "分") + "</button>"; }).join("") +
       (name === "sets" ? "" : '<button type="button" data-v="c" class="cus">自分で</button>') +
       "</div></div>" +
-      (name === "sets" ? "" : '<div class="kqt-cin" data-k="' + name + '" hidden><input type="number" inputmode="numeric" min="1" max="' + LIM[name] + '" step="1" aria-label="' + label + 'の分数"><span>分（1〜' + LIM[name] + '）</span><button type="button" data-a="ok">決定</button></div>');
+      (name === "sets" ? "" : '<div class="kqt-cin" data-k="' + name + '" hidden>' +
+        '<button type="button" class="st" data-d="-1" aria-label="' + label + 'を短く">−</button><output aria-live="polite"></output><button type="button" class="st" data-d="1" aria-label="' + label + 'を長く">＋</button></div>');
   }
   function build() {
     var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
@@ -264,23 +267,32 @@
       if (a === "use") { setTOff(!tOff()); return; }
       if (a === "hide") { close(); return setHidden(true); }
       if (a === "home") { POS = null; try { localStorage.removeItem(POS_KEY); } catch (_) {} place(); return draw(); }
-      if (a === "ok") return cusOk(b.parentNode);
       var sg = b.parentNode.getAttribute("data-k");
-      if (sg && b.getAttribute("data-v") === "c") {   // 「自分で」：入力欄を出す
-        var ci = box.querySelector('.kqt-cin[data-k="' + sg + '"]'), inp = ci.querySelector("input");
-        ci.hidden = !ci.hidden; inp.value = S[sg];
-        if (!ci.hidden) { try { inp.focus(); inp.select(); } catch (_) {} }
+      if (b.classList.contains("st")) return;   // ＋−は下の pointerdown で
+      if (sg && b.getAttribute("data-v") === "c") {   // 「自分で」：［−］分［＋］を出す（変えたらすぐ反映）
+        var ci = box.querySelector('.kqt-cin[data-k="' + sg + '"]');
+        ci.hidden = list0(sg).indexOf(S[sg]) < 0 ? false : !ci.hidden; draw();
         return;
       }
       if (sg) { var c2 = box.querySelector('.kqt-cin[data-k="' + sg + '"]'); if (c2) c2.hidden = true; setOpt(sg, +b.getAttribute("data-v")); }
     });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !box.hidden) close(); });
-    box.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.closest(".kqt-cin")) { e.preventDefault(); cusOk(e.target.closest(".kqt-cin")); } });
-  }
-  function cusOk(ci) {
-    var k = ci.getAttribute("data-k"), v = Math.round(+ci.querySelector("input").value);
-    if (!(v >= 1)) v = 1; if (v > LIM[k]) v = LIM[k];
-    ci.hidden = true; setOpt(k, v);
+    // ステッパー：押すたびに1段、おさえたままだと続けて変わる。範囲（1〜180分／1〜60分）からははみ出さない
+    var rep = 0, repT = 0;
+    function stepOnce(b) {
+      var k = b.parentNode.getAttribute("data-k"), d = +b.getAttribute("data-d"), v = S[k];
+      var st = k === "focus" && (d > 0 ? v >= 10 : v > 10) ? 5 : 1;
+      v = d > 0 ? Math.floor(v / st) * st + st : Math.ceil(v / st) * st - st;
+      setOpt(k, Math.max(1, Math.min(LIM[k], v)));
+    }
+    function repStop() { clearTimeout(repT); clearInterval(rep); rep = repT = 0; }
+    box.addEventListener("pointerdown", function (e) {
+      var b = e.target.closest(".st"); if (!b || b.disabled) return;
+      e.preventDefault(); stepOnce(b); repStop();
+      repT = setTimeout(function () { rep = setInterval(function () { stepOnce(b); }, 120); }, 450);
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(function (t) { box.addEventListener(t, repStop); });
+    box.addEventListener("keydown", function (e) { var b = e.target.closest && e.target.closest(".st"); if (b && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); stepOnce(b); } });
   }
   function open() { unlock(); bg.hidden = false; box.hidden = false; draw(); try { window.dispatchEvent(new CustomEvent("kqt-open")); } catch (_) {} try { el.main.focus({ preventScroll: true }); } catch (_) {} }
   function close() { bg.hidden = true; box.hidden = true; try { mT.focus({ preventScroll: true }); } catch (_) {} }
@@ -342,7 +354,13 @@
         b.setAttribute("aria-pressed", String(c ? own : +b.getAttribute("data-v") === S[k])); b.disabled = !idle;
         if (c) b.textContent = own ? S[k] + "分" : "自分で";
       });
-      if (!idle) { var ci = box.querySelector('.kqt-cin[data-k="' + k + '"]'); if (ci) ci.hidden = true; }
+      var ci = box.querySelector('.kqt-cin[data-k="' + k + '"]');
+      if (ci) {
+        if (!idle) ci.hidden = true; else if (own) ci.hidden = false;
+        ci.querySelector("output").textContent = S[k] + "分";
+        ci.querySelector('[data-d="-1"]').disabled = !idle || S[k] <= 1;
+        ci.querySelector('[data-d="1"]').disabled = !idle || S[k] >= LIM[k];
+      }
     });
     el.lock.hidden = idle;
     el.home.hidden = !POS;
