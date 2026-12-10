@@ -96,11 +96,15 @@
   /* ---------- ロック画面・コントロールセンター ---------- */
   var ms = navigator.mediaSession;
   function setState(s) { try { if (ms) ms.playbackState = s; } catch (_) {} }
+  function iconKey() {  /* その他で選んだホーム画面アイコンと同じ絵を出す */
+    var k = "c"; try { k = localStorage.getItem("kq-icon") || "c"; } catch (_) {}
+    return /^[a-z]$/.test(k) ? k : "c";
+  }
   function meta() {
     if (!ms || !window.MediaMetadata) return;
     try {
       ms.metadata = new MediaMetadata({ title: TRACKS[S.cur], artist: "国試ドリル 勉強BGM", album: "国試ドリル",
-        artwork: [{ src: new URL("icons/c/icon-192.png", ROOT).href, sizes: "192x192", type: "image/png" }] });
+        artwork: [{ src: new URL("icons/" + iconKey() + "/icon-512.png", ROOT).href, sizes: "512x512", type: "image/png" }] });
     } catch (_) {}
   }
   if (ms) {
