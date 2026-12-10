@@ -75,7 +75,7 @@
       });
     });
   }
-  var URLS = null;
+  var URLS = null, RATIO = {}, blobs = {};
   function load() {
     if (URLS) return URLS;
     URLS = db().then(function (d) {
@@ -83,10 +83,14 @@
         var out = {}, c = d.transaction("img").objectStore("img").openCursor();
         c.onsuccess = function () {
           var cur = c.result;
-          if (cur) { out[cur.key] = URL.createObjectURL(cur.value); cur.continue(); } else ok(out);
+          if (cur) { out[cur.key] = URL.createObjectURL(cur.value); blobs[cur.key] = cur.value; cur.continue(); } else ok(out);
         };
         c.onerror = function () { ok(out); };
       });
+    }).then(function (out) {   // 絵の横幅をはかる（文字にかぶらない場所えらびに使う）
+      return Promise.all(Object.keys(out).map(function (k) {
+        return new Promise(function (ok) { var im = new Image(); im.onload = function () { RATIO[k] = im.naturalWidth / im.naturalHeight; ok(); }; im.onerror = ok; im.src = out[k]; });
+      })).then(function () { return out; });
     }).catch(function () { return {}; });
     return URLS;
   }
@@ -184,11 +188,11 @@
     var s = document.createElement("style"); s.id = "kq-ban-css";
     s.textContent =
       ".ban-host{position:relative}" +
-      ".ban{position:absolute;right:10px;top:-40px;height:56px;width:auto;max-width:96px;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none;z-index:1}" +
+      ".ban{position:absolute;right:10px;top:-40px;height:56px;width:auto;max-width:110px;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none;z-index:1}" +
       ".ban.tl{right:auto;left:10px}.ban.br{top:auto;bottom:-16px}.ban.bl{top:auto;bottom:-16px;right:auto;left:10px}.ban.f{transform:scaleX(-1)}" +
       ".ban-scene{margin:4px 0 0;font-size:12px;color:var(--sub)}" +
-      ".ban-fix{position:fixed;right:16px;z-index:40;height:72px;width:auto;max-width:96px;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none;transition:opacity .2s}" +
-      ".ban-fix.card{height:64px;border:1px solid var(--line,#e4d9f2);border-radius:14px}" +
+      ".ban.in{top:50%;bottom:auto;right:8px;left:auto;transform:translateY(-50%)}" +
+      ".ban.s40{height:40px}.ban.card{border:1px solid var(--line,#e4d9f2);border-radius:14px}" +
       bgCss("rgba(155,76,240,.12)", "rgba(155,76,240,.07)", "#e7d3fb", "#f2e6b8") +
       "@media (prefers-color-scheme:dark){" + bgCss("rgba(185,138,245,.10)", "rgba(185,138,245,.06)", "#3a2a5a", "#4a4126") + "}";
     document.head.appendChild(s);
@@ -229,12 +233,15 @@
     try { localStorage.setItem("kq-ban-last", JSON.stringify({ bg: bg.id })); } catch (_) {}
     return scene;
   }
+  function wOf(k, h) { return Math.min(110, Math.round((h || 56) * (RATIO[k] || 1))); }
   function put(host, src, cls, box, texts) {
     var img = document.createElement("img");
     img.className = "ban " + cls; img.src = src; img.alt = ""; img.setAttribute("aria-hidden", "true"); img.decoding = "async";
     host.classList.add("ban-host"); host.appendChild(img); texts.push(box);
   }
-  function paintHome() {
+  var again = 0;
+  function paintHome(re) {
+    if (re !== true) { clearTimeout(again); again = setTimeout(function () { paintHome(true); }, 1500); }   // あとから数字などが入って並びが変わっても、置きなおす
     clearHome();
     if (!isF()) return;
     css();
@@ -243,39 +250,43 @@
       clearHome();
       var sc = pickScene(u);
       if (sc.bg.id !== "plain") document.documentElement.dataset.banBg = sc.bg.id;
-      var view = document.querySelector("#v-home:not([hidden])") || document.querySelector("#v-mock:not([hidden])");
+      var view = Array.prototype.filter.call(document.querySelectorAll("section.view[id^=v-]"), function (v) { return !v.hidden; })[0];
       if (!view || !Object.keys(u).length) return;
+      var id = view.id.slice(2);
+      if (id === "home") {   // 先に入れてから測る（あとで入れると下のカードがずれる）
+        var hero = view.querySelector(".hero p");
+        if (hero) { var p = document.createElement("p"); p.className = "ban-scene"; p.textContent = "きょうの背景：" + sc.bg.name; hero.after(p); }
+      }
       var texts = textRects(view);
-      // 模試タブ：ハチマキで応援
-      if (view.id === "v-mock") {
-        var mc = view.querySelector(".panel"), k2 = u.hachi ? "hachi" : u.kincho ? "kincho" : null;
-        if (mc && k2) { var r0 = mc.getBoundingClientRect(); ["tr", "tl"].some(function (p) { var b = spot(p, r0, 56); if (texts.some(function (t) { return hit(b, t); })) return false; put(mc, u[k2], p, b, texts); return true; }); }
-        return;
+      // タブごとの顔ぶれ（ホームは昼夜で変える）
+      var SET = { mock: ["hachi", "kincho", "gokaku", "doya"], drill: ["desk", "think", "point", "apron", "dosi", "sign", "dokuei"], me: ["doya", "yorokobu", "stand", "gokaku", "roll", "jump"], stats: ["gokaku", "yorokobu", "doya", "point", "bigjump"], bm: ["point", "desk", "think", "stand"] };
+      var cast = id === "home" ? sc.cast : shuffle((SET[id] || DAY).filter(function (k) { return u[k]; }));
+      if (id === "home") {
+        // 見出しのそばで手をふる
+        var heroBox = view.querySelector(".hero");
+        if (heroBox && !heroBox.hidden && u.wave) {
+          var hr = heroBox.getBoundingClientRect();
+          ["tr", "br", "tl", "bl"].some(function (pp) { var b = spot(pp, hr, wOf("wave")); if (texts.some(function (t) { return hit(b, t); })) return false; put(heroBox, u.wave, pp, b, texts); return true; });
+        }
       }
-      var hero = view.querySelector(".hero p");
-      if (hero) { var p = document.createElement("p"); p.className = "ban-scene"; p.textContent = "きょうの背景：" + sc.bg.name; hero.after(p); }
-      // 見出しのそばで手をふる
-      var heroBox = view.querySelector(".hero");
-      if (heroBox && !heroBox.hidden && u.wave) {
-        var hr = heroBox.getBoundingClientRect();
-        ["tr", "br"].some(function (pp) { var b = spot(pp, hr, 64); if (texts.some(function (t) { return hit(b, t); })) return false; put(heroBox, u.wave, pp, b, texts); return true; });
-      }
-      var cards = Array.prototype.filter.call(view.querySelectorAll(".blk.panel, .reco, .blk[data-blk=modes] .mode:nth-child(2), .blk[data-blk=modes] .mode.wide:last-child"), function (c) { return !c.hidden && !c.closest("[hidden]") && c.offsetParent !== null; }).slice(0, 5);
+      // 見えているカード（パネル・おすすめ・演習モード・今日やること）に1体ずつ。足りなければ顔ぶれをくり返す
+      var cards = Array.prototype.filter.call(view.querySelectorAll(".panel, .reco, .mode, .todo"), function (c) { return !c.closest("[hidden]") && c.offsetParent !== null && !c.parentElement.closest(".panel, .reco, .mode, .todo"); }).slice(0, 12);
       var k = 0;
       cards.forEach(function (h, i) {
-        if (k >= sc.cast.length) return;
-        var r = h.getBoundingClientRect(), order = [sc.pos[i]].concat(shuffle(["tr", "tl", "br", "bl"].filter(function (x) { return x !== sc.pos[i]; })));
+        if (!cast.length) return;
+        var r = h.getBoundingClientRect(), p0 = sc.pos[i % sc.pos.length], order = [p0].concat(shuffle(["tr", "tl", "br", "bl"].filter(function (x) { return x !== p0; })));
         for (var j = 0; j < order.length; j++) {
-          var box = spot(order[j], r, 60);
-          if (!texts.some(function (t) { return hit(box, t); })) { put(h, u[sc.cast[k]], order[j] + (sc.flip[k] ? " f" : ""), box, texts); k++; return; }
+          var ck = cast[k % cast.length], box = spot(order[j], r, wOf(ck));
+          if (!texts.some(function (t) { return hit(box, t); })) { put(h, u[ck], order[j] + (sc.flip[k % sc.flip.length] ? " f" : ""), box, texts); k++; return; }
         }
       });
     });
   }
 
-  /* ---------- 解く画面 ---------- */
-  var fix = null, lastKey = "", ngPick = {}, subj = null;
+  /* ---------- 解く画面（固定しない：カードや判定の枠の角に置いて、画面といっしょに流れる） ---------- */
+  var ngPick = {}, subj = null, mockK = null, lastSig = "";
   function vis(el) { return el && !el.closest("[hidden]") && el.offsetParent !== null; }
+  function first(sel) { return Array.prototype.filter.call(document.querySelectorAll(sel), vis)[0]; }
   function subject(u) {
     if (subj) return subj;
     var path = location.pathname, f = "";
@@ -291,47 +302,65 @@
     subj = c.length ? pickOne(c) : (u.apron ? "apron" : "stand");
     return subj;
   }
-  function state(u) {
-    var mv = document.getElementById("view-mock");
-    var verdict = Array.prototype.filter.call(document.querySelectorAll(".verdict.ok,.verdict.ng,.jres.ok,.jres.ng"), vis)[0];
+  // [置く場所, 絵] のリスト
+  function plan(u) {
+    var out = [], verdict = first(".verdict.ok,.verdict.ng,.jres.ok,.jres.ng");
     if (verdict) {
-      var r = verdict.getBoundingClientRect();
-      if (r.bottom < 0) return "point";
-      if (verdict.classList.contains("ok")) return "joy";
-      if (!ngPick[verdict.dataset.banId || (verdict.dataset.banId = Math.random().toString(36).slice(2))]) ngPick[verdict.dataset.banId] = pickOne(["shock", "kuyashii"]);
-      return ngPick[verdict.dataset.banId];
+      var k;
+      if (verdict.classList.contains("ok")) k = "joy";
+      else { var id = verdict.dataset.banId || (verdict.dataset.banId = Math.random().toString(36).slice(2)); k = ngPick[id] || (ngPick[id] = pickOne(["shock", "kuyashii"])); }
+      out.push([verdict, k, ["in", "tr", "br"], verdict.querySelector(".big")]);
+      var exp = first(".exp"); if (exp) out.push([exp, "point", ["tr", "br", "tl", "bl"]]);
+      return out;
     }
-    if (vis(mv) && !mv.classList.contains("exam") && mv.querySelector(".mk-form")) return pickMock();
-    var ch = Array.prototype.filter.call(document.querySelectorAll(".choices, .opts, .opt, .choice"), vis)[0];
-    if (ch) return "think";
-    return subject(u);
+    var mv = document.getElementById("view-mock");
+    if (vis(mv) && !mv.classList.contains("exam")) {
+      var mh = mv.querySelector(".mk-hero") || mv.querySelector(".panel") || mv;
+      out.push([mh, mockK || (mockK = pickOne(["hachi", "kincho"])), ["tr", "br", "tl", "bl"]]);
+      return out;
+    }
+    var ch = first(".choices, .opts");
+    if (ch) { out.push([ch.parentElement, "think", ["tr", "br", "tl", "bl"]]); return out; }
+    var top = first("h1"); top = top && (top.closest("header, section, .panel, .card, .hero") || top.parentElement);
+    if (top) out.push([top, subject(u), ["br", "tr", "bl", "tl"]]);
+    return out;
   }
-  var mockK = null; function pickMock() { return mockK || (mockK = pickOne(["hachi", "kincho"])); }
-  function bottom() {
-    var b = 16, kt = document.querySelector(".kt");
-    if (kt && vis(kt)) b += kt.getBoundingClientRect().height;
-    var g = document.querySelector(".kqg"); if (g && vis(g)) { var gr = g.getBoundingClientRect(); if (gr.left > innerWidth / 2 && gr.top > innerHeight / 2) b = Math.max(b, innerHeight - gr.top + 8); }
-    return b;
-  }
+  function inBox(r, w, h) { h = h || 56; var top = r.top + (r.height - h) / 2; return { top: top, bottom: top + h, left: r.right - 8 - w, right: r.right - 8 }; }
   function paintQuiz() {
-    if (!isF()) { if (fix) fix.remove(); fix = null; return; }
+    if (!isF()) { document.querySelectorAll("img.ban").forEach(function (i) { i.remove(); }); return; }
     load().then(function (u) {
       if (!Object.keys(u).length) return;
       css();
-      var k = state(u); if (!u[k]) k = u.stand ? "stand" : Object.keys(u)[0];
-      if (!fix) { fix = document.createElement("img"); fix.className = "ban-fix"; fix.alt = ""; fix.setAttribute("aria-hidden", "true"); document.body.appendChild(fix); }
-      fix.style.bottom = bottom() + "px";
-      if (k !== lastKey) { lastKey = k; fix.src = u[k]; fix.classList.toggle("card", POSES[k] && !POSES[k][5]); }
+      var pl = plan(u).filter(function (x) { return x[0] && u[x[1]]; });
+      var sig = pl.map(function (x) { return x[1]; }).join(","), still = pl.every(function (x) { var i = x[0].querySelector("img.ban"); return i && i.dataset.k === x[1]; });
+      if (sig === lastSig && still) return;   // 同じ絵がもう置いてあれば何もしない
+      lastSig = sig;
+      document.querySelectorAll("img.ban").forEach(function (i) { i.remove(); });
+      document.querySelectorAll(".ban-host").forEach(function (h) { h.classList.remove("ban-host"); });
+      var texts = textRects(document.body);
+      pl.forEach(function (x) {
+        var k = x[1], w = wOf(k), tries = x[2].map(function (p) { return [x[0], p]; });
+        if (x[3]) tries.push([x[3], "in2"]);   // 判定の枠に場所がなければ「正解！」の行の右に
+        for (var j = 0; j < tries.length; j++) {
+          var host = tries[j][0], p = tries[j][1], r = host.getBoundingClientRect(), box = p === "in" ? inBox(r, w) : p === "in2" ? inBox(r, Math.round(w * 40 / 56), 40) : spot(p, r, w);
+          if (texts.some(function (t) { return hit(box, t); })) continue;
+          put(host, u[k], (p === "in2" ? "in s40" : p) + (POSES[k] && !POSES[k][5] ? " card" : ""), box, texts);
+          host.lastElementChild.dataset.k = k;
+          return;
+        }
+      });
     });
   }
   var qT = 0;
-  function quizLater() { clearTimeout(qT); qT = setTimeout(paintQuiz, 60); }
+  function quizLater(recs) {
+    if (recs && recs.length && recs.every(function (r) { return r.type === "childList" ? Array.prototype.every.call(r.addedNodes, function (n) { return n.classList && n.classList.contains("ban"); }) && Array.prototype.every.call(r.removedNodes, function (n) { return n.classList && n.classList.contains("ban"); }) : r.target.classList && r.target.classList.contains("ban-host"); })) return;   // 自分で置いた絵の出し入れは無視
+    clearTimeout(qT); qT = setTimeout(paintQuiz, 80);
+  }
   function startQuiz() {
     if (!isF() || document.getElementById("v-home")) return;
     paintQuiz();
     new MutationObserver(quizLater).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class"] });
-    addEventListener("scroll", quizLater, { passive: true });
-    addEventListener("resize", quizLater);
+    addEventListener("resize", function () { lastSig = ""; quizLater(); });
   }
 
   /* ---------- 設定（マイページの「見た目」の中。?ban=on の端末だけ） ---------- */
@@ -370,6 +399,7 @@
   }
 
   function paint() { if (document.getElementById("v-home")) { setup(); paintHome(); } else paintQuiz(); }
+  addEventListener("hashchange", function () { if (document.getElementById("v-home")) setTimeout(paintHome, 50); });
   window.KQBan = { paint: paint, addSheet: addSheet, clear: clearAll, _poses: POSES };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setup(); startQuiz(); });
   else { setup(); startQuiz(); }
