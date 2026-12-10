@@ -75,24 +75,34 @@
       if (now - lastEvent.at < 5000 && lsGet(RANG) !== id && sched !== lastEvent.at) bell(lastEvent.to === "focus" ? "hi" : "lo");
       lsSet(RANG, id);
       plan();
+      if (lastEvent.to === "done") link(false);
     }
     return ch;
+  }
+
+  /* ---------- 音楽もいっしょに（詳細設定のスイッチ。オンの人だけ。ふだんはオフ） ----------
+     スタート・再開 → BGMも流す／一時停止・終了・全セット終わり → BGMも止める。休憩中は流したまま */
+  var LINK = "kq-timer-link";
+  function linked() { return lsGet(LINK) === "1"; }
+  function link(on) {
+    var B = window.KQBgm; if (!linked() || !B) return;
+    try { if (B.state().off) return; if (on) { if (!B.playing()) B.play(null); } else if (B.playing()) B.pause(); } catch (_) {}
   }
 
   /* ---------- 操作 ---------- */
   function start() {
     unlock();
     S.phase = "focus"; S.set = 1; S.run = true; S.end = Date.now() + durOf("focus"); S.left = 0; S.snap = timeSum();
-    save(); plan(); draw();
+    save(); plan(); draw(); link(true);
   }
-  function pause() { if (!S.run) return; S.left = Math.max(0, S.end - Date.now()); S.run = false; save(); plan(); draw(); }
-  function resume() { if (S.run || S.phase === "idle") return; unlock(); S.run = true; S.end = Date.now() + S.left; save(); plan(); draw(); }
+  function pause() { if (!S.run) return; S.left = Math.max(0, S.end - Date.now()); S.run = false; save(); plan(); draw(); link(false); }
+  function resume() { if (S.run || S.phase === "idle") return; unlock(); S.run = true; S.end = Date.now() + S.left; save(); plan(); draw(); link(true); }
   function reset() {   // いまの区切りを最初から（止めた状態で）
     if (S.phase === "idle") return;
     S.run = false; S.left = durOf(S.phase); if (S.phase === "focus") S.snap = timeSum();
     save(); plan(); draw();
   }
-  function stop() { S.phase = "idle"; S.run = false; S.left = 0; S.set = 1; save(); plan(); draw(); }
+  function stop() { var was = S.phase !== "idle"; S.phase = "idle"; S.run = false; S.left = 0; S.set = 1; save(); plan(); draw(); if (was) link(false); }
   var cus = {};   // 「カスタム」を選んでいるか（このパネルを開いている間）
   function list0(k) { return k === "focus" ? FOCUS : k === "brk" ? BRK : SETS; }
   function setOpt(k, v) { if (S.phase !== "idle") return; S[k] = v; save(); draw(); }
@@ -261,6 +271,7 @@
       '<p class="kqt-today">今日の集中　<b class="n"></b></p></div></div>' +
       '<details class="kqt-more"><summary>詳細設定</summary>' +
         '<div class="kqt-use"><span><b>小さい表示</b><small>画面のすみの残り時間・一時停止</small></span><button type="button" class="kqt-tg" data-a="vis" role="switch" aria-label="小さい表示"></button></div>' +
+        '<div class="kqt-use"><span><b>音楽もいっしょに</b><small>タイマーのスタート・再開でBGMも流れて、一時停止・終了で止まる</small></span><button type="button" class="kqt-tg" data-a="link" role="switch" aria-label="音楽もいっしょに"></button></div>' +
         '<p class="kqt-pos">小さい表示は、長めにおさえて動かすと好きな場所に置けます。<button type="button" data-a="home">元の場所にもどす</button></p>' +
       "</details>";
     document.body.appendChild(bg); document.body.appendChild(box);
@@ -276,6 +287,7 @@
       if (a === "stop") return stop();
       if (a === "use") { setTOff(!tOff()); return; }
       if (a === "vis") { setHidden(!isHidden()); return draw(); }
+      if (a === "link") { lsSet(LINK, linked() ? "0" : "1"); return draw(); }
       if (a === "home") { POS = null; try { localStorage.removeItem(POS_KEY); } catch (_) {} place(); return draw(); }
       var sg = b.parentNode.getAttribute("data-k");
       if (b.classList.contains("st")) return;   // ＋−は下の pointerdown で
@@ -381,6 +393,7 @@
     el.lock.hidden = idle;
     el.home.hidden = !POS;
     box.querySelector('[data-a="vis"]').setAttribute("aria-checked", String(!isHidden()));
+    box.querySelector('[data-a="link"]').setAttribute("aria-checked", String(linked()));
     var lg = jget(LOG, {})[ymd(now)] || [0, 0];
     el.today.textContent = lg[0] ? lg[1] + "分（" + lg[0] + "セット）" : "まだありません";
   }
