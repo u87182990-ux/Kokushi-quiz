@@ -1,0 +1,435 @@
+/* 勉強タイマー（全ページ共通・shared/update.js が読みこむ）
+   ・いまは本人専用：?timer=on をつけて一度ひらいた端末だけに出る（?timer=off で消える）。印は localStorage kq-timer-on
+   ・集中 25/50/90分・休憩 5/15分・1〜4セット or ずっと。一時停止／再開・リセット（いまの区切りを最初から）・終了
+   ・合図はベルの音だけ：休憩に入る＝低くやわらかいベル1回、集中に入る＝明るいベル2回
+   ・「終わる時刻」を覚えて逆算するので、画面を消したり別アプリに行って戻っても残り時間はずれない
+     （ページを移っても同じタイマーが続く。状態は localStorage kq-timer-v1）
+   ・集中を1回やりきったら「今日の勉強時間」（kq-time-v1）に足す。ただしその集中のあいだに
+     ふだんの計測（問題ページをさわっている時間）がもう数えた分は引く＝二重に数えない
+   ・画面：問題を解く画面でもじゃまにならない小さな表示（残り時間＋一時停止／再開）。押すとパネル */
+(function () {
+  "use strict";
+  if (window.KQTimer) return;
+  var KEY = "kq-timer-v1", LOG = "kq-timer-log-v1", RANG = "kq-timer-rang";
+  var FOCUS = [25, 50, 90], BRK = [5, 15], SETS = [1, 2, 3, 4, 0];   // 0 = ずっと
+  var LIM = { focus: 180, brk: 60 };   // 「自分で」決める時の上限（分）
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+  function jget(k, d) { try { var v = JSON.parse(lsGet(k) || "null"); return v && typeof v === "object" ? v : d; } catch (_) { return d; } }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function ymd(t) { var d = new Date(t); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+
+  /* ---------- 状態 ----------
+     phase: idle（待機）/ focus / break
+     run: 動いているか、end: 動いている時の終わる時刻(ms)、left: 止めている時の残り(ms)
+     set: いま何セット目（1から）、snap: 集中を始めた時の「ふだんの計測」の合計秒 */
+  function def() { return { focus: 25, brk: 5, sets: 4, phase: "idle", run: false, end: 0, left: 0, set: 1, snap: 0 }; }
+  var S = Object.assign(def(), jget(KEY, {}));
+  function save() { lsSet(KEY, JSON.stringify(S)); }
+  var durOf = function (ph) { return (ph === "focus" ? S.focus : S.brk) * 60000; };
+  function remain(now) { return S.run ? Math.max(0, S.end - now) : S.left; }
+
+  /* ---------- 今日の勉強時間との連携 ---------- */
+  function sessKey() {
+    try { var s = JSON.parse(lsGet("kq-session-v1") || "null") || JSON.parse(sessionStorage.getItem("kq-session-v1") || "null"); if (s && s.nick) return "@" + String(s.nick).toLowerCase(); } catch (_) {}
+    return "";
+  }
+  function timeKey() { return "kq-time-v1" + sessKey(); }
+  function timeSum() { var t = jget(timeKey(), {}), n = 0; for (var k in t) n += +t[k] || 0; return n; }
+  function addTime(sec, when) {
+    if (!(sec > 0)) return;
+    var t = jget(timeKey(), {}), k = ymd(when);
+    t[k] = Math.round((+t[k] || 0) + sec);
+    lsSet(timeKey(), JSON.stringify(t));
+    try { window.dispatchEvent(new CustomEvent("kq-stats")); } catch (_) {}
+  }
+  function logFocus(min, when) {
+    var l = jget(LOG, {}), k = ymd(when), v = Array.isArray(l[k]) ? l[k] : [0, 0];
+    v[0]++; v[1] += min; l[k] = v; lsSet(LOG, JSON.stringify(l));
+  }
+  // 集中を1回やりきった：タイマーの分から、そのあいだにふだんの計測が数えた分を引いて足す
+  function focusDone(when) {
+    var full = S.focus * 60, already = Math.max(0, timeSum() - (S.snap || 0));
+    addTime(Math.max(0, full - already), when);
+    logFocus(S.focus, when);
+  }
+
+  /* ---------- 進める（終わる時刻から逆算。戻ってきた時はまとめて追いつく） ---------- */
+  var lastEvent = null;   // 最後に起きた切りかわり {to, at}
+  function step() {
+    var now = Date.now(), ch = false;
+    while (S.run && S.phase !== "idle" && now >= S.end) {
+      var at = S.end; ch = true;
+      if (S.phase === "focus") {
+        focusDone(at);
+        if (S.sets && S.set >= S.sets) { S.phase = "idle"; S.run = false; S.left = 0; S.set = 1; lastEvent = { to: "done", at: at }; }
+        else { S.phase = "break"; S.end = at + durOf("break"); lastEvent = { to: "break", at: at }; }
+      } else {
+        S.phase = "focus"; S.set++; S.end = at + durOf("focus"); S.snap = timeSum(); lastEvent = { to: "focus", at: at };
+      }
+    }
+    if (ch) {
+      save();
+      // 切りかわってすぐ（5秒以内）ならベル。ずっと前に終わっていたら鳴らさない（同じ合図を2回鳴らさない）
+      var id = lastEvent.to + "@" + lastEvent.at;
+      if (now - lastEvent.at < 5000 && lsGet(RANG) !== id && sched !== lastEvent.at) bell(lastEvent.to === "focus" ? "hi" : "lo");
+      lsSet(RANG, id);
+      plan();
+    }
+    return ch;
+  }
+
+  /* ---------- 操作 ---------- */
+  function start() {
+    unlock();
+    S.phase = "focus"; S.set = 1; S.run = true; S.end = Date.now() + durOf("focus"); S.left = 0; S.snap = timeSum();
+    save(); plan(); draw();
+  }
+  function pause() { if (!S.run) return; S.left = Math.max(0, S.end - Date.now()); S.run = false; save(); plan(); draw(); }
+  function resume() { if (S.run || S.phase === "idle") return; unlock(); S.run = true; S.end = Date.now() + S.left; save(); plan(); draw(); }
+  function reset() {   // いまの区切りを最初から（止めた状態で）
+    if (S.phase === "idle") return;
+    S.run = false; S.left = durOf(S.phase); if (S.phase === "focus") S.snap = timeSum();
+    save(); plan(); draw();
+  }
+  function stop() { S.phase = "idle"; S.run = false; S.left = 0; S.set = 1; save(); plan(); draw(); }
+  function setOpt(k, v) { if (S.phase !== "idle") return; S[k] = v; save(); draw(); }
+
+  /* ---------- ベル（Web Audio・外部ファイルなし） ----------
+     画面を消している時も鳴るよう、次の切りかわりの時刻に先に予約しておく（ブラウザが音を止めていない時だけ鳴る） */
+  var ac = null, sched = 0, schedNodes = [];
+  function ctx() {
+    if (!ac) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { ac = new C(); } catch (_) { return null; } }
+    return ac;
+  }
+  function unlock() { var c = ctx(); if (c && c.state !== "running") { try { c.resume(); } catch (_) {} } }
+  function strike(c, t, freq, vol, len, nodes) {
+    // ベルらしく：基音＋少しずれた倍音を、すっと立ち上げてゆっくり消す
+    var parts = [[1, 1], [2.01, .35], [3.02, .12], [4.17, .06]];
+    var g = c.createGain(); g.connect(c.destination);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    parts.forEach(function (p) {
+      var o = c.createOscillator(), og = c.createGain();
+      o.type = "sine"; o.frequency.value = freq * p[0]; og.gain.value = p[1];
+      o.connect(og); og.connect(g); o.start(t); o.stop(t + len + 0.05);
+      if (nodes) nodes.push(o);
+    });
+  }
+  function ring(kind, t, nodes) {
+    var c = ctx(); if (!c) return;
+    if (kind === "hi") { strike(c, t, 1318.5, .22, 1.4, nodes); strike(c, t + .45, 1318.5, .22, 1.6, nodes); }   // 明るいベル2回
+    else strike(c, t, 392, .32, 3.2, nodes);                                                                       // 低くやわらかいベル1回
+  }
+  function bell(kind) { var c = ctx(); if (!c) return; unlock(); ring(kind, c.currentTime + .05); }
+  function plan() {   // 次の合図を予約し直す
+    schedNodes.forEach(function (o) { try { o.stop(); } catch (_) {} });
+    schedNodes = []; sched = 0;
+    var c = ac;
+    if (!c || c.state !== "running" || !S.run || S.phase === "idle") return;
+    var wait = (S.end - Date.now()) / 1000;
+    if (wait < 0.3 || wait > 6 * 3600) return;
+    var next = S.phase === "break" ? "hi" : "lo";
+    ring(next, c.currentTime + wait, schedNodes);
+    sched = S.end;
+  }
+
+  /* ---------- 画面 ---------- */
+  var CSS = "" +
+  ".kqt-mini,.kqt{--kqt-acc:var(--accent,#1d6fd8);--kqt-acc-ink:var(--accent-ink,#fff);--kqt-ok:var(--ok,#14885a);--kqt-bg:var(--sheet,var(--card,#fff));--kqt-ink:var(--ink,#152033);" +
+    "--kqt-line:var(--line,var(--rule,#dbe2ea));--kqt-sub:var(--sub,var(--muted,#5d6a7e))}" +
+  "@media (prefers-color-scheme:dark){.kqt-mini,.kqt{--kqt-acc:var(--accent,#4fa8ff);--kqt-acc-ink:var(--accent-ink,#0b1220);--kqt-ok:var(--ok,#4cc790);--kqt-bg:var(--sheet,var(--card,#131b27));" +
+    "--kqt-ink:var(--ink,#e8eef6);--kqt-line:var(--line,var(--rule,#233044));--kqt-sub:var(--sub,var(--muted,#93a1b5))}}" +
+  ".kqt-mini{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));z-index:8991;height:44px;display:flex;align-items:center;" +
+    "border:1px solid var(--kqt-line);background:var(--kqt-bg);color:var(--kqt-ink);border-radius:14px;box-shadow:0 1px 2px rgba(21,32,51,.08);" +
+    "font:700 16px/1 -apple-system,BlinkMacSystemFont,\"Hiragino Sans\",\"Noto Sans JP\",sans-serif;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent;overflow:hidden}" +
+  ".kqt-mini[hidden],.kqt[hidden],.kqt [hidden]{display:none!important}" +
+  ".kqt-mini button{border:0;background:none;color:inherit;font:inherit;height:100%;display:flex;align-items:center;gap:8px;padding:0 10px;cursor:pointer}" +
+  ".kqt-mini .t{padding-right:8px}" +
+  ".kqt-mini .pp{border-left:1px solid var(--kqt-line);padding:0 10px}" +
+  ".kqt-mini svg{width:18px;height:18px;flex:none}" +
+  ".kqt-mini .dot{width:8px;height:8px;border-radius:999px;background:var(--kqt-acc);flex:none}" +
+  ".kqt-mini.brk .dot{background:var(--kqt-ok)}.kqt-mini.paused .dot{background:#8a94a3}" +
+  ".kqt-mini{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}" +
+  ".kqt-mini.drag{outline:2px solid var(--kqt-acc);outline-offset:2px;cursor:grabbing}" +
+  ".kqt-pos{font-size:12px;color:var(--kqt-sub);margin:10px 0 0;text-align:center}" +
+  ".kqt-pos button{display:inline-block;margin:8px 4px 0;border:1px solid var(--kqt-line);background:none;color:inherit;font:inherit;font-size:13px;font-weight:700;padding:8px 16px;border-radius:14px;cursor:pointer}" +
+  ".kqt-mini.lift{bottom:calc(80px + env(safe-area-inset-bottom))}" +
+  ".kqt-mini.r{left:auto;right:max(16px,env(safe-area-inset-right))}" +
+  "html.kqt-on body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}" +
+  "html.kqt-on.kqt-lift body{padding-bottom:calc(136px + env(safe-area-inset-bottom))!important}" +
+  ".kqt-bg{position:fixed;inset:0;z-index:9040;background:rgba(10,16,26,.32)}" +
+  ".kqt{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:440px;max-height:88vh;max-height:88dvh;overflow:auto;z-index:9051;box-sizing:border-box;" +
+    "background:var(--kqt-bg);color:var(--kqt-ink);border:1px solid var(--kqt-line);border-bottom:0;border-radius:14px 14px 0 0;" +
+    "padding:10px 16px calc(16px + env(safe-area-inset-bottom));font-family:-apple-system,BlinkMacSystemFont,\"Hiragino Sans\",\"Noto Sans JP\",sans-serif;" +
+    "-webkit-tap-highlight-color:transparent;animation:kqt-up .2s ease-out}" +
+  "@keyframes kqt-up{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}" +
+  "@media (prefers-reduced-motion:reduce){.kqt{animation:none}}" +
+  ".kqt-top{display:flex;align-items:center;justify-content:space-between;gap:8px}" +
+  ".kqt-top b{font-size:16px}" +
+  ".kqt-x{width:40px;height:40px;border-radius:999px;border:1px solid var(--kqt-line);background:none;color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}" +
+  ".kqt-x svg{width:18px;height:18px}" +
+  ".kqt-now{text-align:center;padding:16px 0 10px}" +
+  ".kqt-ph{font-size:13px;font-weight:700;color:var(--kqt-acc)}.kqt.brk .kqt-ph{color:var(--kqt-ok)}.kqt.idle .kqt-ph,.kqt.paused .kqt-ph{color:var(--kqt-sub)}" +
+  ".kqt-big{font-size:56px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:.01em;margin-top:4px}" +
+  ".kqt-bar{height:4px;border-radius:999px;background:var(--kqt-line);overflow:hidden;margin:10px 0 0}" +
+  ".kqt-bar i{display:block;height:100%;width:0;background:var(--kqt-acc)}.kqt.brk .kqt-bar i{background:var(--kqt-ok)}" +
+  ".kqt-btns{display:flex;gap:8px;margin:16px 0}" +
+  ".kqt-btns button{flex:1;height:48px;border-radius:14px;border:1px solid var(--kqt-line);background:none;color:inherit;font-family:inherit;font-size:15px;font-weight:700;line-height:1;cursor:pointer}" +
+  ".kqt-btns .main{flex:2;background:var(--kqt-acc);border-color:var(--kqt-acc);color:var(--kqt-acc-ink)}" +
+  ".kqt-btns button:active{filter:brightness(.94)}" +
+  ".kqt-sec{border-top:1px solid var(--kqt-line);padding-top:10px}" +
+  ".kqt-row{display:flex;align-items:center;gap:8px;margin:8px 0}" +
+  ".kqt-row>span{width:64px;flex:none;font-size:13px;font-weight:700;color:var(--kqt-sub)}" +
+  ".kqt-seg{flex:1;display:flex;gap:4px;padding:4px;border:1px solid var(--kqt-line);border-radius:14px}" +
+  ".kqt-seg button{flex:1;height:36px;border:0;border-radius:10px;background:none;color:inherit;font-family:inherit;font-size:14px;font-weight:600;line-height:1;cursor:pointer;padding:0}" +
+  ".kqt-seg button[aria-pressed=true]{background:var(--kqt-acc);color:var(--kqt-acc-ink)}" +
+  ".kqt-seg button:disabled{opacity:.45;cursor:default}" +
+  ".kqt-cin{display:flex;align-items:center;gap:8px;margin:0 0 8px 72px;font-size:13px;color:var(--kqt-sub)}" +
+  ".kqt-cin input{width:72px;height:36px;box-sizing:border-box;border:1px solid var(--kqt-line);border-radius:10px;background:none;color:var(--kqt-ink);font:inherit;font-size:16px;font-weight:700;text-align:center;padding:0 4px}" +
+  ".kqt-cin button{margin-left:auto;height:36px;padding:0 16px;border-radius:10px;border:1px solid var(--kqt-acc);background:var(--kqt-acc);color:var(--kqt-acc-ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}" +
+  ".kqt-lock{font-size:12px;color:var(--kqt-sub);margin:4px 0 0}" +
+  ".kqt-today{font-size:13px;color:var(--kqt-sub);margin:10px 0 0;text-align:center}" +
+  ".kqt-today b{color:var(--kqt-ink);font-variant-numeric:tabular-nums}" +
+  ".kqt button:focus-visible,.kqt-mini button:focus-visible{outline:2px solid var(--kqt-acc);outline-offset:2px}";
+
+  var IC_T = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>';
+  var IC_P = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1"/><rect x="13.9" y="5" width="3.6" height="14" rx="1"/></svg>';
+  var IC_R = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>';
+  var IC_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+  var mini, mT, mPP, bg, box, el = {}, inited = false;
+  function fmt(ms) {
+    var s = Math.ceil(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+    s = s % 60;
+    return h ? h + ":" + pad(m) + ":" + pad(s) : pad(m) + ":" + pad(s);
+  }
+  function seg(name, list, label) {
+    return '<div class="kqt-row"><span>' + label + '</span><div class="kqt-seg" data-k="' + name + '">' +
+      list.map(function (v) { return '<button type="button" data-v="' + v + '">' + (name === "sets" ? (v ? v : "ずっと") : v + "分") + "</button>"; }).join("") +
+      (name === "sets" ? "" : '<button type="button" data-v="c" class="cus">自分で</button>') +
+      "</div></div>" +
+      (name === "sets" ? "" : '<div class="kqt-cin" data-k="' + name + '" hidden><input type="number" inputmode="numeric" min="1" max="' + LIM[name] + '" step="1" aria-label="' + label + 'の分数"><span>分（1〜' + LIM[name] + '）</span><button type="button" data-a="ok">決定</button></div>');
+  }
+  function build() {
+    var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
+    mini = document.createElement("div"); mini.className = "kqt-mini";
+    mini.innerHTML = '<button type="button" class="t" aria-label="勉強タイマーをひらく"><span class="ic">' + IC_T + '</span><span class="dot" hidden></span><span class="tx">タイマー</span></button>' +
+      '<button type="button" class="pp" hidden></button>';
+    document.body.appendChild(mini);
+    mT = mini.querySelector(".t"); mPP = mini.querySelector(".pp");
+    mT.onclick = function () { if (!dragged) open(); };
+    mPP.onclick = function () { if (dragged) return; if (S.run) pause(); else resume(); };
+    drag();
+
+    bg = document.createElement("div"); bg.className = "kqt-bg"; bg.hidden = true; bg.onclick = close;
+    box = document.createElement("div"); box.className = "kqt"; box.hidden = true;
+    box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "勉強タイマー");
+    box.innerHTML =
+      '<div class="kqt-top"><b>勉強タイマー</b><button type="button" class="kqt-x" data-a="close" aria-label="とじる">' + IC_X + "</button></div>" +
+      '<div class="kqt-now"><div class="kqt-ph"></div><div class="kqt-big" aria-live="off"></div><div class="kqt-bar"><i></i></div></div>' +
+      '<div class="kqt-btns"><button type="button" data-a="reset">リセット</button><button type="button" class="main" data-a="main"></button><button type="button" data-a="stop">終了</button></div>' +
+      '<div class="kqt-sec">' + seg("focus", FOCUS, "集中") + seg("brk", BRK, "休憩") + seg("sets", SETS, "セット数") +
+      '<p class="kqt-lock">動いている間は変えられません（「終了」で変えられます）</p>' +
+      '<p class="kqt-today">今日の集中　<b class="n"></b></p>' +
+      '<p class="kqt-pos">小さい表示は、長めにおさえて動かすと好きな場所に置けます。<button type="button" data-a="home">元の場所にもどす</button><button type="button" data-a="hide">小さい表示を消す</button></p></div>';
+    document.body.appendChild(bg); document.body.appendChild(box);
+    el.ph = box.querySelector(".kqt-ph"); el.big = box.querySelector(".kqt-big"); el.bar = box.querySelector(".kqt-bar i");
+    el.main = box.querySelector('[data-a="main"]'); el.reset = box.querySelector('[data-a="reset"]'); el.stop = box.querySelector('[data-a="stop"]');
+    el.lock = box.querySelector(".kqt-lock"); el.today = box.querySelector(".kqt-today .n"); el.home = box.querySelector('[data-a="home"]');
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      var a = b.getAttribute("data-a");
+      if (a === "close") return close();
+      if (a === "main") { if (S.phase === "idle") start(); else if (S.run) pause(); else resume(); return; }
+      if (a === "reset") return reset();
+      if (a === "stop") return stop();
+      if (a === "hide") { close(); return setHidden(true); }
+      if (a === "home") { POS = null; try { localStorage.removeItem(POS_KEY); } catch (_) {} place(); return draw(); }
+      if (a === "ok") return cusOk(b.parentNode);
+      var sg = b.parentNode.getAttribute("data-k");
+      if (sg && b.getAttribute("data-v") === "c") {   // 「自分で」：入力欄を出す
+        var ci = box.querySelector('.kqt-cin[data-k="' + sg + '"]'), inp = ci.querySelector("input");
+        ci.hidden = !ci.hidden; inp.value = S[sg];
+        if (!ci.hidden) { try { inp.focus(); inp.select(); } catch (_) {} }
+        return;
+      }
+      if (sg) { var c2 = box.querySelector('.kqt-cin[data-k="' + sg + '"]'); if (c2) c2.hidden = true; setOpt(sg, +b.getAttribute("data-v")); }
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !box.hidden) close(); });
+    box.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.closest(".kqt-cin")) { e.preventDefault(); cusOk(e.target.closest(".kqt-cin")); } });
+  }
+  function cusOk(ci) {
+    var k = ci.getAttribute("data-k"), v = Math.round(+ci.querySelector("input").value);
+    if (!(v >= 1)) v = 1; if (v > LIM[k]) v = LIM[k];
+    ci.hidden = true; setOpt(k, v);
+  }
+  function open() { unlock(); bg.hidden = false; box.hidden = false; draw(); try { el.main.focus({ preventScroll: true }); } catch (_) {} }
+  function close() { bg.hidden = true; box.hidden = true; try { mT.focus({ preventScroll: true }); } catch (_) {} }
+
+  function phaseText() {
+    if (S.phase === "idle") return "待機中";
+    var s = S.sets ? S.set + " / " + S.sets + "セット" : S.set + "セット目";
+    return (S.phase === "focus" ? "集中" : "休憩") + "　" + s + (S.run ? "" : "（一時停止）");
+  }
+  function draw() {
+    if (!mini) return;
+    var now = Date.now(), idle = S.phase === "idle", r = idle ? S.focus * 60000 : remain(now);
+    // ミニ表示
+    mini.classList.toggle("brk", S.phase === "break");
+    mini.classList.toggle("paused", !idle && !S.run);
+    mini.querySelector(".ic").hidden = !idle;
+    mini.querySelector(".dot").hidden = idle;
+    var tx = idle ? "タイマー" : fmt(r);
+    var tn = mini.querySelector(".tx"); if (tn.textContent !== tx) tn.textContent = tx;
+    mT.setAttribute("aria-label", idle ? "勉強タイマーをひらく" : phaseText() + " 残り" + fmt(r) + "（タイマーをひらく）");
+    mPP.hidden = idle;
+    var pp = S.run ? "p" : "r";
+    if (mPP.getAttribute("data-s") !== pp) { mPP.setAttribute("data-s", pp); mPP.innerHTML = S.run ? IC_P : IC_R; mPP.setAttribute("aria-label", S.run ? "一時停止" : "再開"); }
+    if (box.hidden) return;
+    // パネル
+    box.classList.toggle("brk", S.phase === "break"); box.classList.toggle("idle", idle); box.classList.toggle("paused", !idle && !S.run);
+    el.ph.textContent = phaseText();
+    el.big.textContent = fmt(r);
+    el.bar.style.width = idle ? "0%" : (100 - r / durOf(S.phase) * 100).toFixed(2) + "%";
+    el.main.textContent = idle ? "スタート" : S.run ? "一時停止" : "再開";
+    el.reset.disabled = idle; el.stop.disabled = idle;
+    el.reset.style.opacity = idle ? ".45" : ""; el.stop.style.opacity = idle ? ".45" : "";
+    box.querySelectorAll(".kqt-seg").forEach(function (sg) {
+      var k = sg.getAttribute("data-k");
+      var list = k === "focus" ? FOCUS : k === "brk" ? BRK : SETS, own = list.indexOf(S[k]) < 0;
+      sg.querySelectorAll("button").forEach(function (b) {
+        var c = b.getAttribute("data-v") === "c";
+        b.setAttribute("aria-pressed", String(c ? own : +b.getAttribute("data-v") === S[k])); b.disabled = !idle;
+        if (c) b.textContent = own ? S[k] + "分" : "自分で";
+      });
+      if (!idle) { var ci = box.querySelector('.kqt-cin[data-k="' + k + '"]'); if (ci) ci.hidden = true; }
+    });
+    el.lock.hidden = idle;
+    el.home.hidden = !POS;
+    var lg = jget(LOG, {})[ymd(now)] || [0, 0];
+    el.today.textContent = lg[0] ? lg[1] + "分（" + lg[0] + "セット）" : "まだありません";
+  }
+
+  /* ---------- どこに置くか ----------
+     ・電卓ボタン（左下）がある時は、そのとなり
+     ・下のタブバーが出ている時は、バーの上（重ならない）
+     ・案内キャラが左下にいて電卓が右に行った時は、右側に */
+  /* ---------- 好きな場所へ動かす（長めにおさえる or 少し動かしてから引っぱる）----------
+     位置は画面の幅・高さに対する割合で端末に保存（kq-timer-pos）。どのページでも同じ場所 */
+  var HIDE_KEY = "kq-timer-hide";
+  function isHidden() { return lsGet(HIDE_KEY) === "1"; }
+  function setHidden(h) { try { if (h) localStorage.setItem(HIDE_KEY, "1"); else localStorage.removeItem(HIDE_KEY); } catch (_) {} place(); meBox(); }
+  var POS_KEY = "kq-timer-pos", POS = jget(POS_KEY, null), dragged = false;
+  if (POS && !(POS.x >= 0 && POS.y >= 0)) POS = null;
+  function clampPos() {
+    var w = mini.offsetWidth, h = mini.offsetHeight, vw = innerWidth, vh = innerHeight;
+    var x = Math.min(Math.max(8, POS.x * vw), vw - w - 8), y = Math.min(Math.max(8, POS.y * vh), vh - h - 8);
+    mini.style.left = x + "px"; mini.style.top = y + "px"; mini.style.right = "auto"; mini.style.bottom = "auto";
+  }
+  function drag() {
+    var st = null, timer = 0;
+    function begin() { if (!st) return; st.on = true; mini.classList.add("drag"); try { navigator.vibrate && navigator.vibrate(10); } catch (_) {} }
+    mini.addEventListener("pointerdown", function (e) {
+      if (e.button) return;
+      var r = mini.getBoundingClientRect();
+      st = { id: e.pointerId, sx: e.clientX, sy: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, on: false };
+      dragged = false;
+      clearTimeout(timer); timer = setTimeout(begin, 350);
+    });
+    addEventListener("pointermove", function (e) {
+      if (!st || e.pointerId !== st.id) return;
+      var mv = Math.abs(e.clientX - st.sx) + Math.abs(e.clientY - st.sy);
+      if (!st.on && mv > 10) { if (e.pointerType === "mouse") begin(); else { clearTimeout(timer); st = null; return; } }   // 指ですぐ動かした時は画面のスクロール
+      if (!st.on) return;
+      e.preventDefault();
+      dragged = true;
+      POS = { x: (e.clientX - st.dx) / innerWidth, y: (e.clientY - st.dy) / innerHeight };
+      clampPos();
+    }, { passive: false });
+    function end() {
+      clearTimeout(timer);
+      if (st && st.on) {
+        mini.classList.remove("drag");
+        if (dragged) { try { localStorage.setItem(POS_KEY, JSON.stringify(POS)); } catch (_) {} }
+        else dragged = true;            // 長くおさえただけ＝タップあつかいにしない
+        setTimeout(function () { dragged = false; }, 300);
+      }
+      st = null;
+    }
+    addEventListener("pointerup", end); addEventListener("pointercancel", end);
+    mini.addEventListener("touchmove", function (e) { if (st && st.on) e.preventDefault(); }, { passive: false });
+    mini.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    addEventListener("resize", function () { if (POS) clampPos(); });
+  }
+  function place() {
+    if (!mini) return;
+    document.documentElement.classList.toggle("kqt-on", !isHidden());
+    if (POS) {
+      mini.classList.remove("r", "lift"); document.documentElement.classList.remove("kqt-lift");
+      clampPos();
+      mini.hidden = isHidden() || !!document.querySelector(".kqc:not([hidden])");
+      return;
+    }
+    mini.style.top = ""; mini.style.bottom = "";
+    var calc = document.querySelector(".kqc-fab:not([hidden])");
+    var bar = document.querySelector(".kt:not([hidden])");
+    var g = document.querySelector(".kqg:not([hidden])");
+    var right = !!(g && g.classList.contains("kqg-l") && !g.classList.contains("kqg-t"));
+    mini.classList.toggle("r", right);
+    var lift = !!bar;
+    mini.classList.toggle("lift", lift);
+    document.documentElement.classList.toggle("kqt-lift", lift);
+    var off = calc && !lift ? "calc(68px + env(safe-area-inset-" + (right ? "right" : "left") + "))" : "";
+    mini.style.left = !right && off ? "max(68px," + off + ")" : "";
+    mini.style.right = right && off ? "max(68px," + off + ")" : "";
+    mini.hidden = isHidden() || !!document.querySelector(".kqc:not([hidden])");   // 「かくす」にした時・電卓をひらいている間はかくす
+  }
+
+  /* ---------- 「その他」（トップページ）に入口：ひらく・小さい表示を出す/消す ---------- */
+  var me = null;
+  function meBox() {
+    var anchor = document.getElementById("calc-box");
+    if (!anchor) return;
+    if (!me) {
+      me = document.createElement("div"); me.className = "panel"; me.id = "kqt-me";
+      me.innerHTML = '<h2>勉強タイマー・BGM</h2><p class="note"></p>' +
+        '<div class="row-btns"><button class="btn" type="button" data-a="open">ひらく</button><button class="btn" type="button" data-a="vis"></button></div>';
+      anchor.parentNode.insertBefore(me, anchor);
+      me.addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        if (b.getAttribute("data-a") === "open") open(); else setHidden(!isHidden());
+      });
+    }
+    var h = isHidden();
+    me.querySelector(".note").textContent = h ? "いまは小さい表示を消しています（タイマーとBGMは動いたまま）。「小さい表示を出す」でまた出ます。" :
+      "画面の左下に小さい表示（残り時間・一時停止）が出ます。長めにおさえて動かすと、好きな場所に置けます。";
+    me.querySelector('[data-a="vis"]').textContent = h ? "小さい表示を出す" : "小さい表示を消す";
+  }
+
+  function tick() { step(); draw(); }
+  function init() {
+    if (inited || !document.body) return;
+    inited = true;
+    build();
+    document.documentElement.classList.add("kqt-on");
+    step(); place(); draw(); meBox();
+    setInterval(tick, 500);
+    new MutationObserver(place).observe(document.body, { attributes: true, attributeFilter: ["class"], childList: true, subtree: false });
+    var n = 0, t = setInterval(function () { place(); if (++n > 12) clearInterval(t); }, 500);
+    document.addEventListener("click", function () { setTimeout(place, 50); }, true);
+    // 戻ってきた時：すぐ正しい残り時間に
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) { step(); draw(); plan(); } });
+    addEventListener("pageshow", function () { step(); draw(); });
+    // ほかのタブ・ページで操作した時
+    addEventListener("storage", function (e) { if (e.key === HIDE_KEY) { place(); meBox(); } if (e.key === KEY) { S = Object.assign(def(), jget(KEY, {})); plan(); draw(); } });
+    // 音の許可はさわった時にしかもらえないので、最初のタップで準備して、次の合図を予約
+    addEventListener("pointerdown", function () { var c = ctx(); if (c && c.state !== "running") { try { c.resume().then(plan); } catch (_) {} } }, { capture: true, passive: true });
+  }
+
+  window.KQTimer = {
+    state: function () { return JSON.parse(JSON.stringify(S)); },
+    start: start, pause: pause, resume: resume, reset: reset, stop: stop, open: function () { open(); },
+    _step: step, _bell: bell
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
