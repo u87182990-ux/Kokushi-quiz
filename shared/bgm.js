@@ -231,13 +231,13 @@
     var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
     sec = document.createElement("div"); sec.className = "kqb";
     sec.innerHTML =
-      '<div class="kqb-sw kqb-h"><span><b>BGM</b><small class="offnote">音楽なしで、タイマーだけ使う時はオフに</small></span>' + tg(!S.off, "BGMを使う").replace("kqb-tg", "kqb-tg use") + "</div>" +
+      '<div class="kqb-sw kqb-h"><span><b>BGM</b></span>' + tg(!S.off, "BGMを使う").replace("kqb-tg", "kqb-tg use") + "</div>" +
       '<div class="kqb-body">' +
       '<div class="kqb-now"><button type="button" class="kqb-ic main" data-a="pp"></button><button type="button" class="kqb-ic" data-a="next" aria-label="次の曲">' + IC_NEXT + "</button>" +
         '<div class="nm"><span></span><small></small></div></div>' +
       '<p class="kqb-tap" hidden>画面のどこかをさわると、続きから流れます</p>' +
-      '<div class="kqb-sw"><span>単曲ループ<small>いまの曲をくり返す</small></span>' + tg(S.loop, "単曲ループ").replace("kqb-tg", "kqb-tg loop") + "</div>" +
-      '<div class="kqb-sw"><span>おまかせ再生<small>「曲を選ぶ」で入れた曲だけ、ランダムに流し続ける</small></span>' + tg(S.shuffle, "おまかせ再生").replace("kqb-tg", "kqb-tg shuf") + "</div>" +
+      '<div class="kqb-sw"><span>単曲ループ</span>' + tg(S.loop, "単曲ループ").replace("kqb-tg", "kqb-tg loop") + "</div>" +
+      '<div class="kqb-sw"><span>おまかせ再生</span>' + tg(S.shuffle, "おまかせ再生").replace("kqb-tg", "kqb-tg shuf") + "</div>" +
       (volWorks ? '<label class="kqb-vol">音量<input type="range" min="0" max="100" step="1"></label>' : '<div class="kqb-vol">音量<small>iPhone・iPad では本体の音量ボタンで調整します</small></div>') +
       '<details class="kqb-pick"><summary>曲を選ぶ<span class="cnt"></span></summary>' +
       '<div class="kqb-lh"><span>曲（タップで再生）</span><span class="r"><span class="lab">おまかせに入れる</span><button type="button" class="kqb-ed" data-a="edit">編集</button></span></div>' +

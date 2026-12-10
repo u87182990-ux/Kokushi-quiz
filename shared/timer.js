@@ -284,7 +284,7 @@
     box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "勉強タイマー・BGM");
     box.innerHTML =
       '<div class="kqt-top"><b>勉強タイマー・BGM</b><button type="button" class="kqt-x" data-a="close" aria-label="とじる">' + IC_X + "</button></div>" +
-      '<div class="kqt-use"><span><b>タイマー</b><small>音楽だけ使う時はオフに</small></span><button type="button" class="kqt-tg" data-a="use" role="switch" aria-label="タイマーを使う"></button></div>' +
+      '<div class="kqt-use"><span><b>タイマー</b></span><button type="button" class="kqt-tg" data-a="use" role="switch" aria-label="タイマーを使う"></button></div>' +
       '<div class="kqt-tb"><div class="kqt-now"><div class="kqt-ph"></div><div class="kqt-big" aria-live="off"></div><div class="kqt-bar" role="progressbar" aria-label="残り時間"><i></i></div><div class="kqt-dots" aria-hidden="true"></div></div>' +
       '<div class="kqt-btns"><button type="button" class="main" data-a="main"></button><div class="kqt-sub"><button type="button" data-a="reset">リセット</button><button type="button" data-a="stop">終了</button></div></div>' +
       '<div class="kqt-sec">' + seg("focus", FOCUS, "集中") + seg("brk", BRK, "休憩") + seg("sets", SETS, "セット数") +
