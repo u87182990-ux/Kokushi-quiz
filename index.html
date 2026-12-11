@@ -8,7 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
 <script src="shared/config.js?v=1795000000"></script>
-<script src="shared/account.js?v=1795300000"></script>
+<script src="shared/account.js?v=1798300000"></script>
+<script src="shared/xsync.js?v=1798300000"></script>
 <script src="shared/stats.js?v=1796000000"></script>
 <script src="shared/srs.js?v=1796600000"></script><script src="shared/xweak.js?v=1796500000"></script><script src="shared/plan.js?v=1796100000"></script>
 <script src="shared/guide.js?v=1796600000" defer></script>
@@ -1220,6 +1221,7 @@ body{letter-spacing:.01em}
     if (window.KQTab) KQTab.set(TAB_OF[cur] || cur);
     $("#top-title").textContent = TITLES[cur];
     document.querySelector(".topbar .logo i").hidden = cur !== "home";
+    if (cur === "home" && window.KQXS && Date.now() - KQXS.last > 30000) KQXS.sync();   // 追加ドリルの記録をほかの端末とそろえる
     if (cur === "home") { paintHome(); if (window.KQShima) requestAnimationFrame(KQShima.paint); loadCloud().then(r => { if (r && location.hash.replace("#", "") === "") paintHome(); }); }   // マイページで見た目を変えてからホームに来たときも、シマエナガを出す
     if (window.KQBan) requestAnimationFrame(KQBan.paint);   // B案：ホーム・模試タブにキャラ
     if (cur === "stats") { paintStats(); loadCloud().then(r => { if (r) paintStats(); }); }
@@ -1230,6 +1232,8 @@ body{letter-spacing:.01em}
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);
+  // 追加ドリルの記録がほかの端末から届いたとき（shared/xsync.js）：いまの画面をかき直す
+  window.addEventListener("kq-xsync", () => { const v = location.hash.replace("#", "") || "home"; if (v === "home") paintHome(); if (v === "stats") paintStats(); if (v === "drill") paintDrill(); if (v === "mock") paintMock(); });
   window.addEventListener("kq-stats", () => { const v = location.hash.replace("#", ""); if (v === "bm") paintBm(); if (v === "stats") paintStats(); if (v === "" || v === "home") paintReport(); });
   // ほかのページから戻ってきた時（iPhone の「戻る」はページを作り直さないことがある）
   window.addEventListener("pageshow", e => { if (e.persisted) route(); });
@@ -1263,6 +1267,7 @@ body{letter-spacing:.01em}
     if (!r.ok) { m.className = "msg ng"; m.textContent = r.msg; return; }
     m.className = "msg ok"; m.textContent = `ようこそ、${r.nick} さん！`;
     $("#pin").value = ""; cloudTried = false; paintMe(); paintExtra(); applyLook(); paintLook(); if (window.KQGuide) KQGuide.refresh();
+    if (window.KQXS) KQXS.sync();   // 追加ドリルの記録もクラウドとそろえる
   });
   const APPN = { kakomon: "過去問クイズ", prep: "対策問題集" };
   $("#move-go").onclick = async () => {
