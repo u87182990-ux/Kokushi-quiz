@@ -181,7 +181,7 @@
   ".kqt-mini svg{width:18px;height:18px;flex:none}" +
   ".kqt-mini .dot{width:8px;height:8px;border-radius:999px;background:var(--kqt-acc);flex:none}" +
   ".kqt-mini.brk .dot{background:var(--kqt-ok)}.kqt-mini.paused .dot{background:#8a94a3}" +
-  ".kqt-mini{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}" +
+  ".kqt-mini{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}" +
   ".kqt-tab{position:fixed;z-index:8991;touch-action:none;width:28px;height:56px;padding:0;border:1px solid var(--kqt-line);background:var(--kqt-bg);color:var(--kqt-sub);display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
   ".kqt-tab{box-shadow:0 1px 2px rgba(21,32,51,.08)}.kqt-tab.l{left:0;border-left:0;border-radius:0 14px 14px 0}.kqt-tab.r{right:0;border-right:0;border-radius:14px 0 0 14px}" +
   ".kqt-tab svg{width:16px;height:16px}.kqt-tab.on{color:var(--kqt-acc)}.kqt-tab[hidden]{display:none!important}" +
@@ -301,7 +301,7 @@
         '<div class="kqt-use"><span><b>小さい表示</b><small>画面のすみの残り時間・一時停止</small></span><button type="button" class="kqt-tg" data-a="vis" role="switch" aria-label="小さい表示"></button></div>' +
         '<div class="kqt-use"><span><b>音楽もいっしょに</b><small>タイマーのスタート・再開でBGMも流れて、一時停止・終了で止まる</small></span><button type="button" class="kqt-tg" data-a="link" role="switch" aria-label="音楽もいっしょに"></button></div>' +
         '<div class="kqt-use"><span><b>合図の音</b><small>3秒前のピッピッと、切りかわりの合図（オフにすると音なし）</small></span><button type="button" class="kqt-tg" data-a="snd" role="switch" aria-label="合図の音"></button></div>' +
-        '<p class="kqt-pos">小さい表示は、長めにおさえて動かすと好きな場所に置けます。横にさっとはらうと、画面のはしにしまえます（「›」をタップで出す）。<button type="button" data-a="home">元の場所にもどす</button></p>' +
+        '<p class="kqt-pos">小さい表示は、指で動かすと好きな場所に置けます。画面のはしへはじくと、はしにしまえます（「›」は上下に動かせて、タップで出す）。<button type="button" data-a="home">元の場所にもどす</button></p>' +
       "</details>";
     document.body.appendChild(bg); document.body.appendChild(box);
     el.ph = box.querySelector(".kqt-ph"); el.big = box.querySelector(".kqt-big"); el.bar = box.querySelector(".kqt-bar i"); el.dots = box.querySelector(".kqt-dots"); el.barW = box.querySelector(".kqt-bar");
@@ -491,10 +491,12 @@
   var tabDrag = false;
   function tabMove() {
     var t = null;
-    tab.addEventListener("pointerdown", function (e) { if (e.button) return; t = { id: e.pointerId, sy: e.clientY, oy: tab.getBoundingClientRect().top, on: false }; tabDrag = false; try { tab.setPointerCapture(e.pointerId); } catch (_) {} });
+    tab.addEventListener("pointerdown", function (e) { if (e.button) return; t = { id: e.pointerId, sx: e.clientX, sy: e.clientY, oy: tab.getBoundingClientRect().top, on: false }; tabDrag = false; try { tab.setPointerCapture(e.pointerId); } catch (_) {} });
     tab.addEventListener("pointermove", function (e) {
       if (!t || e.pointerId !== t.id) return;
-      var dy = e.clientY - t.sy;
+      var dy = e.clientY - t.sy, dx = (e.clientX - t.sx) * (TUCK && TUCK.s === "r" ? -1 : 1);
+      t.dx = dx;
+      if (!t.on && dx > 24 && dx > Math.abs(dy)) { var u = t; t = null; tabDrag = true; setTimeout(function () { tabDrag = false; }, 300); unTuck(); return; }   // 内側へ引っぱる → 出す
       if (!t.on && Math.abs(dy) < 6) return;
       t.on = true; tabDrag = true; e.preventDefault();
       var y = Math.min(Math.max(8, t.oy + dy), innerHeight - 64);
@@ -514,48 +516,63 @@
     mini.style.left = x + "px"; mini.style.top = y + "px"; mini.style.right = "auto"; mini.style.bottom = "auto";
   }
   function drag() {
-    var st = null, timer = 0;
-    function begin() { if (!st) return; st.on = true; mini.classList.add("drag"); try { navigator.vibrate && navigator.vibrate(10); } catch (_) {} }
+    // YouTube の小窓のように：さわった瞬間から指にくっついて動く → はなした勢いでそのまま止まる／はしへすべってしまう
+    var st = null, EASE = "cubic-bezier(.2,.8,.2,1)";
     mini.addEventListener("pointerdown", function (e) {
       if (e.button) return;
       var r = mini.getBoundingClientRect();
-      st = { id: e.pointerId, sx: e.clientX, sy: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, on: false };
+      st = { id: e.pointerId, sx: e.clientX, sy: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, h: r.height, on: false, v: [] };
       dragged = false;
-      clearTimeout(timer); timer = setTimeout(begin, 350);
+      mini.style.transition = "none";
     });
     addEventListener("pointermove", function (e) {
       if (!st || e.pointerId !== st.id) return;
-      var mv = Math.abs(e.clientX - st.sx) + Math.abs(e.clientY - st.sy);
-      var hx = e.clientX - st.sx, hy = e.clientY - st.sy;
-      if (!st.on && (st.sw || (Math.abs(hx) > 10 && Math.abs(hx) > Math.abs(hy) * 1.5))) {   // 横にさっと → 指についてくる → はなした時にしまう
-        clearTimeout(timer); st.sw = hx;
-        mini.style.transition = "none"; mini.style.transform = "translateX(" + hx + "px)"; mini.style.opacity = String(Math.max(.3, 1 - Math.abs(hx) / 200));
-        return;
-      }
-      if (!st.on && mv > 10) { if (e.pointerType === "mouse") begin(); else { clearTimeout(timer); st = null; return; } }   // 指ですぐ動かした時は画面のスクロール
-      if (!st.on) return;
+      if (!st.on && Math.abs(e.clientX - st.sx) + Math.abs(e.clientY - st.sy) < 6) return;
+      if (!st.on) { st.on = true; dragged = true; mini.classList.add("drag"); try { mini.setPointerCapture(st.id); } catch (_) {} }
       e.preventDefault();
-      dragged = true;
-      POS = { x: (e.clientX - st.dx) / innerWidth, y: (e.clientY - st.dy) / innerHeight };
-      clampPos();
+      var x = e.clientX - st.dx, y = Math.min(Math.max(8, e.clientY - st.dy), innerHeight - st.h - 8);
+      mini.style.left = x + "px"; mini.style.top = y + "px"; mini.style.right = "auto"; mini.style.bottom = "auto";
+      st.v.push([e.timeStamp || Date.now(), x, y]); if (st.v.length > 6) st.v.shift();
     }, { passive: false });
-    function end() {
-      clearTimeout(timer);
-      if (st && !st.on && st.sw && Math.abs(st.sw) > 40) {
-        dragged = true; setTimeout(function () { dragged = false; }, 300);
-        var side = st.sw < 0 ? "l" : "r"; st = null; tuckAnim(side); return;
-      }
-      if (st && !st.on && st.sw) { slide(mini, "", "1"); }   // 少しだけ → 元の場所へもどる
-      if (st && st.on) {
-        mini.classList.remove("drag");
-        if (dragged) { try { localStorage.setItem(POS_KEY, JSON.stringify(POS)); } catch (_) {} }
-        else dragged = true;            // 長くおさえただけ＝タップあつかいにしない
-        setTimeout(function () { dragged = false; }, 300);
-      }
-      st = null;
+    function end(e) {
+      if (!st || (e && e.pointerId !== st.id)) return;
+      var s = st; st = null;
+      if (!s.on) { mini.style.transition = ""; return; }   // 動かしていない＝ふつうのタップ
+      mini.classList.remove("drag");
+      setTimeout(function () { dragged = false; }, 300);
+      var r = mini.getBoundingClientRect(), vx = 0, vy = 0, a = s.v[0], z = s.v[s.v.length - 1];
+      if (a && z && z[0] - a[0] > 0) { vx = (z[1] - a[1]) / (z[0] - a[0]); vy = (z[2] - a[2]) / (z[0] - a[0]); }   // px/ms
+      if (z && (e && e.timeStamp || Date.now()) - z[0] > 80) { vx = 0; vy = 0; }   // 止めてからはなした時は勢いなし
+      var px = r.left + vx * 180, py = r.top + vy * 180, cx = px + r.width / 2, vw = innerWidth;
+      // はしにかかった・はしへ向けてはじいた → しまう
+      var side = (cx < vw * 0.12 || r.left < -r.width * 0.35 || vx < -0.9) ? "l" : (cx > vw * 0.88 || r.right > vw + r.width * 0.35 || vx > 0.9) ? "r" : null;
+      if (side) { flingTuck(side, r, vx); return; }
+      var w = r.width, h = r.height;
+      var tx = Math.min(Math.max(8, px), vw - w - 8), ty = Math.min(Math.max(8, py), innerHeight - h - 8);
+      POS = { x: tx / vw, y: ty / innerHeight };
+      try { localStorage.setItem(POS_KEY, JSON.stringify(POS)); } catch (_) {}
+      if (RM()) { mini.style.transition = ""; clampPos(); return; }
+      mini.style.transition = "left .24s " + EASE + ",top .24s " + EASE;
+      mini.style.left = tx + "px"; mini.style.top = ty + "px";
+      setTimeout(function () { mini.style.transition = ""; }, 260);
+    }
+    function flingTuck(side, r, vx) {
+      var out = side === "l" ? -r.width - 8 : innerWidth + 8;
+      var dist = Math.abs(out - r.left), sp = Math.max(Math.abs(vx), 1.2);   // 勢いのまま（最低でも少し速めに）
+      var t = Math.min(0.26, Math.max(0.12, dist / sp / 1000));
+      var after = function () {
+        setTuck(side, r);
+        mini.style.transition = "none"; mini.style.transform = ""; mini.style.opacity = "";
+        if (POS) clampPos(); else { mini.style.left = ""; mini.style.top = ""; mini.style.right = ""; mini.style.bottom = ""; }
+        tabIn();
+      };
+      if (RM()) { after(); return; }
+      mini.style.transition = "left " + t + "s cubic-bezier(.3,.6,.4,1)";
+      mini.style.left = out + "px";
+      setTimeout(after, t * 1000 + 20);
     }
     addEventListener("pointerup", end); addEventListener("pointercancel", end);
-    mini.addEventListener("touchmove", function (e) { if (st && st.on) e.preventDefault(); }, { passive: false });
+    mini.addEventListener("touchmove", function (e) { if (st) e.preventDefault(); }, { passive: false });
     mini.addEventListener("contextmenu", function (e) { e.preventDefault(); });
     addEventListener("resize", function () { if (POS) clampPos(); });
   }
@@ -610,7 +627,7 @@
     }
     var h = isHidden();
     me.querySelector(".note").textContent = h ? "いまは小さい表示を消しています（タイマーとBGMは動いたまま）。「小さい表示を出す」でまた出ます。" :
-      "画面の左下に小さい表示（残り時間・一時停止）が出ます。長めにおさえて動かすと、好きな場所に置けます。";
+      "画面の左下に小さい表示（残り時間・一時停止）が出ます。指で動かすと、好きな場所に置けます。";
     me.querySelector('[data-a="vis"]').textContent = h ? "小さい表示を出す" : "小さい表示を消す";
   }
 
