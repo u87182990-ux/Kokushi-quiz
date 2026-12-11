@@ -193,8 +193,8 @@
   ".kqb{border-top:1px solid var(--kqt-line);margin-top:16px;padding-top:10px}" +
   ".kqb-h{display:flex;align-items:center;justify-content:space-between;gap:8px}" +
   ".kqb-h b{font-size:16px}.kqb-h{padding:0}.kqb-body[hidden]{display:none}" +
-  ".kqb-now{display:flex;align-items:center;gap:8px;margin:10px 0}" +
-  ".kqb-now .nm{flex:1;min-width:0;margin-left:4px;font-size:13px;font-weight:600;color:var(--kqt-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+  ".kqb-now{display:flex;align-items:center;gap:8px;margin:10px 0 8px}" +
+  ".kqb-now .nm{flex:1;min-width:0;text-align:center;font-size:13px;font-weight:600;color:var(--kqt-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
   ".kqb-now.on .nm{color:var(--kqt-ink)}" +
   ".kqb-now .nm small{display:block;font-size:12px;font-weight:400;color:var(--kqt-sub);margin-top:4px}" +
   ".kqb-pick{margin-top:8px}" +
@@ -205,6 +205,13 @@
   ".kqb-pick[open]>summary::after{transform:rotate(-135deg)}" +
   ".kqb-ic{width:44px;height:44px;flex:none;border-radius:14px;border:1px solid var(--kqt-line);background:none;color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}" +
   ".kqb-ic.main{background:var(--kqt-acc);border-color:var(--kqt-acc);color:var(--kqt-acc-ink)}" +
+  ".kqb-ctl{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}" +
+  ".kqb-ctl .kqb-ic.main{width:56px;height:56px}.kqb-ctl .kqb-ic.main svg{width:24px;height:24px}" +
+  ".kqb-c{position:relative;width:44px;height:44px;flex:none;border:0;background:none;color:var(--kqt-ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;border-radius:14px}" +
+  ".kqb-c svg{width:24px;height:24px}" +
+  ".kqb-c.shuf,.kqb-c.loop{color:var(--kqt-sub)}" +
+  ".kqb-c[aria-pressed=true]{color:var(--kqt-acc)}" +
+  ".kqb-c[aria-pressed=true]::after{content:'';position:absolute;bottom:2px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:999px;background:var(--kqt-acc)}" +
   ".kqb-ic svg{width:20px;height:20px}" +
   ".kqb-sw{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;font-size:14px;font-weight:600}" +
   ".kqb-sw small{display:block;font-size:12px;font-weight:400;color:var(--kqt-sub);margin-top:4px}" +
@@ -247,6 +254,9 @@
   var IC_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1"/><rect x="13.9" y="5" width="3.6" height="14" rx="1"/></svg>';
   var IC_NEXT = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 6.2v11.6a1 1 0 0 0 1.55.83L14 13.2V17a1 1 0 0 0 2 0V7a1 1 0 0 0-2 0v3.8L6.55 5.37A1 1 0 0 0 5 6.2z" transform="translate(2 0)"/></svg>';
 
+  var IC_PREV = IC_NEXT.replace('transform="translate(2 0)"', 'transform="translate(22 0) scale(-1 1)"');
+  var IC_SHUF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3.5c2 0 3.2 1 4.3 2.6l2.4 4.8c1.1 1.6 2.3 2.6 4.3 2.6H20"/><path d="M3 17h3.5c1.4 0 2.4-.5 3.2-1.3M14.3 8.3c.8-.8 1.8-1.3 3.2-1.3H20"/><path d="M17.5 4.5 20 7l-2.5 2.5M17.5 14.5 20 17l-2.5 2.5"/></svg>';
+  var IC_LOOP1 = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3.5 19.5 6 17 8.5"/><path d="M4.5 11.5V10a4 4 0 0 1 4-4h11"/><path d="M7 20.5 4.5 18 7 15.5"/><path d="M19.5 12.5V14a4 4 0 0 1-4 4h-11"/><path d="M11 10.2l1.4-.9v5.4" stroke-width="1.8"/></svg>';
   var sec = null, el = {};
   function tg(on, lab) { return '<button type="button" class="kqb-tg" role="switch" aria-checked="' + !!on + '" aria-label="' + lab + '"></button>'; }
   function build(box) {
@@ -256,11 +266,15 @@
     sec.innerHTML =
       '<div class="kqb-sw kqb-h"><span><b>BGM</b></span>' + tg(!S.off, "BGMを使う").replace("kqb-tg", "kqb-tg use") + "</div>" +
       '<div class="kqb-body">' +
-      '<div class="kqb-now"><button type="button" class="kqb-ic main" data-a="pp"></button><button type="button" class="kqb-ic" data-a="next" aria-label="次の曲">' + IC_NEXT + "</button>" +
-        '<div class="nm"><span></span><small></small></div></div>' +
+      '<div class="kqb-now"><div class="nm"><span></span><small></small></div></div>' +
+      '<div class="kqb-ctl">' +
+        '<button type="button" class="kqb-c shuf" aria-label="おまかせ再生（ランダム）" aria-pressed="false">' + IC_SHUF + "</button>" +
+        '<button type="button" class="kqb-c" data-a="prev" aria-label="前の曲・曲の頭へ">' + IC_PREV + "</button>" +
+        '<button type="button" class="kqb-ic main" data-a="pp"></button>' +
+        '<button type="button" class="kqb-c" data-a="next" aria-label="次の曲">' + IC_NEXT + "</button>" +
+        '<button type="button" class="kqb-c loop" aria-label="単曲ループ（1曲くり返し）" aria-pressed="false">' + IC_LOOP1 + "</button>" +
+      "</div>" +
       '<p class="kqb-tap" hidden>画面のどこかをさわると、続きから流れます</p>' +
-      '<div class="kqb-sw"><span>単曲ループ</span>' + tg(S.loop, "単曲ループ").replace("kqb-tg", "kqb-tg loop") + "</div>" +
-      '<div class="kqb-sw"><span>おまかせ再生</span>' + tg(S.shuffle, "おまかせ再生").replace("kqb-tg", "kqb-tg shuf") + "</div>" +
       (volWorks ? '<label class="kqb-vol">音量<input type="range" min="0" max="100" step="1"></label>' : '<div class="kqb-vol">音量<small>iPhone・iPad では本体の音量ボタンで調整します</small></div>') +
       '<details class="kqb-pick"><summary>曲を選ぶ<span class="cnt"></span></summary>' +
       '<div class="kqb-lh"><span>曲（タップで再生）</span><span class="r"><span class="lab">おまかせに入れる</span><button type="button" class="kqb-ed" data-a="edit">編集</button></span></div>' +
@@ -285,6 +299,7 @@
       var b = e.target.closest("button"); if (!b) return;
       if (b.getAttribute("data-a") === "pp") { if (S.on && !au.paused) pause(); else play(null); return; }
       if (b.getAttribute("data-a") === "next") return next();
+      if (b.getAttribute("data-a") === "prev") return prev();
       if (b.getAttribute("data-a") === "dl") return saveAll(true);
       if (b.getAttribute("data-a") === "edit") { editing = !editing; return draw(); }
       if (b.getAttribute("data-a") === "hide") {
@@ -375,8 +390,8 @@
     sec.querySelector(".kqb-edn").hidden = !editing;
     el.pp.innerHTML = playing ? IC_PAUSE : IC_PLAY; el.pp.setAttribute("aria-label", playing ? "BGMを止める" : "BGMを流す");
     el.tap.hidden = !(waiting && S.on);
-    sec.querySelector(".loop").setAttribute("aria-checked", String(!!S.loop));
-    sec.querySelector(".shuf").setAttribute("aria-checked", String(!!S.shuffle));
+    sec.querySelector(".loop").setAttribute("aria-pressed", String(!!S.loop));
+    sec.querySelector(".shuf").setAttribute("aria-pressed", String(!!S.shuffle));
     sec.querySelectorAll(".kqb-g").forEach(function (d) {
       var g = GENRES[+d.getAttribute("data-g")][1], vi = g.filter(shown), on = vi.filter(function (i) { return S.pick[i]; }).length;
       d.hidden = !editing && !vi.length;
