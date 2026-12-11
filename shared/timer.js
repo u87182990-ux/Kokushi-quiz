@@ -84,10 +84,9 @@
      スタート・再開 → BGMも流す／一時停止・終了・全セット終わり → BGMも止める。休憩中は流したまま */
   var LINK = "kq-timer-link";
   function linked() { return lsGet(LINK) === "1"; }
-  // 音のスイッチ（詳細設定。ふだんはどちらもオン）：合図の音ぜんぶ／3秒前のピッピッだけ
-  var SND = "kq-timer-snd", PIP = "kq-timer-pip";
+  // 音のスイッチ（詳細設定「合図の音」。ふだんはオン。オフで3秒前のピッピッも合図も鳴らさない）
+  var SND = "kq-timer-snd";
   function sndOn() { return lsGet(SND) !== "0"; }
-  function pipOn() { return lsGet(PIP) !== "0"; }
   function link(on) {
     var B = window.KQBgm; if (!linked() || !B) return;
     try { if (B.state().off) return; if (on) { if (!B.playing()) B.play(null); } else if (B.playing()) B.pause(); } catch (_) {}
@@ -133,7 +132,7 @@
   function ring(kind, t, nodes, onlyLast) {
     var c = ctx(); if (!c || !sndOn()) return;
     var f = kind === "hi" ? 1320 : 880;
-    if (!onlyLast && pipOn()) for (var k = 3; k >= 1; k--) { var tk = t - k; if (tk > c.currentTime + 0.02) beep(c, tk, f, 0.25, 0.12, nodes); }
+    if (!onlyLast) for (var k = 3; k >= 1; k--) { var tk = t - k; if (tk > c.currentTime + 0.02) beep(c, tk, f, 0.25, 0.12, nodes); }
     chime(c, t, kind, nodes);
   }
   // ちょうどの合図：木琴・鉄琴のような「オクターブ重ね」の音で、上がっていく短いフレーズ（最後の音をのばす）
@@ -293,8 +292,7 @@
       '<details class="kqt-more"><summary>詳細設定</summary>' +
         '<div class="kqt-use"><span><b>小さい表示</b><small>画面のすみの残り時間・一時停止</small></span><button type="button" class="kqt-tg" data-a="vis" role="switch" aria-label="小さい表示"></button></div>' +
         '<div class="kqt-use"><span><b>音楽もいっしょに</b><small>タイマーのスタート・再開でBGMも流れて、一時停止・終了で止まる</small></span><button type="button" class="kqt-tg" data-a="link" role="switch" aria-label="音楽もいっしょに"></button></div>' +
-        '<div class="kqt-use"><span><b>合図の音</b><small>集中・休憩の切りかわりで音を鳴らす（オフにすると音なし）</small></span><button type="button" class="kqt-tg" data-a="snd" role="switch" aria-label="合図の音"></button></div>' +
-        '<div class="kqt-use"><span><b>3秒前のピッピッ</b><small>切りかわる3秒前から小さく鳴らす</small></span><button type="button" class="kqt-tg" data-a="pip" role="switch" aria-label="3秒前のピッピッ"></button></div>' +
+        '<div class="kqt-use"><span><b>合図の音</b><small>3秒前のピッピッと、切りかわりの合図（オフにすると音なし）</small></span><button type="button" class="kqt-tg" data-a="snd" role="switch" aria-label="合図の音"></button></div>' +
         '<p class="kqt-pos">小さい表示は、長めにおさえて動かすと好きな場所に置けます。<button type="button" data-a="home">元の場所にもどす</button></p>' +
       "</details>";
     document.body.appendChild(bg); document.body.appendChild(box);
@@ -312,7 +310,6 @@
       if (a === "vis") { setHidden(!isHidden()); return draw(); }
       if (a === "link") { lsSet(LINK, linked() ? "0" : "1"); return draw(); }
       if (a === "snd") { lsSet(SND, sndOn() ? "0" : "1"); plan(); return draw(); }
-      if (a === "pip") { lsSet(PIP, pipOn() ? "0" : "1"); plan(); return draw(); }
       if (a === "home") { POS = null; try { localStorage.removeItem(POS_KEY); } catch (_) {} place(); return draw(); }
       var sg = b.parentNode.getAttribute("data-k");
       if (b.classList.contains("st")) return;   // ＋−は下の pointerdown で
@@ -420,8 +417,6 @@
     box.querySelector('[data-a="vis"]').setAttribute("aria-checked", String(!isHidden()));
     box.querySelector('[data-a="link"]').setAttribute("aria-checked", String(linked()));
     box.querySelector('[data-a="snd"]').setAttribute("aria-checked", String(sndOn()));
-    box.querySelector('[data-a="pip"]').setAttribute("aria-checked", String(pipOn()));
-    box.querySelector('[data-a="pip"]').disabled = !sndOn();
     var lg = jget(LOG, {})[ymd(now)] || [0, 0];
     el.today.textContent = lg[0] ? lg[1] + "分（" + lg[0] + "セット）" : "まだありません";
   }
