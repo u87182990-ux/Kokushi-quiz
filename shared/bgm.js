@@ -48,6 +48,7 @@
   // くり返し（Spotify と同じ3段階）：all＝曲が終わったら次へ（ずっと続く）／one＝いまの曲をくり返す／off＝いまの曲が終わったら止まる
   if (S.rep !== "all" && S.rep !== "one" && S.rep !== "off") S.rep = S.loop ? "one" : "all";
   S.loop = S.rep === "one";
+  if (!Array.isArray(S.done)) S.done = [];   // この1周でもう流した曲（Spotify と同じ：オフは1周で止まる・全部くり返しは1周したらまた次の1周）
   // いらない曲を「かくす」（曲を選ぶ → 編集）。かくした曲は一覧・おまかせ・次の曲・全部保存に出ない
   S.hide = TRACKS.map(function (_, i) { return Array.isArray(S.hide) && S.hide[i] ? 1 : 0; });
   function shown(i) { return !S.hide[i]; }
@@ -79,6 +80,7 @@
   function play(i, from) {
     if (i == null && !shown(S.cur)) i = seqNext();   // いまの曲をかくしていたら、次のかくしていない曲から
     if (i != null && i !== S.cur) { S.last = S.cur; S.cur = i; S.pos = 0; from = 0; }
+    if (S.done.indexOf(S.cur) < 0) S.done.push(S.cur);
     setSrc(S.cur);
     au.loop = false;   // 単曲ループは ended で自分で頭にもどす（iPhone で loop がまれに止まるため）
     if (from == null && !(au.currentTime > 0) && S.pos > 0) from = S.pos;   // 止めた所・前のページの続きから
@@ -95,10 +97,19 @@
   }
   function pause() { au.pause(); S.on = false; S.pos = au.currentTime || S.pos; save(); draw(); }
   // おまかせ：入れた曲から、いまの曲以外をランダム。1曲しか入れていなければその曲
-  function pickNext() {
-    var c = []; S.pick.forEach(function (v, i) { if (v && shown(i) && i !== S.cur) c.push(i); });
-    if (!c.length) return S.pick[S.cur] && shown(S.cur) ? S.cur : seqNext();
-    return c[Math.floor(Math.random() * c.length)];
+  function inList(i) { return shown(i) && (S.pick[i] || !S.pick.some(function (v, j) { return v && shown(j); })); }
+  function pickNext() {   // この1周でまだ流していない曲から。なければ -1（1周おわり）
+    var c = []; S.pick.forEach(function (_, i) { if (inList(i) && i !== S.cur && S.done.indexOf(i) < 0) c.push(i); });
+    return c.length ? c[Math.floor(Math.random() * c.length)] : -1;
+  }
+  // 次の曲。1周おわった時：全部くり返し（または手で「次」）→ 新しい1周、オフ → -1（止まる）
+  function passNext(keepGoing) {
+    var n = S.shuffle ? pickNext() : seqNext();
+    if (n >= 0 && !(S.done.indexOf(n) >= 0)) return n;
+    if (S.rep === "off" && !keepGoing) return -1;
+    S.done = [S.cur];
+    n = S.shuffle ? pickNext() : seqNext();
+    return n >= 0 ? n : S.cur;   // 1曲しか入れていない時はその曲
   }
   // 次に流す曲を先に決めて、先に端末へ取っておく（曲の終わりで読みこみ待ちにならない。
   // iPhone は画面を消している時に読みこみが長いと、次の曲へ進めないことがあるため）
@@ -111,17 +122,18 @@
   }
   function upNext() {
     if (nxFor !== S.cur || nx < 0 || !shown(nx) || (S.shuffle && !S.pick[nx] && nx !== S.cur)) {
-      nx = S.shuffle ? pickNext() : seqNext(); nxFor = S.cur;
+      nx = passNext(false); nxFor = S.cur;
     }
     return nx;
   }
   function prefetchNext() {
     if (S.loop || !navigator.serviceWorker || !navigator.serviceWorker.controller || !navigator.onLine) return;
-    var n = upNext(); if (n === S.cur) return;
+    var n = upNext(); if (n < 0 || n === S.cur) return;
     try { fetch(url(n) + "?save=1").catch(function () {}); } catch (_) {}
   }
-  function next() {
+  function next() {   // 「次」ボタン・曲の終わり。手で押した時は、オフで1周おわっていても次の1周へ
     var n = upNext(); nxFor = -1;
+    if (n < 0) n = passNext(true);
     if (n === S.cur) { S.pos = 0; play(null, 0); } else play(n);
   }
   function prev() {
@@ -130,8 +142,10 @@
     play(S.last);
   }
   au.addEventListener("ended", function () {
-    if (S.rep === "off") { S.on = false; S.pos = 0; try { au.currentTime = 0; } catch (_) {} nxFor = -1; save(); return draw(); }
-    if (S.rep !== "one") return next();
+    if (S.rep !== "one") {
+      if (upNext() < 0) { S.on = false; S.pos = 0; S.done = []; try { au.currentTime = 0; } catch (_) {} nxFor = -1; save(); return draw(); }   // オフ：1周おわったら止まる
+      return next();
+    }
     S.pos = 0; try { au.currentTime = 0; } catch (_) {}
     var p = au.play(); if (p && p.catch) p.catch(function () { play(null, 0); });
   });
@@ -315,8 +329,8 @@
         S.hide[hi] = S.hide[hi] ? 0 : 1; nxFor = -1; save(); offDraw(); return draw();
       }
       if (b.classList.contains("use")) { S.off = !S.off; if (S.off && S.on) pause(); save(); return draw(); }
-      if (b.classList.contains("loop")) { S.rep = S.rep === "off" ? "all" : S.rep === "all" ? "one" : "off"; S.loop = S.rep === "one"; save(); prefetchNext(); return draw(); }
-      if (b.classList.contains("shuf")) { S.shuffle = !S.shuffle; nxFor = -1; save(); prefetchNext(); return draw(); }
+      if (b.classList.contains("loop")) { S.rep = S.rep === "off" ? "all" : S.rep === "all" ? "one" : "off"; S.loop = S.rep === "one"; nxFor = -1; save(); prefetchNext(); return draw(); }
+      if (b.classList.contains("shuf")) { S.shuffle = !S.shuffle; S.done = [S.cur]; nxFor = -1; save(); prefetchNext(); return draw(); }
       if (b.classList.contains("gt")) {   // ジャンルまとめて：全部入っていれば全部外す、そうでなければ全部入れる
         e.preventDefault();
         var gi = GENRES[+b.closest(".kqb-g").getAttribute("data-g")][1].filter(shown);
@@ -326,7 +340,7 @@
       var li = b.closest("li"); if (!li) return;
       var i = +li.getAttribute("data-i");
       if (b.classList.contains("kqb-tg")) { S.pick[i] = S.pick[i] ? 0 : 1; nxFor = -1; save(); return draw(); }
-      if (i === S.cur && S.on && !au.paused) pause(); else if (i === S.cur) play(null); else play(i);
+      if (i === S.cur && S.on && !au.paused) pause(); else if (i === S.cur) play(null); else { S.done = []; nxFor = -1; play(i); }   // 曲をえらんだら、そこから新しい1周
     });
     draw(); offDraw();
   }
@@ -387,7 +401,7 @@
     sec.querySelector(".use").setAttribute("aria-checked", String(!S.off));
     sec.querySelector(".kqb-body").hidden = !!S.off;
     el.nm.textContent = (playing ? "♪ " : "") + TRACKS[S.cur];
-    el.sub.textContent = playing ? (S.rep === "one" ? "再生中・1曲くり返し" : (S.shuffle ? "再生中・おまかせ" : "再生中") + (S.rep === "off" ? "（この曲で止まる）" : "")) : "止まっています";
+    el.sub.textContent = playing ? (S.rep === "one" ? "再生中・1曲くり返し" : (S.shuffle ? "再生中・おまかせ" : "再生中") + (S.rep === "off" ? "（1周で止まる）" : "")) : "止まっています";
     sec.querySelector(".kqb-now").classList.toggle("on", playing);
     var vis = TRACKS.filter(function (_, i) { return shown(i); }).length, nh = TRACKS.length - vis;
     var np = S.pick.filter(function (v, i) { return v && shown(i); }).length;
