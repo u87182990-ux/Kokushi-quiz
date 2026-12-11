@@ -8,14 +8,14 @@
   /* p=地 s=カード i=文字 u=補足 l=線 l2=濃い線 a=強調 ai=強調の上の文字 as=強調の薄い色 b=濃いパネル bi=その上の文字 g=光 */
   var SK = {
     a: { font: "Shippori+Mincho+B1:wght@600;800&family=IBM+Plex+Sans+JP:wght@400;500;700", fd: MINCHO, fb: PLEX,
-      L: { p:"#eeece6", s:"#f7f6f1", i:"#151513", u:"#615e56", l:"#d3d0c6", l2:"#c9c5b9", a:"#151513", ai:"#f7f6f1", as:"#e3e0d6", b:"#151513", bi:"#f7f6f1", g:"#f1dc33" },
-      D: { p:"#121211", s:"#1a1a18", i:"#efede6", u:"#a29f96", l:"#2f2e2a", l2:"#3a3934", a:"#efede6", ai:"#121211", as:"#26251f", b:"#0c0c0b", bi:"#efede6", g:"#cdb92a" } },
+      L: { pb:"#1d6fd8", p:"#eeece6", s:"#f7f6f1", i:"#151513", u:"#615e56", l:"#d3d0c6", l2:"#c9c5b9", a:"#151513", ai:"#f7f6f1", as:"#e3e0d6", b:"#151513", bi:"#f7f6f1", g:"#f1dc33" },
+      D: { pb:"#5aa2ff", p:"#121211", s:"#1a1a18", i:"#efede6", u:"#a29f96", l:"#2f2e2a", l2:"#3a3934", a:"#efede6", ai:"#121211", as:"#26251f", b:"#0c0c0b", bi:"#efede6", g:"#cdb92a" } },
     b: { font: "Klee+One:wght@400;600", fd: '"Klee One","Hiragino Maru Gothic ProN",sans-serif',
       L: { p:"#f3f4ef", s:"#fffffb", i:"#1f2a44", u:"#5f6779", l:"#d9ddd3", l2:"#b9bfb2", a:"#2747b0", ai:"#fffffb", as:"#e3e8f6", b:"#1f2a44", bi:"#fffffb", g:"#f3cf4d" },
       D: { p:"#1b1e23", s:"#24282f", i:"#ebe8de", u:"#a3a8b3", l:"#343a44", l2:"#4a5160", a:"#8fa8ff", ai:"#141821", as:"#2a3248", b:"#141821", bi:"#ebe8de", g:"#f3cf4d" } },
     c: { font: "IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+JP:wght@400;500;700", fd: PLEX, fb: PLEX,
-      L: { p:"#fafafa", s:"#ffffff", i:"#0b0b0b", u:"#6e6e6e", l:"#e4e4e4", l2:"#cfcfcf", a:"#0b0b0b", ai:"#ffffff", as:"#f0f0f0", b:"#0b0b0b", bi:"#fafafa", g:"#fafafa" },
-      D: { p:"#0a0a0a", s:"#111111", i:"#f2f2f2", u:"#8c8c8c", l:"#232323", l2:"#333333", a:"#f2f2f2", ai:"#0a0a0a", as:"#1a1a1a", b:"#161616", bi:"#f2f2f2", g:"#f2f2f2" } },
+      L: { pb:"#1d6fd8", p:"#fafafa", s:"#ffffff", i:"#0b0b0b", u:"#6e6e6e", l:"#e4e4e4", l2:"#cfcfcf", a:"#0b0b0b", ai:"#ffffff", as:"#f0f0f0", b:"#0b0b0b", bi:"#fafafa", g:"#fafafa" },
+      D: { pb:"#5aa2ff", p:"#0a0a0a", s:"#111111", i:"#f2f2f2", u:"#8c8c8c", l:"#232323", l2:"#333333", a:"#f2f2f2", ai:"#0a0a0a", as:"#1a1a1a", b:"#161616", bi:"#f2f2f2", g:"#f2f2f2" } },
     d: { font: "Barlow+Condensed:wght@500;600;700",
       L: { p:"#e6ecf0", s:"#f6f9fb", i:"#0f1a20", u:"#56656f", l:"#c9d4db", l2:"#a9b8c2", a:"#0a7f9e", ai:"#f6f9fb", as:"#d5e8ee", b:"#0c1419", bi:"#e6f4f8", g:"#9fe6ff" },
       D: { p:"#05090c", s:"#0b1318", i:"#dfeef3", u:"#7f97a2", l:"#18252d", l2:"#243641", a:"#7fd8f2", ai:"#05090c", as:"#0f2129", b:"#0d171d", bi:"#e6f4f8", g:"#9fe6ff" } },
@@ -33,7 +33,7 @@
     return [
       /* 過去問・対策問題集・治療クイズ */
       "--paper:" + c.p, "--sheet:" + c.s, "--ink:" + c.i, "--sub:" + c.u, "--line:" + c.l, "--line2:" + c.l2,
-      "--accent:" + c.a, "--accent-ink:" + c.ai, "--accent-soft:" + c.as, "--mark:" + c.a, "--mark-soft:" + c.as,
+      "--accent:" + c.a, "--accent-ink:" + c.ai, "--accent-soft:" + c.as, "--mark:" + c.a, "--mark-soft:" + c.as, "--pen-blue:" + (c.pb || c.a),
       "--box:" + c.b, "--box-ink:" + c.bi, "--box-sub:" + c.u, "--glow:" + c.g,
       /* 先生ごとのドリル・分野別ドリル */
       "--ground:" + c.p, "--grid:" + c.l, "--muted:" + c.u, "--rule:" + c.l, "--chip:" + c.as, "--focus:" + c.a,
