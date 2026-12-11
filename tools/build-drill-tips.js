@@ -4,7 +4,7 @@
 // 使い方: node tools/build-drill-tips.js   → そのあと python3 tools/offline-list.py
 const fs = require("fs"), path = require("path");
 const ROOT = path.dirname(__dirname);
-const RES = ["kisod", "chiryod", "houka", "keisoku", "yamauchi", "shinohara", "sugiura", "ikou-bunya"];
+const RES = ["kisod", "chiryod", "houka", "keisoku", "yamauchi", "shinohara", "sugiura", "ikou-bunya", "yosou79"];
 const CQ = ["chiryo", "chiryo-quiz"];
 const K = {}; for (const q of JSON.parse(fs.readFileSync(path.join(ROOT, "kakomon/questions.json"))).questions) K[q.id] = q;
 const KT = JSON.parse(fs.readFileSync(path.join(ROOT, "kakomon/tips.json")));
