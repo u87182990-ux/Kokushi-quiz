@@ -3,7 +3,7 @@
 #   ・目印 /*tip*/。ページを作り直したら再実行。tips.js は tools/build-drill-tips.py で作る
 import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RES = ["kisod", "chiryod", "houka", "keisoku", "yamauchi", "shinohara", "sugiura", "ikou-bunya"]
+RES = ["kisod", "chiryod", "houka", "keisoku", "yamauchi", "shinohara", "sugiura", "ikou-bunya", "yosou79"]
 CQ = ["chiryo", "chiryo-quiz"]
 TAG = '<script src="../shared/tip.js?v=1796700000"></script><script src="tips.js?v=1796700000"></script>'
 

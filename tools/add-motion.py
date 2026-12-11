@@ -61,7 +61,7 @@ for d in ["kakomon", "prep", "chiryo", "chiryo-quiz"]:
         t = t.replace(A, A + ' if (window.KQMotion) KQMotion.judge($("#view-quiz"), ok);')
     p.write_text(t, encoding="utf-8")
     print("ok judge", d)
-for d in ["kisod", "chiryod", "houka", "yamauchi", "shinohara", "sugiura", "keisoku", "ikou-bunya"]:
+for d in ["kisod", "chiryod", "houka", "yamauchi", "shinohara", "sugiura", "keisoku", "ikou-bunya", "yosou79"]:
     p = ROOT / d / "index.html"
     t = put_tag(p.read_text(encoding="utf-8"))
     m = re.search(r'store\.set\("[a-z-]+res"\+SFX,res\);show\(q,p\);', t)
@@ -84,7 +84,7 @@ for d in ["kakomon", "prep", "chiryo", "chiryo-quiz"]:
     print("ok swap", d)
 P0 = '$("prev").onclick=()=>{st.pos--;render()};$("next").onclick=()=>{st.pos++;render();'
 P1 = '$("prev").onclick=()=>{st.pos--;render();if(window.KQMotion)KQMotion.swap($("card"),-1)};$("next").onclick=()=>{st.pos++;render();if(window.KQMotion)KQMotion.swap($("card"),1);'
-for d in ["kisod", "chiryod", "houka", "yamauchi", "shinohara", "sugiura", "keisoku", "ikou-bunya"]:
+for d in ["kisod", "chiryod", "houka", "yamauchi", "shinohara", "sugiura", "keisoku", "ikou-bunya", "yosou79"]:
     p = ROOT / d / "index.html"
     t = p.read_text(encoding="utf-8")
     if P1 not in t:

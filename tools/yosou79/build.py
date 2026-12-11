@@ -1,0 +1,40 @@
+# 第79回 予想問題ドリル（yosou79/）の data.js と tools/tips/yosou79.json を作る
+# 使い方: python3 tools/yosou79/build.py → node tools/build-drill-tips.js → python3 tools/offline-list.py
+import json, random, re, os, sys, html
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import q
+for m in ["a_keisoku","b_kaku","c_kairo","d_chiryo","e_butsuri","f_joho","g_fourier","h_seibutsu"]: __import__(m)
+K = {x["id"]: x for x in json.load(open(os.path.join(ROOT, "kakomon/questions.json")))["questions"]}
+N = "12345"
+def kname(i):
+    k, s, n = i.split("-"); return f"第{k}回 {'午前' if s=='am' else '午後'}{n}"
+out, tips, grps = [], {}, []
+for x in q.ALL:
+    if x["grp"] not in grps: grps.append(x["grp"])
+    o, a, c = x["o"], x["a"], x["c"]
+    if x["typ"] == "知識":   # 選択肢の並びをまぜる（固定シード）。計算は数字の小さい順のまま
+        perm = list(range(5)); random.Random(x["id"]).shuffle(perm)
+        o = [o[i] for i in perm]; c = [c[i] for i in perm]; a = sorted(perm.index(i) for i in a)
+    e = f'<p><b>ポイント：</b>{x["p"]}</p>'
+    if x["calc"]: e += '<h4>計算の手順</h4><ol class="steps">' + "".join(f"<li>{s}</li>" for s in x["calc"]) + "</ol>"
+    e += '<h4>選択肢ごとに</h4><ol class="each">' + "".join(
+        f'<li class="{"ans" if i in a else ""}"><span class="mk">{"○" if i in a else "×"}</span> {t}</li>' for i, t in enumerate(c)) + "</ol>"
+    if x["trap"]: e += f'<p class="trap"><b>ひっかけ注意：</b>{x["trap"]}</p>'
+    d = dict(id=x["id"], grp=x["grp"], cat=x["cat"], src="オリジナル", typ=x["typ"], q=x["q"], o=o, a=a, e=e)
+    if x["kk"]:
+        assert x["kk"] in K, x["kk"]
+        d["kk"] = {"id": x["kk"], "n": kname(x["kk"]), "same": 0}
+    out.append(d)
+    if x["tip"]:
+        s, g, t = x["tip"]; ans = "・".join(N[i] for i in a)
+        s = [re.sub(r"→ ?[1-5](・[1-5])*$", "→ " + ans, y) for y in s]
+        tips[x["id"]] = {"s": s, "g": g, "t": t}
+ids = [d["id"] for d in out]; assert len(ids) == len(set(ids))
+js = ("// 第79回 予想問題（tools/yosou79/build.py で作成。直接いじらない）。a は正解の番号（0始まり）。grp: テーマ、cat: 項目。kk: 第78回の似た問題\n"
+      "window.QUIZ_GRPS = " + json.dumps(grps, ensure_ascii=False) + ";\nwindow.QUIZ = " + json.dumps(out, ensure_ascii=False) + ";\n")
+os.makedirs(os.path.join(ROOT, "yosou79"), exist_ok=True)
+open(os.path.join(ROOT, "yosou79/data.js"), "w").write(js)
+json.dump(tips, open(os.path.join(ROOT, "tools/tips/yosou79.json"), "w"), ensure_ascii=False, indent=0)
+import collections
+print(len(out), "問", collections.Counter(len(d["a"]) for d in out), collections.Counter(d["a"][0] for d in out if len(d["a"])==1))
