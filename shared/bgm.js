@@ -167,11 +167,19 @@
 
   // 自動再生が止められた時：次に画面をさわった時に続きから
   var waiting = false;
+  var toast = null;
+  function tapNote(on) {   // パネルを閉じていても分かるように、上に小さく出す
+    if (!on) { if (toast) { toast.remove(); toast = null; } return; }
+    if (toast || !document.body) return;
+    toast = document.createElement("div"); toast.setAttribute("role", "status"); toast.textContent = "♪ 画面をさわると音楽の続きが流れます";
+    toast.style.cssText = "position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:99998;pointer-events:none;max-width:calc(100% - 32px);box-sizing:border-box;padding:4px 10px;border-radius:14px;background:rgba(15,27,45,.86);color:#e8f1fb;border:1px solid rgba(232,241,251,.16);font:600 12px/1.5 system-ui,-apple-system,sans-serif";
+    document.body.appendChild(toast);
+  }
   function waitTap() {
-    if (waiting) return; waiting = true; draw();
+    if (waiting) return; waiting = true; draw(); tapNote(true);
     var go = function () {
       removeEventListener("pointerdown", go, true); removeEventListener("keydown", go, true);
-      waiting = false;
+      waiting = false; tapNote(false);
       if (S.on) { var p = au.play(); if (p && p.catch) p.catch(function () {}); }
       draw();
     };
@@ -447,4 +455,15 @@
   addEventListener("kqt-open", function () { attach(); draw(); offDraw(); });
   // ほかのページで流していた続き
   if (S.on && !S.off) { setSrc(S.cur); au.preload = "auto"; play(null, S.pos || 0); }
+  // 「戻る」でキャッシュから戻ったページ（スクリプトは動きなおさない）：ほかのページで流していた続きを引きつぐ
+  addEventListener("pageshow", function (e) {
+    if (!e.persisted) return;
+    var v = load(), live = 0; try { live = +sessionStorage.getItem("kq-bgm-live") || 0; } catch (_) {}
+    ["cur", "pos", "on", "rep", "loop", "shuffle", "pick", "hide", "vol", "done", "off"].forEach(function (k) { if (k in v) S[k] = v[k]; });
+    if (!Array.isArray(S.done)) S.done = [];
+    nxFor = -1;
+    if (S.on && !S.off && live && Date.now() - live < 30000) { au.removeAttribute("data-i"); play(null, S.pos || 0); }
+    else { S.on = false; if (!au.paused) au.pause(); }
+    draw();
+  });
 })();

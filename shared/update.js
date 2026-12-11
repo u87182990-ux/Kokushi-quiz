@@ -102,6 +102,7 @@
     var b = document.body;
     if (!b) return false;
     if (window.KQBusy && window.KQBusy()) return false;
+    if (window.KQBgm && window.KQBgm.playing && window.KQBgm.playing()) return false;   // BGMを流している間は読みこみ直さない（音が止まるため。次にページを移った時に最新になる）
     if (b.classList.contains("in-quiz")) return false;
     var a = document.activeElement;
     if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false;
