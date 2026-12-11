@@ -17,7 +17,7 @@
   const RES = { kisod: "kd", chiryod: "cd", houka: "hk", keisoku: "kei", yamauchi: "yam", shinohara: "shi", sugiura: "sug", "ikou-bunya": "ib" };
   const DEF = {};
   for (const [id, p] of Object.entries(RES)) DEF[id] = { res: [p + "-res{s}", 1], weak: [p + "-res{s}-weak", 1], st: [p + "-st{s}", 0] };
-  DEF.kisoi = { state: ["kc_state{s}", 1], log: ["kc_log{s}", 0], typing: ["kc_typing{s}", 0] };
+  DEF.kisoi = { state: ["kc_state{s}", 1], log: ["kc_log{s}", 0], typing: ["kc_typing{s}", 0], n: ["kc_newPerDay2{s}", 0] };
 
   const L = window.localStorage, SP = Storage.prototype, g = SP.getItem, put = SP.setItem, rm = SP.removeItem;
   const sfx = () => { const s = KQ.session(); return s && KQ.ready() ? "@" + s.nick.toLowerCase() : ""; };
@@ -116,7 +116,8 @@
   }
 
   // クラウドとそろえる。opt.write: ローカルに書いてよいドリル（関数）
-  let busy = null, again = false, lastOk = 0;
+  let busy = null, again = false, lastOk = 0, lastSt = "";
+  const stMoved = () => !!(window.KQStats && lastSt && JSON.stringify(KQStats.forSave({})) !== lastSt);
   async function sync(opt = {}){
     if (busy) { again = true; return busy; }
     busy = (async () => {
@@ -137,11 +138,18 @@
           else push = true;   // 開いているドリルには書かない（ページが古い記録を持っているので）。クラウドには まぜた分を送る
         }
       }
+      // 成績（日ごとの解答数）・ブックマーク・開いた日・勉強時間（stats.js）もこの行に入れて、
+      // 追加ドリルやタイマーだけ使った日でも、ほかの端末のカレンダー・勉強時間にそろうようにする
+      const ST = window.KQStats;
+      if (ST && isObj(cloud.st)) ST.fromLoad(cloud.st);
+      const st = ST ? ST.forSave({}) : (isObj(cloud.st) ? cloud.st : undefined);
+      if (st && !same(st, cloud.st)) push = true;
       if (push) {
-        const w = await KQ.raw.save(APP, { v: 1, at: Date.now(), d: nd }, opt.keep);
+        const w = await KQ.raw.save(APP, { v: 1, at: Date.now(), d: nd, st }, opt.keep);
         if (!w.ok) return { ok: false, status: w.status, changed };
       }
       wr(dKey(s), null);
+      lastSt = st ? JSON.stringify(st) : lastSt;
       lastOk = Date.now();
       return { ok: true, changed };
     })();
@@ -170,7 +178,7 @@
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       hiddenAt = Date.now();
-      const s = sfx(); if (s && rd(dKey(s))) { clearTimeout(timer); sync({ write: id => id !== HERE, keep: true }); }
+      const s = sfx(); if (s && (rd(dKey(s)) || stMoved())) { clearTimeout(timer); sync({ write: id => id !== HERE, keep: true }); }
     } else if (hiddenAt && Date.now() - hiddenAt > 60000) pull();
   });
   window.KQXS = { sync: pull, get last(){ return lastOk; } };
