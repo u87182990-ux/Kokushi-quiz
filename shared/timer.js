@@ -167,9 +167,9 @@
 
   /* ---------- 画面 ---------- */
   var CSS = "" +
-  ".kqt-mini,.kqt{--kqt-acc:var(--accent,#1d6fd8);--kqt-acc-ink:var(--accent-ink,#fff);--kqt-ok:var(--ok,#14885a);--kqt-bg:var(--sheet,var(--card,#fff));--kqt-ink:var(--ink,#152033);" +
+  ".kqt-mini,.kqt,.kqt-tab{--kqt-acc:var(--accent,#1d6fd8);--kqt-acc-ink:var(--accent-ink,#fff);--kqt-ok:var(--ok,#14885a);--kqt-bg:var(--sheet,var(--card,#fff));--kqt-ink:var(--ink,#152033);" +
     "--kqt-line:var(--line,var(--rule,#dbe2ea));--kqt-sub:var(--sub,var(--muted,#5d6a7e))}" +
-  "@media (prefers-color-scheme:dark){.kqt-mini,.kqt{--kqt-acc:var(--accent,#4fa8ff);--kqt-acc-ink:var(--accent-ink,#0b1220);--kqt-ok:var(--ok,#4cc790);--kqt-bg:var(--sheet,var(--card,#131b27));" +
+  "@media (prefers-color-scheme:dark){.kqt-mini,.kqt,.kqt-tab{--kqt-acc:var(--accent,#4fa8ff);--kqt-acc-ink:var(--accent-ink,#0b1220);--kqt-ok:var(--ok,#4cc790);--kqt-bg:var(--sheet,var(--card,#131b27));" +
     "--kqt-ink:var(--ink,#e8eef6);--kqt-line:var(--line,var(--rule,#233044));--kqt-sub:var(--sub,var(--muted,#93a1b5))}}" +
   ".kqt-mini{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));z-index:8991;height:44px;display:flex;align-items:center;" +
     "border:1px solid var(--kqt-line);background:var(--kqt-bg);color:var(--kqt-ink);border-radius:14px;box-shadow:0 1px 2px rgba(21,32,51,.08);" +
@@ -181,7 +181,10 @@
   ".kqt-mini svg{width:18px;height:18px;flex:none}" +
   ".kqt-mini .dot{width:8px;height:8px;border-radius:999px;background:var(--kqt-acc);flex:none}" +
   ".kqt-mini.brk .dot{background:var(--kqt-ok)}.kqt-mini.paused .dot{background:#8a94a3}" +
-  ".kqt-mini{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}" +
+  ".kqt-mini{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}" +
+  ".kqt-tab{position:fixed;z-index:8991;width:28px;height:56px;padding:0;border:1px solid var(--kqt-line);background:var(--kqt-bg);color:var(--kqt-sub);display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
+  ".kqt-tab{box-shadow:0 1px 2px rgba(21,32,51,.08)}.kqt-tab.l{left:0;border-left:0;border-radius:0 14px 14px 0}.kqt-tab.r{right:0;border-right:0;border-radius:14px 0 0 14px}" +
+  ".kqt-tab svg{width:16px;height:16px}.kqt-tab.on{color:var(--kqt-acc)}.kqt-tab[hidden]{display:none!important}" +
   ".kqt-mini.drag{outline:2px solid var(--kqt-acc);outline-offset:2px;cursor:grabbing}" +
   ".kqt-more{border-top:1px solid var(--kqt-line);margin-top:16px;padding-top:10px}" +
   ".kqt-more summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;color:var(--kqt-sub);padding:4px 0}" +
@@ -268,6 +271,10 @@
     mini.innerHTML = '<button type="button" class="t" aria-label="勉強タイマーをひらく"><span class="ic">' + IC_T + '</span><span class="dot" hidden></span><span class="tx">タイマー</span></button>' +
       '<button type="button" class="pp" hidden></button><i class="mb" aria-hidden="true"></i>';
     document.body.appendChild(mini);
+    tab = document.createElement("button"); tab.type = "button"; tab.className = "kqt-tab"; tab.hidden = true;
+    tab.setAttribute("aria-label", "タイマーの小さい表示を出す");
+    tab.onclick = function () { setTuck(null); };
+    document.body.appendChild(tab);
     mT = mini.querySelector(".t"); mPP = mini.querySelector(".pp");
     mT.onclick = function () { if (!dragged) open(); };
     mPP.onclick = function () {
@@ -293,7 +300,7 @@
         '<div class="kqt-use"><span><b>小さい表示</b><small>画面のすみの残り時間・一時停止</small></span><button type="button" class="kqt-tg" data-a="vis" role="switch" aria-label="小さい表示"></button></div>' +
         '<div class="kqt-use"><span><b>音楽もいっしょに</b><small>タイマーのスタート・再開でBGMも流れて、一時停止・終了で止まる</small></span><button type="button" class="kqt-tg" data-a="link" role="switch" aria-label="音楽もいっしょに"></button></div>' +
         '<div class="kqt-use"><span><b>合図の音</b><small>3秒前のピッピッと、切りかわりの合図（オフにすると音なし）</small></span><button type="button" class="kqt-tg" data-a="snd" role="switch" aria-label="合図の音"></button></div>' +
-        '<p class="kqt-pos">小さい表示は、長めにおさえて動かすと好きな場所に置けます。<button type="button" data-a="home">元の場所にもどす</button></p>' +
+        '<p class="kqt-pos">小さい表示は、長めにおさえて動かすと好きな場所に置けます。横にさっとはらうと、画面のはしにしまえます（「›」をタップで出す）。<button type="button" data-a="home">元の場所にもどす</button></p>' +
       "</details>";
     document.body.appendChild(bg); document.body.appendChild(box);
     el.ph = box.querySelector(".kqt-ph"); el.big = box.querySelector(".kqt-big"); el.bar = box.querySelector(".kqt-bar i"); el.dots = box.querySelector(".kqt-dots"); el.barW = box.querySelector(".kqt-bar");
@@ -374,6 +381,7 @@
     var on = music ? B.playing() : S.run, pp = on ? "p" : "r";
     if (mPP.getAttribute("data-s") !== pp) { mPP.setAttribute("data-s", pp); mPP.innerHTML = on ? IC_P : IC_R; }
     mPP.setAttribute("aria-label", music ? (on ? "BGMを止める" : "BGMを流す") : on ? "一時停止" : "再開");
+    if (tab) tab.classList.toggle("on", !!(S.run || (B && B.playing())));   // しまっている時も、動いていれば色で分かる
     if (box.hidden) return;
     // パネル
     var to = tOff();
@@ -434,6 +442,16 @@
   function isHidden() { return lsGet(HIDE_KEY) === "1"; }
   function setHidden(h) { try { if (h) localStorage.setItem(HIDE_KEY, "1"); else localStorage.removeItem(HIDE_KEY); } catch (_) {} place(); meBox(); }
   var POS_KEY = "kq-timer-pos", POS = jget(POS_KEY, null), dragged = false;
+  // 画面のはしにしまう（小さい表示を横にさっとはらう → はしに「›」だけ残る、タップで出す）
+  var TUCK_KEY = "kq-timer-tuck", TUCK = jget(TUCK_KEY, null), tab = null;
+  if (TUCK && !((TUCK.s === "l" || TUCK.s === "r") && TUCK.y >= 0 && TUCK.y <= 1)) TUCK = null;
+  var CHEV = function (s) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (s === "l" ? "M9 5l7 7-7 7" : "M15 5l-7 7 7 7") + '"/></svg>'; };
+  function setTuck(side) {
+    if (side) { var r = mini.getBoundingClientRect(); TUCK = { s: side, y: Math.min(1, Math.max(0, (r.top + r.height / 2) / innerHeight)) }; }
+    else TUCK = null;
+    try { if (TUCK) localStorage.setItem(TUCK_KEY, JSON.stringify(TUCK)); else localStorage.removeItem(TUCK_KEY); } catch (_) {}
+    place(); draw();
+  }
   if (POS && !(POS.x >= 0 && POS.y >= 0)) POS = null;
   function clampPos() {
     var w = mini.offsetWidth, h = mini.offsetHeight, vw = innerWidth, vh = innerHeight;
@@ -453,6 +471,8 @@
     addEventListener("pointermove", function (e) {
       if (!st || e.pointerId !== st.id) return;
       var mv = Math.abs(e.clientX - st.sx) + Math.abs(e.clientY - st.sy);
+      var hx = e.clientX - st.sx, hy = e.clientY - st.sy;
+      if (!st.on && Math.abs(hx) > 10 && Math.abs(hx) > Math.abs(hy) * 1.5) { clearTimeout(timer); st.sw = hx; return; }   // 横にさっと → しまう（はなした時）
       if (!st.on && mv > 10) { if (e.pointerType === "mouse") begin(); else { clearTimeout(timer); st = null; return; } }   // 指ですぐ動かした時は画面のスクロール
       if (!st.on) return;
       e.preventDefault();
@@ -462,6 +482,10 @@
     }, { passive: false });
     function end() {
       clearTimeout(timer);
+      if (st && !st.on && st.sw && Math.abs(st.sw) > 40) {
+        dragged = true; setTimeout(function () { dragged = false; }, 300);
+        var side = st.sw < 0 ? "l" : "r"; st = null; setTuck(side); return;
+      }
       if (st && st.on) {
         mini.classList.remove("drag");
         if (dragged) { try { localStorage.setItem(POS_KEY, JSON.stringify(POS)); } catch (_) {} }
@@ -478,6 +502,16 @@
   function place() {
     if (!mini) return;
     document.documentElement.classList.toggle("kqt-on", !isHidden());
+    if (tab) {
+      var calcOpen = !!document.querySelector(".kqc:not([hidden])");
+      tab.hidden = !TUCK || isHidden() || calcOpen;
+      if (TUCK) {
+        tab.className = "kqt-tab " + TUCK.s; tab.innerHTML = CHEV(TUCK.s);
+        tab.style.top = Math.min(Math.max(8, TUCK.y * innerHeight - 28), innerHeight - 64) + "px";
+        mini.hidden = true;
+        return;
+      }
+    }
     if (POS) {
       mini.classList.remove("r", "lift"); document.documentElement.classList.remove("kqt-lift");
       clampPos();
