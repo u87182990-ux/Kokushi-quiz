@@ -38,6 +38,11 @@
     ["ほんわかピアノ", "\"Almost Bliss\" by Kevin MacLeod (incompetech.com)", "CC BY 4.0", "http://creativecommons.org/licenses/by/4.0/"],
     ["ローファイビート", "\"Perspective\" by Sappheiros", "CC BY 3.0", "https://creativecommons.org/licenses/by/3.0/"]
   ];
+  // 曲の頭とおしりの無音（秒）。曲と曲のすき間をなくすため、頭は飛ばして、おしりの無音に入ったら次の曲へ。
+  // 音源を作りなおしたら測りなおす（-50dB より小さい所。0.2秒未満は書かない）
+  var SIL = { 0: [0, 0.32], 1: [0.2, 0], 6: [0, 4.74], 7: [0, 4.66], 8: [0, 3.03], 9: [1.1, 14.63], 10: [0.75, 0.73] };
+  function head(i) { return SIL[i] ? SIL[i][0] : 0; }
+  function tail(i) { return SIL[i] ? SIL[i][1] : 0; }
   var url = function (i) { return new URL("bgm/" + (i < 9 ? "0" : "") + (i + 1) + ".m4a", ROOT).href; };
 
   function load() { try { var v = JSON.parse(localStorage.getItem(KEY) || "null"); if (v && typeof v === "object") return v; } catch (_) {} return {}; }
@@ -80,6 +85,7 @@
   function play(i, from) {
     if (i == null && !shown(S.cur)) i = seqNext();   // いまの曲をかくしていたら、次のかくしていない曲から
     if (i != null && i !== S.cur) { S.last = S.cur; S.cur = i; S.pos = 0; from = 0; }
+    if (from === 0) from = head(S.cur);   // 頭の無音は飛ばす
     if (S.done.indexOf(S.cur) < 0) S.done.push(S.cur);
     setSrc(S.cur);
     au.loop = false;   // 単曲ループは ended で自分で頭にもどす（iPhone で loop がまれに止まるため）
@@ -148,10 +154,16 @@
       if (upNext() < 0) { S.on = false; S.pos = 0; S.done = []; try { au.currentTime = 0; } catch (_) {} nxFor = -1; save(); return draw(); }   // オフ：1周おわったら止まる
       return next();
     }
-    S.pos = 0; try { au.currentTime = 0; } catch (_) {}
+    S.pos = head(S.cur); try { au.currentTime = S.pos; } catch (_) {}
     var p = au.play(); if (p && p.catch) p.catch(function () { play(null, 0); });
   }
   au.addEventListener("ended", onEnded);
+  // 曲の最後はフェード・無音なので、音が終わる0.35秒前に次の曲へ切りかえる（ended を待つと、無音と読みこみの分すき間があく）
+  au.addEventListener("timeupdate", function () {
+    var d = au.duration;
+    if (!S.on || au.paused || !d || !isFinite(d) || d < 10) return;
+    if (d - tail(S.cur) - au.currentTime <= 0.35) onEnded();
+  });
   // 読みこみの失敗・止まったままを直す（通信が切れた・保存した曲がこわれた時など）
   var fails = 0, skips = 0, lastT = -1, still = 0;
   function reload() {
@@ -206,7 +218,7 @@
       if (S.on && S.pos === lastT) {
         still++;
         var d = au.duration;
-        if (still >= 2 && d && isFinite(d) && S.pos >= d - 2) { still = 0; onEnded(); }
+        if (still >= 2 && d && isFinite(d) && S.pos >= d - tail(S.cur) - 2) { still = 0; onEnded(); }
         else if (still >= 4) { still = 0; reload(); }
       } else still = 0;
       lastT = S.pos;
