@@ -182,7 +182,7 @@
   ".kqt-mini .dot{width:8px;height:8px;border-radius:999px;background:var(--kqt-acc);flex:none}" +
   ".kqt-mini.brk .dot{background:var(--kqt-ok)}.kqt-mini.paused .dot{background:#8a94a3}" +
   ".kqt-mini{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}" +
-  ".kqt-tab{position:fixed;z-index:8991;width:28px;height:56px;padding:0;border:1px solid var(--kqt-line);background:var(--kqt-bg);color:var(--kqt-sub);display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
+  ".kqt-tab{position:fixed;z-index:8991;touch-action:none;width:28px;height:56px;padding:0;border:1px solid var(--kqt-line);background:var(--kqt-bg);color:var(--kqt-sub);display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
   ".kqt-tab{box-shadow:0 1px 2px rgba(21,32,51,.08)}.kqt-tab.l{left:0;border-left:0;border-radius:0 14px 14px 0}.kqt-tab.r{right:0;border-right:0;border-radius:14px 0 0 14px}" +
   ".kqt-tab svg{width:16px;height:16px}.kqt-tab.on{color:var(--kqt-acc)}.kqt-tab[hidden]{display:none!important}" +
   ".kqt-mini.drag{outline:2px solid var(--kqt-acc);outline-offset:2px;cursor:grabbing}" +
@@ -273,7 +273,8 @@
     document.body.appendChild(mini);
     tab = document.createElement("button"); tab.type = "button"; tab.className = "kqt-tab"; tab.hidden = true;
     tab.setAttribute("aria-label", "タイマーの小さい表示を出す");
-    tab.onclick = function () { setTuck(null); };
+    tab.onclick = function () { if (tabDrag) return; unTuck(); };
+    tabMove();
     document.body.appendChild(tab);
     mT = mini.querySelector(".t"); mPP = mini.querySelector(".pp");
     mT.onclick = function () { if (!dragged) open(); };
@@ -446,11 +447,65 @@
   var TUCK_KEY = "kq-timer-tuck", TUCK = jget(TUCK_KEY, null), tab = null;
   if (TUCK && !((TUCK.s === "l" || TUCK.s === "r") && TUCK.y >= 0 && TUCK.y <= 1)) TUCK = null;
   var CHEV = function (s) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (s === "l" ? "M9 5l7 7-7 7" : "M15 5l-7 7 7 7") + '"/></svg>'; };
-  function setTuck(side) {
-    if (side) { var r = mini.getBoundingClientRect(); TUCK = { s: side, y: Math.min(1, Math.max(0, (r.top + r.height / 2) / innerHeight)) }; }
+  function setTuck(side, r0) {
+    if (side) { var r = r0 || mini.getBoundingClientRect(); TUCK = { s: side, y: Math.min(1, Math.max(0, (r.top + r.height / 2) / innerHeight)) }; }
     else TUCK = null;
     try { if (TUCK) localStorage.setItem(TUCK_KEY, JSON.stringify(TUCK)); else localStorage.removeItem(TUCK_KEY); } catch (_) {}
     place(); draw();
+  }
+  // なめらかに：しまう時は小さい表示がはしへすべって消え、「›」がはしから出てくる（0.2秒）
+  var RM = function () { return matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; };
+  function slide(el, tf, op, done) {
+    if (RM()) { el.style.transition = ""; el.style.transform = ""; el.style.opacity = ""; done && done(); return; }
+    el.style.transition = "transform .2s ease-out,opacity .2s ease-out";
+    requestAnimationFrame(function () { el.style.transform = tf; el.style.opacity = op; });
+    setTimeout(function () { done && done(); }, 210);
+  }
+  function tabIn() {
+    if (!tab || tab.hidden || RM()) return;
+    tab.style.transition = "none"; tab.style.transform = "translateX(" + (TUCK.s === "l" ? "-100%" : "100%") + ")";
+    void tab.offsetWidth; slide(tab, "", "");
+  }
+  function tuckAnim(side) {
+    var r = mini.getBoundingClientRect();
+    var out = side === "l" ? -(r.right + 8) : (innerWidth - r.left + 8);
+    slide(mini, "translateX(" + out + "px)", "0", function () {
+      setTuck(side, r);
+      mini.style.transition = "none"; mini.style.transform = ""; mini.style.opacity = "";
+      tabIn();
+    });
+  }
+  function unTuck() {
+    var s = TUCK && TUCK.s;
+    slide(tab, "translateX(" + (s === "l" ? "-100%" : "100%") + ")", "", function () {
+      setTuck(null);
+      tab.style.transition = "none"; tab.style.transform = "";
+      if (RM() || mini.hidden) return;
+      var r = mini.getBoundingClientRect();
+      mini.style.transition = "none"; mini.style.opacity = "0";
+      mini.style.transform = "translateX(" + (s === "l" ? -(r.right + 8) : innerWidth - r.left + 8) + "px)";
+      void mini.offsetWidth; slide(mini, "", "", function () { mini.style.transition = ""; });
+    });
+  }
+  // 「›」は上下にドラッグで動かせる（指を置いて少し動かすだけ）
+  var tabDrag = false;
+  function tabMove() {
+    var t = null;
+    tab.addEventListener("pointerdown", function (e) { if (e.button) return; t = { id: e.pointerId, sy: e.clientY, oy: tab.getBoundingClientRect().top, on: false }; tabDrag = false; try { tab.setPointerCapture(e.pointerId); } catch (_) {} });
+    tab.addEventListener("pointermove", function (e) {
+      if (!t || e.pointerId !== t.id) return;
+      var dy = e.clientY - t.sy;
+      if (!t.on && Math.abs(dy) < 6) return;
+      t.on = true; tabDrag = true; e.preventDefault();
+      var y = Math.min(Math.max(8, t.oy + dy), innerHeight - 64);
+      tab.style.top = y + "px";
+      TUCK.y = (y + 28) / innerHeight;
+    });
+    function up() {
+      if (t && t.on) { try { localStorage.setItem(TUCK_KEY, JSON.stringify(TUCK)); } catch (_) {} setTimeout(function () { tabDrag = false; }, 50); }
+      t = null;
+    }
+    tab.addEventListener("pointerup", up); tab.addEventListener("pointercancel", up);
   }
   if (POS && !(POS.x >= 0 && POS.y >= 0)) POS = null;
   function clampPos() {
@@ -472,7 +527,11 @@
       if (!st || e.pointerId !== st.id) return;
       var mv = Math.abs(e.clientX - st.sx) + Math.abs(e.clientY - st.sy);
       var hx = e.clientX - st.sx, hy = e.clientY - st.sy;
-      if (!st.on && Math.abs(hx) > 10 && Math.abs(hx) > Math.abs(hy) * 1.5) { clearTimeout(timer); st.sw = hx; return; }   // 横にさっと → しまう（はなした時）
+      if (!st.on && (st.sw || (Math.abs(hx) > 10 && Math.abs(hx) > Math.abs(hy) * 1.5))) {   // 横にさっと → 指についてくる → はなした時にしまう
+        clearTimeout(timer); st.sw = hx;
+        mini.style.transition = "none"; mini.style.transform = "translateX(" + hx + "px)"; mini.style.opacity = String(Math.max(.3, 1 - Math.abs(hx) / 200));
+        return;
+      }
       if (!st.on && mv > 10) { if (e.pointerType === "mouse") begin(); else { clearTimeout(timer); st = null; return; } }   // 指ですぐ動かした時は画面のスクロール
       if (!st.on) return;
       e.preventDefault();
@@ -484,8 +543,9 @@
       clearTimeout(timer);
       if (st && !st.on && st.sw && Math.abs(st.sw) > 40) {
         dragged = true; setTimeout(function () { dragged = false; }, 300);
-        var side = st.sw < 0 ? "l" : "r"; st = null; setTuck(side); return;
+        var side = st.sw < 0 ? "l" : "r"; st = null; tuckAnim(side); return;
       }
+      if (st && !st.on && st.sw) { slide(mini, "", "1"); }   // 少しだけ → 元の場所へもどる
       if (st && st.on) {
         mini.classList.remove("drag");
         if (dragged) { try { localStorage.setItem(POS_KEY, JSON.stringify(POS)); } catch (_) {} }
