@@ -1,0 +1,178 @@
+/* 追加ドリルの記録をクラウドにも保存して、スマホとiPadなど端末どうしでそろえる（2026-12-11）
+ *  もとは追加ドリル（基礎医・治療・放射化学・計測・山内・篠原・杉浦・医用工学・基礎医カード）の記録は
+ *  この端末の localStorage だけにあり、別の端末では最初からになっていた。
+ *  しくみ：
+ *   ・ドリルのページが localStorage に書くのを見はって、問題ごとに「いつ変わったか」を記録する（kq-xs-<ドリル>@nick）
+ *   ・クラウドの1行（app = "xdrills"）に全ドリル分をまとめて置く。読むたびに問題ごとに新しい方を残してまぜる
+ *     → スマホで解いた分とiPadで解いた分がどちらも残る。「記録を消す」も新しい方として伝わる
+ *   ・ドリルを開いたとき：クラウドから読んで、新しい記録があればページを1回だけ読みなおす
+ *   ・解いたら数秒後にクラウドへ送る。ホームを開いたときもまとめてそろえる
+ *  ログインしていないとき・お試し版では何もしない。
+ *  ※ Supabase に cloud-drills.sql を1回実行しておく必要がある（app に xdrills を許可）
+ */
+(function(){
+  if (!window.KQ || KQ.demo) return;
+  const APP = "xdrills";
+  // ドリルごとの記録のキー（{s} がニックネームの印 @nick に入れかわる）。map は問題ごとにまぜる、そうでないものは丸ごと新しい方
+  const RES = { kisod: "kd", chiryod: "cd", houka: "hk", keisoku: "kei", yamauchi: "yam", shinohara: "shi", sugiura: "sug", "ikou-bunya": "ib" };
+  const DEF = {};
+  for (const [id, p] of Object.entries(RES)) DEF[id] = { res: [p + "-res{s}", 1], weak: [p + "-res{s}-weak", 1], st: [p + "-st{s}", 0] };
+  DEF.kisoi = { state: ["kc_state{s}", 1], log: ["kc_log{s}", 0], typing: ["kc_typing{s}", 0] };
+
+  const L = window.localStorage, SP = Storage.prototype, g = SP.getItem, put = SP.setItem, rm = SP.removeItem;
+  const sfx = () => { const s = KQ.session(); return s && KQ.ready() ? "@" + s.nick.toLowerCase() : ""; };
+  const rd = k => { try { return JSON.parse(g.call(L, k) || "null"); } catch { return null; } };
+  const wr = (k, v) => { try { v == null ? rm.call(L, k) : put.call(L, k, JSON.stringify(v)); } catch {} };
+  const isObj = v => v && typeof v === "object" && !Array.isArray(v);
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const tKey = (id, s) => "kq-xs-" + id + s;
+  const dKey = s => "kq-xs-dirty" + s;
+
+  // いまのニックネームでの「ローカルのキー → ドリル」の表
+  let mapS = null, byFull = {};
+  function table(){
+    const s = sfx(); if (s === mapS) return byFull;
+    mapS = s; byFull = {};
+    if (s) for (const [id, ks] of Object.entries(DEF)) for (const [b, [k, m]] of Object.entries(ks)) byFull[k.replace("{s}", s)] = { id, b, map: !!m };
+    return byFull;
+  }
+  const full = (id, b, s) => DEF[id][b][0].replace("{s}", s);
+
+  // 変わった時刻の表。前からある記録（時刻なし）は 1（いちばん古い）として扱う
+  function stamps(id, s){
+    let t = rd(tKey(id, s)); if (!isObj(t)) t = {};
+    let ch = false;
+    for (const [b, [, m]] of Object.entries(DEF[id])) {
+      if (t[b] !== undefined) continue;
+      const v = rd(full(id, b, s));
+      if (m) { const o = {}; if (isObj(v)) for (const k of Object.keys(v)) o[k] = 1; t[b] = o; } else t[b] = v == null ? 0 : 1;
+      ch = true;
+    }
+    if (ch) wr(tKey(id, s), t);
+    return t;
+  }
+  function note(info, oldRaw, newRaw){
+    const s = mapS, now = Date.now(), t = stamps(info.id, s);
+    let a = null, b = null; try { a = JSON.parse(oldRaw || "null"); } catch {} try { b = JSON.parse(newRaw || "null"); } catch {}
+    if (info.map) {
+      const tm = isObj(t[info.b]) ? t[info.b] : (t[info.b] = {});
+      // 苦手リストを はじめて作ったとき（今の「まちがい」から自動で入れたもの）は古い扱いにして、ほかの端末の苦手リストを上書きしない
+      const seed = a == null && info.b === "weak";
+      const A = isObj(a) ? a : {}, B = isObj(b) ? b : {};
+      for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) if (!same(A[k], B[k])) tm[k] = seed ? Math.max(tm[k] || 0, 1) : now;
+    } else if (!same(a, b)) t[info.b] = now;
+    wr(tKey(info.id, s), t);
+    const d = rd(dKey(s)) || {}; d[info.id] = 1; wr(dKey(s), d);
+    later();
+  }
+  // ドリルのページが書くのを見はる
+  SP.setItem = function(k, v){
+    const info = this === L && table()[k];
+    if (!info) return put.call(this, k, v);
+    const old = g.call(L, k), r = put.call(this, k, v);
+    if (old !== String(v)) note(info, old, String(v));
+    return r;
+  };
+  SP.removeItem = function(k){
+    const info = this === L && table()[k];
+    if (!info) return rm.call(this, k);
+    const old = g.call(L, k), r = rm.call(this, k);
+    if (old != null) note(info, old, null);
+    return r;
+  };
+
+  // ローカルとクラウドをまぜる。cloud の形：{ v:1, d: { ドリル: { キー: { v: 値, t: 時刻 or {問題: 時刻} } } } }
+  function mergeDrill(id, s, cd){
+    const t = stamps(id, s), out = {}, put2 = {};
+    let toLocal = false, toCloud = false;
+    for (const [b, [, m]] of Object.entries(DEF[id])) {
+      const lv = rd(full(id, b, s)), c = (cd && cd[b]) || {};
+      if (m) {
+        const L1 = isObj(lv) ? lv : {}, Lt = isObj(t[b]) ? t[b] : {}, C1 = isObj(c.v) ? c.v : {}, Ct = isObj(c.t) ? c.t : {};
+        const v = {}, tt = {};
+        let lch = false;
+        for (const k of new Set([...Object.keys(L1), ...Object.keys(Lt), ...Object.keys(C1), ...Object.keys(Ct)])) {
+          const lt = Lt[k] || (k in L1 ? 1 : 0), ct = Ct[k] || (k in C1 ? 1 : 0);
+          const useC = ct > lt;
+          const val = useC ? C1[k] : L1[k], has = useC ? k in C1 : k in L1;
+          tt[k] = Math.max(lt, ct);
+          if (has) v[k] = val;
+          if (useC && !same(C1[k], L1[k])) lch = true;
+          if (!useC && (lt !== ct || !same(C1[k], L1[k]))) toCloud = true;
+        }
+        out[b] = { v, t: tt };
+        if (lch) { put2[b] = { v: lv == null && !Object.keys(v).length ? null : v, t: tt }; toLocal = true; }
+        else t[b] = tt;
+      } else {
+        const lt = typeof t[b] === "number" ? t[b] : (lv == null ? 0 : 1), ct = typeof c.t === "number" ? c.t : 0;
+        if (ct > lt) { out[b] = c; if (!same(c.v, lv)) { put2[b] = { v: c.v ?? null, t: ct }; toLocal = true; } else t[b] = ct; }
+        else { out[b] = { v: lv, t: lt }; if (lt !== ct || !same(c.v ?? null, lv)) toCloud = true; }
+      }
+    }
+    return { out, toLocal, toCloud, apply(){
+      for (const [b, x] of Object.entries(put2)) { wr(full(id, b, s), x.v); t[b] = x.t; }
+      wr(tKey(id, s), t);
+    } };
+  }
+
+  // クラウドとそろえる。opt.write: ローカルに書いてよいドリル（関数）
+  let busy = null, again = false, lastOk = 0;
+  async function sync(opt = {}){
+    if (busy) { again = true; return busy; }
+    busy = (async () => {
+      const s = sfx(); if (!s) return { ok: false };
+      table();
+      const r = await KQ.raw.load(APP);
+      if (!r.ok) return { ok: false, status: r.status };
+      const cloud = isObj(r.data) && isObj(r.data.d) ? r.data : { v: 1, d: {} };
+      const nd = { ...cloud.d }, changed = [];
+      let push = false;
+      const canWrite = opt.write || (() => true);
+      for (const id of Object.keys(DEF)) {
+        const m = mergeDrill(id, s, cloud.d[id]);
+        nd[id] = m.out;
+        if (m.toCloud) push = true;
+        if (m.toLocal) {
+          if (canWrite(id)) { m.apply(); changed.push(id); }
+          else push = true;   // 開いているドリルには書かない（ページが古い記録を持っているので）。クラウドには まぜた分を送る
+        }
+      }
+      if (push) {
+        const w = await KQ.raw.save(APP, { v: 1, at: Date.now(), d: nd }, opt.keep);
+        if (!w.ok) return { ok: false, status: w.status, changed };
+      }
+      wr(dKey(s), null);
+      lastOk = Date.now();
+      return { ok: true, changed };
+    })();
+    try { return await busy; }
+    finally { busy = null; if (again) { again = false; later(); } }
+  }
+
+  // いま開いているドリル（ホームなら null）
+  const seg = location.pathname.replace(/\/index\.html$/, "").replace(/\/$/, "").split("/").pop();
+  const HERE = DEF[seg] ? seg : null;
+  let timer = 0;
+  function later(ms = 2500){ clearTimeout(timer); timer = setTimeout(() => sync({ write: id => id !== HERE }), ms); }
+
+  // 開いたとき・戻ってきたとき：クラウドの新しい記録を入れる。開いているドリルが変わったら1回だけ読みなおす
+  async function pull(){
+    const r = await sync();
+    if (!r.ok || !r.changed.length) return r;
+    if (HERE && r.changed.includes(HERE)) {
+      const k = "kq-xs-rl-" + HERE, last = +(sessionStorage.getItem(k) || 0);
+      if (Date.now() - last > 15000) { try { sessionStorage.setItem(k, String(Date.now())); } catch {} location.reload(); return r; }
+    }
+    try { window.dispatchEvent(new CustomEvent("kq-xsync", { detail: r.changed })); } catch {}
+    return r;
+  }
+  let hiddenAt = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      hiddenAt = Date.now();
+      const s = sfx(); if (s && rd(dKey(s))) { clearTimeout(timer); sync({ write: id => id !== HERE, keep: true }); }
+    } else if (hiddenAt && Date.now() - hiddenAt > 60000) pull();
+  });
+  window.KQXS = { sync: pull, get last(){ return lastOk; } };
+  if (sfx()) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", pull); else pull(); }
+})();

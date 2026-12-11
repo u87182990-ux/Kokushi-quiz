@@ -13,10 +13,10 @@
   if (DEMO) setupDemo();
   const cfg = () => window.KQ_CONFIG || {};
   const ready = () => !DEMO && !!(cfg().url && cfg().anonKey);
-  async function rpc(fn, args){
+  async function rpc(fn, args, keep){
     const c = cfg();
     const r = await fetch(c.url.replace(/\/$/, "") + "/rest/v1/rpc/" + fn, {
-      method: "POST",
+      method: "POST", keepalive: !!keep,
       headers: Object.assign({ "Content-Type": "application/json", apikey: c.anonKey }, /^eyJ/.test(c.anonKey) ? { Authorization: "Bearer " + c.anonKey } : {}),
       body: JSON.stringify(args)
     });
@@ -100,6 +100,23 @@
       const r = await rpc("kq_save", { p_nick: s.nick, p_pin: s.pin, p_app: app, p_data: data });
       return r.status === "ok" ? { ok: true } : { ok: false, msg: MSG[r.status] || r.status };
     } catch { return { ok: false, msg: MSG.net }; }
+  }
+
+  // 追加ドリル用（shared/xsync.js）：見た目の設定や成績をまぜずに、そのまま読み書きする
+  async function rawLoad(app){
+    const s = session(); if (!s || !ready()) return { ok: false };
+    try {
+      const r = await rpc("kq_load", { p_nick: s.nick, p_pin: s.pin, p_app: app });
+      if (r.status === "wrong" || r.status === "none") setSession(null);
+      return r.status === "ok" ? { ok: true, data: r.data } : { ok: false, status: r.status };
+    } catch { return { ok: false, status: "net" }; }
+  }
+  async function rawSave(app, data, keep){
+    const s = session(); if (!s || !ready()) return { ok: false };
+    try {
+      const r = await rpc("kq_save", { p_nick: s.nick, p_pin: s.pin, p_app: app, p_data: data }, keep);
+      return r.status === "ok" ? { ok: true } : { ok: false, status: r.status };
+    } catch { return { ok: false, status: "net" }; }
   }
 
   // 前のアプリ（Claudeのページ）で書き出したコードを読む。2つのアプリのコードをまとめて貼ってもOK
@@ -196,6 +213,6 @@
     };
     if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
   }
-  window.KQ = { demo: DEMO, ready, session, login, load, save, logout: () => setSession(null), decode, migrate,
+  window.KQ = { demo: DEMO, ready, session, login, load, save, logout: () => setSession(null), decode, migrate, raw: { load: rawLoad, save: rawSave },
     avatar: { get: getAvatar, set: v => { v = Object.assign({}, v, { t: Date.now() }); putAvatar(v); return v; } } };
 })();
