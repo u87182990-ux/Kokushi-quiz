@@ -475,39 +475,88 @@
       tabIn();
     });
   }
-  function unTuck() {
-    var s = TUCK && TUCK.s;
-    slide(tab, "translateX(" + (s === "l" ? "-100%" : "100%") + ")", "", function () {
-      setTuck(null);
-      tab.style.transition = "none"; tab.style.transform = "";
-      if (RM() || mini.hidden) return;
-      var r = mini.getBoundingClientRect();
-      mini.style.transition = "none"; mini.style.opacity = "0";
-      mini.style.transform = "translateX(" + (s === "l" ? -(r.right + 8) : innerWidth - r.left + 8) + "px)";
-      void mini.offsetWidth; slide(mini, "", "", function () { mini.style.transition = ""; });
-    });
+  // 出す時：「›」のあった高さから、小さい表示がはしからすべり出てくる（指で引っぱると指についてくる）
+  var SOFT = "cubic-bezier(.2,.8,.2,1)";
+  function emerge(side, cy) {
+    var vw = innerWidth;
+    setTuck(null);                                   // まず表示（place）してから大きさを測る
+    var w = mini.offsetWidth || 120, h = mini.offsetHeight || 44;
+    var x = side === "l" ? 8 : vw - w - 8, y = Math.min(Math.max(8, cy - h / 2), innerHeight - h - 8);
+    POS = { x: x / vw, y: y / innerHeight }; clampPos();
+    mini.style.transition = "none"; mini.style.opacity = "";
+    return { off: side === "l" ? -(w + 8) : (w + 8), y: y, h: h };
   }
-  // 「›」は上下にドラッグで動かせる（指を置いて少し動かすだけ）
+  function savePos() { try { localStorage.setItem(POS_KEY, JSON.stringify(POS)); } catch (_) {} }
+  function unTuck() {
+    if (!TUCK) return;
+    var s = TUCK.s, tr = tab.getBoundingClientRect(), m = emerge(s, tr.top + tr.height / 2);
+    savePos();
+    if (RM() || mini.hidden) { mini.style.transform = ""; return; }
+    mini.style.transform = "translateX(" + m.off + "px)"; void mini.offsetWidth;
+    mini.style.transition = "transform .3s " + SOFT; mini.style.transform = "";
+    setTimeout(function () { mini.style.transition = ""; }, 320);
+  }
+  // 「›」：上下にドラッグで移動、内側へ引っぱると小さい表示が指についてくる、タップで出す
   var tabDrag = false;
   function tabMove() {
-    var t = null;
-    tab.addEventListener("pointerdown", function (e) { if (e.button) return; t = { id: e.pointerId, sx: e.clientX, sy: e.clientY, oy: tab.getBoundingClientRect().top, on: false }; tabDrag = false; try { tab.setPointerCapture(e.pointerId); } catch (_) {} });
-    tab.addEventListener("pointermove", function (e) {
+    var t = null, pull = null;
+    tab.addEventListener("pointerdown", function (e) { if (e.button) return; var r = tab.getBoundingClientRect(); t = { id: e.pointerId, sx: e.clientX, sy: e.clientY, oy: r.top, cy: r.top + r.height / 2, on: false }; tabDrag = false; });
+    addEventListener("pointermove", function (e) {
+      if (pull && e.pointerId === pull.id) {
+        e.preventDefault();
+        var dx = (e.clientX - pull.sx) * pull.dir, dy = e.clientY - pull.sy;
+        var tx = pull.dir > 0 ? Math.min(0, pull.off + dx) : Math.max(0, pull.off - dx);
+        mini.style.transform = "translateX(" + tx + "px)";
+        mini.style.top = Math.min(Math.max(8, pull.y + dy), innerHeight - pull.h - 8) + "px";
+        pull.v.push([e.timeStamp || Date.now(), dx]); if (pull.v.length > 6) pull.v.shift();
+        return;
+      }
       if (!t || e.pointerId !== t.id) return;
-      var dy = e.clientY - t.sy, dx = (e.clientX - t.sx) * (TUCK && TUCK.s === "r" ? -1 : 1);
-      t.dx = dx;
-      if (!t.on && dx > 24 && dx > Math.abs(dy)) { var u = t; t = null; tabDrag = true; setTimeout(function () { tabDrag = false; }, 300); unTuck(); return; }   // 内側へ引っぱる → 出す
+      var dir = TUCK && TUCK.s === "r" ? -1 : 1;
+      var dy = e.clientY - t.sy, dx = (e.clientX - t.sx) * dir;
+      if (!t.on && dx > 6 && dx > Math.abs(dy)) {          // 内側へ引っぱり始めた
+        e.preventDefault(); tabDrag = true;
+        var side = TUCK.s, m = emerge(side, t.cy);
+        pull = { id: t.id, sx: t.sx, sy: t.sy, dir: dir, side: side, off: m.off, y: m.y, h: m.h, v: [] };   // off：左はマイナス、右はプラス
+        mini.style.transform = "translateX(" + (side === "l" ? Math.min(0, m.off + dx) : Math.max(0, m.off - dx)) + "px)";
+        t = null; return;
+      }
       if (!t.on && Math.abs(dy) < 6) return;
       t.on = true; tabDrag = true; e.preventDefault();
       var y = Math.min(Math.max(8, t.oy + dy), innerHeight - 64);
       tab.style.top = y + "px";
       TUCK.y = (y + 28) / innerHeight;
-    });
-    function up() {
+    }, { passive: false });
+    function up(e) {
+      if (pull && (!e || e.pointerId === pull.id)) {
+        var p = pull; pull = null; setTimeout(function () { tabDrag = false; }, 300);
+        var cur = new DOMMatrix(getComputedStyle(mini).transform).m41, a = p.v[0], z = p.v[p.v.length - 1], v = 0;
+        if (a && z && z[0] - a[0] > 0) v = (z[1] - a[1]) / (z[0] - a[0]);
+        if (z && (e && e.timeStamp || Date.now()) - z[0] > 80) v = 0;
+        var shown = 1 - Math.abs(cur) / Math.abs(p.off);
+        var r = mini.getBoundingClientRect();
+        POS = { x: POS.x, y: r.top / innerHeight };
+        if (RM()) { mini.style.transform = ""; savePos(); return; }
+        if (shown > 0.45 || v > 0.3) {                      // 出す
+          savePos();
+          mini.style.transition = "transform .24s " + SOFT; mini.style.transform = "";
+          setTimeout(function () { mini.style.transition = ""; }, 260);
+        } else {                                            // もどす
+          mini.style.transition = "transform .2s " + SOFT; mini.style.transform = "translateX(" + p.off + "px)";
+          setTimeout(function () {
+            setTuck(p.side, r);
+            mini.style.transition = "none"; mini.style.transform = "";
+            try { POS = jget(POS_KEY, null); } catch (_) {}
+            tabIn();
+          }, 210);
+        }
+        return;
+      }
       if (t && t.on) { try { localStorage.setItem(TUCK_KEY, JSON.stringify(TUCK)); } catch (_) {} setTimeout(function () { tabDrag = false; }, 50); }
       t = null;
     }
-    tab.addEventListener("pointerup", up); tab.addEventListener("pointercancel", up);
+    addEventListener("pointerup", up); addEventListener("pointercancel", up);
+    tab.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
   }
   if (POS && !(POS.x >= 0 && POS.y >= 0)) POS = null;
   function clampPos() {
