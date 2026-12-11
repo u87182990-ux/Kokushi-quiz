@@ -141,14 +141,17 @@
     if (!shown(S.last)) { play(null, 0); return; }   // 前の曲をかくしていたら、いまの曲の頭へ
     play(S.last);
   }
-  au.addEventListener("ended", function () {
+  var endAt = 0;
+  function onEnded() {
+    if (Date.now() - endAt < 1500) return; endAt = Date.now();   // ended と「終わりで固まった」の両方から呼ばれても1回だけ
     if (S.rep !== "one") {
       if (upNext() < 0) { S.on = false; S.pos = 0; S.done = []; try { au.currentTime = 0; } catch (_) {} nxFor = -1; save(); return draw(); }   // オフ：1周おわったら止まる
       return next();
     }
     S.pos = 0; try { au.currentTime = 0; } catch (_) {}
     var p = au.play(); if (p && p.catch) p.catch(function () { play(null, 0); });
-  });
+  }
+  au.addEventListener("ended", onEnded);
   // 読みこみの失敗・止まったままを直す（通信が切れた・保存した曲がこわれた時など）
   var fails = 0, skips = 0, lastT = -1, still = 0;
   function reload() {
@@ -199,8 +202,13 @@
   setInterval(function () {
     if (!au.paused) {
       S.pos = au.currentTime || 0; save();
-      // 再生中のはずなのに8秒動かない → 読みこみなおす
-      if (S.on && S.pos === lastT && au.readyState < 3) { if (++still >= 4) { still = 0; reload(); } } else still = 0;
+      // 再生中のはずなのに動かない：曲の終わりで固まった（iPhone で ended が来ないことがある）→ 次の曲へ／それ以外で8秒 → 読みこみなおす
+      if (S.on && S.pos === lastT) {
+        still++;
+        var d = au.duration;
+        if (still >= 2 && d && isFinite(d) && S.pos >= d - 2) { still = 0; onEnded(); }
+        else if (still >= 4) { still = 0; reload(); }
+      } else still = 0;
       lastT = S.pos;
     }
   }, 2000);
