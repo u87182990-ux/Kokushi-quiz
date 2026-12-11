@@ -150,7 +150,7 @@
     var p = au.play(); if (p && p.catch) p.catch(function () { play(null, 0); });
   });
   // 読みこみの失敗・止まったままを直す（通信が切れた・保存した曲がこわれた時など）
-  var fails = 0, lastT = -1, still = 0;
+  var fails = 0, skips = 0, lastT = -1, still = 0;
   function reload() {
     var at = au.currentTime || S.pos || 0;
     au.removeAttribute("data-i"); setSrc(S.cur); seek(at);
@@ -158,12 +158,21 @@
   }
   au.addEventListener("error", function () {
     if (!S.on) return;
-    if (++fails <= 2) setTimeout(function () { if (S.on) reload(); }, 1500); else { fails = 0; next(); }
+    if (++fails <= 2) setTimeout(function () { if (S.on) reload(); }, 1500);
+    else if (++skips <= 3) { fails = 0; next(); }
+    else { fails = 0; skips = 0; S.on = false; save(); draw(); }   // 3曲続けて読めない（電波なし・未保存など）→ 止めておく
   });
-  au.addEventListener("playing", function () { fails = 0; });
+  au.addEventListener("playing", function () { fails = 0; skips = 0; });
   au.addEventListener("play", function () { setState("playing"); draw(); });
   au.addEventListener("playing", function () { setTimeout(prefetchNext, 3000); });
-  au.addEventListener("pause", function () { setState("paused"); draw(); });
+  document.addEventListener("visibilitychange", function () {   // 画面を消している間に止められていた時も
+    if (document.visibilityState === "visible" && S.on && au.paused && !au.ended && !S.off) waitTap();
+  });
+  // 電話・Siri・ほかのアプリの音などで iPhone が勝手に止めた時：次に画面をさわったら続きから
+  au.addEventListener("pause", function () {
+    setState("paused"); draw();
+    if (S.on && !au.ended && document.visibilityState === "visible") setTimeout(function () { if (S.on && au.paused && !au.ended) waitTap(); }, 300);
+  });
 
   // 自動再生が止められた時：次に画面をさわった時に続きから
   var waiting = false;
