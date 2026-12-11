@@ -77,7 +77,7 @@
     if (i == null && !shown(S.cur)) i = seqNext();   // いまの曲をかくしていたら、次のかくしていない曲から
     if (i != null && i !== S.cur) { S.last = S.cur; S.cur = i; S.pos = 0; from = 0; }
     setSrc(S.cur);
-    au.loop = !!S.loop;
+    au.loop = false;   // 単曲ループは ended で自分で頭にもどす（iPhone で loop がまれに止まるため）
     if (from == null && !(au.currentTime > 0) && S.pos > 0) from = S.pos;   // 止めた所・前のページの続きから
     if (from != null) seek(from);
     var first = !S.used; S.on = true; S.used = 1; save();
@@ -124,7 +124,23 @@
     if (!shown(S.last)) { play(null, 0); return; }   // 前の曲をかくしていたら、いまの曲の頭へ
     play(S.last);
   }
-  au.addEventListener("ended", function () { if (!S.loop) next(); });
+  au.addEventListener("ended", function () {
+    if (!S.loop) return next();
+    S.pos = 0; try { au.currentTime = 0; } catch (_) {}
+    var p = au.play(); if (p && p.catch) p.catch(function () { play(null, 0); });
+  });
+  // 読みこみの失敗・止まったままを直す（通信が切れた・保存した曲がこわれた時など）
+  var fails = 0, lastT = -1, still = 0;
+  function reload() {
+    var at = au.currentTime || S.pos || 0;
+    au.removeAttribute("data-i"); setSrc(S.cur); seek(at);
+    var p = au.play(); if (p && p.catch) p.catch(function () { waitTap(); });
+  }
+  au.addEventListener("error", function () {
+    if (!S.on) return;
+    if (++fails <= 2) setTimeout(function () { if (S.on) reload(); }, 1500); else { fails = 0; next(); }
+  });
+  au.addEventListener("playing", function () { fails = 0; });
   au.addEventListener("play", function () { setState("playing"); draw(); });
   au.addEventListener("playing", function () { setTimeout(prefetchNext, 3000); });
   au.addEventListener("pause", function () { setState("paused"); draw(); });
@@ -143,7 +159,14 @@
   }
 
   // 位置を覚えておく（ページを移った時の続き用）
-  setInterval(function () { if (!au.paused) { S.pos = au.currentTime || 0; save(); } }, 2000);
+  setInterval(function () {
+    if (!au.paused) {
+      S.pos = au.currentTime || 0; save();
+      // 再生中のはずなのに8秒動かない → 読みこみなおす
+      if (S.on && S.pos === lastT && au.readyState < 3) { if (++still >= 4) { still = 0; reload(); } } else still = 0;
+      lastT = S.pos;
+    }
+  }, 2000);
   addEventListener("pagehide", function () { if (S.on) { S.pos = au.currentTime || S.pos; save(); } });
 
   /* ---------- ロック画面・コントロールセンター ---------- */
@@ -270,7 +293,7 @@
         S.hide[hi] = S.hide[hi] ? 0 : 1; nxFor = -1; save(); offDraw(); return draw();
       }
       if (b.classList.contains("use")) { S.off = !S.off; if (S.off && S.on) pause(); save(); return draw(); }
-      if (b.classList.contains("loop")) { S.loop = !S.loop; au.loop = S.loop; save(); return draw(); }
+      if (b.classList.contains("loop")) { S.loop = !S.loop; save(); return draw(); }
       if (b.classList.contains("shuf")) { S.shuffle = !S.shuffle; nxFor = -1; save(); prefetchNext(); return draw(); }
       if (b.classList.contains("gt")) {   // ジャンルまとめて：全部入っていれば全部外す、そうでなければ全部入れる
         e.preventDefault();
