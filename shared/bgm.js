@@ -45,6 +45,9 @@
   if (!Array.isArray(S.pick)) S.pick = [];
   S.pick = TRACKS.map(function (_, i) { return i < S.pick.length ? (S.pick[i] ? 1 : 0) : 1; });   // 曲が増えたら、新しい曲は「入れる」で足す（前の選び方はそのまま）
   if (!(S.cur >= 0 && S.cur < TRACKS.length)) S.cur = 0;
+  // くり返し（Spotify と同じ3段階）：all＝曲が終わったら次へ（ずっと続く）／one＝いまの曲をくり返す／off＝いまの曲が終わったら止まる
+  if (S.rep !== "all" && S.rep !== "one" && S.rep !== "off") S.rep = S.loop ? "one" : "all";
+  S.loop = S.rep === "one";
   // いらない曲を「かくす」（曲を選ぶ → 編集）。かくした曲は一覧・おまかせ・次の曲・全部保存に出ない
   S.hide = TRACKS.map(function (_, i) { return Array.isArray(S.hide) && S.hide[i] ? 1 : 0; });
   function shown(i) { return !S.hide[i]; }
@@ -100,8 +103,10 @@
   // 次に流す曲を先に決めて、先に端末へ取っておく（曲の終わりで読みこみ待ちにならない。
   // iPhone は画面を消している時に読みこみが長いと、次の曲へ進めないことがあるため）
   var nx = -1, nxFor = -1;
-  function seqNext() {   // 番号順で次の、かくしていない曲
-    for (var k = 1; k <= TRACKS.length; k++) { var j = (S.cur + k) % TRACKS.length; if (shown(j)) return j; }
+  function seqNext() {   // 番号順で次の曲。「流す曲」に入れた曲だけを順番に（1曲も入れていなければ、かくしていない全部）
+    var k, j;
+    for (k = 1; k <= TRACKS.length; k++) { j = (S.cur + k) % TRACKS.length; if (shown(j) && S.pick[j]) return j; }
+    for (k = 1; k <= TRACKS.length; k++) { j = (S.cur + k) % TRACKS.length; if (shown(j)) return j; }
     return S.cur;
   }
   function upNext() {
@@ -125,7 +130,8 @@
     play(S.last);
   }
   au.addEventListener("ended", function () {
-    if (!S.loop) return next();
+    if (S.rep === "off") { S.on = false; S.pos = 0; try { au.currentTime = 0; } catch (_) {} nxFor = -1; save(); return draw(); }
+    if (S.rep !== "one") return next();
     S.pos = 0; try { au.currentTime = 0; } catch (_) {}
     var p = au.play(); if (p && p.catch) p.catch(function () { play(null, 0); });
   });
@@ -257,6 +263,7 @@
   var IC_PREV = IC_NEXT.replace('transform="translate(2 0)"', 'transform="translate(22 0) scale(-1 1)"');
   var IC_SHUF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3.5c2 0 3.2 1 4.3 2.6l2.4 4.8c1.1 1.6 2.3 2.6 4.3 2.6H20"/><path d="M3 17h3.5c1.4 0 2.4-.5 3.2-1.3M14.3 8.3c.8-.8 1.8-1.3 3.2-1.3H20"/><path d="M17.5 4.5 20 7l-2.5 2.5M17.5 14.5 20 17l-2.5 2.5"/></svg>';
   var IC_LOOP1 = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3.5 19.5 6 17 8.5"/><path d="M4.5 11.5V10a4 4 0 0 1 4-4h11"/><path d="M7 20.5 4.5 18 7 15.5"/><path d="M19.5 12.5V14a4 4 0 0 1-4 4h-11"/><path d="M11 10.2l1.4-.9v5.4" stroke-width="1.8"/></svg>';
+  var IC_LOOP = IC_LOOP1.replace(/<path d="M11 10\.2[^>]*\/>/, "");
   var sec = null, el = {};
   function tg(on, lab) { return '<button type="button" class="kqb-tg" role="switch" aria-checked="' + !!on + '" aria-label="' + lab + '"></button>'; }
   function build(box) {
@@ -272,18 +279,18 @@
         '<button type="button" class="kqb-c" data-a="prev" aria-label="前の曲・曲の頭へ">' + IC_PREV + "</button>" +
         '<button type="button" class="kqb-ic main" data-a="pp"></button>' +
         '<button type="button" class="kqb-c" data-a="next" aria-label="次の曲">' + IC_NEXT + "</button>" +
-        '<button type="button" class="kqb-c loop" aria-label="単曲ループ（1曲くり返し）" aria-pressed="false">' + IC_LOOP1 + "</button>" +
+        '<button type="button" class="kqb-c loop" aria-pressed="false"></button>' +
       "</div>" +
       '<p class="kqb-tap" hidden>画面のどこかをさわると、続きから流れます</p>' +
       (volWorks ? '<label class="kqb-vol">音量<input type="range" min="0" max="100" step="1"></label>' : '<div class="kqb-vol">音量<small>iPhone・iPad では本体の音量ボタンで調整します</small></div>') +
       '<details class="kqb-pick"><summary>曲を選ぶ<span class="cnt"></span></summary>' +
-      '<div class="kqb-lh"><span>曲（タップで再生）</span><span class="r"><span class="lab">おまかせに入れる</span><button type="button" class="kqb-ed" data-a="edit">編集</button></span></div>' +
+      '<div class="kqb-lh"><span>曲（タップで再生）</span><span class="r"><span class="lab">流す曲に入れる</span><button type="button" class="kqb-ed" data-a="edit">編集</button></span></div>' +
       '<p class="kqb-edn" hidden>いらない曲は「かくす」で一覧から消せます（おまかせ・次の曲にも出なくなります）</p>' +
       GENRES.map(function (g, k) {
         return '<details class="kqb-g" data-g="' + k + '"><summary><span class="gn">' + g[0] + '</span><span class="gc"></span>' +
-          tg(1, g[0] + "をまとめておまかせに入れる").replace("kqb-tg", "kqb-tg gt") + '</summary><ul class="kqb-list">' + g[1].map(function (i) {
+          tg(1, g[0] + "をまとめて流す曲に入れる").replace("kqb-tg", "kqb-tg gt") + '</summary><ul class="kqb-list">' + g[1].map(function (i) {
           var t = TRACKS[i];
-          return '<li data-i="' + i + '"><button type="button" class="pl"><i></i>' + (i + 1) + ". " + t + "</button>" + tg(S.pick[i], t + "をおまかせに入れる") + '<button type="button" class="kqb-hd" data-a="hide"></button></li>';
+          return '<li data-i="' + i + '"><button type="button" class="pl"><i></i>' + (i + 1) + ". " + t + "</button>" + tg(S.pick[i], t + "を流す曲に入れる") + '<button type="button" class="kqb-hd" data-a="hide"></button></li>';
         }).join("") + "</ul></details>";
       }).join("") + "</details>" +
       '<div class="kqb-sw kqb-off"><span>オフライン用に保存<small class="st"></small></span><button type="button" class="kqb-ic kqb-dl" data-a="dl">全部保存</button></div>' +
@@ -308,7 +315,7 @@
         S.hide[hi] = S.hide[hi] ? 0 : 1; nxFor = -1; save(); offDraw(); return draw();
       }
       if (b.classList.contains("use")) { S.off = !S.off; if (S.off && S.on) pause(); save(); return draw(); }
-      if (b.classList.contains("loop")) { S.loop = !S.loop; save(); return draw(); }
+      if (b.classList.contains("loop")) { S.rep = S.rep === "off" ? "all" : S.rep === "all" ? "one" : "off"; S.loop = S.rep === "one"; save(); prefetchNext(); return draw(); }
       if (b.classList.contains("shuf")) { S.shuffle = !S.shuffle; nxFor = -1; save(); prefetchNext(); return draw(); }
       if (b.classList.contains("gt")) {   // ジャンルまとめて：全部入っていれば全部外す、そうでなければ全部入れる
         e.preventDefault();
@@ -380,17 +387,22 @@
     sec.querySelector(".use").setAttribute("aria-checked", String(!S.off));
     sec.querySelector(".kqb-body").hidden = !!S.off;
     el.nm.textContent = (playing ? "♪ " : "") + TRACKS[S.cur];
-    el.sub.textContent = playing ? (S.loop ? "再生中・単曲ループ" : S.shuffle ? "再生中・おまかせ" : "再生中") : "止まっています";
+    el.sub.textContent = playing ? (S.rep === "one" ? "再生中・1曲くり返し" : (S.shuffle ? "再生中・おまかせ" : "再生中") + (S.rep === "off" ? "（この曲で止まる）" : "")) : "止まっています";
     sec.querySelector(".kqb-now").classList.toggle("on", playing);
     var vis = TRACKS.filter(function (_, i) { return shown(i); }).length, nh = TRACKS.length - vis;
     var np = S.pick.filter(function (v, i) { return v && shown(i); }).length;
-    sec.querySelector(".kqb-pick .cnt").textContent = "おまかせに入れる曲 " + np + " / " + vis + (nh ? "（かくした曲 " + nh + "）" : "");
+    sec.querySelector(".kqb-pick .cnt").textContent = "流す曲 " + np + " / " + vis + (nh ? "（かくした曲 " + nh + "）" : "");
     var ed = sec.querySelector(".kqb-ed"); ed.textContent = editing ? "完了" : "編集"; ed.classList.toggle("on", editing);
     sec.querySelector(".kqb-lh .lab").hidden = editing;
     sec.querySelector(".kqb-edn").hidden = !editing;
     el.pp.innerHTML = playing ? IC_PAUSE : IC_PLAY; el.pp.setAttribute("aria-label", playing ? "BGMを止める" : "BGMを流す");
     el.tap.hidden = !(waiting && S.on);
-    sec.querySelector(".loop").setAttribute("aria-pressed", String(!!S.loop));
+    var lp = sec.querySelector(".loop");
+    if (lp.getAttribute("data-r") !== S.rep) {
+      lp.setAttribute("data-r", S.rep); lp.innerHTML = S.rep === "one" ? IC_LOOP1 : IC_LOOP;
+      lp.setAttribute("aria-label", S.rep === "all" ? "くり返し：全部（押すと1曲くり返し）" : S.rep === "one" ? "くり返し：1曲（押すとオフ）" : "くり返し：オフ（押すと全部くり返し）");
+    }
+    lp.setAttribute("aria-pressed", String(S.rep !== "off"));
     sec.querySelector(".shuf").setAttribute("aria-pressed", String(!!S.shuffle));
     sec.querySelectorAll(".kqb-g").forEach(function (d) {
       var g = GENRES[+d.getAttribute("data-g")][1], vi = g.filter(shown), on = vi.filter(function (i) { return S.pick[i]; }).length;
