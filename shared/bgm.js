@@ -386,14 +386,21 @@
           return '<li data-i="' + i + '"><button type="button" class="pl"><i></i>' + (isOwn(i) ? "" : (i + 1) + ". ") + esc(t) + "</button>" + tg(S.pick[i], esc(t) + "を流す曲に入れる") + '<button type="button" class="kqb-hd" data-a="' + (isOwn(i) ? "del" : "hide") + '"></button></li>';
         }).join("") + "</ul></details>";
       }).join("") +
-      '<div class="kqb-own"><b>自分の曲を入れる</b><p>スマホの中の曲や動画を選ぶと、この端末の中だけに保存して流せます（サイトには上がりません・オフラインでもOK）。Safariとホーム画面のアプリは別々に入れます。</p>' +
-      '<div class="r"><input class="og" type="text" maxlength="16" placeholder="ジャンル名（例：ポケモン）" aria-label="入れる曲のジャンル名"><label class="kqb-ic kqb-ofb">ファイルを選ぶ<input class="of" type="file" accept="audio/*,video/*,.m4a,.mp3,.mp4,.mov,.wav,.aac" multiple hidden></label></div><small class="os"></small></div>' +
+      '<div class="kqb-own"><b>自分の曲を入れる</b><p>スマホの中の曲や動画（zipのままでもOK）を選ぶと、この端末の中だけに保存して流せます（サイトには上がりません・オフラインでもOK）。Safariとホーム画面のアプリは別々に入れます。</p>' +
+      '<div class="r"><input class="og" type="text" maxlength="16" placeholder="ジャンル名（例：ポケモン）" aria-label="入れる曲のジャンル名"><label class="kqb-ic kqb-ofb">ファイルを選ぶ<input class="of" type="file" accept="audio/*,video/*,.m4a,.mp3,.mp4,.mov,.wav,.aac,.zip,application/zip" multiple hidden></label></div><small class="os"></small></div>' +
       "</details>" +
       '<div class="kqb-sw kqb-off"><span>オフライン用に保存<small class="st"></small></span><button type="button" class="kqb-ic kqb-dl" data-a="dl">全部保存</button></div>' +
       '<details class="kqb-cr"><summary>曲のクレジット</summary>' + CREDITS.map(function (c) { return c[0] + "＝" + c[1] + ' / Licensed under <a href="' + c[3] + '" target="_blank" rel="noopener">' + c[2] + "</a>"; }).join("<br>") + "<br>（このサイト用に音質を変換しています）</details></div>";
     box.insertBefore(sec, box.querySelector(".kqt-more"));   // 詳細設定より上に
     var ofi = sec.querySelector(".of");
-    ofi.addEventListener("change", function () { addOwn(Array.prototype.slice.call(ofi.files || []), sec.querySelector(".og").value.trim()); ofi.value = ""; });
+    sec.querySelector(".og").value = lastGenre;
+    ofi.addEventListener("change", function () {
+      var fs = Array.prototype.slice.call(ofi.files || []), g = sec.querySelector(".og").value.trim(); ofi.value = "";
+      if (!fs.some(isZip)) return addOwn(fs, g);
+      ownMsg("zipを開いています…");
+      Promise.all(fs.map(function (f) { return isZip(f) ? unzip(f).catch(function () { return []; }) : [f]; }))
+        .then(function (ls) { var all = [].concat.apply([], ls); if (!all.length) return ownMsg("zipの中に曲が見つかりませんでした"); addOwn(all, g); });
+    });
     el.nm = sec.querySelector(".nm span"); el.sub = sec.querySelector(".nm small"); el.pp = sec.querySelector('[data-a="pp"]');
     el.tap = sec.querySelector(".kqb-tap"); el.vol = sec.querySelector(".kqb-vol input");
     if (el.vol) {
@@ -533,10 +540,47 @@
     if (sec) sec.querySelector(".kqb-pick").open = op;
   }
   function ownMsg(t) { var o = sec && sec.querySelector(".kqb-own .os"); if (o) o.textContent = t; }
+  // zip のまま選んでもOK（iPhone の「ファイル」で zip を開かなくていい）。中の曲だけを、名前の順に取り出す
+  var AUD = /\.(m4a|mp3|mp4|aac|wav|mov|ogg|oga|opus|flac|caf|aif|aiff|webm)$/i;
+  function isZip(f) { return /\.zip$/i.test(f.name || "") || f.type === "application/zip" || f.type === "application/x-zip-compressed"; }
+  function unzip(file) {
+    var ab = function (a, b) { return file.slice(a, b).arrayBuffer(); };
+    var tail = Math.min(file.size, 65557);
+    return ab(file.size - tail, file.size).then(function (buf) {
+      var dv = new DataView(buf), e = -1;
+      for (var k = buf.byteLength - 22; k >= 0; k--) if (dv.getUint32(k, true) === 0x06054b50) { e = k; break; }
+      if (e < 0) throw 0;
+      var n = dv.getUint16(e + 10, true), cs = dv.getUint32(e + 12, true), co = dv.getUint32(e + 16, true);
+      return ab(co, co + cs).then(function (cd) {
+        var d = new DataView(cd), p = 0, ents = [];
+        for (var j = 0; j < n && d.getUint32(p, true) === 0x02014b50; j++) {
+          var fl = d.getUint16(p + 8, true), m = d.getUint16(p + 10, true), sz = d.getUint32(p + 20, true), us = d.getUint32(p + 24, true);
+          var nl = d.getUint16(p + 28, true), xl = d.getUint16(p + 30, true), cl = d.getUint16(p + 32, true), lo = d.getUint32(p + 42, true);
+          var nb = new Uint8Array(cd, p + 46, nl), nm;
+          try { nm = new TextDecoder(fl & 0x800 ? "utf-8" : "utf-8").decode(nb); } catch (_) { nm = "曲" + (j + 1); }
+          var base = nm.split("/").pop();
+          if (AUD.test(base) && base.charAt(0) !== "." && nm.indexOf("__MACOSX") < 0 && (m === 0 || m === 8)) ents.push({ nm: base, m: m, sz: sz, us: us, lo: lo });
+          p += 46 + nl + xl + cl;
+        }
+        ents.sort(function (a, b) { return a.nm.localeCompare(b.nm, "ja", { numeric: true }); });
+        return Promise.all(ents.map(function (x) {
+          return ab(x.lo, x.lo + 30).then(function (h) {
+            var hv = new DataView(h), st = x.lo + 30 + hv.getUint16(26, true) + hv.getUint16(28, true);
+            var raw = file.slice(st, st + x.sz);
+            var mk = function (b) { return new File([b], x.nm, { type: /\.mp3$/i.test(x.nm) ? "audio/mpeg" : "audio/mp4" }); };
+            if (x.m === 0) return mk(raw);
+            if (!window.DecompressionStream) return null;
+            return new Response(raw.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob().then(mk);
+          }).catch(function () { return null; });
+        })).then(function (fs) { return fs.filter(Boolean); });
+      });
+    });
+  }
+  var lastGenre = OWN.length ? (OWN[OWN.length - 1].genre || "") : "";
   function addOwn(files, genre) {
     files = files.filter(function (f) { return f && f.size; });
     if (!files.length) return;
-    genre = (genre || "自分の曲").slice(0, 16);
+    genre = (genre || "自分の曲").slice(0, 16); lastGenre = genre;
     ownMsg("保存中…");
     var done = 0, bad = 0;
     var step = function () {
