@@ -138,6 +138,8 @@
     au.loop = false;   // 単曲ループは ended で自分で頭にもどす（iPhone で loop がまれに止まるため）
     if (from == null && !(au.currentTime > 0) && S.pos > 0) from = S.pos;   // 止めた所・前のページの続きから
     if (from != null) seek(from);
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (_) {}   // BGM はふつうの音楽として（画面を消しても流れる）
+    handlers();
     var first = !S.used; S.on = true; S.used = 1; save();
     if (first) setTimeout(function () { if (autoOK()) saveAll(false); }, 5000);   // はじめて流した時から保存を始める
     var p = au.play();
@@ -148,7 +150,7 @@
     var go = function () { try { au.currentTime = t; } catch (_) {} };
     if (au.readyState >= 1) go(); else au.addEventListener("loadedmetadata", go, { once: true });
   }
-  function pause() { au.pause(); S.on = false; S.pos = au.currentTime || S.pos; save(); draw(); }
+  function pause() { au.pause(); try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch (_) {} S.on = false; S.pos = au.currentTime || S.pos; save(); draw(); }
   // おまかせ：入れた曲から、いまの曲以外をランダム。1曲しか入れていなければその曲
   function inList(i) { return shown(i) && (S.pick[i] || !S.pick.some(function (v, j) { return v && shown(j); })); }
   function pickNext() {   // この1周でまだ流していない曲から。なければ -1（1周おわり）
@@ -287,7 +289,10 @@
         artwork: [{ src: new URL("icons/" + iconKey() + "/icon-512.png", ROOT).href, sizes: "512x512", type: "image/png" }] });
     } catch (_) {}
   }
-  if (ms) {
+  // ロック画面のボタンは、BGM を一度流した時に登録する（流していない時はほかのアプリの再生をじゃましない）
+  var hOn = false;
+  function handlers() {
+    if (hOn || !ms) return; hOn = true;
     var h = { play: function () { if (!S.off) play(null); }, pause: pause, stop: pause, nexttrack: next, previoustrack: prev };
     Object.keys(h).forEach(function (k) { try { ms.setActionHandler(k, h[k]); } catch (_) {} });
   }

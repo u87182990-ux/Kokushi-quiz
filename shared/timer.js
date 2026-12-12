@@ -113,11 +113,16 @@
   /* ---------- ベル（Web Audio・外部ファイルなし） ----------
      画面を消している時も鳴るよう、次の切りかわりの時刻に先に予約しておく（ブラウザが音を止めていない時だけ鳴る） */
   var ac = null, sched = 0, schedNodes = [];
+  // ほかのアプリ（YouTube など）の音を止めないように：合図の音は「まざる音（ambient）」で鳴らす。
+  // BGM を流している時だけ bgm.js が "playback" にする（iPhone Safari 16.4〜の navigator.audioSession）
+  function ambient() { try { var a = navigator.audioSession; if (a && !(window.KQBgm && KQBgm.playing && KQBgm.playing())) a.type = "ambient"; } catch (_) {} }
+  ambient();
+  function needSound() { return S.run && S.phase !== "idle" && sndOn(); }
   function ctx() {
-    if (!ac) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { ac = new C(); } catch (_) { return null; } }
+    if (!ac) { ambient(); var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { ac = new C(); } catch (_) { return null; } }
     return ac;
   }
-  function unlock() { var c = ctx(); if (c && c.state !== "running") { try { c.resume(); } catch (_) {} } }
+  function unlock() { if (!sndOn()) return; var c = ctx(); if (c && c.state !== "running") { try { c.resume(); } catch (_) {} } }
   // 電子音「ピッ」：短く・はっきり（ベルより聞きとりやすい）
   function beep(c, t, freq, vol, len, nodes) {
     var o = c.createOscillator(), g = c.createGain();
@@ -157,6 +162,7 @@
     schedNodes.forEach(function (o) { try { o.stop(); } catch (_) {} });
     schedNodes = []; sched = 0;
     var c = ac;
+    if (c && !needSound() && c.state === "running") { try { c.suspend(); } catch (_) {} return; }   // タイマーが止まっている間は音のしくみを休ませる（ほかのアプリの音をじゃましない）
     if (!c || c.state !== "running" || !S.run || S.phase === "idle") return;
     var wait = (S.end - Date.now()) / 1000;
     if (wait < 0.3 || wait > 6 * 3600) return;
@@ -697,7 +703,7 @@
     // ほかのタブ・ページで操作した時
     addEventListener("storage", function (e) { if (e.key === HIDE_KEY) { place(); meBox(); } if (e.key === KEY) { S = Object.assign(def(), jget(KEY, {})); plan(); draw(); } });
     // 音の許可はさわった時にしかもらえないので、最初のタップで準備して、次の合図を予約
-    addEventListener("pointerdown", function () { var c = ctx(); if (!c) return; if (c.state !== "running") { try { c.resume().then(plan); } catch (_) {} } else if (!sched) plan(); }, { capture: true, passive: true });
+    addEventListener("pointerdown", function () { if (!needSound()) return; var c = ctx(); if (!c) return; if (c.state !== "running") { try { c.resume().then(plan); } catch (_) {} } else if (!sched) plan(); }, { capture: true, passive: true });
   }
 
   window.KQTimer = {
