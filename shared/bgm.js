@@ -353,7 +353,11 @@
   ".kqb-cr a{color:inherit}" +
   ".kqb-cr>summary{cursor:pointer;list-style:none;text-decoration:underline}.kqb-cr>summary::-webkit-details-marker{display:none}" +
   ".kqb-dl{width:auto;padding:0 10px;font:inherit;font-size:13px;font-weight:600}.kqb-dl:disabled{opacity:.5;cursor:default}" +
-  ".kqb-own{margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--kqt-line);font-size:13px}.kqb-own p{margin:4px 0 8px;font-size:12px;line-height:1.6;color:var(--kqt-sub)}" +
+  ".kqb-own{margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--kqt-line);font-size:13px}" +
+  ".kqb-own>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;color:var(--kqt-sub);padding:4px 0}" +
+  ".kqb-own>summary::-webkit-details-marker{display:none}" +
+  ".kqb-own>summary::after{content:'';width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-right:4px}" +
+  ".kqb-own[open]>summary::after{transform:rotate(-135deg)}.kqb-own p{margin:4px 0 8px;font-size:12px;line-height:1.6;color:var(--kqt-sub)}" +
   ".kqb-own .r{display:flex;gap:8px;align-items:center}.kqb-own .og{flex:1;min-width:0;height:36px;border:1px solid var(--kqt-line);border-radius:10px;padding:0 10px;background:none;color:inherit;font:inherit;font-size:16px}" +
   ".kqb-own label.kqb-ofb{width:auto;padding:0 10px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;height:36px;cursor:pointer;flex:none}.kqb-own .os{display:block;margin-top:4px;font-size:12px;color:var(--kqt-sub)}" +
   "@media (prefers-reduced-motion:reduce){.kqb-tg,.kqb-tg::after{transition:none}}";
@@ -395,8 +399,8 @@
           return '<li data-i="' + i + '"><button type="button" class="pl"><i></i>' + (isOwn(i) ? "" : (i + 1) + ". ") + esc(t) + "</button>" + tg(S.pick[i], esc(t) + "を流す曲に入れる") + '<button type="button" class="kqb-hd" data-a="' + (isOwn(i) ? "del" : "hide") + '"></button></li>';
         }).join("") + "</ul></details>";
       }).join("") +
-      '<div class="kqb-own"><b>自分の曲を入れる</b><p>スマホの中の曲や動画（zipのままでもOK）を選ぶと、この端末の中だけに保存して流せます（サイトには上がりません・オフラインでもOK）。Safariとホーム画面のアプリは別々に入れます。</p>' +
-      '<div class="r"><input class="og" type="text" maxlength="16" placeholder="ジャンル名（例：ポケモン）" aria-label="入れる曲のジャンル名"><label class="kqb-ic kqb-ofb">ファイルを選ぶ<input class="of" type="file" accept="audio/*,video/*,.m4a,.mp3,.mp4,.mov,.wav,.aac,.zip,application/zip" multiple hidden></label></div><small class="os"></small></div>' +
+      '<details class="kqb-own"><summary>自分の曲を入れる</summary><p>スマホの中の曲や動画（zipのままでもOK）を選ぶと、この端末の中だけに保存して流せます（サイトには上がりません・オフラインでもOK）。Safariとホーム画面のアプリは別々に入れます。</p>' +
+      '<div class="r"><input class="og" type="text" maxlength="16" placeholder="ジャンル名（例：ポケモン）" aria-label="入れる曲のジャンル名"><label class="kqb-ic kqb-ofb">ファイルを選ぶ<input class="of" type="file" accept="audio/*,video/*,.m4a,.mp3,.mp4,.mov,.wav,.aac,.zip,application/zip" multiple hidden></label></div><small class="os"></small></details>' +
       "</details>" +
       '<div class="kqb-sw kqb-off"><span>オフライン用に保存<small class="st"></small></span><button type="button" class="kqb-ic kqb-dl" data-a="dl">全部保存</button></div>' +
       '<details class="kqb-cr"><summary>曲のクレジット</summary>' + CREDITS.map(function (c) { return c[0] + "＝" + c[1] + ' / Licensed under <a href="' + c[3] + '" target="_blank" rel="noopener">' + c[2] + "</a>"; }).join("<br>") + "<br>（このサイト用に音質を変換しています）</details></div>";
@@ -551,8 +555,9 @@
   function rebuild() {
     if (!sec) return;
     var box = sec.parentNode, op = sec.querySelector(".kqb-pick").open;
+    var oo = sec.querySelector(".kqb-own").open;
     sec.remove(); sec = null; build(box);
-    if (sec) sec.querySelector(".kqb-pick").open = op;
+    if (sec) { sec.querySelector(".kqb-pick").open = op; sec.querySelector(".kqb-own").open = oo; }
   }
   function ownMsg(t) { var o = sec && sec.querySelector(".kqb-own .os"); if (o) o.textContent = t; }
   // zip のまま選んでもOK（iPhone の「ファイル」で zip を開かなくていい）。中の曲だけを、名前の順に取り出す
