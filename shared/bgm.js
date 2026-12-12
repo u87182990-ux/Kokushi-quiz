@@ -138,7 +138,7 @@
     au.loop = false;   // 単曲ループは ended で自分で頭にもどす（iPhone で loop がまれに止まるため）
     if (from == null && !(au.currentTime > 0) && S.pos > 0) from = S.pos;   // 止めた所・前のページの続きから
     if (from != null) seek(from);
-    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (_) {}   // BGM はふつうの音楽として（画面を消しても流れる）
+    try { var as = navigator.audioSession; if (as && as.type !== "auto" && as.type !== "playback") as.type = "auto"; } catch (_) {}   // 前の版で "ambient" にされた端末を元にもどす
     handlers();
     var first = !S.used; S.on = true; S.used = 1; save();
     if (first) setTimeout(function () { if (autoOK()) saveAll(false); }, 5000);   // はじめて流した時から保存を始める
@@ -150,7 +150,7 @@
     var go = function () { try { au.currentTime = t; } catch (_) {} };
     if (au.readyState >= 1) go(); else au.addEventListener("loadedmetadata", go, { once: true });
   }
-  function pause() { au.pause(); try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch (_) {} S.on = false; S.pos = au.currentTime || S.pos; save(); draw(); }
+  function pause() { au.pause(); S.on = false; S.pos = au.currentTime || S.pos; save(); draw(); }
   // おまかせ：入れた曲から、いまの曲以外をランダム。1曲しか入れていなければその曲
   function inList(i) { return shown(i) && (S.pick[i] || !S.pick.some(function (v, j) { return v && shown(j); })); }
   function pickNext() {   // この1周でまだ流していない曲から。なければ -1（1周おわり）
