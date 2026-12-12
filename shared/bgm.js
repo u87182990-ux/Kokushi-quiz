@@ -49,12 +49,21 @@
   /* ---------- 自分の曲（スマホの中の曲・動画を選ぶ → この端末の IndexedDB だけに保存。オフラインでも流れる） ---------- */
   var OWN_KEY = "kq-bgm-own", OWNURL = {}, GBASE = GENRES.length;
   var OWN = (function () { try { var v = JSON.parse(localStorage.getItem(OWN_KEY) || "[]"); return Array.isArray(v) ? v.filter(function (o) { return o && o.id && o.name && !o.del; }) : []; } catch (_) { return []; } })();
+  // 同じジャンルの中は名前の順（「01 …」「02 …」の番号どおり）。iPhone はファイルを選んだ順に渡さないため
+  var byName = function (a, b) { return String(a).localeCompare(String(b), "ja", { numeric: true }); };
+  (function () {
+    var gs = []; OWN.forEach(function (o) { var g = o.genre || "自分の曲"; if (gs.indexOf(g) < 0) gs.push(g); });
+    OWN = OWN.map(function (o, k) { return { o: o, k: k }; }).sort(function (a, b) {
+      var ga = gs.indexOf(a.o.genre || "自分の曲"), gb = gs.indexOf(b.o.genre || "自分の曲");
+      return ga - gb || byName(a.o.name, b.o.name) || a.k - b.k;
+    }).map(function (x) { return x.o; });
+  })();
   function isOwn(i) { return i >= BASE; }
   function ownGenres() {
     GENRES.length = GBASE;
     var og = {}, order = [];
     OWN.forEach(function (o, k) { if (o.del) return; var g = o.genre || "自分の曲"; if (!og[g]) { og[g] = []; order.push(g); } og[g].push(BASE + k); });
-    order.forEach(function (g) { GENRES.push([g, og[g], 1]); });
+    order.forEach(function (g) { GENRES.push([g, og[g].sort(function (a, b) { return byName(TRACKS[a], TRACKS[b]) || a - b; }), 1]); });
   }
   OWN.forEach(function (o) { TRACKS.push(o.name); });
   ownGenres();
@@ -381,7 +390,7 @@
       '<p class="kqb-edn" hidden>いらない曲は「かくす」で一覧から消せます（おまかせ・次の曲にも出なくなります）</p>' +
       GENRES.map(function (g, k) {
         return '<details class="kqb-g" data-g="' + k + '"><summary><span class="gn">' + g[0] + '</span><span class="gc"></span>' +
-          tg(1, g[0] + "をまとめて流す曲に入れる").replace("kqb-tg", "kqb-tg gt") + '</summary><ul class="kqb-list">' + g[1].map(function (i) {
+          tg(1, g[0] + "をまとめて流す曲に入れる").replace("kqb-tg", "kqb-tg gt") + (g[2] ? '<button type="button" class="kqb-hd gdel" data-a="gdel" hidden>まとめて消す</button>' : "") + '</summary><ul class="kqb-list">' + g[1].map(function (i) {
           var t = TRACKS[i];
           return '<li data-i="' + i + '"><button type="button" class="pl"><i></i>' + (isOwn(i) ? "" : (i + 1) + ". ") + esc(t) + "</button>" + tg(S.pick[i], esc(t) + "を流す曲に入れる") + '<button type="button" class="kqb-hd" data-a="' + (isOwn(i) ? "del" : "hide") + '"></button></li>';
         }).join("") + "</ul></details>";
@@ -414,6 +423,11 @@
       if (b.getAttribute("data-a") === "prev") return prev();
       if (b.getAttribute("data-a") === "dl") return saveAll(true);
       if (b.getAttribute("data-a") === "edit") { editing = !editing; return draw(); }
+      if (b.getAttribute("data-a") === "gdel") {   // 自分の曲のジャンルをまとめて消す（2回押しで）
+        e.preventDefault();
+        if (!b.getAttribute("data-sure")) { b.setAttribute("data-sure", "1"); b.textContent = "もう1回押すと消す"; return; }
+        delOwn(GENRES[+b.closest(".kqb-g").getAttribute("data-g")][1].slice()); return;
+      }
       if (b.getAttribute("data-a") === "del") { delOwn(+b.closest("li").getAttribute("data-i")); return; }
       if (b.getAttribute("data-a") === "hide") {
         var hi = +b.closest("li").getAttribute("data-i");
@@ -515,6 +529,7 @@
       d.hidden = !editing && !vi.length;
       d.querySelector(".gc").textContent = vi.length + "曲" + (on && on < vi.length ? "（" + on + "曲入れる）" : "");
       var t = d.querySelector(".gt"); t.hidden = editing || !vi.length;
+      var gd = d.querySelector(".gdel"); if (gd) { gd.hidden = !editing; if (!editing) { gd.textContent = "まとめて消す"; gd.removeAttribute("data-sure"); } }
       t.setAttribute("aria-checked", String(on > 0 && on === vi.length));
       t.classList.toggle("part", on > 0 && on < vi.length);
       if (g.indexOf(S.cur) >= 0 && !d.dataset.opened) { d.open = true; d.dataset.opened = "1"; }   // いまの曲のジャンルは最初から開いておく
@@ -578,7 +593,7 @@
   }
   var lastGenre = OWN.length ? (OWN[OWN.length - 1].genre || "") : "";
   function addOwn(files, genre) {
-    files = files.filter(function (f) { return f && f.size; });
+    files = files.filter(function (f) { return f && f.size; }).sort(function (a, b) { return byName(a.name, b.name); });
     if (!files.length) return;
     genre = (genre || "自分の曲").slice(0, 16); lastGenre = genre;
     ownMsg("保存中…");
@@ -604,13 +619,17 @@
     };
     step();
   }
-  function delOwn(i) {
-    var o = OWN[i - BASE]; if (!o || o.del) return;
-    if (i === S.cur && S.on) next();
-    o.del = 1; S.hide[i] = 1; S.pick[i] = 0;
-    idbDo("readwrite", function (st) { return st.delete(o.id); }).catch(function () {});
+  function delOwn(list) {
+    list = [].concat(list);
+    if (list.indexOf(S.cur) >= 0 && S.on) pause();
+    list.forEach(function (i) {
+      var o = OWN[i - BASE]; if (!o || o.del) return;
+      o.del = 1; S.hide[i] = 1; S.pick[i] = 0;
+      idbDo("readwrite", function (st) { return st.delete(o.id); }).catch(function () {});
+      if (OWNURL[i]) { URL.revokeObjectURL(OWNURL[i]); delete OWNURL[i]; }
+    });
+    if (list.indexOf(S.cur) >= 0) S.cur = seqNext();
     try { localStorage.setItem(OWN_KEY, JSON.stringify(OWN.filter(function (x) { return !x.del; }))); } catch (_) {}
-    if (OWNURL[i]) { URL.revokeObjectURL(OWNURL[i]); delete OWNURL[i]; }
     ownGenres(); nxFor = -1; save(); rebuild();
   }
 
