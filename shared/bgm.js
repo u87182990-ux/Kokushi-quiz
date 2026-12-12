@@ -79,7 +79,12 @@
     return idb().then(function (db) { return new Promise(function (ok, ng) { var tx = db.transaction("f", mode), st = tx.objectStore("f"), out = fn(st); tx.oncomplete = function () { ok(out && out.result); }; tx.onerror = function () { ng(tx.error); }; }); });
   }
   var ownReady = !OWN.length ? Promise.resolve() : Promise.all(OWN.map(function (o, k) {
-    return idbDo("readonly", function (st) { return st.get(o.id); }).then(function (b) { if (b) OWNURL[BASE + k] = URL.createObjectURL(b); }).catch(function () {});
+    return idbDo("readonly", function (st) { return st.get(o.id); }).then(function (b) {
+      // 新しい形 {b: ArrayBuffer, t: 種類}／前の形 Blob。中身が読めるかも確かめる（iPhone で zip から入れた曲が読めなくなっていた）
+      var bl = b && b.b ? new Blob([b.b], { type: b.t || "audio/mp4" }) : b;
+      if (!bl || !bl.size) { o.bad = 1; return; }
+      return bl.slice(0, 16).arrayBuffer().then(function () { OWNURL[BASE + k] = URL.createObjectURL(bl); }, function () { o.bad = 1; });
+    }).catch(function () { o.bad = 1; });
   }));
 
   function load() { try { var v = JSON.parse(localStorage.getItem(KEY) || "null"); if (v && typeof v === "object") return v; } catch (_) {} return {}; }
@@ -130,7 +135,7 @@
     if (from === 0) from = head(S.cur);   // 頭の無音は飛ばす
     if (isOwn(S.cur) && !OWNURL[S.cur]) {   // 自分の曲：端末の中から読み出すのを待つ（読めなければ次の曲）
       var ci = S.cur, cf = from;
-      ownReady.then(function () { if (S.cur !== ci) return; if (OWNURL[ci]) play(null, cf); else next(); });
+      ownReady.then(function () { if (S.cur !== ci) return; if (OWNURL[ci]) play(null, cf); else { var o = OWN[ci - BASE]; ownMsg("「" + (o ? o.name : "") + "」は読みこめませんでした。編集で消して、もう一度入れてね"); if (++skips <= 3) next(); else { skips = 0; S.on = false; save(); draw(); } } });
       S.on = true; save(); draw(); return;
     }
     if (S.done.indexOf(S.cur) < 0) S.done.push(S.cur);
@@ -143,7 +148,7 @@
     var first = !S.used; S.on = true; S.used = 1; save();
     if (first) setTimeout(function () { if (autoOK()) saveAll(false); }, 5000);   // はじめて流した時から保存を始める
     var p = au.play();
-    if (p && p.catch) p.catch(function () { waitTap(); });
+    if (p && p.catch) p.catch(playNG);
     meta(); draw();
   }
   function seek(t) {
@@ -218,8 +223,10 @@
   function reload() {
     var at = au.currentTime || S.pos || 0;
     au.removeAttribute("data-i"); setSrc(S.cur); seek(at);
-    var p = au.play(); if (p && p.catch) p.catch(function () { waitTap(); });
+    var p = au.play(); if (p && p.catch) p.catch(playNG);
   }
+  // 再生できなかった理由で分ける：自動再生を止められた時だけ「画面をさわると続き」。曲の中身が読めない時は error の方で読みなおし→次の曲
+  function playNG(e) { var n = e && e.name; if (n === "NotSupportedError" || n === "AbortError") return; waitTap(); }
   au.addEventListener("error", function () {
     if (!S.on) return;
     if (++fails <= 2) setTimeout(function () { if (S.on) reload(); }, 1500);
@@ -616,16 +623,18 @@
       }
       var f = files.shift(), id = "o" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       var name = f.name.replace(/\.[^.]+$/, "").slice(0, 40) || "自分の曲";
-      var probe = new Audio(), u = URL.createObjectURL(f), fin = function (ok) {
+      var ty = f.type || (/\.mp3$/i.test(f.name) ? "audio/mpeg" : "audio/mp4"), buf = null, u = null;
+      // 中身をいったん全部メモリに読んでからしまう（選んだファイルや zip の切れはしを指したまま保存すると、iPhone ではあとで読めなくなる）
+      f.arrayBuffer().then(function (ab) { buf = ab; u = URL.createObjectURL(new Blob([ab], { type: ty })); probe.src = u; }, function () { bad++; step(); });
+      var probe = new Audio(), fin = function (ok) {
         probe.removeAttribute("src");
         if (!ok) { URL.revokeObjectURL(u); bad++; return step(); }
-        idbDo("readwrite", function (st) { return st.put(f, id); }).then(function () {
+        idbDo("readwrite", function (st) { return st.put({ b: buf, t: ty }, id); }).then(function () {
           OWN.push({ id: id, name: name, genre: genre });
           var i = TRACKS.length; TRACKS.push(name); S.pick[i] = 1; S.hide[i] = 0; OWNURL[i] = u; done++;
         }).catch(function () { URL.revokeObjectURL(u); bad++; }).then(step);
       };
       probe.preload = "metadata"; probe.onloadedmetadata = function () { fin(probe.duration > 0); }; probe.onerror = function () { fin(false); };
-      probe.src = u;
     };
     step();
   }
