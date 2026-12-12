@@ -534,7 +534,7 @@ function flush(){
 async function doSave(){
   if (flushing) { saveTimer = setTimeout(doSave, 1000); return; }
   flushing = true; dirty.clear(); weakDirty = false;
-  const r = await KQ.save(APP, { v: 1, at: Date.now(), rec, weak, /*srs*/rv: rv || undefined, mock, mockh: mockH, /*wk*/wk: window.KQWeekly ? KQWeekly.dump() : undefined, /*tag*/tag: window.KQTags ? KQTags.dump() : undefined });
+  const r = await KQ.save(APP, { v: 1, at: Date.now(), rec, weak, /*srs*/rv: rv || undefined, rdp: rdPos(), mock, mockh: mockH, /*wk*/wk: window.KQWeekly ? KQWeekly.dump() : undefined, /*tag*/tag: window.KQTags ? KQTags.dump() : undefined });
   flushing = false;
   if (r.ok) setSync(`☁ ${KQS.nick} さんの記録として保存しました（どの端末でも続きから）`);
   else { setSync(navigator.onLine === false ? "📴 オフライン中：記録はこの端末に保存しています。つながったら自動でクラウドに送ります" : "クラウド保存に失敗しました（この端末には保存されています）" + (r.msg ? "：" + r.msg : "")); weakDirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(doSave, 15000); }
@@ -567,6 +567,7 @@ async function connectCloud(){
   const mch = mergeMock(d.mock, d.mockh);
   /*wk*/if (window.KQWeekly) KQWeekly.merge(d.wk);
   /*tag*/if (window.KQTags) KQTags.merge(d.tag);
+  rdMerge(d.rdp);
   /*srs*/{ const r2 = KQSrs.mergeRv(rv, d.rv); if (r2 !== rv) { rv = r2; saveRv(); } }
   if (mergeIn(d.rec, d.weak) || mch) { saveLocal(); saveWeak(); if (!(view === "mock" && mockScreen === "exam")) render(); }
   cloud = true;
@@ -1311,18 +1312,27 @@ function readIds(){
 const RDPOS = LS + "-rdpos";
 const rdKey = () => $("#rd-order").value + "|" + $("#weak-field").value;
 const rdPos = () => { try { return JSON.parse(localStorage.getItem(RDPOS) || "{}") || {}; } catch { return {}; } };
+// ログイン中はクラウドにも入れて、iPhone と iPad など別の端末でも続きから（at が新しいほうを使う）
 function rdSave(){
   if (!rd) return;
-  const all = rdPos();
-  if (rd.end || !rd.i) delete all[rd.key]; else all[rd.key] = { id: rd.ids[rd.i], i: rd.i };
+  const all = rdPos(), old = all[rd.key], id = rd.end || !rd.i ? null : rd.ids[rd.i];
+  if ((old?.id || null) === id && (!id || old.i === rd.i)) return;
+  all[rd.key] = id ? { id, i: rd.i, at: Date.now() } : { at: Date.now() };
   try { localStorage.setItem(RDPOS, JSON.stringify(all)); } catch {}
+  dirty.add("rdp"); flush();
+}
+function rdMerge(c){
+  if (!c || typeof c !== "object") return;
+  const all = rdPos(); let ch = false;
+  for (const [k, v] of Object.entries(c)) if (v && (v.at || 0) > (all[k]?.at || 0)) { all[k] = v; ch = true; }
+  if (ch) try { localStorage.setItem(RDPOS, JSON.stringify(all)); } catch {}
 }
 function startRead(){
   const ids = readIds();
   if (!ids.length) { alertBox("読み返す苦手な問題がありません。"); return; }
   const key = rdKey(), p = rdPos()[key];
-  let i = p ? ids.indexOf(p.id) : -1;
-  if (p && i < 0) i = Math.min(p.i, ids.length - 1);
+  let i = p?.id ? ids.indexOf(p.id) : -1;
+  if (p?.id && i < 0) i = Math.min(p.i, ids.length - 1);
   rd = { ids, i: Math.max(0, i), got: new Set(), end: false, open: false, key, resumed: i > 0 };
   show("read"); rdTop();
 }
