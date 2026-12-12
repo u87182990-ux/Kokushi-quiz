@@ -131,6 +131,8 @@ select,input[type=search]{border:1px solid var(--line2);background:var(--sheet);
 .jsrc{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
 .jsrc .qno{font-size:15px}
 .jsrc>span:not(.chip){width:100%;font-size:13px;color:var(--sub)}
+.rd-resume{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:8px 0 0;font-size:12px;color:var(--sub)}
+.rd-resume .btn{padding:4px 10px;font-size:13px}
 .jprog{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--sub)}
 .jprog+.prog{margin-top:4px}
 .jres{margin-top:16px;display:grid;gap:4px}
@@ -1305,10 +1307,23 @@ function readIds(){
   return Q.filter(q => isWeak(q.id) && (!f || q.field === f)).map(q => q.id)
     .sort((a, b) => missOf(b) - missOf(a) || KQSrs.score(crowdOf(b)) - KQSrs.score(crowdOf(a)) || (weak[a]?.t || 0) - (weak[b]?.t || 0));
 }
+// 前回どこまで見たか（並び順・分野ごと）。「覚えた」で問題が減っても、近い位置から続ける
+const RDPOS = LS + "-rdpos";
+const rdKey = () => $("#rd-order").value + "|" + $("#weak-field").value;
+const rdPos = () => { try { return JSON.parse(localStorage.getItem(RDPOS) || "{}") || {}; } catch { return {}; } };
+function rdSave(){
+  if (!rd) return;
+  const all = rdPos();
+  if (rd.end || !rd.i) delete all[rd.key]; else all[rd.key] = { id: rd.ids[rd.i], i: rd.i };
+  try { localStorage.setItem(RDPOS, JSON.stringify(all)); } catch {}
+}
 function startRead(){
   const ids = readIds();
   if (!ids.length) { alertBox("読み返す苦手な問題がありません。"); return; }
-  rd = { ids, i: 0, got: new Set(), end: false, open: false };
+  const key = rdKey(), p = rdPos()[key];
+  let i = p ? ids.indexOf(p.id) : -1;
+  if (p && i < 0) i = Math.min(p.i, ids.length - 1);
+  rd = { ids, i: Math.max(0, i), got: new Set(), end: false, open: false, key, resumed: i > 0 };
   show("read"); rdTop();
 }
 function renderRead(){
@@ -1316,6 +1331,7 @@ function renderRead(){
   const el = $("#rd-sheet");
   $("#memo").hidden = rd.end;
   if (rd.end) {
+    rdSave();
     el.innerHTML = `<div class="rd-done"><p style="margin:0 0 8px">ひととおり読みました</p><b class="num">${rd.ids.length}</b><span class="num">問</span>
       <p style="margin:8px 0 16px;color:var(--sub);font-size:13.5px">覚えた（苦手リストから外した）：${rd.got.size}問<br>のこりの苦手：${Q.filter(q => isWeak(q.id)).length}問</p>
       <div class="row" style="justify-content:center"><button class="btn" id="rd-again">最初から見る</button><button class="btn primary" id="rd-solve">今日の復習を解く</button><button class="btn" id="rd-back">苦手リストへ</button></div></div>`;
@@ -1330,6 +1346,7 @@ function renderRead(){
       <div class="jtools"><button class="btn" id="rd-quit" style="padding:4px 10px;font-size:13px">やめる</button></div></div>
     <div class="jprog num"><span>📖 解説だけ見る　${rd.i + 1} / ${rd.ids.length}問</span><span>${Math.round(pct)}%</span></div>
     <div class="prog"><i style="width:${pct}%"></i></div>
+    ${rd.resumed ? `<div class="rd-resume"><span>前回の続き（${rd.i + 1}問目）から表示しています</span><button class="btn" id="rd-first">最初から</button></div>` : ""}
     <div class="rd-tags"><span class="chip ng">まちがい ${w}回</span>${c ? `<span class="chip ok">正解 ${c}回</span>` : ""}${KQSrs.mtag(crowdOf(q.id))}${weak[q.id] ? KQSrs.badge(weak[q.id]) : ""}</div>
     <div class="qtext">${fmt(q.question)}</div>
     ${imgs ? `<div class="qimg">${imgs}</div>` : ""}
@@ -1344,6 +1361,7 @@ function renderRead(){
       <span class="rd-hint">左右にスワイプでも進めます</span>
     </div>`;
   if (op && window.ZukaiMount) ZukaiMount(el.querySelector(".exp"), q.id);
+  rdSave();
   memo.sync("rd:" + rd.i + ":" + q.id);
 }
 function readOpen(){ if (!rd || rd.open) return; rd.open = true; const y = window.scrollY; renderRead(); window.scrollTo(0, y); }
@@ -1352,7 +1370,7 @@ function readGo(d){
   if (rd.end) { rd.end = false; rd.i = rd.ids.length - 1; }
   else if (d > 0 && rd.i + 1 >= rd.ids.length) rd.end = true;
   else rd.i = Math.max(0, rd.i + d);
-  rd.open = false;
+  rd.open = false; rd.resumed = false;
   renderRead(); rdTop();
 }
 const rdTop = () => { const el = $("#rd-sheet"); if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 8)); };
@@ -1372,6 +1390,7 @@ document.addEventListener("click", e => {
     case "rd-next": return readGo(1);
     case "rd-got": return readGot();
     case "rd-open": return readOpen();
+    case "rd-first": rd.resumed = false; rd.i = 0; rd.open = false; renderRead(); return rdTop();
     case "rd-again": rd.i = 0; rd.end = false; rd.open = false; return renderRead();
     case "rd-solve": return startReview();
     case "rd-quit": case "rd-back": rd = null; return show("review");
