@@ -113,13 +113,11 @@
   /* ---------- ベル（Web Audio・外部ファイルなし） ----------
      画面を消している時も鳴るよう、次の切りかわりの時刻に先に予約しておく（ブラウザが音を止めていない時だけ鳴る） */
   var ac = null, sched = 0, schedNodes = [];
-  // ほかのアプリ（YouTube など）の音を止めないように：合図の音は「まざる音（ambient）」で鳴らす。
-  // BGM を流している時だけ bgm.js が "playback" にする（iPhone Safari 16.4〜の navigator.audioSession）
-  function ambient() { try { var a = navigator.audioSession; if (a && !(window.KQBgm && KQBgm.playing && KQBgm.playing())) a.type = "ambient"; } catch (_) {} }
-  ambient();
+  // ほかのアプリ（YouTube など）の音を止めないように、タイマーが動いている時だけ音のしくみを使う。
+  // navigator.audioSession は変えない（"ambient" にすると、iPhone のマナーモードで BGM まで鳴らなくなるため）
   function needSound() { return S.run && S.phase !== "idle" && sndOn(); }
   function ctx() {
-    if (!ac) { ambient(); var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { ac = new C(); } catch (_) { return null; } }
+    if (!ac) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { ac = new C(); } catch (_) { return null; } }
     return ac;
   }
   function unlock() { if (!sndOn()) return; var c = ctx(); if (c && c.state !== "running") { try { c.resume(); } catch (_) {} } }
