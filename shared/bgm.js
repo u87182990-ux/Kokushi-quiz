@@ -78,6 +78,7 @@
   function idbDo(mode, fn) {
     return idb().then(function (db) { return new Promise(function (ok, ng) { var tx = db.transaction("f", mode), st = tx.objectStore("f"), out = fn(st); tx.oncomplete = function () { ok(out && out.result); }; tx.onerror = function () { ng(tx.error); }; }); });
   }
+  if (OWN.length) try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
   var ownReady = !OWN.length ? Promise.resolve() : Promise.all(OWN.map(function (o, k) {
     return idbDo("readonly", function (st) { return st.get(o.id); }).then(function (b) {
       // 新しい形 {b: ArrayBuffer, t: 種類}／前の形 Blob。中身が読めるかも確かめる（iPhone で zip から入れた曲が読めなくなっていた）
@@ -85,7 +86,10 @@
       if (!bl || !bl.size) { o.bad = 1; return; }
       return bl.slice(0, 16).arrayBuffer().then(function () { OWNURL[BASE + k] = URL.createObjectURL(bl); }, function () { o.bad = 1; });
     }).catch(function () { o.bad = 1; });
-  }));
+  })).then(function () {   // 読めない曲は一覧で分かるように
+    var any = 0; OWN.forEach(function (o, k) { if (o.bad) { TRACKS[BASE + k] = o.name + "（読めない・入れなおしてね）"; any = 1; } });
+    if (any) setTimeout(function () { try { rebuild(); } catch (_) {} }, 0);
+  });
 
   function load() { try { var v = JSON.parse(localStorage.getItem(KEY) || "null"); if (v && typeof v === "object") return v; } catch (_) {} return {}; }
   var S = Object.assign({ off: false, on: false, cur: 0, pos: 0, loop: false, shuffle: false, pick: TRACKS.map(function () { return 1; }), vol: 0.7, last: -1 }, load());
@@ -612,6 +616,8 @@
   function addOwn(files, genre) {
     files = files.filter(function (f) { return f && f.size; }).sort(function (a, b) { return byName(a.name, b.name); });
     if (!files.length) return;
+    // 「消さないで」とブラウザにたのむ（iPhone・iPad は容量が少ない時やしばらく使わない時にサイトのデータを消すことがある）
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
     genre = (genre || "自分の曲").slice(0, 16); lastGenre = genre;
     ownMsg("保存中…");
     var done = 0, bad = 0;
