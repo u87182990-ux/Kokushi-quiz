@@ -567,7 +567,7 @@ async function connectCloud(){
   const mch = mergeMock(d.mock, d.mockh);
   /*wk*/if (window.KQWeekly) KQWeekly.merge(d.wk);
   /*tag*/if (window.KQTags) KQTags.merge(d.tag);
-  rdMerge(d.rdp);
+  if (rdMerge(d.rdp) && view === "review") render();
   /*srs*/{ const r2 = KQSrs.mergeRv(rv, d.rv); if (r2 !== rv) { rv = r2; saveRv(); } }
   if (mergeIn(d.rec, d.weak) || mch) { saveLocal(); saveWeak(); if (!(view === "mock" && mockScreen === "exam")) render(); }
   cloud = true;
@@ -752,7 +752,7 @@ function streakHTML(id){
 function renderWeak(){
   const f = $("#weak-field").value;
   const list = KQSrs.order(Q.filter(q => isWeak(q.id) && (!f || q.field === f)).map(q => q.id), weak, crowdOf).map(id => byId[id]);
-  $("#weak-start").disabled = !list.length; { const rn = readIds().length; $("#weak-read").disabled = !rn; $("#weak-read").textContent = `📖 解説だけ見る（${rn}問）`; } $("#weak-start").textContent = `苦手リストを全部解く（${list.length}問）`;
+  $("#weak-start").disabled = !list.length; { const ri = readIds(), rn = ri.length, rp = rn ? rdAt(ri) : 0; $("#weak-read").disabled = !rn; $("#weak-read").textContent = rp ? `📖 解説だけ見る（${rn}問・${rp + 1}問目から続き）` : `📖 解説だけ見る（${rn}問）`; } $("#weak-start").textContent = `苦手リストを全部解く（${list.length}問）`;
   /*srs*/{ const tv = todayRv(false), nx = KQSrs.nextDue(weakQ()), all = Q.filter(q => isWeak(q.id)).length;
     /*xw*/const xw = window.KQXW ? KQXW.extras((KQS ? "@" + KQS.nick.toLowerCase() : "")) : { due: 0 }; if (window.KQXW) KQXW.paintBox($("#xw-box"), (KQS ? "@" + KQS.nick.toLowerCase() : ""));
     $("#weak-today").disabled = !tv.ids.length && !xw.due; $("#weak-today").textContent = tv.ids.length ? `今日の復習を解く（${tv.ids.length}問${xw.due ? `＋追加ドリル${xw.due}問` : ""}）` : xw.due ? `追加ドリルの今日の復習を解く（${xw.due}問）` : "今日の復習はおわり";
@@ -1315,25 +1315,32 @@ const rdPos = () => { try { return JSON.parse(localStorage.getItem(RDPOS) || "{}
 // ログイン中はクラウドにも入れて、iPhone と iPad など別の端末でも続きから（at が新しいほうを使う）
 function rdSave(){
   if (!rd) return;
-  const all = rdPos(), old = all[rd.key], id = rd.end || !rd.i ? null : rd.ids[rd.i];
+  // 「覚えた」で前の問題が減ったときも続きとして覚える（rd.got）
+  const all = rdPos(), old = all[rd.key], id = rd.end || !(rd.i || rd.got.size) ? null : rd.ids[rd.i];
   if ((old?.id || null) === id && (!id || old.i === rd.i)) return;
   all[rd.key] = id ? { id, i: rd.i, at: Date.now() } : { at: Date.now() };
   try { localStorage.setItem(RDPOS, JSON.stringify(all)); } catch {}
   dirty.add("rdp"); flush();
+}
+// 続きの位置（なければ 0）。前の問題が「覚えた」で消えていたら、近い番号から
+function rdAt(ids, key = rdKey()){
+  const p = rdPos()[key]; if (!p?.id) return 0;
+  const i = ids.indexOf(p.id);
+  return i >= 0 ? i : Math.min(p.i || 0, ids.length - 1);
 }
 function rdMerge(c){
   if (!c || typeof c !== "object") return;
   const all = rdPos(); let ch = false;
   for (const [k, v] of Object.entries(c)) if (v && (v.at || 0) > (all[k]?.at || 0)) { all[k] = v; ch = true; }
   if (ch) try { localStorage.setItem(RDPOS, JSON.stringify(all)); } catch {}
+  return ch;
 }
 function startRead(){
   const ids = readIds();
   if (!ids.length) { alertBox("読み返す苦手な問題がありません。"); return; }
-  const key = rdKey(), p = rdPos()[key];
-  let i = p?.id ? ids.indexOf(p.id) : -1;
-  if (p?.id && i < 0) i = Math.min(p.i, ids.length - 1);
-  rd = { ids, i: Math.max(0, i), got: new Set(), end: false, open: false, key, resumed: i > 0 };
+  const key = rdKey(), i = rdAt(ids, key);
+  rd = { ids, i, got: new Set(), end: false, open: false, key, resumed: i >= 0 && !!rdPos()[key]?.id };
+  if (!rd.resumed) rd.i = 0;
   show("read"); rdTop();
 }
 function renderRead(){
