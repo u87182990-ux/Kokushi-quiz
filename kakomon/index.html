@@ -134,6 +134,8 @@ select,input[type=search]{border:1px solid var(--line2);background:var(--sheet);
 .rd-resume{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:8px 0 0;font-size:12px;color:var(--sub)}
 .rd-resume .btn{padding:4px 10px;font-size:13px}
 .jprog{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--sub)}
+/* 幅が狭い端末（360px など）：題名が「第78回 午前／1」「診療画像検査／学」と折れないよう、保存とタグは題名の下の1行へ。上のタブも1行に */
+@media (max-width:374px){.jhead{flex-wrap:wrap}.jsrc{flex:1 1 100%}.jsrc>span:not(.chip){word-break:keep-all}.jtools{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center;margin-left:auto}nav.tabs button{padding:6px 10px}}
 .jprog+.prog{margin-top:4px}
 .jres{margin-top:16px;display:grid;gap:4px}
 .jres .jsel{font-size:14px}
@@ -198,6 +200,8 @@ select,input[type=search]{border:1px solid var(--line2);background:var(--sheet);
 .rd-done b{font-size:32px}
 #view-read .sheet{border-radius:14px}
 body.rd-on .kqc-fab{display:none!important}
+/* 解説だけ見る：下の「← 覚えた 次へ →」の上にタイマーの小さい表示を出す（重なって押せなかった） */
+body.rd-on .kqt-mini{bottom:calc(104px + env(safe-area-inset-bottom))}
 /* 手書きメモ */
 .memo{background:var(--sheet);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
