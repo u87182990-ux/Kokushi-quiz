@@ -1,0 +1,157 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>第79回 予想問題 まとめ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0f1b2d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="国試ドリル"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../shared/update.js" defer></script>
+<style>
+/* 予想問題ドリル（yosou79/index.html）と同じ方眼紙＋白いシート・赤ペン。まとめ表と、めくって思い出す暗記カード */
+:root{
+  --ground:#eef1f4; --grid:#dde3ea; --sheet:#ffffff; --ink:#18222f; --muted:#5d6876;
+  --rule:#cfd6de; --red:#c8322a; --red-soft:#fbe9e7; --ok:#1d7a4e; --ok-soft:#e3f3ea;
+  --chip:#e6ebf1; --focus:#2b6cb0;
+  --f-body:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  --f-num:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --ground:#11161c; --grid:#1a222b; --sheet:#182029; --ink:#e7ecf1; --muted:#9aa6b3;
+  --rule:#2c3743; --red:#ff7a6e; --red-soft:#3a1f1d; --ok:#5fd39b; --ok-soft:#173327;
+  --chip:#232d38; --focus:#7fb2ff; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ground:#11161c; --grid:#1a222b; --sheet:#182029; --ink:#e7ecf1; --muted:#9aa6b3;
+  --rule:#2c3743; --red:#ff7a6e; --red-soft:#3a1f1d; --ok:#5fd39b; --ok-soft:#173327;
+  --chip:#232d38; --focus:#7fb2ff; color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.7;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{max-width:860px;margin:0 auto;padding:16px max(16px,4vw) 120px}
+.top{font-size:.85rem;color:var(--muted);text-decoration:none}
+h1{font-size:1.5rem;margin:8px 0 4px;font-weight:900}
+h2{font-size:1.2rem;margin:0 0 8px;font-weight:900}
+.lead{color:var(--muted);margin:0 0 16px}
+.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:14px;padding:16px;margin:0 0 16px}
+.scroll{overflow-x:auto;margin:0 -4px;padding:0 4px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
+thead th{background:var(--chip);white-space:nowrap}
+tbody th{background:var(--chip);font-weight:700;min-width:5.5em}
+thead th:first-child,tbody th{position:sticky;left:0;z-index:1}
+td{min-width:9.5em}
+.n{font-family:var(--f-num);font-weight:700;color:var(--red)}
+.note{font-size:.9rem;color:var(--muted);margin:10px 0 0}
+.mix{background:var(--red-soft);border-radius:14px;padding:10px 16px;margin:10px 0 0}
+.mix b{color:var(--red)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.bar .cnt{font-size:.9rem;color:var(--muted);margin-right:auto}
+.bar .cnt b{font-family:var(--f-num);color:var(--ok);font-size:1.1rem}
+button{font:inherit;cursor:pointer}
+.chip{border:1px solid var(--rule);background:var(--sheet);color:var(--ink);border-radius:999px;padding:4px 16px;min-height:36px;font-size:.9rem}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.card{display:block;width:100%;text-align:left;background:var(--sheet);color:var(--ink);border:1px solid var(--rule);border-radius:14px;padding:16px;min-height:150px;transition:border-color .2s}
+.card .k{font-size:.8rem;color:var(--muted)}
+.card .f{font-weight:700;font-size:1.05rem;margin:4px 0 0}
+.card .b{display:none;border-top:1px dashed var(--rule);margin-top:10px;padding-top:10px}
+.card .b .ans{font-size:1.15rem;font-weight:900;color:var(--red)}
+.card .b .why{font-size:.9rem;color:var(--muted);margin-top:4px}
+.card.open .b{display:block}
+.card.open{border-color:var(--red)}
+.card .hint{font-size:.8rem;color:var(--muted);margin-top:10px}
+.card.open .hint{display:none}
+.judge{display:none;gap:8px;margin-top:10px}
+.judge.on{display:flex}
+.judge button{flex:1;min-height:44px;border-radius:14px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);font-weight:700}
+.judge .ok{border-color:var(--ok);color:var(--ok)}
+.judge .ng{border-color:var(--red);color:var(--red)}
+.done{text-align:center;padding:24px 16px}
+.done b{font-family:var(--f-num);font-size:1.4rem;color:var(--ok)}
+.src{font-size:.8rem;color:var(--muted)}
+.src a{color:var(--focus)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<div class="wrap">
+  <a class="top" href="./">← 予想問題へ</a>
+  <h1>まとめ・暗記カード</h1>
+  <p class="lead">第1種放射線取扱主任者試験でも定番で、第79回で出やすいところ。<b>表で見て → カードで思い出す</b>の順に使ってください。問題は予想問題の「⑬セラノスティクス」で。</p>
+
+  <section class="sheet" id="thera" aria-labelledby="h-thera">
+    <h2 id="h-thera">セラノスティクス 4つの薬の比較表</h2>
+    <div class="scroll"><table>
+      <thead><tr><th></th><th>⁶⁸Ga-PSMA<br><small>（診断・PET）</small></th><th>¹⁷⁷Lu-PSMA<br><small>（プルヴィクト）</small></th><th>¹⁷⁷Lu-オキソドトレオチド<br><small>（ルタテラ）</small></th><th>¹³¹I<br><small>（ヨウ化ナトリウム）</small></th></tr></thead>
+      <tbody>
+        <tr><th>役わり</th><td>診断（治療できるか確かめる）</td><td>治療</td><td>治療</td><td>治療（＋診断用の少量も）</td></tr>
+        <tr><th>くっつく相手</th><td>PSMA</td><td>PSMA</td><td>ソマトスタチン受容体</td><td>NIS（ヨウ素の入口）</td></tr>
+        <tr><th>対象</th><td>前立腺癌（¹⁷⁷Lu治療の適応判定）</td><td>PSMA陽性の遠隔転移がある去勢抵抗性前立腺癌</td><td>ソマトスタチン受容体陽性の神経内分泌腫瘍</td><td>分化型甲状腺癌・バセドウ病</td></tr>
+        <tr><th>半減期</th><td><span class="n">約68分</span><br>親⁶⁸Geは<span class="n">約271日</span></td><td><span class="n">約6.7日</span></td><td><span class="n">約6.7日</span></td><td><span class="n">約8日</span></td></tr>
+        <tr><th>出す放射線</th><td>β⁺（→511 keV×2でPET）</td><td>β⁻（治療）＋γ 113・208 keV（撮像）</td><td>β⁻（治療）＋γ 113・208 keV（撮像）</td><td>β⁻（治療）＋γ 364 keV</td></tr>
+        <tr><th>投与量</th><td>診断用の少量</td><td><span class="n">7.4 GBq</span>・<span class="n">6週</span>ごと・最大<span class="n">6回</span><br>（累積44.4 GBq）</td><td><span class="n">7.4 GBq</span>・<span class="n">8週</span>ごと・最大<span class="n">4回</span><br>（累積29.6 GBq）</td><td>アブレーション外来 <span class="n">1,110 MBq</span></td></tr>
+        <tr><th>退出基準<br><small>体表面から1 mの1 cm線量当量率</small></th><td>（治療ではないので対象外）</td><td><span class="n">16 μSv/h</span></td><td><span class="n">18 μSv/h</span></td><td><span class="n">30 μSv/h</span><br>または投与量 <span class="n">500 MBq</span></td></tr>
+        <tr><th>手に入れ方</th><td>⁶⁸Ge/⁶⁸Gaジェネレータで溶出→キットで院内標識</td><td>薬として届く</td><td>薬として届く</td><td>薬として届く</td></tr>
+      </tbody>
+    </table></div>
+    <div class="mix"><b>取り違えポイント</b><br>
+      ① 1 mの線量率は小さい順に <b>16（PSMA）＜18（ルタテラ）＜30（¹³¹I）</b><br>
+      ② ¹³¹Iの <b>500 MBq</b> は退出基準、<b>1,110 MBq</b> はアブレーション外来の<b>別枠</b><br>
+      ③ ¹⁷⁷Luは<b>どちらも7.4 GBq</b>。ちがうのは <b>6週・6回（PSMA）</b> と <b>8週・4回（ルタテラ）</b><br>
+      ④ ⁶⁸Gaは <b>68分</b>、親の⁶⁸Geは <b>271日</b>（ジェネレータが約1年使える理由）</div>
+    <p class="note">2025年9月19日に、¹⁷⁷Lu-PSMA治療薬・⁶⁸Ga-PSMA PET用キット・⁶⁸Ge/⁶⁸Gaジェネレータの3つが同じ日に承認され、退出基準に16 μSv/hが追加されました（2025年9月26日）。第79回は、これが出題される最初の国試です。</p>
+    <p class="src">出典：厚生労働省「放射性医薬品を投与された患者の退出について」一部改正（令和7年9月26日 医政地発0926第1号）、プルヴィクト添付文書、ノバルティス発表（2025年9月19日）。</p>
+  </section>
+
+  <section class="sheet" id="cards" aria-labelledby="h-cards">
+    <h2 id="h-cards">暗記カード（めくって思い出す）</h2>
+    <p class="note" style="margin:0 0 10px">カードをタップすると答えが出ます。答えを見る前に、頭の中で数字を言ってみてください。「もう一回」にしたカードは後ろにまわります。</p>
+    <div class="bar"><span class="cnt" id="cnt"></span><button class="chip" id="shuf" aria-pressed="false">シャッフル</button><button class="chip" id="reset">最初から</button></div>
+    <div id="deck"></div>
+  </section>
+</div>
+<script>
+const CARDS = [
+  ["退出基準", "¹⁷⁷Lu-PSMA（プルヴィクト）の退出基準は？<br><small>体表面から1 mの1 cm線量当量率</small>", "16 μSv/h", "2025年9月に追加。ルタテラ（18）より小さい"],
+  ["退出基準", "¹⁷⁷Lu-オキソドトレオチド（ルタテラ）の退出基準は？<br><small>体表面から1 mの1 cm線量当量率</small>", "18 μSv/h", "第78回午後20で出題"],
+  ["退出基準", "¹³¹Iの退出基準は？（2つ）", "投与量 500 MBq ／ 1 mで 30 μSv/h", "どちらかを満たせば退出できる"],
+  ["退出基準", "¹³¹Iの残存甲状腺破壊（アブレーション）を外来でできる投与量は？", "1,110 MBq", "退出基準の500 MBqとは別枠（学会の実施要綱どおりに行う場合）"],
+  ["投与方法", "プルヴィクト（¹⁷⁷Lu-PSMA）の1回量・間隔・回数は？", "7.4 GBq・6週ごと・最大6回", "累積 44.4 GBq（ロク・ロク）"],
+  ["投与方法", "ルタテラ（¹⁷⁷Lu-オキソドトレオチド）の1回量・間隔・回数は？", "7.4 GBq・8週ごと・最大4回", "累積 29.6 GBq（ハチ・ヨン）"],
+  ["半減期", "⁶⁸Gaの半減期と、親核種（ジェネレータ）の半減期は？", "⁶⁸Ga 約68分 ／ 親⁶⁸Ge 約271日", "68番は68分。親が長生きなのでジェネレータは約1年使える"],
+  ["半減期", "¹⁷⁷Luの半減期と、出す放射線は？", "約6.7日 ／ β⁻＋γ（113・208 keV）", "β⁻で治療、γで体内分布を撮れる"],
+  ["半減期", "¹³¹Iの半減期と、出す放射線は？", "約8日 ／ β⁻＋γ（364 keV）", "¹⁷⁷Lu（6.7日）と取り違えない"],
+  ["標的", "PSMA・ソマトスタチン受容体・NIS。それぞれ何の病気の治療に使う？", "PSMA＝前立腺癌 ／ ソマトスタチン受容体＝神経内分泌腫瘍 ／ NIS＝甲状腺", "診断と治療で『同じ相手』を使うのがセラノスティクス"],
+  ["測り方", "退出基準の線量率は、どこで・何を測る？", "体表面から1 mの点で、1 cm線量当量率", "周りの人の外部被ばくを見るので1 cm"],
+  ["承認", "2025年9月19日に同じ日に承認された3つは？", "¹⁷⁷Lu-PSMA治療薬 ／ ⁶⁸Ga-PSMA PET用キット ／ ⁶⁸Ge/⁶⁸Gaジェネレータ", "「見て（PET）から治す（Lu）」の一式"]
+];
+const LS = "y79-cards";
+let st; try { st = JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { st = {}; }
+let order = [], pos = 0, okN = 0;
+const deck = document.getElementById("deck"), cnt = document.getElementById("cnt"), shuf = document.getElementById("shuf");
+function start() {
+  order = CARDS.map((_, i) => i);
+  if (shuf.getAttribute("aria-pressed") === "true") for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  pos = 0; okN = 0; draw();
+}
+function draw() {
+  const left = order.length - pos;
+  cnt.innerHTML = "覚えた <b>" + okN + "</b> ／ " + CARDS.length + "枚・のこり " + left + "枚";
+  if (!left) {
+    deck.innerHTML = '<div class="done">全部めくりました！<br><b>' + CARDS.length + "枚</b><br><small>あしたもう一度やると定着します</small></div>";
+    return;
+  }
+  const i = order[pos], c = CARDS[i];
+  deck.innerHTML = '<button class="card" id="cd" aria-expanded="false"><div class="k">' + c[0] + "・" + (pos + 1) + "枚目" + (st[i] ? "（前回 " + (st[i] > 0 ? "覚えた" : "もう一回") + "）" : "") + '</div><div class="f">' + c[1] +
+    '</div><div class="b"><div class="ans">' + c[2] + '</div><div class="why">' + c[3] + '</div></div><div class="hint">タップで答え</div></button>' +
+    '<div class="judge" id="jd"><button class="ng" data-r="-1">もう一回</button><button class="ok" data-r="1">覚えた</button></div>';
+  const cd = document.getElementById("cd"), jd = document.getElementById("jd");
+  cd.onclick = () => { const o = !cd.classList.contains("open"); cd.classList.toggle("open", o); cd.setAttribute("aria-expanded", o); jd.classList.toggle("on", o); };
+  jd.onclick = e => {
+    const r = +(e.target.dataset.r || 0); if (!r) return;
+    st[i] = r; try { localStorage.setItem(LS, JSON.stringify(st)); } catch (er) {}
+    if (r > 0) { okN++; pos++; } else { order.push(order.splice(pos, 1)[0]); }
+    draw();
+  };
+}
+shuf.onclick = () => { shuf.setAttribute("aria-pressed", shuf.getAttribute("aria-pressed") === "true" ? "false" : "true"); start(); };
+document.getElementById("reset").onclick = start;
+start();
+</script>
+</body></html>
