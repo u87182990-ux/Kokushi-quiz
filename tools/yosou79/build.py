@@ -4,7 +4,7 @@ import json, random, re, os, sys, html
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import q
-for m in ["a_keisoku","b_kaku","c_kairo","d_chiryo","e_butsuri","f_joho","g_fourier","h_seibutsu","i_kisoi","j_gazo","k_anzen","l_qc","m_theranostics"]: __import__(m)
+for m in ["a_keisoku","b_kaku","c_kairo","d_chiryo","e_butsuri","f_joho","g_fourier","h_seibutsu","i_kisoi","j_gazo","k_anzen","l_qc","m_theranostics","n_keisan"]: __import__(m)
 K = {x["id"]: x for x in json.load(open(os.path.join(ROOT, "kakomon/questions.json")))["questions"]}
 N = "12345"
 def kname(i):
@@ -13,7 +13,7 @@ def kname(i):
 ORDER = ["計測の新しい計算", "核医学（新しい薬・治療・装置）", "医用工学（回路・安全）", "情報・AI・セキュリティ",
          "診療画像（安全・被ばく・画像所見）", "診断装置の品質管理（不変性試験）", "安全管理・法令・核医学治療の管理",
          "放射線治療（QA・計算）", "物理・計測の2つ選べ", "基礎医学（出にくかった所）", "生物（データ読み取り・計算）", "フーリエ変換・画像処理",
-         "セラノスティクス（数字の取り違え）"]
+         "セラノスティクス（数字の取り違え）", "計算の組み立て（主任者型）"]
 assert set(ORDER) == {x["grp"] for x in q.ALL}, {x["grp"] for x in q.ALL} ^ set(ORDER)
 MARK = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱"
 NAME = {g: MARK[i] + g for i, g in enumerate(ORDER)}
