@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>第79回 予想問題 まとめ</title>
+<title>主任者試験と重なる所 まとめ・暗記カード</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
 <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0f1b2d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="国試ドリル"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../shared/update.js" defer></script>
@@ -26,7 +26,8 @@ body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-body
   background-size:24px 24px;padding-bottom:env(safe-area-inset-bottom,0px)}
 .wrap{max-width:860px;margin:0 auto;padding:16px max(16px,4vw) 120px}
 .top{font-size:.85rem;color:var(--muted);text-decoration:none}
-h1{font-size:1.5rem;margin:8px 0 4px;font-weight:900}
+h1{font-size:1.5rem;margin:0 0 4px;font-weight:900}
+.sub{margin:8px 0 0;color:var(--muted);font-weight:700}
 h2{font-size:1.2rem;margin:0 0 8px;font-weight:900}
 .lead{color:var(--muted);margin:0 0 16px}
 .sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:14px;padding:16px;margin:0 0 16px}
@@ -72,8 +73,9 @@ button{font:inherit;cursor:pointer}
 <body>
 <div class="wrap">
   <a class="top" href="./">← 予想問題へ</a>
-  <h1>まとめ・暗記カード</h1>
-  <p class="lead">第1種放射線取扱主任者試験でも定番で、第79回で出やすいところ。<b>表で見て → カードで思い出す</b>の順に使ってください。問題は予想問題の「⑬セラノスティクス」で。</p>
+  <p class="sub">第79回 予想問題</p>
+  <h1>主任者試験と重なる所 まとめ・暗記カード</h1>
+  <p class="lead">第1種放射線取扱主任者試験でも定番で、第79回で出やすいところ。<b>表で見て → カードで思い出す</b>の順に使ってください。問題は予想問題の「⑬セラノスティクス」「⑭計算の組み立て」で。</p>
 
   <section class="sheet" id="thera" aria-labelledby="h-thera">
     <h2 id="h-thera">セラノスティクス 4つの薬の比較表</h2>
@@ -97,6 +99,22 @@ button{font:inherit;cursor:pointer}
       ④ ⁶⁸Gaは <b>68分</b>、親の⁶⁸Geは <b>271日</b>（ジェネレータが約1年使える理由）</div>
     <p class="note">2025年9月19日に、¹⁷⁷Lu-PSMA治療薬・⁶⁸Ga-PSMA PET用キット・⁶⁸Ge/⁶⁸Gaジェネレータの3つが同じ日に承認され、退出基準に16 μSv/hが追加されました（2025年9月26日）。第79回は、これが出題される最初の国試です。</p>
     <p class="src">出典：厚生労働省「放射性医薬品を投与された患者の退出について」一部改正（令和7年9月26日 医政地発0926第1号）、プルヴィクト添付文書、ノバルティス発表（2025年9月19日）。</p>
+  </section>
+
+  <section class="sheet" id="keisan" aria-labelledby="h-keisan">
+    <h2 id="h-keisan">計算の型 6つ（⑭の公式）</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>型</th><th>式</th><th>まちがえやすい所</th><th>覚え方</th></tr></thead>
+      <tbody>
+        <tr><th>合成標準不確かさ</th><td>u＝√{(c₁u₁)²＋(c₂u₂)²}<br>拡張 U＝k·u（k＝2で約95 %）</td><td>感度係数cをかけ忘れる／2乗せずに足す</td><td>『かけて、2乗して、足して、ルート』</td></tr>
+        <tr><th>一様分布（Bタイプ）</th><td>u＝a／√3（±aの範囲）</td><td>√3を『かける』</td><td>『四角い分布は√3でわる』</td></tr>
+        <tr><th>ジェネレータの再生</th><td>A娘＝A親×{1−(1/2)^(t/T娘)}<br>過渡平衡：A娘/A親＝T親/(T親−T娘)</td><td>Mo-Tcは過渡、Ge-Gaは永続に近い</td><td>『減るとき(1/2)ⁿ、たまるとき1−(1/2)ⁿ』</td></tr>
+        <tr><th>遮蔽</th><td>E＝B·E₀·e^(−μt)<br>1/10価層＝半価層×3.3</td><td>ビルドアップ係数B（1以上）をかけ忘れる</td><td>『Bは散乱のおまけ、かけて増やす／1/10は半分を3.3回』</td></tr>
+        <tr><th>表面汚染（スミア）</th><td>密度＝cps÷計数効率÷ふき取り効率÷面積</td><td>min⁻¹を秒に／効率は『わる』<br>限度 α4・β40、管理区域はその1/10</td><td>『秒にして、効率2つでわって、面積でわる／αは4と0.4、βは40と4』</td></tr>
+        <tr><th>預託実効線量</th><td>Sv＝摂取量［Bq］×実効線量係数［Sv/Bq］<br>年摂取限度の考え方：摂取量＝線量÷係数</td><td>成人50年・子ども70歳まで、その年に全部</td><td>『Bq×値段（係数）＝Sv、予算÷値段＝とってよい量』</td></tr>
+        <tr><th>有効半減期</th><td>1/Te＝1/Tp＋1/Tb（Te＝Tp·Tb÷(Tp＋Tb)）</td><td>どちらの半減期より短い／足さない</td><td>『かけ算÷足し算（並列抵抗と同じ）』</td></tr>
+      </tbody>
+    </table></div>
   </section>
 
   <section class="sheet" id="cards" aria-labelledby="h-cards">
