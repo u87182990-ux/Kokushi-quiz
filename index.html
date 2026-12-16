@@ -463,7 +463,7 @@ body{letter-spacing:.01em}
       <h1>国試ドリル</h1>
       <p>診療放射線技師国家試験の過去問と、よく出るポイントの対策問題</p>
       <div class="hero-nums">
-        <div><b class="num" id="h-total">2,670</b><span>全問題数</span></div>
+        <div><b class="num" id="h-total">2,669</b><span>全問題数</span></div>
         <div><b class="num warm" id="h-streak">0</b><span>🔥 連続日数</span></div>
         <div><b class="num" id="h-today">0</b><span>今日の回答（のべ）</span></div>
       </div>
@@ -800,7 +800,7 @@ body{letter-spacing:.01em}
     { id: "keisoku", subj: "放射線計測学（授業スライド）", name: "放射線計測（授業スライド）", sub: "授業スライドの155問・過去問とつながる・計算は途中式つき", ic: "📏" },
     { id: "houka", subj: "放射化学", name: "放射化学問題", sub: "過去問85問＋出題基準の全項目をうめるオリジナル179問・計算は図解つき", ic: "🧪" }
   ];
-  const FIELDS = [["診療画像検査学",240],["診療画像機器学",240],["X線撮影技術学",240],["核医学検査技術学",234],["放射線治療技術学",240],["基礎医学大要",360],["放射線物理学",120],["放射線計測学",120],["放射線生物学",120],["放射線安全管理学",120],["医用画像情報学",120],["放射化学",86],["医用工学",82],["画像工学",62],["医療安全学",16]];
+  const FIELDS = [["診療画像検査学",240],["診療画像機器学",240],["X線撮影技術学",240],["核医学検査技術学",233],["放射線治療技術学",240],["基礎医学大要",360],["放射線物理学",120],["放射線計測学",120],["放射線生物学",120],["放射線安全管理学",120],["医用画像情報学",120],["放射化学",86],["医用工学",82],["画像工学",62],["医療安全学",16]];
 
   /* ---------- 記録を集める（端末＋クラウド） ---------- */
   const cloud = {};      // app -> {rec, weak}（このページを開いてから1回だけ読む）
@@ -1044,7 +1044,7 @@ body{letter-spacing:.01em}
     const av = avGet(), goal = +av.goal || 10, date = typeof av.exam === "string" && /^\d{4}-\d{2}-\d{2}$/.test(av.exam) ? av.exam : EXAM_DAY;
     $("#ex-date").value = date;
     $("#ex-goal").innerHTML = [...new Set([...GOALS, goal])].filter(g => g > 0).sort((a, b) => a - b).map(g => `<option value="${g}"${g === goal ? " selected" : ""}>${g}問</option>`).join("") + `<option value="-1"${goal < 0 ? " selected" : ""}>上限なし</option>`;
-    const left = Math.max(0, 2670 - solved);
+    const left = Math.max(0, 2669 - solved);
     if (!date) { $("#ex-days").textContent = "–"; $("#ex-pace").innerHTML = "試験日を入れると、まだ解いていない問題を何日で終えられるか、1日何問ペースかが出ます"; $("#ex-msg").textContent = ""; return; }
     const [y, m, d] = date.split("-").map(Number), days = Math.round((new Date(y, m - 1, d) - dayStart(Date.now())) / 864e5);
     if (days < 0) { $("#ex-days").textContent = "0"; $("#ex-pace").textContent = "試験日がすぎています。次の試験日を入れてね。"; $("#ex-msg").textContent = ""; return; }
