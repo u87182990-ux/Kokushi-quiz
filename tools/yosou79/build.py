@@ -4,7 +4,7 @@ import json, random, re, os, sys, html
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import q
-for m in ["a_keisoku","b_kaku","c_kairo","d_chiryo","e_butsuri","f_joho","g_fourier","h_seibutsu","i_kisoi","j_gazo","k_anzen","l_qc","m_theranostics","n_keisan","o_atarashii"]: __import__(m)
+for m in ["a_keisoku","b_kaku","c_kairo","d_chiryo","e_butsuri","f_joho","g_fourier","h_seibutsu","i_kisoi","j_gazo","k_anzen","l_qc","m_theranostics","n_keisan","o_atarashii","p_hokyo"]: __import__(m)
 K = {x["id"]: x for x in json.load(open(os.path.join(ROOT, "kakomon/questions.json")))["questions"]}
 N = "12345"
 def kname(i):
