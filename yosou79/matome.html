@@ -29,6 +29,7 @@ body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-body
 h1{font-size:1.5rem;margin:0 0 4px;font-weight:900}
 .sub{margin:8px 0 0;color:var(--muted);font-weight:700}
 h2{font-size:1.2rem;margin:0 0 8px;font-weight:900}
+h3{font-size:1rem;margin:16px 0 8px;font-weight:900}
 .lead{color:var(--muted);margin:0 0 16px}
 .sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:14px;padding:16px;margin:0 0 16px}
 .scroll{overflow-x:auto;margin:0 -4px;padding:0 4px}
@@ -106,15 +107,21 @@ button{font:inherit;cursor:pointer}
     <div class="scroll"><table>
       <thead><tr><th>型</th><th>式</th><th>まちがえやすい所</th><th>覚え方</th></tr></thead>
       <tbody>
-        <tr><th>合成標準不確かさ</th><td>u＝√{(c₁u₁)²＋(c₂u₂)²}<br>拡張 U＝k·u（k＝2で約95 %）</td><td>感度係数cをかけ忘れる／2乗せずに足す</td><td>『かけて、2乗して、足して、ルート』</td></tr>
-        <tr><th>一様分布（Bタイプ）</th><td>u＝a／√3（±aの範囲）</td><td>√3を『かける』</td><td>『四角い分布は√3でわる』</td></tr>
+        <tr><th>合成標準不確かさ</th><td>u＝√{(c₁u₁)²＋(c₂u₂)²}<br>拡張 U＝k·u（k＝2で約95 %）<br>一様分布（Bタイプ）u＝a／√3</td><td>感度係数cをかけ忘れる／2乗せずに足す／√3を『かける』</td><td>『かけて、2乗して、足して、ルート』『四角い分布は√3でわる』</td></tr>
         <tr><th>ジェネレータの再生</th><td>A娘＝A親×{1−(1/2)^(t/T娘)}<br>過渡平衡：A娘/A親＝T親/(T親−T娘)</td><td>Mo-Tcは過渡、Ge-Gaは永続に近い</td><td>『減るとき(1/2)ⁿ、たまるとき1−(1/2)ⁿ』</td></tr>
         <tr><th>遮蔽</th><td>E＝B·E₀·e^(−μt)<br>1/10価層＝半価層×3.3</td><td>ビルドアップ係数B（1以上）をかけ忘れる</td><td>『Bは散乱のおまけ、かけて増やす／1/10は半分を3.3回』</td></tr>
-        <tr><th>表面汚染（スミア）</th><td>密度＝cps÷計数効率÷ふき取り効率÷面積</td><td>min⁻¹を秒に／効率は『わる』<br>限度 α4・β40、管理区域はその1/10</td><td>『秒にして、効率2つでわって、面積でわる／αは4と0.4、βは40と4』</td></tr>
+        <tr><th>表面汚染（スミア）</th><td>密度＝cps÷計数効率÷ふき取り効率÷面積</td><td>min⁻¹を秒に／効率は『わる』<br>限度 α線を放出する核種 4・α線を放出しない核種 40 Bq/cm²、管理区域はその1/10</td><td>『秒にして、効率2つでわって、面積でわる／αは4と0.4、α以外は40と4』</td></tr>
         <tr><th>預託実効線量</th><td>Sv＝摂取量［Bq］×実効線量係数［Sv/Bq］<br>年摂取限度の考え方：摂取量＝線量÷係数</td><td>成人50年・子ども70歳まで、その年に全部</td><td>『Bq×値段（係数）＝Sv、予算÷値段＝とってよい量』</td></tr>
         <tr><th>有効半減期</th><td>1/Te＝1/Tp＋1/Tb（Te＝Tp·Tb÷(Tp＋Tb)）</td><td>どちらの半減期より短い／足さない</td><td>『かけ算÷足し算（並列抵抗と同じ）』</td></tr>
       </tbody>
     </table></div>
+  </section>
+
+  <section class="sheet" id="hikaku" aria-labelledby="h-hikaku">
+    <h2 id="h-hikaku">毎回出る3つの比較表</h2>
+    <p class="note" style="margin:0 0 10px">検出器・線量当量・相互作用は、国試でも主任者でも毎回出ます。問題の解説にも同じ表が出ます。</p>
+<h3>くらべて覚える：検出器</h3><div class="scroll"><table><tr><th>検出器</th><th>しくみ</th><th>エネルギー分解能</th><th>おもな使いみち</th></tr><tr><td>電離箱</td><td>気体の電離でできた電荷をそのまま集める（増幅なし）</td><td>×（スペクトルはとれない）</td><td>高い線量率・基準の線量計・電離箱式サーベイメータ</td></tr><tr><td>比例計数管</td><td>気体の中で電子をふやす（パルスの高さ∝エネルギー）</td><td>△</td><td>低エネルギーX線、中性子（³He・BF₃）</td></tr><tr><td>GM計数管</td><td>電子なだれが管全体に広がる（パルスの高さは一定）</td><td>×</td><td>β線の表面汚染・数をかぞえる</td></tr><tr><td>NaI(Tl)シンチレータ</td><td>光に変える→光電子増倍管で電気に</td><td>○（662 keVで約7 %）</td><td>γ線を高い感度で・ガンマカメラ</td></tr><tr><td>Ge半導体</td><td>電子・正孔の対をつくる（液体窒素で冷やす）</td><td>◎（いちばん良い）</td><td>核種の同定（γ線スペクトル）</td></tr><tr><td>個人線量計（OSL・RPL・電子式）</td><td>光刺激ルミネセンス・ラジオフォトルミネセンス・半導体</td><td>－</td><td>1人1人の被ばくの記録</td></tr></table></div><p><b>覚え方：</b>『電離箱は正直だけど鈍感、GMは数えるだけ、NaIは感度、Geは分解能』</p><h3>くらべて覚える：線量当量の深さ</h3><div class="scroll"><table><tr><th>深さ</th><th>なにの目安</th><th>使う場面</th></tr><tr><td><b>1 cm</b>線量当量</td><td>実効線量（体の奥）</td><td>ふだんの外部被ばく・退出基準の線量率・管理区域の境界</td></tr><tr><td><b>3 mm</b>線量当量</td><td>眼の水晶体</td><td>2021年から水晶体の算定に追加</td></tr><tr><td><b>70 μm</b>線量当量</td><td>皮膚（いちばん表面）</td><td>β線・低エネルギーX線の皮膚被ばく</td></tr></table></div><p>場所の測定（サーベイメータ）は<b>周辺線量当量</b>・<b>方向性線量当量</b>、人の測定（個人線量計）は<b>個人線量当量</b>。法令で使う深さは今も1 cm・3 mm・70 μmです。<b>覚え方：</b>『体1 cm、目3 mm、皮膚70 μm』</p><h3>くらべて覚える：光子と物質の相互作用</h3><div class="scroll"><table><tr><th></th><th>光電効果</th><th>コンプトン散乱</th><th>電子対生成</th></tr><tr><td>起こりやすいエネルギー</td><td>低い（診断X線の低い側）</td><td>中くらい（水ではおよそ30 keV〜25 MeVで主役）</td><td>高い（<b>1.022 MeV以上</b>でしか起こらない）</td></tr><tr><td>エネルギーが上がると</td><td>急に減る（約E⁻³）</td><td>ゆっくり減る</td><td>増える</td></tr><tr><td>原子番号Zとの関係（原子1個あたり）</td><td>とても強い（約Z⁴〜Z⁵）</td><td>電子の数（Z）に比例＝質量あたりではほぼZによらない</td><td>約Z²</td></tr><tr><td>画像・治療での意味</td><td>骨と軟部のコントラスト、造影剤（ヨウ素・バリウム）</td><td>散乱線の原因・治療ビームの主役</td><td>511 keVの消滅放射線が出る</td></tr></table></div><p><b>覚え方：</b>『ひくい光電、なかのコンプトン、たかい電子対（1.022から）』『光電はZがだいすき』</p>
+    <div class="mix"><b>ことばの言いかえ：</b><b>確定的影響＝組織反応</b>（ICRP 2007年勧告からの呼び方）。しきい線量があり、線量がふえると<b>重くなる</b>（脱毛・白内障・不妊・皮膚障害など）。<b>確率的影響</b>（がん・遺伝的影響）はしきい線量がないと考え、線量がふえると<b>起こる確率</b>がふえる。国試の問題文はどちらの言い方でも出ます。</div>
   </section>
 
   <section class="sheet" id="cards" aria-labelledby="h-cards">
