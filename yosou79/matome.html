@@ -104,15 +104,15 @@ button{font:inherit;cursor:pointer}
   <section class="sheet" id="keisan" aria-labelledby="h-keisan">
     <h2 id="h-keisan">計算の型 6つ（⑭の公式）</h2>
     <div class="scroll"><table>
-      <thead><tr><th>型</th><th>式</th><th>まちがえやすい所</th></tr></thead>
+      <thead><tr><th>型</th><th>式</th><th>まちがえやすい所</th><th>覚え方</th></tr></thead>
       <tbody>
-        <tr><th>合成標準不確かさ</th><td>u＝√{(c₁u₁)²＋(c₂u₂)²}<br>拡張 U＝k·u（k＝2で約95 %）</td><td>感度係数cをかけ忘れる／2乗せずに足す</td></tr>
-        <tr><th>一様分布（Bタイプ）</th><td>u＝a／√3（±aの範囲）</td><td>√3を『かける』</td></tr>
-        <tr><th>ジェネレータの再生</th><td>A娘＝A親×{1−(1/2)^(t/T娘)}<br>過渡平衡：A娘/A親＝T親/(T親−T娘)</td><td>Mo-Tcは過渡、Ge-Gaは永続に近い</td></tr>
-        <tr><th>遮蔽</th><td>E＝B·E₀·e^(−μt)<br>1/10価層＝半価層×3.3</td><td>ビルドアップ係数B（1以上）をかけ忘れる</td></tr>
-        <tr><th>表面汚染（スミア）</th><td>密度＝cps÷計数効率÷ふき取り効率÷面積</td><td>min⁻¹を秒に／効率は『わる』<br>限度 α4・β40、管理区域はその1/10</td></tr>
-        <tr><th>預託実効線量</th><td>Sv＝摂取量［Bq］×実効線量係数［Sv/Bq］<br>年摂取限度の考え方：摂取量＝線量÷係数</td><td>成人50年・子ども70歳まで、その年に全部</td></tr>
-        <tr><th>有効半減期</th><td>1/Te＝1/Tp＋1/Tb（Te＝Tp·Tb÷(Tp＋Tb)）</td><td>どちらの半減期より短い／足さない</td></tr>
+        <tr><th>合成標準不確かさ</th><td>u＝√{(c₁u₁)²＋(c₂u₂)²}<br>拡張 U＝k·u（k＝2で約95 %）</td><td>感度係数cをかけ忘れる／2乗せずに足す</td><td>『かけて、2乗して、足して、ルート』</td></tr>
+        <tr><th>一様分布（Bタイプ）</th><td>u＝a／√3（±aの範囲）</td><td>√3を『かける』</td><td>『四角い分布は√3でわる』</td></tr>
+        <tr><th>ジェネレータの再生</th><td>A娘＝A親×{1−(1/2)^(t/T娘)}<br>過渡平衡：A娘/A親＝T親/(T親−T娘)</td><td>Mo-Tcは過渡、Ge-Gaは永続に近い</td><td>『減るとき(1/2)ⁿ、たまるとき1−(1/2)ⁿ』</td></tr>
+        <tr><th>遮蔽</th><td>E＝B·E₀·e^(−μt)<br>1/10価層＝半価層×3.3</td><td>ビルドアップ係数B（1以上）をかけ忘れる</td><td>『Bは散乱のおまけ、かけて増やす／1/10は半分を3.3回』</td></tr>
+        <tr><th>表面汚染（スミア）</th><td>密度＝cps÷計数効率÷ふき取り効率÷面積</td><td>min⁻¹を秒に／効率は『わる』<br>限度 α4・β40、管理区域はその1/10</td><td>『秒にして、効率2つでわって、面積でわる／αは4と0.4、βは40と4』</td></tr>
+        <tr><th>預託実効線量</th><td>Sv＝摂取量［Bq］×実効線量係数［Sv/Bq］<br>年摂取限度の考え方：摂取量＝線量÷係数</td><td>成人50年・子ども70歳まで、その年に全部</td><td>『Bq×値段（係数）＝Sv、予算÷値段＝とってよい量』</td></tr>
+        <tr><th>有効半減期</th><td>1/Te＝1/Tp＋1/Tb（Te＝Tp·Tb÷(Tp＋Tb)）</td><td>どちらの半減期より短い／足さない</td><td>『かけ算÷足し算（並列抵抗と同じ）』</td></tr>
       </tbody>
     </table></div>
   </section>
