@@ -77,6 +77,7 @@ button{font:inherit;cursor:pointer}
   <p class="sub">第79回 予想問題</p>
   <h1>他職種と重なる所 まとめ・暗記カード</h1>
   <p class="lead">看護師・臨床検査技師などの国試で定番で、技師国試の新しい出題基準（医療安全管理学など）にも入っているところ。<b>表で見て → カードで思い出す</b>の順に使ってください。問題は予想問題の「⑯」から順に。</p>
+  <p class="bar"><a class="chip" style="text-decoration:none" href="#keiro">感染経路別の予防策</a><a class="chip" style="text-decoration:none" href="#suuji">医療安全・救急・災害の数字</a><a class="chip" style="text-decoration:none" href="#onpa">超音波の入口</a><a class="chip" style="text-decoration:none" href="#kiso">基礎医学の薄い所</a><a class="chip" style="text-decoration:none" href="#toukei">医療情報・統計</a><a class="chip" style="text-decoration:none" href="#suuji2">医用工学・検診・倫理の数字</a><a class="chip" style="text-decoration:none" href="#cards">暗記カード</a></p>
   <section class="sheet" id="keiro" aria-labelledby="h-keiro">
     <h2 id="h-keiro">感染経路別の予防策（⑯）</h2>
     <div class="scroll"><table>
@@ -188,6 +189,35 @@ button{font:inherit;cursor:pointer}
       </tbody>
     </table></div>
     <p class="src">出典：個人情報保護法（仮名加工情報 2022年4月施行）、厚生労働省「医療情報システムの安全管理に関するガイドライン 第6.0版」（2023年5月）。</p>
+  </section>
+
+  <section class="sheet" id="suuji2" aria-labelledby="h-suuji2">
+    <h2 id="h-suuji2">医用工学・検診・倫理の数字（⑳）</h2>
+    <h3>漏れ電流とショック</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>患者漏れ電流</th><th>正常状態</th><th>単一故障状態</th></tr></thead>
+      <tbody>
+        <tr><th>B形・BF形</th><td><span class="n">100 μA</span></td><td><span class="n">500 μA</span></td></tr>
+        <tr><th>CF形（心臓）</th><td><span class="n">10 μA</span></td><td><span class="n">50 μA</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="mix"><b>マクロショック</b>（皮膚から）：感じ始め<span class="n">1 mA</span>・離脱限界<span class="n">10 mA</span>・心室細動<span class="n">100 mA</span><br>
+      <b>ミクロショック</b>（心臓に直接）：心室細動<span class="n">0.1 mA（100 μA）</span>。CF形の10 μAはその10分の1</div>
+    <h3>がん検診（国の指針）</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>がん</th><th>検査</th><th>対象</th><th>間隔</th></tr></thead>
+      <tbody>
+        <tr><th>胃</th><td>X線 または 内視鏡</td><td><span class="n">50歳</span>以上（X線は当分40歳以上も可）</td><td>2年に1回（X線は年1回も可）</td></tr>
+        <tr><th>子宮頸</th><td>細胞診 ／ HPV単独法</td><td><span class="n">20歳</span>以上 ／ 30〜60歳</td><td>2年に1回 ／ <span class="n">5年</span>に1回</td></tr>
+        <tr><th>肺</th><td>胸部X線</td><td><span class="n">40歳</span>以上</td><td><b>年1回</b></td></tr>
+        <tr><th>乳</th><td>問診＋マンモグラフィ（二重読影、40歳代はCCも）</td><td><span class="n">40歳</span>以上の女性</td><td>2年に1回</td></tr>
+        <tr><th>大腸</th><td>便潜血（2日法）</td><td><span class="n">40歳</span>以上</td><td><b>年1回</b></td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">乳がんの視触診は推奨されていません。市町村の検診はこの5つだけです。</p>
+    <h3>倫理</h3>
+    <p>4原則＝<b>自律尊重・無危害・善行・正義</b>。インフォームド・コンセント＝わかって・自分で決めて・<b>いつでも撤回できる</b>（撤回しても不利益なし）。</p>
+    <p class="src">出典：JIS T 0601-1、厚生労働省「がん予防重点健康教育及びがん検診実施のための指針」（令和7年12月24日一部改正）。</p>
   </section>
 
   <section class="sheet" id="cards" aria-labelledby="h-cards">
@@ -396,6 +426,36 @@ const CARDS = [
   "仮名加工情報と匿名加工情報のちがいは？",
   "仮名＝照合すれば戻せる（院内用） ／ 匿名＝戻せない（外へ出せる）",
   "病歴は要配慮個人情報"
+  ],
+  [
+  "医用工学",
+  "患者漏れ電流 B・BF形とCF形の正常／単一故障は？",
+  "B・BF＝100／500 μA ／ CF＝10／50 μA",
+  "CFはB・BFの10分の1"
+  ],
+  [
+  "医用工学",
+  "マクロショックとミクロショックで心室細動を起こす目安は？",
+  "マクロ 約100 mA ／ ミクロ 約0.1 mA（100 μA）",
+  "マクロの感じ始めは1 mA、離脱限界10 mA"
+  ],
+  [
+  "検診",
+  "乳がん検診の対象・間隔・検査は？",
+  "40歳以上の女性・2年に1回・問診＋マンモグラフィ",
+  "二重読影。視触診は推奨されない"
+  ],
+  [
+  "検診",
+  "年1回のがん検診は？ 50歳からは？",
+  "年1回＝肺・大腸 ／ 50歳以上＝胃",
+  "子宮頸は20歳以上（HPV単独法は30〜60歳・5年に1回）"
+  ],
+  [
+  "倫理",
+  "医療倫理の4原則は？",
+  "自律尊重・無危害・善行・正義",
+  "『じむの ぜんせい』"
   ]
   ];
 const LS = "y79-cards-tashoku";
