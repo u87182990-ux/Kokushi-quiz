@@ -77,7 +77,7 @@ button{font:inherit;cursor:pointer}
   <p class="sub">第79回 予想問題</p>
   <h1>臨床で常識の所 まとめ・暗記カード</h1>
   <p class="lead">臨床の医師が問題を作るなら出しそうなのに、技師国試の過去問ではまだ薄いところ。<b>「どこまで承認・保険か」</b>の線引きが中心です。<b>表で見て → カードで思い出す</b>の順に使ってください。問題は予想問題の「㉑」から順に。</p>
-  <p class="bar"><a class="chip" style="text-decoration:none" href="#ad">アルツハイマー病の抗体薬とPET</a><a class="chip" style="text-decoration:none" href="#shonin">日本で使える？ 使えない？</a><a class="chip" style="text-decoration:none" href="#petct">PET/CT・SUV・心アミロイドーシス</a><a class="chip" style="text-decoration:none" href="#cards">暗記カード</a></p>
+  <p class="bar"><a class="chip" style="text-decoration:none" href="#ad">アルツハイマー病の抗体薬とPET</a><a class="chip" style="text-decoration:none" href="#shonin">日本で使える？ 使えない？</a><a class="chip" style="text-decoration:none" href="#petct">PET/CT・SUV・心アミロイドーシス</a><a class="chip" style="text-decoration:none" href="#chiryo">放射線治療の高精度化と保険の線引き</a><a class="chip" style="text-decoration:none" href="#cards">暗記カード</a></p>
   <section class="sheet" id="ad" aria-labelledby="h-ad">
     <h2 id="h-ad">アルツハイマー病の抗体薬とPET（㉑）</h2>
     <div class="scroll"><table>
@@ -131,6 +131,29 @@ button{font:inherit;cursor:pointer}
       </tbody>
     </table></div>
     <p class="src">出典：日本循環器学会 2020年版 心アミロイドーシス診療ガイドライン、第77回午前13（CTによる減弱補正）。</p>
+  </section>
+
+  <section class="sheet" id="chiryo" aria-labelledby="h-chiryo">
+    <h2 id="h-chiryo">放射線治療の高精度化と保険の線引き（㉒）</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>項目</th><th>覚えること</th></tr></thead>
+      <tbody>
+        <tr><th>IMRT／VMAT</th><td>方向ごとに強弱（MLC）／回りながら（MLC・線量率・回転速度）。<b>逆方向計画</b>・患者ごとのQA</td></tr>
+        <tr><th>DVH</th><td><b>V20</b>＝20 Gy以上の体積（肺）／<b>D95</b>＝95 %に当たる線量／<b>D2cc</b>＝いちばん当たる2 cm³の線量</td></tr>
+        <tr><th>定位（体幹部）の保険</th><td>原発性肺・肝・腎癌 直径<span class="n">5 cm</span>以下・転移なし ／ 転移性肺・肝 <span class="n">3個</span>以内 ／ 限局性前立腺・膵 ／ 転移性脊椎 <span class="n">5 cm</span>以下 ／ オリゴ転移 <span class="n">5個</span>以内</td></tr>
+        <tr><th>定位の精度</th><td>頭頸部 <span class="n">2 mm</span>・体幹部 <span class="n">5 mm</span>以内。呼吸で <span class="n">10 mm</span>超動く肺・肝・腎 → 呼吸性移動対策（照射中のずれ<span class="n">5 mm</span>以内を確認）</td></tr>
+        <tr><th>呼吸性移動対策</th><td>止める（息止め・腹部圧迫）／待つ（呼吸同期）／追う（動体追尾）</td></tr>
+        <tr><th>IGRT</th><td>直前に撮って補正。基準＝体表面・骨・腫瘍（金属マーカ）。マージンが小さくできる。照合装置の精度管理も</td></tr>
+        <tr><th>陽子線の保険</th><td>小児の限局性固形腫瘍・前立腺（転移なし）・頭頸部（<b>口腔・咽喉頭の扁平上皮癌を除く</b>）・骨軟部※・肝細胞癌※（<span class="n">4 cm</span>以上）・肝内胆管癌※・膵癌※・大腸癌術後再発※・早期肺癌※（I〜IIA）　※手術困難</td></tr>
+        <tr><th>炭素線</th><td>高LET → RBE大・OER小・細胞周期の差が小 → 低酸素の肉腫にも</td></tr>
+        <tr><th>IMPT</th><td>ロバスト最適化＝ずれと飛程の不確かさを計画に入れる</td></tr>
+        <tr><th>IGBT</th><td>CT/MRIで計画。腫瘍＝<b>HR-CTV D90</b>、直腸・膀胱＝<b>D2cc</b>。A点も記録。線源は¹⁹²Ir</td></tr>
+        <tr><th>MRリニアック</th><td>照射中も見える・その場で再計画（オンラインART）・被ばくなし。磁場で<b>電子リターン効果</b></td></tr>
+        <tr><th>再照射</th><td>1回線量がちがうので<b>EQD2にそろえてから足す</b></td></tr>
+        <tr><th>寡分割（いまの標準）</th><td>乳房温存後 <b><span class="n">42.56 Gy／16回</span></b>（40 Gy／15回）・前立腺 70 Gy／28回など・骨転移 <span class="n">8 Gy／1回</span>。α/βが小さい腫瘍で有利</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src">出典：診療報酬 M001-3 定位放射線治療・呼吸性移動対策加算の通知（令和8年版）、画像誘導放射線治療加算の施設基準、愛知県「粒子線治療の保険適用」（2024年6月時点）、JASTRO 放射線治療計画ガイドライン2020、GEC-ESTRO勧告。</p>
   </section>
 
   <section class="sheet" id="cards" aria-labelledby="h-cards">
@@ -219,6 +242,72 @@ const CARDS = [
   "心アミロイドーシスのMRIは？",
   "native T₁ 延長・ECV 上昇・心内膜下びまん性LGE",
   "細胞外にたまるから"
+  ],
+  [
+  "治療",
+  "VMATは何を変えながら回る？",
+  "MLCの形・線量率・ガントリの回転速度",
+  "逆方向計画・患者ごとのQA"
+  ],
+  [
+  "治療",
+  "V20とD95の意味は？",
+  "V20＝20 Gy以上当たる体積 ／ D95＝95 %の体積に当たる線量",
+  "Vは体積を、Dは線量を答える"
+  ],
+  [
+  "治療",
+  "体幹部定位照射の保険の数字は？",
+  "原発5 cm以下・オリゴ転移5個以内（転移性肺・肝は3個以内）",
+  "脊椎転移も5 cm以下"
+  ],
+  [
+  "治療",
+  "定位照射の位置精度は？ 呼吸性移動対策の対象は？",
+  "頭頸部2 mm・体幹部5 mm ／ 呼吸で10 mm超動く肺・肝・腎",
+  "照射中のずれ5 mm以内を確認"
+  ],
+  [
+  "治療",
+  "呼吸性移動対策の3つの考え方は？",
+  "止める（息止め・腹部圧迫）・待つ（同期）・追う（追尾）",
+  "照射野を広げるのは対策ではない"
+  ],
+  [
+  "治療",
+  "陽子線の保険で頭頸部から除かれるのは？ 肝細胞癌の条件は？",
+  "口腔・咽喉頭の扁平上皮癌 ／ 長径4 cm以上・手術困難",
+  "小児・前立腺（転移なし）も対象"
+  ],
+  [
+  "治療",
+  "炭素線が低酸素の腫瘍に効く理由は？",
+  "高LETでOERが小さい（RBEは大きい）",
+  "細胞周期の差も小さい"
+  ],
+  [
+  "治療",
+  "IGBTの評価指標は？",
+  "腫瘍＝HR-CTV D90 ／ 直腸・膀胱＝D2cc",
+  "A点線量も記録、線源は¹⁹²Ir"
+  ],
+  [
+  "治療",
+  "MRリニアックの長所と注意点は？",
+  "照射中も見える・その場で再計画 ／ 電子リターン効果",
+  "磁場で二次電子が曲がる"
+  ],
+  [
+  "治療",
+  "再照射の線量はどう足す？",
+  "それぞれEQD2にしてから足す",
+  "EQD2＝D×(d＋α/β)÷(2＋α/β)"
+  ],
+  [
+  "治療",
+  "乳房温存術後の全乳房照射の標準は？",
+  "42.56 Gy／16回（40 Gy／15回）",
+  "昔は50 Gy／25回"
   ]
   ];
 const LS = "y79-cards-rinsho";
