@@ -908,7 +908,7 @@ body{letter-spacing:.01em}
     }
     try { localStorage.setItem(seenKey, String(k.weak)); } catch {}
     $("#h-weak").innerHTML = weakText(k);
-    $("#h-unsolved").innerHTML = `まだ解いていない<br><b class="num">${fmtN(Math.max(0, 2399 - k.done))}</b>問から20問`;
+    $("#h-unsolved").innerHTML = `まだ解いていない過去問<br><b class="num">${fmtN(Math.max(0, 2399 - k.done))}</b>問から20問`;
     $("#h-login").hidden = !!KQ.session() || loginNudgeOff();
     const mk = [lsGet("kokushi-rec-v1" + sfx() + "-mock", null), cloud.kakomon?.mock].filter(x => x && x.at).sort((a, b) => b.at - a.at)[0];
     $("#h-mock").innerHTML = mk && mk.status === "run" && mk.ids ? `<b class="num" style="font-size:inherit;margin:0">中断中：${Object.keys(mk.ans || {}).length} / ${mk.ids.length}問</b>・タップで続きから` : "本番と同じ200問・タイマーつき・中断しても続きから";
@@ -1052,7 +1052,7 @@ body{letter-spacing:.01em}
     if (days < 0) { $("#ex-days").textContent = "0"; $("#ex-pace").textContent = "試験日がすぎています。次の試験日を入れてね。"; $("#ex-msg").textContent = ""; return; }
     $("#ex-days").textContent = fmtN(days);
     const pace = days ? Math.ceil(left / days) : left;
-    $("#ex-pace").innerHTML = left ? `<span class="ex-lab">まだ解いていない問題（過去問＋対策問題集）</span><br><b class="num">${fmtN(left)}</b>問<br>1周するには <em class="num" style="white-space:nowrap">1日${fmtN(pace)}問</em> ペース` : "過去問と対策問題集をぜんぶ1回解きました！苦手リストの復習で仕上げよう。";
+    $("#ex-pace").innerHTML = left ? `<span class="ex-lab">まだ解いていない問題（過去問＋対策問題集。追加ドリルは別）</span><br><b class="num">${fmtN(left)}</b>問<br>1周するには <em class="num" style="white-space:nowrap">1日${fmtN(pace)}問</em> ペース` : "過去問と対策問題集をぜんぶ1回解きました！苦手リストの復習で仕上げよう。";
     $("#ex-msg").textContent = !left ? "" : goal < 0 ? `目標は上限なし。1周するには1日${pace}問ペースを目安にしよう。` : goal >= pace ? `いまの目標（1日${goal}問）なら、試験日の${Math.floor(days - left / goal)}日前に1周できます。` : `いまの目標（1日${goal}問）だと、試験日までに${fmtN(goal * days)}問。1周するには目標を${pace}問以上にしよう。`;
   }
   $("#ex-date").addEventListener("change", e => { avPut({ exam: e.target.value || "" }); paintHome(); });
@@ -1176,7 +1176,7 @@ body{letter-spacing:.01em}
   function paintDrill(){
     const k = drillData(DRILLS[0]);
     $("#d-weak").innerHTML = weakText(weakAll());
-    $("#d-unsolved").innerHTML = `まだ解いていない<br><b class="num">${fmtN(Math.max(0, 2399 - k.done))}</b>問から20問`;
+    $("#d-unsolved").innerHTML = `まだ解いていない過去問<br><b class="num">${fmtN(Math.max(0, 2399 - k.done))}</b>問から20問`;
     const nb = KQStats.bm.list().length;
     $("#d-bm").innerHTML = nb ? `☆で保存した問題 <b class="num" style="font-size:inherit;margin:0">${nb}</b>問を見直す` : "☆で保存した問題を見直す";
     const tg = KQTags.count("kokushi-rec-v1" + sfx(), cloud.kakomon?.tag), tn = tg[1] + tg[2] + tg[3];
