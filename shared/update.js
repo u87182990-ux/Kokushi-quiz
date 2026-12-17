@@ -60,6 +60,24 @@
     }
   } catch (_) {}
 
+  // 左下の電卓・タイマーのボタンが、長いページで下の文字やボタンに重なって押しにくい（2026-12-17 予想問題のテーマ㉟㊱）
+  //   → 下へスクロールしている間はそっと隠し、上へ少し戻す・ページの上や いちばん下に着くと また出す（ホームは下のタブがあるので対象外）
+  try {
+    var fst = document.createElement("style");
+    fst.textContent = "html.kq-fab-away .kqc-fab,html.kq-fab-away .kqt-mini{opacity:0;visibility:hidden;pointer-events:none}" +
+      ".kqc-fab,.kqt-mini{transition:opacity .2s,visibility .2s}";
+    (document.head || document.documentElement).appendChild(fst);
+    var fy = window.scrollY || 0, de0 = document.documentElement;
+    var fShow = function () { de0.classList.remove("kq-fab-away"); };
+    window.addEventListener("scroll", function () {
+      if (document.getElementById("v-home")) return;
+      var y = window.scrollY || 0, d = y - fy;
+      var atEnd = y + window.innerHeight >= de0.scrollHeight - 8;
+      if (y < 80 || atEnd || d < -24) { fShow(); fy = y; }
+      else if (d > 24) { de0.classList.add("kq-fab-away"); fy = y; }
+    }, { passive: true });
+  } catch (_) {}
+
   if (!window.fetch || !window.performance || !performance.getEntriesByType) return;
 
   var CHECK_EVERY_MS = 30 * 60 * 1000;
