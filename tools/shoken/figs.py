@@ -62,9 +62,9 @@ def row(*svgs, caps=()):
         cells.append(f'<div style="display:inline-block;vertical-align:top;margin:4px 8px">{s}{cap}</div>')
     return '<div style="text-align:center">' + "".join(cells) + "</div>"
 
-def bars(vals, w=150, h=100, lab=""):
+def bars(vals, w=150, h=100, lab="", m=None):
     """ヒストグラム（棒）"""
-    n = len(vals); m = max(vals); bw = (w - 10) / n
+    n = len(vals); m = m or max(vals); bw = (w - 10) / n
     o = [f'<svg viewBox="0 0 {w} {h+16}" width="{w}" style="max-width:100%;font-size:10px" role="img">']
     for i, v in enumerate(vals):
         bh = v / m * (h - 8)
