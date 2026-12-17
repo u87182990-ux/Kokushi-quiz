@@ -141,7 +141,10 @@ svg .field{fill:var(--dose);fill-opacity:.18;stroke:var(--dose);stroke-width:1.2
 .kiso .k-body p,.kiso .k-body ol{margin:0}.kiso .k-body ol{padding-left:1.4em}
 .kiso .k-body b{color:var(--red)}
 .kiso figure{margin:0}.kiso figcaption{font-size:.78rem;color:var(--muted);text-align:center;margin-top:4px}
-.k-tbl{overflow-x:auto}.k-tbl table{border-collapse:collapse;width:100%;font-size:.82rem}
+.k-tbl{overflow-x:auto;-webkit-overflow-scrolling:touch}.k-tbl table{border-collapse:collapse;width:max-content;min-width:100%;font-size:.82rem}
+.k-tbl th,.k-tbl td{min-width:7em;max-width:15em;word-break:keep-all;overflow-wrap:anywhere}
+.k-tbl th:first-child,.k-tbl td:first-child{white-space:nowrap;min-width:0}
+.k-hint{font-size:.72rem;color:var(--muted);margin:2px 0 0;text-align:right}
 .k-tbl th,.k-tbl td{border:1px solid var(--rule);padding:4px 8px;text-align:left;vertical-align:top}
 .k-tbl th{background:var(--chip)}
 .k-ex{background:var(--chip);border-radius:8px;padding:8px 10px}.k-ex p{margin:0}
@@ -205,6 +208,8 @@ const memo = KQMemo.mount($("card"));
 const KISO = window.SHOKEN_KISO || [];
 const kbox = $("kisoBox"); const kesc = s=>String(s).replace(/"/g,"&quot;");
 kbox.innerHTML = KISO.map(k=>`<details class="k" data-grp="${kesc(k.grp)}"><summary>${k.ic} ${k.grp}</summary><div class="k-body">${k.html}</div></details>`).join("");
+function kisoHint(){ kbox.querySelectorAll(".k-tbl").forEach(t=>{ const over=t.scrollWidth>t.clientWidth+2; let h=t.nextElementSibling; if(h&&h.classList.contains("k-hint")){ h.hidden=!over; } else if(over){ h=document.createElement("p"); h.className="k-hint"; h.textContent="← 表は横にスクロールできます →"; t.after(h); } }); }
+kbox.addEventListener("toggle",()=>kisoHint(),true); window.addEventListener("resize",kisoHint);
 function openKiso(g, jump){ kbox.querySelectorAll("details.k").forEach(d=>{ if(d.dataset.grp===g){ d.open=true; if(jump) d.scrollIntoView({block:"start"}); } }); }   // 手書きの計算メモ
 function chips(row, items, key){
   row.innerHTML="";
