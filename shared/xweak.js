@@ -22,6 +22,7 @@
     { id: "keisoku", ls: "kei-res", name: "放射線計測（授業スライド）", ic: "📏" },
     { id: "yamauchi", ls: "yam-res", name: "放射線物理＋法令（山内先生）", ic: "⚛️" },
     { id: "shinohara", ls: "shi-res", name: "画像工学 篠原先生ドリル", ic: "📷" },
+    { id: "shoken", ls: "shk-res", name: "画像情報 初見殺しドリル", ic: "🧩" },
     { id: "sugiura", ls: "sug-res", name: "画像情報 杉浦先生ドリル", ic: "🖼️" },
     { id: "ikou-bunya", ls: "ib-res", name: "医用工学（分野別）", ic: "⚡" },
     { id: "yosou79", ls: "y79-res", name: "第79回 予想問題", ic: "🔮" }
