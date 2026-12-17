@@ -4,7 +4,7 @@ import json, random, re, os, sys, html
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import q
-for m in ["a_keisoku","b_kaku","c_kairo","d_chiryo","e_butsuri","f_joho","g_fourier","h_seibutsu","i_kisoi","j_gazo","k_anzen","l_qc","m_theranostics","n_keisan","o_atarashii","p_hokyo","r_anzen","s_onpa","t_kiso","u_joho","v_suuji"]: __import__(m)
+for m in ["a_keisoku","b_kaku","c_kairo","d_chiryo","e_butsuri","f_joho","g_fourier","h_seibutsu","i_kisoi","j_gazo","k_anzen","l_qc","m_theranostics","n_keisan","o_atarashii","p_hokyo","r_anzen","s_onpa","t_kiso","u_joho","v_suuji","w_kaku"]: __import__(m)
 K = {x["id"]: x for x in json.load(open(os.path.join(ROOT, "kakomon/questions.json")))["questions"]}
 N = "12345"
 def kname(i):
@@ -18,9 +18,10 @@ ORDER = ["計測の新しい計算", "核医学（新しい薬・治療・装置
          "他職種：超音波の入口",
          "他職種：基礎医学の薄い所",
          "他職種：医療情報・統計",
-         "他職種：漏れ電流・検診・倫理"]
+         "他職種：漏れ電流・検診・倫理",
+         "臨床：核医学の承認・保険の線引き"]
 assert set(ORDER) == {x["grp"] for x in q.ALL}, {x["grp"] for x in q.ALL} ^ set(ORDER)
-MARK = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳㉑㉒"
+MARK = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳㉑㉒㉓㉔㉕㉖㉗㉘"
 NAME = {g: MARK[i] + g for i, g in enumerate(ORDER)}
 q.ALL.sort(key=lambda x: ORDER.index(x["grp"]))
 for x in q.ALL: x["grp"] = NAME[x["grp"]]

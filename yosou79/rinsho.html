@@ -1,0 +1,257 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>臨床で常識の所 まとめ・暗記カード</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0f1b2d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="国試ドリル"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../shared/update.js" defer></script>
+<style>
+/* 予想問題ドリル（yosou79/index.html）と同じ方眼紙＋白いシート・赤ペン。まとめ表と、めくって思い出す暗記カード */
+:root{
+  --ground:#eef1f4; --grid:#dde3ea; --sheet:#ffffff; --ink:#18222f; --muted:#5d6876;
+  --rule:#cfd6de; --red:#c8322a; --red-soft:#fbe9e7; --ok:#1d7a4e; --ok-soft:#e3f3ea;
+  --chip:#e6ebf1; --focus:#2b6cb0;
+  --f-body:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  --f-num:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --ground:#11161c; --grid:#1a222b; --sheet:#182029; --ink:#e7ecf1; --muted:#9aa6b3;
+  --rule:#2c3743; --red:#ff7a6e; --red-soft:#3a1f1d; --ok:#5fd39b; --ok-soft:#173327;
+  --chip:#232d38; --focus:#7fb2ff; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ground:#11161c; --grid:#1a222b; --sheet:#182029; --ink:#e7ecf1; --muted:#9aa6b3;
+  --rule:#2c3743; --red:#ff7a6e; --red-soft:#3a1f1d; --ok:#5fd39b; --ok-soft:#173327;
+  --chip:#232d38; --focus:#7fb2ff; color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.7;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{max-width:860px;margin:0 auto;padding:16px max(16px,4vw) 120px}
+.top{font-size:.85rem;color:var(--muted);text-decoration:none}
+h1{font-size:1.5rem;margin:0 0 4px;font-weight:900}
+.sub{margin:8px 0 0;color:var(--muted);font-weight:700}
+h2{font-size:1.2rem;margin:0 0 8px;font-weight:900}
+h3{font-size:1rem;margin:16px 0 8px;font-weight:900}
+.lead{color:var(--muted);margin:0 0 16px}
+.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:14px;padding:16px;margin:0 0 16px}
+.scroll{overflow-x:auto;margin:0 -4px;padding:0 4px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
+thead th{background:var(--chip);white-space:nowrap}
+tbody th{background:var(--chip);font-weight:700;min-width:5.5em}
+thead th:first-child,tbody th{position:sticky;left:0;z-index:1}
+td{min-width:9.5em}
+.n{font-family:var(--f-num);font-weight:700;color:var(--red)}
+.note{font-size:.9rem;color:var(--muted);margin:10px 0 0}
+.mix{background:var(--red-soft);border-radius:14px;padding:10px 16px;margin:10px 0 0}
+.mix b{color:var(--red)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.bar .cnt{font-size:.9rem;color:var(--muted);margin-right:auto}
+.bar .cnt b{font-family:var(--f-num);color:var(--ok);font-size:1.1rem}
+button{font:inherit;cursor:pointer}
+.chip{border:1px solid var(--rule);background:var(--sheet);color:var(--ink);border-radius:999px;padding:4px 16px;min-height:36px;font-size:.9rem}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.card{display:block;width:100%;text-align:left;background:var(--sheet);color:var(--ink);border:1px solid var(--rule);border-radius:14px;padding:16px;min-height:150px;transition:border-color .2s}
+.card .k{font-size:.8rem;color:var(--muted)}
+.card .f{font-weight:700;font-size:1.05rem;margin:4px 0 0}
+.card .b{display:none;border-top:1px dashed var(--rule);margin-top:10px;padding-top:10px}
+.card .b .ans{font-size:1.15rem;font-weight:900;color:var(--red)}
+.card .b .why{font-size:.9rem;color:var(--muted);margin-top:4px}
+.card.open .b{display:block}
+.card.open{border-color:var(--red)}
+.card .hint{font-size:.8rem;color:var(--muted);margin-top:10px}
+.card.open .hint{display:none}
+.judge{display:none;gap:8px;margin-top:10px}
+.judge.on{display:flex}
+.judge button{flex:1;min-height:44px;border-radius:14px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);font-weight:700}
+.judge .ok{border-color:var(--ok);color:var(--ok)}
+.judge .ng{border-color:var(--red);color:var(--red)}
+.done{text-align:center;padding:24px 16px}
+.done b{font-family:var(--f-num);font-size:1.4rem;color:var(--ok)}
+.src{font-size:.8rem;color:var(--muted)}
+.src a{color:var(--focus)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<div class="wrap">
+  <a class="top" href="./">← 予想問題へ</a>
+  <p class="sub">第79回 予想問題</p>
+  <h1>臨床で常識の所 まとめ・暗記カード</h1>
+  <p class="lead">臨床の医師が問題を作るなら出しそうなのに、技師国試の過去問ではまだ薄いところ。<b>「どこまで承認・保険か」</b>の線引きが中心です。<b>表で見て → カードで思い出す</b>の順に使ってください。問題は予想問題の「㉑」から順に。</p>
+  <p class="bar"><a class="chip" style="text-decoration:none" href="#ad">アルツハイマー病の抗体薬とPET</a><a class="chip" style="text-decoration:none" href="#shonin">日本で使える？ 使えない？</a><a class="chip" style="text-decoration:none" href="#petct">PET/CT・SUV・心アミロイドーシス</a><a class="chip" style="text-decoration:none" href="#cards">暗記カード</a></p>
+  <section class="sheet" id="ad" aria-labelledby="h-ad">
+    <h2 id="h-ad">アルツハイマー病の抗体薬とPET（㉑）</h2>
+    <div class="scroll"><table>
+      <thead><tr><th></th><th>レカネマブ</th><th>ドナネマブ</th></tr></thead>
+      <tbody>
+        <tr><th>保険</th><td><span class="n">2023年12月</span></td><td><span class="n">2024年11月</span></td></tr>
+        <tr><th>対象</th><td colspan="2"><b>MCI〜軽度の認知症</b>（CDR 0.5か1）＋ <b>アミロイドPETか髄液</b>でAβを確認</td></tr>
+        <tr><th>始めない</th><td colspan="2">微小出血<span class="n">5個以上</span>・脳表ヘモジデリン沈着・<span class="n">1 cm</span>超の脳出血・血管原性浮腫</td></tr>
+        <tr><th>投与間隔</th><td><span class="n">2週</span>ごと点滴（皮下注は毎週）</td><td><span class="n">4週</span>ごと点滴</td></tr>
+        <tr><th>ARIAのMRI</th><td><span class="n">5・7・14回目</span>の前 → 6か月ごと</td><td><span class="n">2・3・4・7回目</span>の前 → 6か月ごと</td></tr>
+        <tr><th>タウPET</th><td>使わない</td><td>タウヴィッドで<b>投与するかの判断の補助</b>だけ</td></tr>
+      </tbody>
+    </table></div>
+    <div class="mix"><b>ARIAの見分け</b><br>
+      E＝Edema（浮腫・滲出）→ <b>FLAIR</b> ／ H＝Hemosiderin（微小出血・脳表ヘモジデリン沈着）→ <b>T₂*・SWI</b><br>
+      MRIは<span class="n">1.5 T</span>以上。症状がなくても決まった回の前に撮る</div>
+    <p class="note">アミロイドPETの保険は『抗体薬を使うか決めるため』の<b>原則1回</b>。認知症の確定診断・鑑別のための検査ではありません。</p>
+    <p class="src">出典：厚生労働省 レカネマブ・ドナネマブ 最適使用推進ガイドライン（令和8年11月改訂）、アミロイドPETの留意事項（令和5年12月）、タウヴィッド審査報告書（2024年12月）。</p>
+  </section>
+
+  <section class="sheet" id="shonin" aria-labelledby="h-shonin">
+    <h2 id="h-shonin">日本で使える？ 使えない？（㉑）</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>薬</th><th>日本での扱い・目的</th></tr></thead>
+      <tbody>
+        <tr><th>⁶⁸Ga-ゴゼトチド（PSMA PET）</th><td><b>承認</b>（2025年9月、保険は11月）。<b>PSMA標的療法の適応判定の補助</b>だけ。院内ジェネレータで標識、<span class="n">111〜259 MBq</span>・<span class="n">50〜100分</span>後に撮像</td></tr>
+        <tr><th>¹¹¹In-ペンテトレオチド</th><td><b>承認</b>。ソマトスタチン受容体の確認（SPECT）→ ルタテラの前</td></tr>
+        <tr><th>¹⁸F-フルシクロビン</th><td><b>承認</b>（2021年）。初発の悪性神経膠腫が疑われる人の腫瘍の可視化</td></tr>
+        <tr><th>アミロイドPET・タウPET</th><td><b>承認</b>。抗体薬を使うかの判断（タウはドナネマブだけ）</td></tr>
+        <tr><th>⁶⁸Ga-DOTATATE・DOTATOC</th><td><b>未承認</b>（一部の自費）</td></tr>
+        <tr><th>¹⁸F-FLT・¹¹C-メチオニン</th><td><b>未承認</b>（研究）</td></tr>
+      </tbody>
+    </table></div>
+    <div class="mix"><b>ルタテラの当日</b><br>
+      アミノ酸輸液（L-リシン・L-アルギニン）を<b>先に</b>開始 → <span class="n">30分</span>後にルタテラを<span class="n">30分</span>で点滴 → アミノ酸は合計<span class="n">4時間</span>。<b>腎臓の被ばくを減らす</b>ため</div>
+    <p class="src">出典：ロカメッツ添付文書、ルタテラ／ライザケア投与ガイド、アキュミン審査報告書（2021）、京都大学病院 DOTATOC PET案内（2025）。</p>
+  </section>
+
+  <section class="sheet" id="petct" aria-labelledby="h-petct">
+    <h2 id="h-petct">PET/CT・SUV・心アミロイドーシス（㉑）</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>項目</th><th>覚えること</th></tr></thead>
+      <tbody>
+        <tr><th>CTの役目</th><td>① 場所の特定 ② 減弱補正（CT値 → 511 keVなどの線減弱係数）。目的がこれだけなら低線量CTでよい</td></tr>
+        <tr><th>補正の誤り</th><td>呼吸のずれ → 横隔膜付近 ／ 金属・濃い造影剤 → 補正しすぎで<b>見かけの高集積</b> ／ はみ出し → 補正されない。<b>補正なし画像（NAC）</b>と見比べる</td></tr>
+        <tr><th>SUV</th><td>病変の濃さ ÷（投与量 ÷ 体重）。<b>低く出る</b>＝高血糖・血管外漏出・小さい病変・撮像が早い ／ <b>高く出る</b>＝撮像が遅い・体重を重く入力</td></tr>
+        <tr><th>MTV・TLG</th><td>MTV＝しきい値（SUVmaxの<span class="n">41 %</span>など）より濃い体積 ／ <b>TLG＝SUVmean × MTV</b></td></tr>
+        <tr><th>TOF</th><td>体の大きい人ほど得・短時間／低投与量。減弱補正と飛程のぼけは残る</td></tr>
+        <tr><th>ピロリン酸シンチ</th><td><b>Grade 2以上</b>（肋骨と同じ以上）・<b>H/CL比 <span class="n">1.5</span>以上</b>で陽性。<b>SPECT</b>で血液プールと区別。<b>AL型を血液・尿で除外</b></td></tr>
+        <tr><th>心アミロイドのMRI</th><td>native T₁ <b>延長</b>・ECV <b>上昇</b>・LGEは<b>心内膜下びまん性</b>（梗塞は冠動脈の支配領域）</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src">出典：日本循環器学会 2020年版 心アミロイドーシス診療ガイドライン、第77回午前13（CTによる減弱補正）。</p>
+  </section>
+
+  <section class="sheet" id="cards" aria-labelledby="h-cards">
+    <h2 id="h-cards">暗記カード（めくって思い出す）</h2>
+    <p class="note" style="margin:0 0 10px">カードをタップすると答えが出ます。答えを見る前に、頭の中で言ってみてください。「もう一回」にしたカードは後ろにまわります。</p>
+    <div class="bar"><span class="cnt" id="cnt"></span><button class="chip" id="shuf" aria-pressed="false">シャッフル</button><button class="chip" id="reset">最初から</button></div>
+    <div id="deck"></div>
+  </section>
+</div>
+<script>
+const CARDS = [
+  [
+  "核医学",
+  "抗アミロイドβ抗体薬の対象は？",
+  "アルツハイマー病によるMCI〜軽度の認知症 ＋ アミロイドPETか髄液でAβを確認",
+  "症状なし・中等度以上は×"
+  ],
+  [
+  "核医学",
+  "ARIA-EとARIA-Hは何で見る？",
+  "E（浮腫）＝FLAIR ／ H（微小出血・ヘモジデリン）＝T₂*・SWI",
+  "MRIは1.5 T以上"
+  ],
+  [
+  "核医学",
+  "ARIAのMRIはいつ？（レカネマブ／ドナネマブ）",
+  "レカ＝5・7・14回目の前 ／ ドナ＝2・3・4・7回目の前、以後6か月ごと",
+  "症状がなくても撮る"
+  ],
+  [
+  "核医学",
+  "アミロイドPET・タウPETの保険の範囲は？",
+  "抗体薬を使うかの判断だけ（アミロイドは原則1回、タウはドナネマブの補助）",
+  "確定診断のための検査ではない"
+  ],
+  [
+  "核医学",
+  "ルタテラの日、アミノ酸輸液はいつ・なぜ？",
+  "30分前から開始・4時間 → 腎臓の被ばくを減らす",
+  "L-リシンとL-アルギニン"
+  ],
+  [
+  "核医学",
+  "ソマトスタチン受容体の確認に日本で使うのは？",
+  "¹¹¹In-ペンテトレオチド（オクトレオスキャン）のSPECT",
+  "⁶⁸Ga-DOTATATE PETは国内未承認"
+  ],
+  [
+  "核医学",
+  "PSMA PET（⁶⁸Ga-ゴゼトチド）の保険の目的は？",
+  "PSMA標的療法の適応判定の補助だけ",
+  "院内の⁶⁸Ge/⁶⁸Gaジェネレータで標識"
+  ],
+  [
+  "核医学",
+  "日本で未承認のPET薬3つは？",
+  "⁶⁸Ga-DOTATATE（DOTATOC）・¹⁸F-FLT・¹¹C-メチオニン",
+  "フルシクロビンは承認（初発の神経膠腫）"
+  ],
+  [
+  "核医学",
+  "CTで減弱補正したときの誤り3つは？",
+  "呼吸のずれ（横隔膜）・金属/造影剤で補正しすぎ・視野からはみ出し",
+  "補正なし画像と見比べる"
+  ],
+  [
+  "核医学",
+  "SUVが低く出る原因は？",
+  "高血糖・血管外漏出・小さい病変（部分容積）・撮像が早い",
+  "撮像が遅いと高く出る"
+  ],
+  [
+  "核医学",
+  "TLGの式は？",
+  "SUVmean × MTV",
+  "SUVmaxではなく平均"
+  ],
+  [
+  "核医学",
+  "ピロリン酸シンチでATTR陽性の基準は？",
+  "Grade 2以上・H/CL比 1.5以上",
+  "SPECTで心筋か確認、AL型は血液・尿で除外"
+  ],
+  [
+  "核医学",
+  "心アミロイドーシスのMRIは？",
+  "native T₁ 延長・ECV 上昇・心内膜下びまん性LGE",
+  "細胞外にたまるから"
+  ]
+  ];
+const LS = "y79-cards-rinsho";
+let st; try { st = JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { st = {}; }
+let order = [], pos = 0, okN = 0;
+const deck = document.getElementById("deck"), cnt = document.getElementById("cnt"), shuf = document.getElementById("shuf");
+function start() {
+  order = CARDS.map((_, i) => i);
+  if (shuf.getAttribute("aria-pressed") === "true") for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  pos = 0; okN = 0; draw();
+}
+function draw() {
+  const left = order.length - pos;
+  cnt.innerHTML = "覚えた <b>" + okN + "</b> ／ " + CARDS.length + "枚・のこり " + left + "枚";
+  if (!left) {
+    deck.innerHTML = '<div class="done">全部めくりました！<br><b>' + CARDS.length + "枚</b><br><small>あしたもう一度やると定着します</small></div>";
+    return;
+  }
+  const i = order[pos], c = CARDS[i];
+  deck.innerHTML = '<button class="card" id="cd" aria-expanded="false"><div class="k">' + c[0] + "・" + (pos + 1) + "枚目" + (st[i] ? "（前回 " + (st[i] > 0 ? "覚えた" : "もう一回") + "）" : "") + '</div><div class="f">' + c[1] +
+    '</div><div class="b"><div class="ans">' + c[2] + '</div><div class="why">' + c[3] + '</div></div><div class="hint">タップで答え</div></button>' +
+    '<div class="judge" id="jd"><button class="ng" data-r="-1">もう一回</button><button class="ok" data-r="1">覚えた</button></div>';
+  const cd = document.getElementById("cd"), jd = document.getElementById("jd");
+  cd.onclick = () => { const o = !cd.classList.contains("open"); cd.classList.toggle("open", o); cd.setAttribute("aria-expanded", o); jd.classList.toggle("on", o); };
+  jd.onclick = e => {
+    const r = +(e.target.dataset.r || 0); if (!r) return;
+    st[i] = r; try { localStorage.setItem(LS, JSON.stringify(st)); } catch (er) {}
+    if (r > 0) { okN++; pos++; } else { order.push(order.splice(pos, 1)[0]); }
+    draw();
+  };
+}
+shuf.onclick = () => { shuf.setAttribute("aria-pressed", shuf.getAttribute("aria-pressed") === "true" ? "false" : "true"); start(); };
+document.getElementById("reset").onclick = start;
+start();
+</script>
+</body></html>
