@@ -1,0 +1,727 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>時代の流れで出そうな所 まとめ・暗記カード</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0f1b2d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="国試ドリル"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../shared/update.js" defer></script>
+<style>
+/* 予想問題ドリル（yosou79/index.html）と同じ方眼紙＋白いシート・赤ペン。まとめ表と、めくって思い出す暗記カード */
+:root{
+  --ground:#eef1f4; --grid:#dde3ea; --sheet:#ffffff; --ink:#18222f; --muted:#5d6876;
+  --rule:#cfd6de; --red:#c8322a; --red-soft:#fbe9e7; --ok:#1d7a4e; --ok-soft:#e3f3ea;
+  --chip:#e6ebf1; --focus:#2b6cb0;
+  --f-body:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  --f-num:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --ground:#11161c; --grid:#1a222b; --sheet:#182029; --ink:#e7ecf1; --muted:#9aa6b3;
+  --rule:#2c3743; --red:#ff7a6e; --red-soft:#3a1f1d; --ok:#5fd39b; --ok-soft:#173327;
+  --chip:#232d38; --focus:#7fb2ff; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ground:#11161c; --grid:#1a222b; --sheet:#182029; --ink:#e7ecf1; --muted:#9aa6b3;
+  --rule:#2c3743; --red:#ff7a6e; --red-soft:#3a1f1d; --ok:#5fd39b; --ok-soft:#173327;
+  --chip:#232d38; --focus:#7fb2ff; color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.7;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{max-width:860px;margin:0 auto;padding:16px max(16px,4vw) 120px}
+.top{font-size:.85rem;color:var(--muted);text-decoration:none}
+h1{font-size:1.5rem;margin:0 0 4px;font-weight:900}
+.sub{margin:8px 0 0;color:var(--muted);font-weight:700}
+h2{font-size:1.2rem;margin:0 0 8px;font-weight:900}
+h3{font-size:1rem;margin:16px 0 8px;font-weight:900}
+.lead{color:var(--muted);margin:0 0 16px}
+.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:14px;padding:16px;margin:0 0 16px}
+.scroll{overflow-x:auto;margin:0 -4px;padding:0 4px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
+thead th{background:var(--chip);white-space:nowrap}
+tbody th{background:var(--chip);font-weight:700;min-width:5.5em}
+thead th:first-child,tbody th{position:sticky;left:0;z-index:1}
+td{min-width:9.5em}
+.n{font-family:var(--f-num);font-weight:700;color:var(--red)}
+.note{font-size:.9rem;color:var(--muted);margin:10px 0 0}
+.mix{background:var(--red-soft);border-radius:14px;padding:10px 16px;margin:10px 0 0}
+.mix b{color:var(--red)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.bar .cnt{font-size:.9rem;color:var(--muted);margin-right:auto}
+.bar .cnt b{font-family:var(--f-num);color:var(--ok);font-size:1.1rem}
+button{font:inherit;cursor:pointer}
+.chip{border:1px solid var(--rule);background:var(--sheet);color:var(--ink);border-radius:999px;padding:4px 16px;min-height:36px;font-size:.9rem}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.card{display:block;width:100%;text-align:left;background:var(--sheet);color:var(--ink);border:1px solid var(--rule);border-radius:14px;padding:16px;min-height:150px;transition:border-color .2s}
+.card .k{font-size:.8rem;color:var(--muted)}
+.card .f{font-weight:700;font-size:1.05rem;margin:4px 0 0}
+.card .b{display:none;border-top:1px dashed var(--rule);margin-top:10px;padding-top:10px}
+.card .b .ans{font-size:1.15rem;font-weight:900;color:var(--red)}
+.card .b .why{font-size:.9rem;color:var(--muted);margin-top:4px}
+.card.open .b{display:block}
+.card.open{border-color:var(--red)}
+.card .hint{font-size:.8rem;color:var(--muted);margin-top:10px}
+.card.open .hint{display:none}
+.judge{display:none;gap:8px;margin-top:10px}
+.judge.on{display:flex}
+.judge button{flex:1;min-height:44px;border-radius:14px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);font-weight:700}
+.judge .ok{border-color:var(--ok);color:var(--ok)}
+.judge .ng{border-color:var(--red);color:var(--red)}
+.done{text-align:center;padding:24px 16px}
+.done b{font-family:var(--f-num);font-size:1.4rem;color:var(--ok)}
+.src{font-size:.8rem;color:var(--muted)}
+.src a{color:var(--focus)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<div class="wrap">
+  <a class="top" href="./">← 予想問題へ</a>
+  <p class="sub">第79回 予想問題</p>
+  <h1>時代の流れで出そうな所 まとめ・暗記カード</h1>
+  <p class="lead">2024〜2026年に新しく決まった制度・ガイドラインを、<b>「その場で技師は何をする？」</b>に置きかえてまとめました。事件の名前ではなく、制度と実務で覚えます。<b>表で見て → カードで思い出す</b>の順に使ってください。問題は予想問題の「㉖」から順に。</p>
+  <p class="bar"><a class="chip" style="text-decoration:none" href="#drl">DRL・線量管理・水晶体</a><a class="chip" style="text-decoration:none" href="#task">タスクシフト・働き方改革</a><a class="chip" style="text-decoration:none" href="#ai">画像診断支援AI</a><a class="chip" style="text-decoration:none" href="#amyloid">アミロイドPET・抗体薬</a><a class="chip" style="text-decoration:none" href="#dx">医療DX・サイバー</a><a class="chip" style="text-decoration:none" href="#anzen">医療安全・感染・造影剤</a><a class="chip" style="text-decoration:none" href="#kansen">感染症法・行動計画・5類後</a><a class="chip" style="text-decoration:none" href="#genshi">PSMA・原子力災害</a><a class="chip" style="text-decoration:none" href="#keikaku">医療計画・がん対策</a><a class="chip" style="text-decoration:none" href="#saigai">災害・BCP・診療報酬</a><a class="chip" style="text-decoration:none" href="#hairyo">合理的配慮・職場の安全</a><a class="chip" style="text-decoration:none" href="#cards">暗記カード</a></p>
+  <section class="sheet" id="drl" aria-labelledby="h-drl">
+    <h2 id="h-drl">DRL・線量管理・水晶体（㉖）</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>場面</th><th>すること</th></tr></thead>
+      <tbody>
+        <tr><th>施設の中央値がDRLを超えた</th><td>① 原因を調べる ② <b>画質に影響しない対策</b>から ③ 対策後に<b>再調査</b>。違反・届け出・中止ではない</td></tr>
+        <tr><th>極端に低い（IVRで<span class="n">25パーセンタイル</span>以下）</th><td><b>画質・診断能</b>が足りているかを先に確認。出力を上げることも含めて見直す</td></tr>
+        <tr><th>線量調査の頻度</th><td>CT・IVR＝<b><span class="n">年1回</span></b> ／ そのほか＝装置が変わらなければ<b><span class="n">3年に1回</span></b> ／ 新プロトコール＝使う前＋<span class="n">1年以内</span> ／ 国のDRL＝<span class="n">3〜5年</span>ごとに改定（頻度は法の義務ではなくICRP Publ.135の推奨）</td></tr>
+        <tr><th>小児CT</th><td>体幹部は<b>体重区分</b>が第一選択（頭部は年齢区分のみ）。頭部は<span class="n">16 cm</span>・体幹部は<span class="n">32 cm</span>ファントム基準</td></tr>
+      </tbody>
+    </table></div>
+    <div class="scroll"><table>
+      <thead><tr><th>検査</th><th>DRLの指標</th><th>2025年版の例</th></tr></thead>
+      <tbody>
+        <tr><th>CT（成人）</th><td>CTDIvol・DLP</td><td>頭部 <span class="n">67 mGy</span>・<span class="n">1,260 mGy·cm</span> ／ 胸部 <span class="n">11 mGy</span>・<span class="n">430 mGy·cm</span></td></tr>
+        <tr><th>一般撮影</th><td>入射表面空気カーマ</td><td>胸部正面 100 kV未満 <span class="n">0.3 mGy</span>・100 kV以上 <span class="n">0.2 mGy</span></td></tr>
+        <tr><th>マンモ</th><td>平均乳腺線量</td><td>2D <span class="n">1.4 mGy</span> ／ トモ <span class="n">1.6 mGy</span></td></tr>
+        <tr><th>IVR</th><td>Ka,r（mGy）・PKA（Gy·cm²）</td><td>透視線量率は<b>参考値</b>（DRLではない）</td></tr>
+        <tr><th>核医学</th><td>投与量</td><td>FDG <span class="n">4 MBq/kg</span>（固定量 230〜240 MBq も併記） ／ 骨シンチ <span class="n">930 MBq</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="mix"><b>水晶体</b><br>
+      全員 <b>5年<span class="n">100 mSv</span> かつ 1年<span class="n">50 mSv</span></b>。経過措置（指定された一部の医師だけ、3年60 mSv）は<b><span class="n">2026年3月31日</span></b>までで終わった。<br>
+      原則<b>3 mm線量当量</b>。防護眼鏡の<b>内側</b>で測った値から算定してもよい（胸の線量計だけでは眼を低く見つもる）</div>
+    <p class="src">出典：Japan DRLs 2025（J-RIME、2025年7月7日・11月28日一部修正）、厚生労働省 改正電離則の施行通知（令和3年）。</p>
+  </section>
+
+  <section class="sheet" id="task" aria-labelledby="h-task">
+    <h2 id="h-task">タスクシフト・働き方改革（㉗）</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>いつ</th><th>技師に加わったこと（どれも医師の指示のもと）</th></tr></thead>
+      <tbody>
+        <tr><th><span class="n">2015年4月</span></th><td>CT・MRIの造影剤の<b>注入装置の操作</b>と抜針・止血 ／ 下部消化管：肛門からカテーテルを<b>挿入して注入</b> ／ IGRT：肛門カテーテルで空気を吸引</td></tr>
+        <tr><th><span class="n">2021年10月</span></th><td>① <b>静脈路の確保</b>・抜針止血 ② RI検査薬の注入装置 ③ <b>動脈路</b>への注入装置 ④ 下部消化管で<b>吸引</b> ⑤ 上部消化管の<b>鼻腔カテーテル</b>から注入・抜去（挿入はふくまない）。※通知で示された出張超音波を加えて6つと数える資料もある</td></tr>
+        <tr><th>告示研修</th><td>基礎 <b><span class="n">700分</span></b>（e-learning）→ 実技 <b><span class="n">385分</span></b>（映像<span class="n">165</span>＋手技<span class="n">220</span>）。対象は<span class="n">2024年4月1日</span>より前に免許を受けた技師など</td></tr>
+        <tr><th>いまもできない</th><td>採血・造影剤以外の薬・動脈の穿刺・<b>造影するかの判断</b>・診断</td></tr>
+      </tbody>
+    </table></div>
+    <div class="scroll"><table>
+      <thead><tr><th>医師の働き方（<span class="n">2024年4月</span>〜）</th><th>数字</th></tr></thead>
+      <tbody>
+        <tr><th>A水準</th><td>年 <b><span class="n">960時間</span></b></td></tr>
+        <tr><th>B・連携B・C-1・C-2</th><td>年 <b><span class="n">1,860時間</span></b>（都道府県の指定。連携Bは各病院では<span class="n">960時間</span>まで）</td></tr>
+        <tr><th>面接指導</th><td>月 <span class="n">100時間</span>以上になりそうな医師に、<b>100時間に達する前</b>に（A＝疲労のある医師、B・C＝全員）</td></tr>
+        <tr><th>勤務間インターバル</th><td>始業から<span class="n">24時間</span>以内に<b><span class="n">9時間</span></b>休む（<b>B・Cは義務、Aは努力義務</b>）。取れなければ代償休息（翌月末まで）</td></tr>
+      </tbody>
+    </table></div>
+    <div class="mix"><b>場面で迷ったら</b><br>技師＝<b>確認・報告・記録</b>と、指示どおりの操作 ／ 医師＝<b>判断・薬・刺す・治す</b></div>
+    <p class="src">出典：日本診療放射線技師会「告示研修のご案内」、診療放射線技師法改正（2014年・2021年）の解説、厚生労働省 医師の働き方改革の制度（2024年4月施行）。</p>
+  </section>
+
+  <section class="sheet" id="ai" aria-labelledby="h-ai">
+    <h2 id="h-ai">画像診断支援AI（㉘）</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>医療機器になる</th><th>ならない</th></tr></thead>
+      <tbody>
+        <tr><td>病変の<b>候補を示す</b>・リスクを示す・スクリーニング・ほかの機器を制御</td><td>予約・受付・会計／<b>転送・保管・表示だけ</b>／患者への説明用</td></tr>
+        <tr><td colspan="2">決め手＝① 診断・治療への<b>役立ち度</b> ② まちがえたときの<b>危険</b>。<b>AIかどうかでは決まらない</b></td></tr>
+      </tbody>
+    </table></div>
+    <div class="scroll"><table>
+      <thead><tr><th>項目</th><th>覚えること</th></tr></thead>
+      <tbody>
+        <tr><th>病院での管理（学会指針 第2版 <span class="n">2025年4月</span>）</th><td>安全・精度管理責任者＝<b>放射線診断専門医</b> ／ ソフトの帳簿・使う範囲・研修・年1回程度の見直し</td></tr>
+        <tr><th>生成AI</th><td>個人情報を<b>入れない</b>・原本で<b>確かめる</b>・診断に<b>使わない</b>（医療機器ではない）</td></tr>
+        <tr><th>AI法（<span class="n">2025年6月4日</span>公布・一部施行、<span class="n">9月1日</span>全面施行）</th><td><b>推進</b>の法律（AI戦略本部・基本計画）。許可制や罰則中心ではない。医療機器の決まりはそのまま</td></tr>
+        <tr><th>しきい値を下げる</th><td>感度↑・偽陽性↑・特異度↓・偽陰性↓。<b>AUCは変わらない</b></td></tr>
+        <tr><th>導入と運用</th><td>導入前に自施設で確認 → 装置や撮影条件を変えたら<b>再確認</b>（受入試験・不変性試験と同じ考え）</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src">出典：厚生労働省「プログラムの医療機器該当性に関するガイドライン」（2021年、2023年一部改正）、日本医学放射線学会「人工知能技術を活用した放射線画像診断補助ソフトウェアの臨床使用に関する管理指針 第2版」（2025年4月10日）、内閣府「AI法 全面施行」（2025年）。</p>
+  </section>
+
+  <section class="sheet" id="amyloid" aria-labelledby="h-amyloid">
+    <h2 id="h-amyloid">アミロイドPET・抗体薬（㉙）</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>項目</th><th>覚えること</th></tr></thead>
+      <tbody>
+        <tr><th>ARIAのMRI</th><td><b><span class="n">1.5 T</span>以上</b>・FLAIR（E）＋T₂*/SWI（H）・<b>投与前と同じ条件</b>でそろえて比べる（必須ではなく標準化のすすめ）</td></tr>
+        <tr><th>いつ（レカネマブ点滴）</th><td><span class="n">5・7・14回目</span>の前 → <span class="n">6か月</span>ごと。<b>症状がなくても</b>撮る。開始から<span class="n">14週</span>以内に多い</td></tr>
+        <tr><th>APOE ε4</th><td>ARIA-E（<b>レカネマブ</b>の試験の数字）：持たない 約<span class="n">5 %</span> ／ 1つ 約<span class="n">11 %</span> ／ <b>2つ 約<span class="n">33 %</span></b>。説明と同意のうえで検査を考える</td></tr>
+        <tr><th>救急で</th><td><b>治療カード</b>を確認 → すぐ医師へ（血栓溶解薬・抗凝固薬の判断に関係）</td></tr>
+        <tr><th>認知症基本法</th><td><span class="n">2024年1月</span>施行・共生社会・本人の意見を聴く ／ <b><span class="n">9月21日</span>＝認知症の日</b>、9月＝認知症月間</td></tr>
+        <tr><th>検査での配慮</th><td>止めて声をかける・<b>短く一つずつ</b>・続けられなければ医師に相談（鎮静・抑制は技師が決めない）</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src">出典：厚生労働省 最適使用推進ガイドライン レカネマブ、厚生労働省「認知症の日／認知症月間」。</p>
+  </section>
+
+  <section class="sheet" id="dx" aria-labelledby="h-dx">
+    <h2 id="h-dx">医療DX・サイバー（㉚）</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>だれに</th><th>何が決まった</th><th>いつ</th></tr></thead>
+      <tbody>
+        <tr><th>病院・診療所の管理者</th><td>サイバー対策の措置（医療法施行規則 第14条第2項）。<b>安全管理ガイドライン第6.0版</b>を参照・チェックリスト・立入検査</td><td><span class="n">2023年4月</span></td></tr>
+        <tr><th>医療機器メーカー</th><td>機器のサイバー対策（基本要件基準 第12条第3項）。確かめ方＝JIS T 81001-5-1・<b>SBOM</b>（ソフトの材料表）・弱点の連絡</td><td><span class="n">2023年4月</span>適用・<span class="n">2024年3月末</span>まで経過措置</td></tr>
+        <tr><th>保険証</th><td>新規発行終了 → <b>マイナ保険証</b>か<b>資格確認書</b></td><td><span class="n">2024年12月2日</span>（従来の保険証は最長<span class="n">2025年12月1日</span>まで）</td></tr>
+      </tbody>
+    </table></div>
+    <div class="mix"><b>技師の現場で</b><br>
+      保守回線（VPN）＝<b>最新・初期パスワード変更・接続記録</b> ／ 装置のパソコン＝<b>ネット・メール・私物USBなし</b>、更新はメーカーと調整 ／
+      あやしいメール＝<b>切り離して、すぐ報告</b> ／ 画像を外に出す＝<b>手順・確認・記録</b></div>
+    <p class="src">出典：厚生労働省「医療機関の管理者が遵守するべき事項へのサイバーセキュリティ対策の位置づけ」（2023年3月23日）、医療機器の基本要件基準第12条第3項の解説、デジタル庁「資格確認書」。</p>
+  </section>
+
+  <section class="sheet" id="anzen" aria-labelledby="h-anzen">
+    <h2 id="h-anzen">医療安全・感染・造影剤（㉛）</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>項目</th><th>覚えること</th></tr></thead>
+      <tbody>
+        <tr><th>造影剤の副作用の時間</th><td>即時型＝<b><span class="n">1時間</span>以内</b> ／ 遅発性＝<b><span class="n">1時間〜1週間</span></b>（発疹・かゆみが多い）→ 帰宅前に<b>連絡先</b>と<b>次回の申告</b></td></tr>
+        <tr><th>造影剤を減らす</th><td><b>低管電圧</b>（ヨードのK吸収端 <span class="n">33.2 keV</span>）・<b>mgI/kg</b>で決める・<b>生食の後押し</b>・タイミング合わせ</td></tr>
+        <tr><th>量の計算</th><td>体重 × mgI/kg ÷ 濃度（mgI/mL）。例：60 kg × 600 ÷ 300 ＝ <b><span class="n">120 mL</span></b></td></tr>
+        <tr><th>ヘリウムとクエンチ</th><td>クエンチ＝液体ヘリウムが一気に気化 → <b>クエンチ管で屋外へ</b>。密閉型は補充ほぼ不要。<b>電源を切っても磁場は消えない</b>。ヘリウムは<b>軽い</b></td></tr>
+        <tr><th>MRI室の入口</th><td>酸素ボンベ・ストレッチャーは<b>入口の外で非磁性に切りかえ</b>。救急でも金属確認は省かない</td></tr>
+        <tr><th>防護具の外し方</th><td><b>手袋から先に</b>（ガウンといっしょでも）→ 最後に<b>手指衛生</b>。患者ごとに使い捨て</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src">出典：ESUR 遅発性副作用ガイドライン改訂（2025）、低管電圧による造影剤減量の文献、超電導MRIの安全管理の資料。医用コンセントの色分けは JIS T 1022:2023（白・赤・緑）。</p>
+  </section>
+
+  <section class="sheet" id="kansen" aria-labelledby="h-kansen">
+    <h2 id="h-kansen">感染症法・行動計画・5類後（㉜）</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>しくみ</th><th>覚えること</th></tr></thead>
+      <tbody>
+        <tr><th>医療措置協定（<span class="n">2024年4月</span>〜）</th><td><b>平時に</b>都道府県と医療機関が結ぶ。① 病床 ② 発熱外来 ③ 自宅療養者等への医療 ④ 後方支援 ⑤ 人材派遣</td></tr>
+        <tr><th>平時の備え</th><td>研修・訓練・点検 <b><span class="n">年1回</span>以上</b>（努める） ／ 防護具 <b><span class="n">2か月分</span>以上</b>（追加の協定項目・推奨） ／ 流行初期＝公表から<span class="n">3か月</span>が基本の目安</td></tr>
+        <tr><th>政府行動計画（<span class="n">2024年7月</span>全面改定）</th><td><b><span class="n">13</span>の対策項目</b> × <b>3つの時期</b>（準備期・初動期・対応期）。新しい感染症全般・くり返す波に対応</td></tr>
+        <tr><th>5類に移ると（<span class="n">2023年5月8日</span>）</th><td>全数把握 → <b>定点把握</b> ／ 法律にもとづく外出自粛の要請なし ／ 病院の標準予防策は<b>続ける</b></td></tr>
+        <tr><th>流行初期の撮影</th><td>会わない（動線・時間）・残さない（清拭・換気）・持ちこまない（防護具は患者ごと）</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src">出典：沖縄県「改正感染症法に基づく医療措置協定」、内閣感染症危機管理統括庁・厚生労働省 政府行動計画の資料（2024年）。</p>
+  </section>
+
+  <section class="sheet" id="genshi" aria-labelledby="h-genshi">
+    <h2 id="h-genshi">PSMA・原子力災害（㉝）</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>しくみ</th><th>覚えること</th></tr></thead>
+      <tbody>
+        <tr><th>PAZ（概ね<span class="n">5 km</span>）</th><td>全面緊急事態で、放射性物質が出る<b>前に避難</b>＋安定ヨウ素剤</td></tr>
+        <tr><th>UPZ（概ね<span class="n">30 km</span>）</th><td>全面緊急事態で<b>まず屋内退避</b> → 測った値（OIL）で一時移転・避難</td></tr>
+        <tr><th>屋内退避の運用（<span class="n">2025年</span>）</th><td>継続の判断は<b><span class="n">3日目</span></b>を目安に、以降は日々 ／ 物資が足りなければ<b>避難へ切りかえ</b> ／ 生活のための一時外出は可</td></tr>
+        <tr><th>OIL2・OIL4</th><td>OIL2＝空間線量率 <b><span class="n">20 μSv/h</span></b> → 1週間程度内に一時移転 ／ OIL4＝体表面 β線 <b><span class="n">40,000 cpm</span></b>（1か月後 <span class="n">13,000 cpm</span>）→ 簡易除染</td></tr>
+        <tr><th>安定ヨウ素剤</th><td>防ぐのは<b>甲状腺への放射性ヨウ素の取りこみだけ</b> ／ 優先＝妊婦・授乳婦・未成年者（乳幼児をふくむ）（19歳未満は甲状腺モニタリングの区分） ／ <b>国・自治体の指示</b>で服用</td></tr>
+        <tr><th>医療体制</th><td>拠点病院＝<b>立地道府県など</b>が指定（派遣チームに技師） ／ 協力機関＝道府県などが登録（2024年に国指定の区分も新設） ／ 高度被ばく医療支援センター・総合支援センター＝<b>国</b></td></tr>
+        <tr><th>救急での受け入れ</th><td><b>救命が最優先</b>、測定は並行 ／ サーベイメータは包む ／ 場所・値・時刻を記録して報告</td></tr>
+        <tr><th>PSMA（<span class="n">2025年9月19日</span>承認）</th><td>⁶⁸Ga PETで集まるのを確認 → ¹⁷⁷Lu-PSMAで治療（くわしくは⑬）</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src">出典：原子力規制委員会「原子力災害対策指針」と関連資料（2022年4月）、同「屋内退避の運用」（2025年9月）。OIL1の数値は問わない。</p>
+  </section>
+
+  <section class="sheet" id="keikaku" aria-labelledby="h-keikaku">
+    <h2 id="h-keikaku">医療計画・がん対策（㉞）</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>しくみ</th><th>覚えること</th></tr></thead>
+      <tbody>
+        <tr><th>第8次医療計画</th><td><b>都道府県</b>が作る ／ <span class="n">2024〜2029年度</span>の<b><span class="n">6年</span></b>、中間年に見直し ／ 2040年を見すえる</td></tr>
+        <tr><th>5疾病</th><td>がん・脳卒中・心筋梗塞等の心血管疾患・糖尿病・<b>精神疾患</b></td></tr>
+        <tr><th>6事業</th><td>救急・災害・<b>新興感染症</b>（第8次で追加）・へき地・周産期・小児</td></tr>
+        <tr><th>医療機器の共同利用</th><td>CT・MRI・PET・放射線治療・マンモ ／ 外来医療計画で決める。共同利用計画＝<b>保守、整備等の実施</b>の方針＋<b>画像情報及び画像診断情報の提供</b>の方針</td></tr>
+        <tr><th>がん対策 第4期（<span class="n">2023年3月</span>）</th><td><span class="n">2023〜2028年度</span> ／ 予防・医療・共生 ／ 検診受診率 <b><span class="n">60%</span></b>・精密検査 <b><span class="n">90%</span></b> ／ 『誰一人取り残さない』</td></tr>
+        <tr><th>がんゲノム医療</th><td>中核拠点・拠点・連携の<b>3類型</b> ／ パネル検査は<b><span class="n">2019年</span></b>保険適用 ／ C-CAT・エキスパートパネル</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src">出典：保健医療科学 73(2)「第8次医療計画について」（2024年）、厚生労働省 外来医療計画ガイドラインQ&A、第4期がん対策推進基本計画（2023年3月28日閣議決定）、がんゲノム医療の提供体制の資料（2025年6月時点）。</p>
+  </section>
+
+  <section class="sheet" id="saigai" aria-labelledby="h-saigai">
+    <h2 id="h-saigai">災害・BCP・診療報酬（㉟）</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>しくみ</th><th>覚えること</th></tr></thead>
+      <tbody>
+        <tr><th>災害拠点病院（以前からの要件）</th><td>自家発電＝ふだんの<b><span class="n">6割</span></b>程度・燃料<b><span class="n">3日分</span>程度</b> ／ 水＝<b>少なくとも</b><span class="n">3日分</span> ／ 食料・医薬品＝<span class="n">3日分</span>程度 ／ BCP＋訓練 ／ DMAT ／ ヘリポート（基幹は敷地内必須） ／ 耐震。2023年2月の通知は浸水対策が中心</td></tr>
+        <tr><th>放射線部門のBCP</th><td>優先して動かす装置 ／ 再開の手順 ／ 紙の依頼・記録 ／ 訓練と見直し</td></tr>
+        <tr><th>医用コンセント（JIS T 1022:2023）</th><td><b>白</b>＝止まる ／ <b>赤</b>＝一般非常電源 <span class="n">40秒</span>以内 ／ <b>緑</b>＝無停電 ／ 特別非常電源は<b>2023年版で削除</b>（瞬時特別非常電源は2018年版でなくなった）</td></tr>
+        <tr><th>DMAT</th><td>発生直後（急性期）に動く ／ 技師は<b>業務調整員</b>として入ることがある（業務調整員は技師だけではない）</td></tr>
+        <tr><th>地震のあとの装置</th><td>外観・固定 → エラー表示 → 試験撮影 → <b>記録・報告</b>（MRIはクエンチ管・酸素も）</td></tr>
+        <tr><th>診療報酬（令和8年度）</th><td>原則<b><span class="n">2年</span></b>に1回（介護は3年） ／ <span class="n">2026年6月</span>施行 ／ 本体＋3.09%は<b>令和8・9年度の2年度平均</b>（8年度2.41%・9年度3.77%） ／ 重点課題＝物価・賃金・人手不足 ／ 加算は施設基準＋届出</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src">出典：厚生労働省 医政局長通知「災害拠点病院指定要件」（2023年2月28日）、JIS T 1022:2023、厚生労働省「令和8年度診療報酬改定について【全体概要版】」（2026年3月）。個別の点数は問わない。</p>
+  </section>
+
+  <section class="sheet" id="hairyo" aria-labelledby="h-hairyo">
+    <h2 id="h-hairyo">合理的配慮・職場の安全（㊱）</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>しくみ</th><th>覚えること</th></tr></thead>
+      <tbody>
+        <tr><th>改正障害者差別解消法（<span class="n">2024年4月1日</span>）</th><td><b>意思の表明</b>があれば、民間の事業者（病院もふくむ）も<b>合理的配慮が義務</b>（前は努力義務） ／ 負担が重すぎない範囲で<b>対話</b> ／ 環境の整備は努力義務のまま</td></tr>
+        <tr><th>3つのことば</th><td>不当な差別的取扱い＝<b>禁止</b>（断る） ／ 合理的配慮＝<b>義務</b>（やり方を変える） ／ 環境の整備＝努力義務（スロープなど）</td></tr>
+        <tr><th>撮影の配慮</th><td>筆談・手の合図・ライトで息止め ／ 座位撮影は<b>記録して伝える</b> ／ 動く前に声かけ</td></tr>
+        <tr><th>職場の熱中症対策（<span class="n">2025年6月1日</span>）</th><td>WBGT <b><span class="n">28度</span></b>以上 or 気温 <b><span class="n">31度</span></b>以上で、連続<b><span class="n">1時間</span></b>以上 or 1日<b><span class="n">4時間</span></b>超 （数値は施行通達の定義） ／ 義務＝報告体制・悪化防止の手順・周知（設備や作業中止の義務ではない）</td></tr>
+        <tr><th>熱中症の場面</th><td>止める（作業から離す）・冷やす・水分塩分・<b>報告</b> ／ 意識がおかしい・飲めない → 救急車</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src">出典：内閣府「改正障害者差別解消法が施行されました」（2024年）、厚生労働省（労働局）改正労働安全衛生規則の熱中症対策の資料（2025年6月施行）。</p>
+  </section>
+
+  <section class="sheet" id="cards" aria-labelledby="h-cards">
+    <h2 id="h-cards">暗記カード（めくって思い出す）</h2>
+    <p class="note" style="margin:0 0 10px">カードをタップすると答えが出ます。答えを見る前に、頭の中で言ってみてください。「もう一回」にしたカードは後ろにまわります。</p>
+    <div class="bar"><span class="cnt" id="cnt"></span><button class="chip" id="shuf" aria-pressed="false">シャッフル</button><button class="chip" id="reset">最初から</button></div>
+    <div id="deck"></div>
+  </section>
+</div>
+<script>
+const CARDS = [
+  [
+  "DRL",
+  "施設の中央値がDRLを超えたら？",
+  "原因を調べる → 画質に影響しない対策 → 再調査",
+  "違反・届け出・中止ではない"
+  ],
+  [
+  "DRL",
+  "施設の線量が極端に低いときは？",
+  "画質・診断能を確認し、出力を上げることも含めて見直す",
+  "IVRは25パーセンタイル以下が目安"
+  ],
+  [
+  "DRL",
+  "線量調査の頻度は？",
+  "CT・IVR＝年1回、そのほか＝3年に1回（ICRPの推奨）",
+  "法の義務ではない。新プロトコールは使う前＋1年以内"
+  ],
+  [
+  "DRL",
+  "小児CTのDRLで比べる区分とファントムは？",
+  "体幹部は体重区分が第一選択 ／ 頭16 cm・体幹32 cm",
+  "頭部は年齢区分だけ"
+  ],
+  [
+  "DRL",
+  "IVRのDRLの指標2つは？",
+  "基準点空気カーマ Ka,r ・ 面積空気カーマ積 PKA",
+  "透視線量率は参考値"
+  ],
+  [
+  "DRL",
+  "FDG PETのDRL（院内製造）は？",
+  "4 MBq/kg（体重あたり）",
+  "固定量230〜240 MBqも併記。70 kgなら280 MBq"
+  ],
+  [
+  "DRL",
+  "胸部正面とマンモの2025年版の値は？",
+  "胸部 100 kV未満0.3・100 kV以上0.2 mGy ／ マンモ2D 1.4 mGy（トモ1.6）",
+  "胸部は入射表面空気カーマ、マンモは平均乳腺線量"
+  ],
+  [
+  "水晶体",
+  "2026年4月から水晶体の限度は？",
+  "全員 5年100 mSv かつ 1年50 mSv",
+  "指定された一部の医師だけの経過措置（3年60 mSv）は2026年3月31日で終わり"
+  ],
+  [
+  "水晶体",
+  "防護眼鏡を使うときの水晶体の線量の測り方は？",
+  "原則3 mm線量当量。眼鏡の内側で測った値から算定してよい",
+  "胸の線量計だけでは低く見つもる"
+  ],
+  [
+  "タスクシフト",
+  "告示研修の時間は？",
+  "基礎 700分（e-learning）＋実技 385分",
+  "実技＝映像165分＋手技220分"
+  ],
+  [
+  "タスクシフト",
+  "2021年に加わった5つの行為は？",
+  "静脈路確保・RI注入装置・動脈路の注入装置・下部消化管の吸引・上部消化管の鼻腔カテーテル",
+  "鼻腔カテーテルは注入と抜去だけ（挿入はしない）。肛門からの挿入と注入は2015年から"
+  ],
+  [
+  "タスクシフト",
+  "問診で造影剤の副作用歴がわかったら？",
+  "医師に伝えて判断を受け、記録する",
+  "造影するか・前投薬は医師が決める"
+  ],
+  [
+  "タスクシフト",
+  "IVRで技師ができる2つは？",
+  "カテーテルなどの準備・手渡し ／ 動脈路に注入装置をつなぐ・操作",
+  "動脈の穿刺・塞栓は医師"
+  ],
+  [
+  "働き方",
+  "医師の時間外労働の上限は？",
+  "A水準 年960時間 ／ B・C 年1,860時間",
+  "2024年4月から"
+  ],
+  [
+  "働き方",
+  "面接指導と勤務間インターバルの数字は？",
+  "月100時間に達する前に面接指導 ／ 24時間以内に9時間休む",
+  "インターバルはB・Cは義務、Aは努力義務。代償休息は翌月末まで"
+  ],
+  [
+  "AI",
+  "プログラムが医療機器になるかの決め手2つは？",
+  "診断・治療への役立ち度 ／ まちがえたときの危険",
+  "AIかどうか・値段・スマホかでは決まらない"
+  ],
+  [
+  "AI",
+  "医療機器にならないソフトの例は？",
+  "予約・会計などの事務、転送・保管・表示だけ、患者への説明用",
+  "病変の候補を示すと医療機器"
+  ],
+  [
+  "AI",
+  "AI画像診断補助ソフトの病院の責任者は？（学会指針 2025）",
+  "安全・精度管理責任者＝放射線診断専門医",
+  "帳簿・使う範囲・研修・見直し"
+  ],
+  [
+  "AI",
+  "業務で生成AIを使うときの3つの約束は？",
+  "個人情報を入れない・原本で確かめる・診断に使わない",
+  "ハルシネーションに注意"
+  ],
+  [
+  "AI",
+  "AI法（2025）はどんな法律？",
+  "AIの研究開発と活用を推進しつつリスクに対応（AI戦略本部）",
+  "許可制・罰則中心ではない"
+  ],
+  [
+  "AI",
+  "検出のしきい値を下げると？",
+  "感度↑・偽陽性↑（特異度↓）",
+  "AUCは変わらない"
+  ],
+  [
+  "認知症",
+  "ARIAのMRIを撮るときのいちばんのコツは？",
+  "投与前と同じ条件（装置・シーケンス・スライス）でそろえる",
+  "標準化のすすめ（必須は1.5 T以上）。E＝FLAIR、H＝T₂*/SWI"
+  ],
+  [
+  "認知症",
+  "APOE ε4を2つ持つ人のARIA-Eは？（レカネマブ）",
+  "約33 %（持たない人は約5 %）。レカネマブの試験の数字",
+  "投与前に説明と同意のうえで検査を考える"
+  ],
+  [
+  "認知症",
+  "抗体薬治療中の人が脳卒中で搬送されたら？",
+  "治療カードを確認して、すぐ医師に伝える",
+  "血栓溶解薬・抗凝固薬の判断に関係"
+  ],
+  [
+  "認知症",
+  "認知症基本法の施行と認知症の日は？",
+  "2024年1月施行 ／ 9月21日（9月は認知症月間）",
+  "共生社会・本人の意見を聴く"
+  ],
+  [
+  "認知症",
+  "認知症の人がMRIの途中で不安になったら？",
+  "止めて声をかけ、短く一つずつ説明",
+  "鎮静や中止は医師と相談"
+  ],
+  [
+  "DX",
+  "2023年4月から病院の管理者に義務になったのは？",
+  "サイバーセキュリティを確保する措置（医療法施行規則14条2項）",
+  "安全管理ガイドライン第6.0版・チェックリスト・立入検査"
+  ],
+  [
+  "DX",
+  "SBOMとは？",
+  "ソフトウェア部品表（装置のソフトの材料表）",
+  "基本要件基準12条3項（2023年4月適用・2024年3月末まで経過措置）への適合を確かめる方法の1つ"
+  ],
+  [
+  "DX",
+  "装置メーカーのリモート保守回線の守り方は？",
+  "ソフトを最新に・初期パスワード変更・接続を記録",
+  "使わないときは閉じる"
+  ],
+  [
+  "DX",
+  "装置の操作用パソコンでしないことは？",
+  "インターネット・メール・私物USB",
+  "更新はメーカーと調整"
+  ],
+  [
+  "DX",
+  "あやしい添付ファイルを開いてしまったら？",
+  "ネットワークから切り離して、すぐ報告",
+  "再起動・様子見はしない"
+  ],
+  [
+  "DX",
+  "健康保険証の新規発行が終わったのはいつ？ そのあとは？",
+  "2024年12月2日 ／ マイナ保険証か資格確認書",
+  "従来の保険証は最長2025年12月1日まで"
+  ],
+  [
+  "DX",
+  "画像のCD-Rを渡すときの3つは？",
+  "病院の手順で作る・氏名IDと中身を確認・渡した記録",
+  "私物USB・無料クラウドは使わない"
+  ],
+  [
+  "造影剤",
+  "造影剤の遅発性副作用はいつ？ 多い症状は？",
+  "投与後1時間〜1週間 ／ 発疹・かゆみ",
+  "帰宅前に連絡先と次回の申告を伝える"
+  ],
+  [
+  "造影剤",
+  "造影剤を減らしても画質を保つ工夫は？",
+  "低管電圧（K吸収端33.2 keV）・mgI/kg・生食の後押し",
+  "管電圧を上げるとヨードのCT値は下がる"
+  ],
+  [
+  "造影剤",
+  "60 kg・600 mgI/kg・300 mgI/mLなら何mL？",
+  "120 mL",
+  "体重×mgI/kg÷濃度"
+  ],
+  [
+  "MRI",
+  "クエンチとは？ ガスはどこへ？",
+  "超電導がこわれ液体ヘリウムが一気に気化 ／ クエンチ管で屋外へ",
+  "電源を切っても磁場は消えない"
+  ],
+  [
+  "MRI",
+  "酸素ボンベをつけた患者がMRIに来たら？",
+  "入口の外で非磁性の物品に切りかえる",
+  "救急でも金属確認は省かない"
+  ],
+  [
+  "感染",
+  "個人防護具を外す順の基本は？",
+  "汚れた手袋から先に → 最後に手指衛生",
+  "患者ごとに使い捨て"
+  ],
+  [
+  "感染症法",
+  "医療措置協定はいつから？ だれとだれ？",
+  "2024年4月 ／ 都道府県と医療機関が平時に結ぶ",
+  "5つ＝病床・発熱外来・自宅療養者・後方支援・人材派遣"
+  ],
+  [
+  "感染症法",
+  "協定を結んだ病院の平時の備えは？",
+  "年1回以上の研修・訓練（努める）、防護具の備蓄（追加項目・2か月分以上推奨）",
+  "義務ではない書き方。流行初期＝公表から3か月が基本の目安"
+  ],
+  [
+  "感染症法",
+  "政府行動計画（2024年7月）の形は？",
+  "13の対策項目 × 準備期・初動期・対応期",
+  "避難退域時検査は入らない（原子力災害）"
+  ],
+  [
+  "感染症法",
+  "5類に移ると何が変わる？",
+  "全数把握→定点把握・法律による外出自粛の要請なし",
+  "病院の標準予防策は続ける"
+  ],
+  [
+  "感染症法",
+  "流行初期の疑い患者のCTの3原則は？",
+  "会わない（動線・時間）・残さない（清拭・換気）・持ちこまない（防護具を患者ごと）",
+  "平時に決めて訓練した手順で"
+  ],
+  [
+  "原子力災害",
+  "PAZとUPZのめやすと最初の行動は？",
+  "PAZ 概ね5 km＝すぐ避難＋ヨウ素剤 ／ UPZ 概ね30 km＝まず屋内退避",
+  "P＝Prevent（先回り）"
+  ],
+  [
+  "原子力災害",
+  "屋内退避の継続はいつ判断？（2025年運用）",
+  "3日目を目安に、以降は日々",
+  "続けられなければ避難へ。一時外出は可"
+  ],
+  [
+  "原子力災害",
+  "OIL2の数値と行動は？",
+  "空間線量率 20 μSv/h → 1週間程度内に一時移転",
+  "OIL4（体表面 cpm）と単位がちがう"
+  ],
+  [
+  "原子力災害",
+  "安定ヨウ素剤が防ぐのは？",
+  "甲状腺への放射性ヨウ素の取りこみだけ",
+  "外部被ばく・セシウムには効かない。指示で服用"
+  ],
+  [
+  "原子力災害",
+  "拠点病院と高度被ばく医療支援センター、指定するのは？",
+  "拠点病院＝立地道府県など ／ 高度被ばく医療支援センター＝国",
+  "拠点病院の派遣チームに技師"
+  ],
+  [
+  "原子力災害",
+  "汚染のある外傷患者、まず何を優先？",
+  "救命。測定は処置と並行",
+  "測った場所・値・時刻を記録して報告"
+  ],
+  [
+  "医療計画",
+  "5疾病は？",
+  "がん・脳卒中・心筋梗塞等の心血管疾患・糖尿病・精神疾患",
+  "『がん・脳・心・糖・こころ』"
+  ],
+  [
+  "医療計画",
+  "第8次で加わった6事業目は？",
+  "新興感染症発生・まん延時における医療",
+  "ほかは救急・災害・へき地・周産期・小児"
+  ],
+  [
+  "医療計画",
+  "医療計画の期間と作る人は？",
+  "都道府県が6年ごと（中間年に見直し）",
+  "第8次＝2024〜2029年度"
+  ],
+  [
+  "医療計画",
+  "医療機器の共同利用の対象と計画に書くことは？",
+  "CT・MRI・PET・放射線治療・マンモ ／ 保守・整備等の実施の方針＋画像情報・画像診断情報の提供の方針",
+  "高い装置はみんなで使う"
+  ],
+  [
+  "がん対策",
+  "第4期がん対策の3つの柱と検診目標は？",
+  "予防・医療・共生 ／ 受診率60%・精検90%",
+  "2023〜2028年度"
+  ],
+  [
+  "がん対策",
+  "がんゲノム医療の3類型は？",
+  "中核拠点病院・拠点病院・連携病院",
+  "パネル検査は2019年保険適用"
+  ],
+  [
+  "災害",
+  "災害拠点病院の自家発電と備蓄の目安は？",
+  "発電容量はふだんの6割程度、燃料・食料・医薬品は3日分程度、水は少なくとも3日分",
+  "『災害拠点は3日、電気は6割』"
+  ],
+  [
+  "災害",
+  "放射線部門のBCPに書くことは？",
+  "優先して動かす装置・再開の手順・紙の依頼と記録・訓練",
+  "作るだけでなく訓練と見直し"
+  ],
+  [
+  "災害",
+  "医用コンセントの色（JIS T 1022:2023）は？",
+  "白＝止まる／赤＝一般非常電源40秒以内／緑＝無停電",
+  "特別非常電源（10秒）は2023年版で削除。瞬時特別非常電源は2018年版で廃止"
+  ],
+  [
+  "災害",
+  "DMATで技師は何として入る？",
+  "業務調整員（技師だけの役割ではない）",
+  "発生直後に動くチーム"
+  ],
+  [
+  "災害",
+  "地震のあとCTを再開する前は？",
+  "外観・固定 → エラー表示 → 試験撮影 → 記録・報告",
+  "『見る・撮る・書く・伝える』"
+  ],
+  [
+  "診療報酬",
+  "診療報酬改定の間隔と令和8年度の重点課題は？",
+  "原則2年に1回 ／ 物価・賃金・人手不足への対応",
+  "2026年6月施行。介護報酬は3年に1回"
+  ],
+  [
+  "合理的配慮",
+  "2024年4月の改正障害者差別解消法で変わったことは？",
+  "意思の表明があれば、民間の事業者（病院もふくむ）も合理的配慮の提供が義務に",
+  "負担が重すぎない範囲で、本人と対話。環境の整備は努力義務のまま"
+  ],
+  [
+  "合理的配慮",
+  "禁止・義務・努力義務の3つは？",
+  "不当な差別的取扱い＝禁止／合理的配慮＝義務／環境の整備＝努力義務",
+  "『断る＝差別、変える＝配慮、整える＝環境』"
+  ],
+  [
+  "合理的配慮",
+  "耳の聞こえない人の胸部撮影の息止めは？",
+  "筆談で事前に決めて、手の合図やライトで伝える",
+  "座位撮影など方法を変えたら記録して伝える"
+  ],
+  [
+  "職場の安全",
+  "2025年6月の熱中症対策義務の対象は？",
+  "WBGT28度以上か気温31度以上で、連続1時間以上か1日4時間超",
+  "義務＝報告体制・悪化防止の手順・周知（数値は施行通達の定義）"
+  ],
+  [
+  "職場の安全",
+  "検診車で同僚が熱中症っぽい。まず？",
+  "作業から離す・冷やす・水分塩分・責任者に報告",
+  "意識がおかしい・飲めない→救急車"
+  ]
+  ];
+const LS = "y79-cards-jidai";
+let st; try { st = JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { st = {}; }
+let order = [], pos = 0, okN = 0;
+const deck = document.getElementById("deck"), cnt = document.getElementById("cnt"), shuf = document.getElementById("shuf");
+function start() {
+  order = CARDS.map((_, i) => i);
+  if (shuf.getAttribute("aria-pressed") === "true") for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  pos = 0; okN = 0; draw();
+}
+function draw() {
+  const left = order.length - pos;
+  cnt.innerHTML = "覚えた <b>" + okN + "</b> ／ " + CARDS.length + "枚・のこり " + left + "枚";
+  if (!left) {
+    deck.innerHTML = '<div class="done">全部めくりました！<br><b>' + CARDS.length + "枚</b><br><small>あしたもう一度やると定着します</small></div>";
+    return;
+  }
+  const i = order[pos], c = CARDS[i];
+  deck.innerHTML = '<button class="card" id="cd" aria-expanded="false"><div class="k">' + c[0] + "・" + (pos + 1) + "枚目" + (st[i] ? "（前回 " + (st[i] > 0 ? "覚えた" : "もう一回") + "）" : "") + '</div><div class="f">' + c[1] +
+    '</div><div class="b"><div class="ans">' + c[2] + '</div><div class="why">' + c[3] + '</div></div><div class="hint">タップで答え</div></button>' +
+    '<div class="judge" id="jd"><button class="ng" data-r="-1">もう一回</button><button class="ok" data-r="1">覚えた</button></div>';
+  const cd = document.getElementById("cd"), jd = document.getElementById("jd");
+  cd.onclick = () => { const o = !cd.classList.contains("open"); cd.classList.toggle("open", o); cd.setAttribute("aria-expanded", o); jd.classList.toggle("on", o); };
+  jd.onclick = e => {
+    const r = +(e.target.dataset.r || 0); if (!r) return;
+    st[i] = r; try { localStorage.setItem(LS, JSON.stringify(st)); } catch (er) {}
+    if (r > 0) { okN++; pos++; } else { order.push(order.splice(pos, 1)[0]); }
+    draw();
+  };
+}
+shuf.onclick = () => { shuf.setAttribute("aria-pressed", shuf.getAttribute("aria-pressed") === "true" ? "false" : "true"); start(); };
+document.getElementById("reset").onclick = start;
+start();
+</script>
+</body></html>

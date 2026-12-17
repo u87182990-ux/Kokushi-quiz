@@ -4,7 +4,7 @@ import json, random, re, os, sys, html
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import q
-for m in ["a_keisoku","b_kaku","c_kairo","d_chiryo","e_butsuri","f_joho","g_fourier","h_seibutsu","i_kisoi","j_gazo","k_anzen","l_qc","m_theranostics","n_keisan","o_atarashii","p_hokyo","r_anzen","s_onpa","t_kiso","u_joho","v_suuji","w_kaku","x_chiryo","y_gazo","z_anzen","zq_ivr"]: __import__(m)
+for m in ["a_keisoku","b_kaku","c_kairo","d_chiryo","e_butsuri","f_joho","g_fourier","h_seibutsu","i_kisoi","j_gazo","k_anzen","l_qc","m_theranostics","n_keisan","o_atarashii","p_hokyo","r_anzen","s_onpa","t_kiso","u_joho","v_suuji","w_kaku","x_chiryo","y_gazo","z_anzen","zq_ivr","za_drl","zb_task","zc_ai","zd_amyloid","ze_dx","zf_anzen","zg_kansen","zh_genshiryoku","zi_keikaku","zj_saigai","zk_hairyo"]: __import__(m)
 K = {x["id"]: x for x in json.load(open(os.path.join(ROOT, "kakomon/questions.json")))["questions"]}
 N = "12345"
 def kname(i):
@@ -23,9 +23,20 @@ ORDER = ["計測の新しい計算", "核医学（新しい薬・治療・装置
          "臨床：放射線治療の高精度化と保険",
          "臨床：画像診断・造影剤・MRIデバイス",
          "臨床：医療安全・法令・タスクシフト",
-         "臨床：IVR・救急・冠動脈CT"]
+         "臨床：IVR・救急・冠動脈CT",
+         "時代：DRL・線量管理・水晶体",
+         "時代：タスクシフト・働き方改革",
+         "時代：画像診断支援AI",
+         "時代：アミロイドPET・抗体薬",
+         "時代：医療DX・サイバー",
+         "時代：医療安全・感染・造影剤",
+         "時代：感染症法・行動計画・5類後",
+         "時代：PSMA・原子力災害",
+         "時代：医療計画・がん対策",
+         "時代：災害・BCP・診療報酬",
+         "時代：合理的配慮・職場の安全"]
 assert set(ORDER) == {x["grp"] for x in q.ALL}, {x["grp"] for x in q.ALL} ^ set(ORDER)
-MARK = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳㉑㉒㉓㉔㉕㉖㉗㉘"
+MARK = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳㉑㉒㉓㉔㉕㉖㉗㉘㉙㉚㉛㉜㉝㉞㉟㊱"
 NAME = {g: MARK[i] + g for i, g in enumerate(ORDER)}
 q.ALL.sort(key=lambda x: ORDER.index(x["grp"]))
 for x in q.ALL: x["grp"] = NAME[x["grp"]]
