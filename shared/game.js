@@ -363,14 +363,20 @@
   function setParty(ids) { if (!S) return; ids = ids.filter(function (id) { return monOf(S, id); }).slice(0, 3); if (!ids.length) return; S.party = ids; save(); }
   /* ---------- 思い出アルバム（選び直した子は消さずにここへ。図鑑の「なかま」で見られる） ---------- */
   var aKey = function () { return "kq-game-album-v1" + sfx(); };
-  function album() { try { var a = JSON.parse(L.getItem(aKey()) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  // つれもどした子（m.from）はアルバムに出さない（ほかの端末とまぜた時に戻ってきても）
+  function album() {
+    var a = []; try { a = JSON.parse(L.getItem(aKey()) || "[]"); } catch (e) {} if (!Array.isArray(a)) a = [];
+    var back = {}; if (S) S.mons.forEach(function (m) { if (m.from) back[m.from] = 1; });
+    return a.filter(function (x) { return x && !back[x.id]; });
+  }
   function saveAlbum(a) { try { L.setItem(aKey(), JSON.stringify(a.slice(-60))); } catch (e) {} }
   function reset() {
     if (S) {
-      var a = album(), now = Date.now();
+      var a = [], now = Date.now(); try { a = JSON.parse(L.getItem(aKey()) || "[]"); } catch (e) {} if (!Array.isArray(a)) a = [];
       S.mons.forEach(function (m) {
         if (stageOf(m) === 0) return;   // タマゴのままの子は思い出に入れない
-        a.push({ id: (m.born || now) + "-" + m.kind, kind: m.kind, type: m.type, name: m.name, exp: m.exp, br: m.br || 0, fl: S.fl, days: Math.max(1, Math.round((now - (m.born || S.born || now)) / 864e5)), left: now });
+        if (m.from) a = a.filter(function (x) { return x.id !== m.from; });   // つれもどした子は前の思い出を新しくする
+        a.push({ id: m.from || (m.born || now) + "-" + m.kind, kind: m.kind, type: m.type, name: m.name, exp: m.exp, br: m.br || 0, fl: S.fl, days: Math.max(1, Math.round((now - (m.born || S.born || now)) / 864e5)), left: now });
       });
       saveAlbum(a);
     }
@@ -381,9 +387,9 @@
     if (!S || !(S.eggs > 0)) return null;
     var a = album(), i = a.findIndex(function (x) { return x.id === aid; }); if (i < 0) return null;
     var x = a[i], id = (S.nid = (S.nid || 0) + 1);
-    var m = { id: id, type: x.type, kind: LINES[x.kind] ? x.kind : hatchLine(x.type), name: x.name, exp: x.exp, bp: 0, cp: 0, br: x.br, born: Date.now() - x.days * 864e5 };
+    var m = { id: id, from: x.id, type: x.type, kind: LINES[x.kind] ? x.kind : hatchLine(x.type), name: x.name, exp: x.exp, bp: 0, cp: 0, br: x.br, born: Date.now() - x.days * 864e5 };
     S.mons.push(m); if (S.party.length < 3) S.party.push(id); S.eggs--;
-    a.splice(i, 1); saveAlbum(a); save(); return m;
+    save(); return m;
   }
   function setName(n, id) { if (!S) return; var m = id ? monOf(S, id) : party(S)[0]; if (!m) return; m.name = String(n || "").slice(0, 12) || "わたしの子"; save(); }
   function setNote(k, t) { if (!S || !S.d[k]) return; S.d[k].note = String(t || "").slice(0, 80); save(); }
