@@ -30,7 +30,10 @@
     fck: { t: "fire", n: "ホムラどり" },
     fdr: { t: "fire", n: "ホムラりゅう" },
     fpg: { t: "fire", n: "ホムラぶた" },
-    ggk: { t: "grass", n: "コノハヤモリ" }
+    ggk: { t: "grass", n: "コノハヤモリ" },
+    fhh: { t: "fire", n: "ホムラハリネズミ" },
+    wam: { t: "water", n: "アオガエル" },
+    wcr: { t: "water", n: "ミズワニ" }
   };
   var KINDS = LINES;
   var STAGE = ["タマゴ", "1段目", "2段目", "基礎型", "臨床型", "バランス型"];
