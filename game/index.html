@@ -113,7 +113,7 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
     var F = st.fl, d = st.d[G.ymd()] || { f0: F, f1: F }, fi = G.floorInfo(st), ens = G.enemiesOf(F), boss = G.isBoss(F);
     var up = Math.max(0, (d.f1 || F) - (d.f0 || F)), h = "";
     h += '<div class="head"><span class="f">' + F + '<small>階</small></span><span class="s">今日 +' + up + "階・きのうまで " + (F - up) + "階</span>" + (fi.title ? '<span class="tt"' + (fi.aura ? ' style="border-color:' + fi.aura + '"' : "") + ">" + esc(fi.title) + "</span>" : "") + "</div>";
-    h += '<div class="sky"><canvas id="cv" width="179" height="236"></canvas><div id="lb"></div></div>';
+    h += '<div class="sky"><canvas id="cv" width="280" height="262"></canvas><div id="lb"></div></div>';
 
     // たたかい：左になかま（最大3体）、右に敵
     var ms = G.party(st), n = ms.length;
@@ -227,13 +227,15 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
   // ドット絵の塔（開いたときに1回だけかく）
   function drawTower(st) {
     var F = st.fl, c = document.getElementById("cv"); if (!c) return;
-    var x = c.getContext("2d"), W2 = 179, H = 236;
+    var x = c.getContext("2d"), W2 = 280, H = 262, OX = 50; /* 引きで見せる：横を広げて、もとの塔（幅179）を真ん中に */
+    x.setTransform(1, 0, 0, 1, 0, 0);
     var R = function (a, b, w, h, col) { x.fillStyle = col; x.fillRect(a | 0, b | 0, w | 0, h | 0); };
     var SK = { day: ["#3f97e8", "#55a6ee", "#6cb6f2", "#86c6f6", "#a2d6fa", "#bfe5fc"], eve: ["#4f5aa0", "#8a6aa6", "#d27a7c", "#ee9666", "#f6b46a", "#fad08a"], night: ["#0a1630", "#0e1d3c", "#122448", "#172c56", "#1c3564", "#213e70"], space: ["#04030c", "#07061a", "#0c0a26", "#120d34", "#0c0a26", "#07061a"] };
     var band = G.skyOf(F), sk = SK[band], starry = band === "night" || band === "space";
-    sk.forEach(function (col, i) { R(0, i * 40, W2, 40, col); });
-    sk.forEach(function (col, i) { if (!i || band === "space") return; x.fillStyle = col; for (var k = 0; k < W2; k += 4) x.fillRect(k + (i % 2) * 2, i * 40 - 2, 2, 2); });
+    sk.forEach(function (col, i) { R(0, i * 44, W2, 44, col); });
+    sk.forEach(function (col, i) { if (!i || band === "space") return; x.fillStyle = col; for (var k = 0; k < W2; k += 4) x.fillRect(k + (i % 2) * 2, i * 44 - 2, 2, 2); });
     if (starry) { x.fillStyle = "#e6f0ff"; for (var i = 0; i < 46; i++) x.fillRect((i * 53 + 7) % W2, (i * 97 + 3) % H, 1, 1); x.fillStyle = "#fff6c8"; [[30, 20], [150, 70], [20, 150]].forEach(function (p) { x.fillRect(p[0], p[1] - 1, 1, 3); x.fillRect(p[0] - 1, p[1], 3, 1); }); }
+    x.translate(OX, 0);
     if (band === "space") { x.fillStyle = "#c96bff"; x.beginPath(); x.arc(150, 36, 9, 0, 7); x.fill(); x.fillStyle = "#e0a8ff"; x.fillRect(144, 30, 4, 3); x.fillStyle = "#ffcf5a"; x.beginPath(); x.arc(22, 120, 5, 0, 7); x.fill(); }
     var cl = band === "night" ? ["#2b4670", "#3a5a86", "#20365a"] : band === "space" ? ["#241f48", "#30296a", "#1a1638"] : band === "eve" ? ["#ffe6cc", "#f6bf98", "#e49a7a"] : ["#ffffff", "#e2f2fd", "#b8daf4"];
     function cloud(cx, cy, s) { x.fillStyle = cl[2]; x.fillRect(cx - s * 4, cy + s, s * 8, 2); x.fillStyle = cl[1]; x.fillRect(cx - s * 4, cy, s * 8, s); x.fillStyle = cl[0]; x.fillRect(cx - s * 3, cy - s, s * 6, s + 1); x.fillRect(cx - s * 2, cy - s * 2, s * 3, s + 1); x.fillRect(cx, cy - s * 2 - 2, s * 2, s * 2); }
@@ -242,13 +244,14 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
       R(cx - w / 2, cy, w, 3, "#3f9a46"); R(cx - w / 2, cy, w, 1, "#7ed957"); R(cx - w / 2 + 2, cy - 3, 3, 3, "#2f7a3a"); R(cx + w / 2 - 6, cy - 4, 4, 4, "#2f7a3a");
       if (fall) { R(cx + w / 4, cy + 3, 3, 22, "rgba(200,240,255,.85)"); R(cx + w / 4 + 1, cy + 3, 1, 22, "#ffffff"); }
     }
-    if (band !== "space") { cloud(30, 40, 4); cloud(160, 108, 3); isle(158, 52, 26, true); isle(16, 92, 18, false); isle(170, 176, 12, false); R(140, 128, 4, 4, "#6b4a2e"); R(24, 196, 3, 3, "#6b4a2e"); R(150, 214, 5, 4, "#5e3f25"); }
-    var TX = 46, TW = 64, FH = 26, BFH = 34, lo = Math.max(1, F - 3), hi = lo + 6, pos = [], y = 14;
+    if (band !== "space") { cloud(-12, 40, 4); cloud(160, 108, 3); isle(158, 52, 26, true); isle(-40, 92, 18, false); isle(170, 176, 12, false); R(140, 128, 4, 4, "#6b4a2e"); R(24, 196, 3, 3, "#6b4a2e"); R(150, 214, 5, 4, "#5e3f25"); }
+    if (band !== "space") { cloud(-30, 170, 4); cloud(212, 30, 3); isle(-24, 140, 20, true); isle(206, 120, 16, false); }
+    var TX = 46, TW = 64, FH = 26, BFH = 34, lo = Math.max(1, F - 3), hi = lo + 6, pos = [], y = 34; /* 上の20は「次のボス」の札の場所 */
     for (var f = hi; f >= lo; f--) { var hh = f % 10 === 0 ? BFH : FH; pos.push([f, y, hh]); y += hh; }
     var baseY = y;
-    R(TX + 6, 0, TW - 12, 14, "#2b2350"); R(TX + 6, 0, 3, 14, "#4a3f86"); R(TX + TW - 9, 0, 3, 14, "#4a3f86");
+    R(TX + 6, 0, TW - 12, 34, "#2b2350"); R(TX + 6, 0, 3, 34, "#4a3f86"); R(TX + TW - 9, 0, 3, 34, "#4a3f86");
     var lb = document.getElementById("lb"); lb.innerHTML = "";
-    var px = function (v) { return (v / W2 * 100) + "%"; }, py = function (v) { return (v / H * 100) + "%"; };
+    var px = function (v) { return ((v + OX) / W2 * 100) + "%"; }, py = function (v) { return (v / H * 100) + "%"; };
     function arch(ax, ay, w, h, col, light) { R(ax, ay + 2, w, h - 2, col); R(ax + 1, ay + 1, w - 2, 1, col); R(ax + 2, ay, w - 4, 1, col); if (light) R(ax + 1, ay + 3, 1, h - 4, light); }
     pos.forEach(function (p) {
       var f = p[0], y = p[1], hh = p[2], cur = f === F, done = f < F, boss = f % 10 === 0;
@@ -277,7 +280,7 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
         x.fillStyle = "#fff2a0"; [[TX - 11, y + 6], [TX + TW + 10, y + hh - 6], [TX + TW + 13, y + 4], [TX - 9, y + hh - 3], [TX + TW / 2, y - 8], [TX + 8, y - 7]].forEach(function (q) { x.fillRect(q[0], q[1] - 2, 1, 5); x.fillRect(q[0] - 2, q[1], 5, 1); });
       }
       var s = document.createElement("span"); s.className = "fno" + (cur ? " c" : boss ? " b" : ""); s.textContent = f + "階";
-      s.style.right = px(W2 - TX + (boss ? 22 : 8)); s.style.top = py(y + hh / 2); lb.appendChild(s);
+      s.style.right = ((W2 - OX - TX + (boss ? 22 : 8)) / W2 * 100) + "%"; s.style.top = py(y + hh / 2); lb.appendChild(s);
       if (boss && !done) { var m = document.createElement("span"); m.className = "bossmark"; m.textContent = "BOSS"; m.style.left = px(TX + TW / 2); m.style.top = py(y + hh - 5); lb.appendChild(m); }
       var e = document.createElement("span"); e.className = "ens" + (boss ? " b" : ""); e.innerHTML = G.enemiesOf(f).map(function (k) { return im(k); }).join("");
       e.style.left = px(TX + TW + (boss ? 23 : 8)); e.style.top = py(y + hh / 2); if (done) e.style.opacity = .45; lb.appendChild(e);
