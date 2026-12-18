@@ -106,6 +106,15 @@
     for (const [f, v] of Object.entries(isObj(O.fs) ? O.fs : {})) if (Array.isArray(v) && (!Array.isArray(fs[f]) || v[0] > fs[f][0])) fs[f] = v;
     const d = isObj(r.d) ? r.d : (r.d = {});
     for (const [k, v] of Object.entries(isObj(O.d) ? O.d : {})) if (isObj(v) && (!isObj(d[k]) || num(v.q) > num(d[k].q) || (v.note && !d[k].note))) d[k] = Object.assign({}, d[k], v, d[k] && d[k].note && !v.note ? { note: d[k].note } : {});
+    // 村へ送った子（gone）はどちらの端末から来ても戻さない
+    const gone = Object.assign({}, isObj(O.gone) ? O.gone : {}, isObj(r.gone) ? r.gone : {});
+    if (Object.keys(gone).length) {
+      r.gone = gone;
+      r.mons = (r.mons || []).filter(m => !gone[who(m)]);
+      const ids = {}; r.mons.forEach(m => { ids[m.id] = 1; });
+      r.party = (r.party || []).filter(id => ids[id]);
+      if (!r.party.length && r.mons.length) r.party = [r.mons[0].id];
+    }
     r.at = Math.max(num(a.at), num(b.at));
     return r;
   }

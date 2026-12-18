@@ -212,7 +212,7 @@
   window.addEventListener("kq-game", all);
   window.addEventListener("kq-xsync", all);
   window.addEventListener("pageshow", all);
-  window.KQGameHome = { pick: pick, paint: all, toast: toast };
+  window.KQGameHome = { pick: pick, paint: all, toast: toast, ask: ask };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start0); else start0();
   function start0() {
     all();

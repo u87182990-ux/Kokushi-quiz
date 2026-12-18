@@ -96,7 +96,7 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
 <script>
 (function () {
   var G = window.KQGame, W = document.getElementById("w"), esc = G.esc;
-  var zTab = "en", editK = null;
+  var zTab = "en", editK = null, sendMode = false;
   try { if (localStorage.getItem("kq-game-on") !== "1") localStorage.setItem("kq-game-on", "1"); } catch (e) {}   // 塔を開いた人は有効
   // 素材屋さん（s）とモケモさん（m）の敵は少し小さく白いふちで、ほかの絵となじませる
   var im = function (k) { var c = k.charAt(0); return '<img src="' + G.img(k) + '" alt=""' + (c === "s" ? ' class="sz"' : c === "m" ? ' class="sz mk"' : "") + ">"; };
@@ -155,9 +155,12 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
       h += "<h3>パーティ <small>塔へ連れていく子を3体まで</small></h3><div class=\"mates\">";
       st.mons.forEach(function (m) {
         var pi = st.party.indexOf(m.id), inf = G.info(m);
+        if (sendMode && (pi >= 0 || G.stageOf(m) === 0)) { h += '<button class="mate" type="button" disabled style="opacity:.4">' + (pi >= 0 ? '<span class="no">' + (pi + 1) + "</span>" : "") + '<img src="' + G.charImg(m) + '" alt=""><b>' + esc(m.name) + "</b><small>Lv " + inf.lv + "</small></button>"; return; }
         h += '<button class="mate" type="button" data-m="' + m.id + '" aria-pressed="' + (pi >= 0) + '">' + (pi >= 0 ? '<span class="no">' + (pi + 1) + "</span>" : "") + '<img src="' + G.charImg(m) + '" alt=""><b>' + esc(m.name) + "</b><small>Lv " + inf.lv + "・" + (pi >= 0 ? inf.stageName : "おやすみ中") + "</small></button>";
       });
-      h += '</div><p class="note">タップで入れる／外す。1番の子がホームに出ます。Lvが3以上ひくい子はEXPが2倍。おやすみ中の子にもEXPが2割入ります。</p>';
+      var benchN = st.mons.filter(function (m) { return st.party.indexOf(m.id) < 0 && G.stageOf(m) > 0; }).length;
+      h += '</div><p class="note">' + (sendMode ? "村へ送る子をタップ（パーティの子は送れません）。送った子は図鑑の「思い出アルバム」に残り、卵でつれもどせます。" : "タップで入れる／外す。1番の子がホームに出ます。Lvが3以上ひくい子はEXPが2倍。おやすみ中の子にもEXPが2割入ります。") + "</p>";
+      if (benchN || sendMode) h += '<div style="margin-top:8px"><button class="btn" type="button" data-send="1">' + (sendMode ? "おわる" : "なかまを村へ送る") + "</button></div>";
     }
 
     // 図鑑
@@ -209,6 +212,16 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
     if (b.hasAttribute("data-egg")) { window.KQGameHome && KQGameHome.pick({ hatch: true }); return; }
     if (b.dataset.z) { zTab = b.dataset.z; paint(); return; }
     if (b.dataset.e) { var z = document.getElementById("zsel"), k = b.dataset.e; z.textContent = (st.z[k] || st.dec[k]) ? G.enName(k) + (st.z[k] ? "（" + st.z[k] + "回たおした）" : "") : "まだ会っていない敵"; return; }
+    if (b.dataset.send) { sendMode = !sendMode; paint(); return; }
+    if (b.dataset.m && sendMode) {
+      var sm = G.monOf(st, +b.dataset.m); if (!sm || !window.KQGameHome) return;
+      KQGameHome.ask(sm.name + "を村へ送る？", "<b>" + esc(sm.name) + "</b>（Lv " + G.info(sm).lv + "）は塔のふもとの村でのんびり暮らします。図鑑の「思い出アルバム」でいつでも会えて、卵をもらったときに「つれもどす」こともできます。", "村へ送る", function () {
+        if (G.sendOff(sm.id)) KQGameHome.toast(sm.name + "は村へ。また会えるよ！");
+        if (!G.state.mons.some(function (m) { return G.state.party.indexOf(m.id) < 0 && G.stageOf(m) > 0; })) sendMode = false;
+        paint();
+      });
+      return;
+    }
     if (b.dataset.m) {
       var id = +b.dataset.m, p = st.party.slice(), i = p.indexOf(id);
       var out = null;
