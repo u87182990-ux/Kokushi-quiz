@@ -21,15 +21,16 @@
     grass: { n: "草タイプ", egg: "tur0", c: "#2fae4a" }
   };
   var LINES = {
-    pen: { t: "water", n: "ペンギン" },
+    // 2026-12-18 最初のペンギン（1段目がポッチャマ似）とカメ（頭の芽・背中の木がナエトル似）は卵から出さない。絵は卵の絵として残す
     rab: { t: "fire", n: "ウサギ" },
-    tur: { t: "grass", n: "カメ" },
     // 2026-12-18 りょうさんのオリジナル（第3版）
     gbs: { t: "grass", n: "サクラけもの" },
     wtu: { t: "water", n: "イズミガメ" },
     wpe: { t: "water", n: "マフラーペンギン" },
     fck: { t: "fire", n: "ホムラどり" },
-    fdr: { t: "fire", n: "ホムラりゅう" }
+    fdr: { t: "fire", n: "ホムラりゅう" },
+    fpg: { t: "fire", n: "ホムラぶた" },
+    ggk: { t: "grass", n: "コノハヤモリ" }
   };
   var KINDS = LINES;
   var STAGE = ["タマゴ", "1段目", "2段目", "基礎型", "臨床型", "バランス型"];
@@ -124,7 +125,7 @@
   // タイプの卵を割る → 系統をランダムで決める
   function hatchLine(type) {
     var c = Object.keys(LINES).filter(function (k) { return LINES[k].t === type; });
-    return c[Math.floor(Math.random() * c.length)] || "pen";
+    return c[Math.floor(Math.random() * c.length)] || "wpe";
   }
   function newMon(st, type, name) {
     var kind = hatchLine(type), id = (st.nid = (st.nid || 0) + 1);
@@ -142,7 +143,7 @@
   // 1体だけの古い形（v1）を新しい形にする
   function upgrade(st) {
     if (st && !st.mons) {
-      st.mons = [{ id: 1, type: st.type || (LINES[st.kind] || LINES.pen).t, kind: st.kind || "pen", name: st.name, exp: st.exp || 0, bp: st.bp || 0, cp: st.cp || 0, br: st.br || 0, born: st.born }];
+      st.mons = [{ id: 1, type: st.type || (LINES[st.kind] || LINES.wpe).t, kind: LINES[st.kind] ? st.kind : "wpe", name: st.name, exp: st.exp || 0, bp: st.bp || 0, cp: st.cp || 0, br: st.br || 0, born: st.born }];
       st.party = [1]; st.nid = 1; st.eggs = 0; st.v = 2;
       ["type", "kind", "name", "exp", "bp", "cp", "br"].forEach(function (k) { delete st[k]; });
     }
