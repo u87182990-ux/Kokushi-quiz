@@ -90,7 +90,7 @@
     var types = Object.keys(G.TYPES), sel = types[0];
     box = document.createElement("div"); box.className = "gm-pick"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
     box.innerHTML = '<div class="in"><h3>' + (hatchMode ? "新しい卵のタイプをえらぶ" : again ? "卵を選び直す" : "育てる卵をえらぶ") + "</h3>" +
-      "<p>" + (hatchMode ? "生まれた子は図鑑に入ります。パーティが3体より少なければ、そのまま塔へ連れていきます。" : "タマゴからスタート。正解するほど育って、塔をのぼります。") + "どの子が生まれるかは、割れてからのお楽しみ。</p>" +
+      "<p>" + (hatchMode ? "生まれた子は図鑑に入ります。パーティが3体より少なければ、そのまま塔へ連れていきます。" : "タマゴからスタート。正解するほど育って、塔をのぼります。") + "どの子が生まれるかは、割れてからのお楽しみ。" + (hatchMode ? "" : ' <a href="' + R + 'game/rules.html" style="color:var(--accent)">あそびかた</a>') + "</p>" +
       '<div class="gm-eggs">' + types.map(function (k) {
         var t = G.TYPES[k];
         return '<button type="button" data-t="' + k + '" aria-pressed="' + (k === sel) + '"><span class="eg"><img src="' + R + "game/img/" + t.egg + '.webp" alt=""><span class="q">？</span></span><b>' + esc(t.n) + "</b></button>";
