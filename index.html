@@ -171,6 +171,12 @@ h1,h2,h3{font-family:var(--f-disp);margin:0;line-height:1.35}
 .panel{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}
 .panel h2{font-size:16.5px;margin-bottom:10px;display:flex;align-items:center;gap:10px}
 .panel h2::before{content:"";width:4px;height:1.05em;border-radius:2px;background:var(--accent)}
+/* 「その他」の長い欄はふだん閉じる（2026-12-17 りょうさん：タップで開く・閉じる） */
+.panel.fold>h2{cursor:pointer;margin-bottom:0;-webkit-user-select:none;user-select:none}
+.panel.fold>h2::after{content:"＋";margin-left:auto;font-weight:400;color:var(--sub);transition:transform .2s}
+.panel.fold.open>h2{margin-bottom:10px}
+.panel.fold.open>h2::after{content:"−"}
+.panel.fold:not(.open)>.fold-body{display:none}
 .note{color:var(--sub);font-size:13.5px;margin:0 0 10px}
 
 /* 演習モード 2×2 */
@@ -757,6 +763,22 @@ body{letter-spacing:.01em}
 </div>
 
 
+<script>
+/* 「その他」の長い欄（オフライン・アイコン・引っ越し）は、見出しを押すと開く・閉じる。ふだんは閉じる */
+(() => {
+  for (const id of ["off-box", "icon-box", "move-box"]) {
+    const box = document.getElementById(id), h = box && box.querySelector(":scope>h2");
+    if (!h) continue;
+    const body = document.createElement("div"); body.className = "fold-body"; body.id = id + "-body";
+    while (h.nextSibling) body.appendChild(h.nextSibling);
+    box.appendChild(body); box.classList.add("fold");
+    h.setAttribute("role", "button"); h.tabIndex = 0; h.setAttribute("aria-controls", body.id); h.setAttribute("aria-expanded", "false");
+    const tog = () => { const o = box.classList.toggle("open"); h.setAttribute("aria-expanded", String(o)); };
+    h.addEventListener("click", tog);
+    h.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tog(); } });
+  }
+})();
+</script>
 <script>
 (() => {
   const $ = s => document.querySelector(s);
