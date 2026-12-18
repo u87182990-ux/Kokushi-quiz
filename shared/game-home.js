@@ -153,6 +153,21 @@
     b.querySelector(".no").addEventListener("click", function () { b.remove(); });
   }
 
+  /* ---------- バックアップ ---------- */
+  function showCode(code) {
+    var b = document.createElement("div"); b.className = "gm-pick"; b.setAttribute("role", "dialog"); b.setAttribute("aria-modal", "true");
+    b.innerHTML = '<div class="in"><h3>バックアップの文字</h3><p>下の文字を全部コピーして、メモなどにとっておいてください。</p><textarea readonly rows="5" style="width:100%;font-size:12px;border:1px solid var(--line);border-radius:14px;padding:8px;background:var(--paper);color:var(--ink)">' + esc(code) + '</textarea><button class="no" type="button">とじる</button></div>';
+    document.body.appendChild(b); var ta = b.querySelector("textarea"); ta.focus(); ta.select();
+    b.querySelector(".no").addEventListener("click", function () { b.remove(); });
+  }
+  function askCode() {
+    var b = document.createElement("div"); b.className = "gm-pick"; b.setAttribute("role", "dialog"); b.setAttribute("aria-modal", "true");
+    b.innerHTML = '<div class="in"><h3>バックアップから戻す</h3><p>とっておいた「KQG1:」から始まる文字を貼ってください。今のゲームの記録は、この文字の記録に入れかわります（問題の成績・勉強時間はそのまま）。</p><textarea rows="5" placeholder="KQG1:…" style="width:100%;font-size:16px;border:1px solid var(--line);border-radius:14px;padding:8px;background:var(--paper);color:var(--ink)"></textarea><p class="warn" hidden>読みこめませんでした。文字が全部入っているか確かめてください。</p><button class="btn primary ok" type="button">戻す</button><button class="no" type="button">やめる</button></div>';
+    document.body.appendChild(b);
+    b.querySelector(".ok").addEventListener("click", function () { if (G.fromCode(b.querySelector("textarea").value)) { b.remove(); toast("戻しました"); } else b.querySelector(".warn").hidden = false; });
+    b.querySelector(".no").addEventListener("click", function () { b.remove(); });
+  }
+
   /* ---------- 「その他」の設定 ---------- */
   var mp = null;
   function meBox() {
@@ -173,13 +188,22 @@
         }
         if (a === "off") ask("ゲームをしまう？", "ホームのカードが消えて、問題を解いても育たなくなります。育てた記録は残るので、ホームの「育成と塔ゲームをためす」でまた続きから遊べます。", "しまう", function () { try { localStorage.setItem("kq-game-on", "0"); } catch (e) {} location.reload(); });
         if (a === "start") pick();
+        if (a === "copy") {
+          var code = G.toCode(), done = function (ok) { b.textContent = ok ? "コピーしました" : "コピーできませんでした"; setTimeout(meBox, 1600); };
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(function () { done(true); }, function () { showCode(code); });
+          else showCode(code);
+        }
+        if (a === "load") askCode();
+        if (a === "bak") { var i = +b.getAttribute("data-i"), bk = G.baks()[i]; ask(bk.day.slice(5).replace("-", "/") + "の朝の記録に戻す？", "その日に記録が変わる前の状態に戻します。それより後に進んだ分は消えます。", "戻す", function () { toast(G.fromBak(i) ? "戻しました" : "戻せませんでした"); }); }
       });
     }
     var st = G.state, ld = st && G.party(st)[0];
     mp.innerHTML = "<h2>育成と塔ゲーム</h2>" + (st ?
       '<p class="note">いま ' + esc(ld.name) + "（Lv " + G.lvOf(ld.exp) + "・" + st.fl + "階・なかま" + st.mons.length + '体）</p><label class="note" style="display:block">先頭の子の名前<input maxlength="12" value="' + esc(ld.name) + '" style="display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;padding:6px 10px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink)"></label>' +
       '<div class="row-btns"><button class="btn" type="button" data-a="name">名前を変える</button><a class="btn" href="game/">塔を見る</a></div>' +
-      '<div class="row-btns"><button class="btn" type="button" data-a="reset">卵を選び直したい！</button><button class="btn" type="button" data-a="off">ゲームをしまう</button></div>'
+      '<div class="row-btns"><button class="btn" type="button" data-a="reset">卵を選び直したい！</button><button class="btn" type="button" data-a="off">ゲームをしまう</button></div>' +
+      '<p class="note" style="margin-top:10px">バックアップ：ログイン中はクラウドにも自動で保存されます。念のため文字でとっておくこともできます。</p><div class="row-btns"><button class="btn" type="button" data-a="copy">バックアップをコピー</button><button class="btn" type="button" data-a="load">バックアップから戻す</button></div>' +
+      (G.baks().length ? '<div class="row-btns">' + G.baks().map(function (x, i) { return '<button class="btn" type="button" data-a="bak" data-i="' + i + '">' + x.day.slice(5).replace("-", "/") + "の朝に戻す</button>"; }).join("") + "</div>" : "")
       : '<p class="note">まだ卵をえらんでいません。</p><div class="row-btns"><button class="btn" type="button" data-a="start">卵をえらぶ</button><button class="btn" type="button" data-a="off">ゲームをしまう</button></div>');
   }
 

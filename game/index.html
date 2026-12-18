@@ -176,14 +176,15 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
       var alb = G.album();
       st.mons.concat(alb).forEach(function (m) { var s = G.stageOf(m); if (s === 0) return; for (var g = 1; g <= Math.min(s, 2); g++) got[m.kind + g] = 1; if (s >= 3) got[m.kind + s] = 1; });
       h += '<div class="zc"><span></span>' + ["1段目", "2段目", "基礎型", "臨床型", "バランス型"].map(function (t) { return '<span class="hd">' + t + "</span>"; }).join("");
-      Object.keys(G.LINES).forEach(function (k) {
+      var TO = Object.keys(G.TYPES);
+      Object.keys(G.LINES).sort(function (a, b) { return TO.indexOf(G.LINES[a].t) - TO.indexOf(G.LINES[b].t); }).forEach(function (k) {
         var known = got[k + "1"];
-        h += '<span class="ln">' + (known ? esc(G.LINES[k].n) : "？？？") + '<br><small style="color:var(--sub);font-weight:400">' + esc(G.TYPES[G.LINES[k].t].n) + "</small></span>";
+        h += '<span class="ln">' + esc(G.TYPES[G.LINES[k].t].n) + "</span>";   // 系統の名前は出さない（りょうさん 2026-12-18）
         for (var g = 1; g <= 5; g++) h += got[k + g] ? '<span class="c"><img src="../game/img/' + k + g + '.webp" alt=""></span>' : '<span class="c q">？</span>';   // まだの姿はひみつ
       });
       h += "</div>";
       if (alb.length) h += '<h3 style="margin-top:16px">思い出アルバム <small>塔のふもとの村で待っている子</small></h3><div class="list">' + alb.slice().reverse().map(function (x) {
-        return '<div class="row"><img src="' + G.charImg(x) + '" alt="" style="width:44px;height:50px;object-fit:contain;flex:none"><span class="nm" style="color:var(--ink)"><b>' + esc(x.name) + "</b>（" + esc((G.LINES[x.kind] || {}).n || "") + '）<br><span style="color:var(--sub);font-size:11.5px">最高Lv ' + G.lvOf(x.exp) + "・いっしょに" + x.fl + "階まで・" + x.days + "日いっしょ</span></span></div>";
+        return '<div class="row"><img src="' + G.charImg(x) + '" alt="" style="width:44px;height:50px;object-fit:contain;flex:none"><span class="nm" style="color:var(--ink)"><b>' + esc(x.name) + '</b><br><span style="color:var(--sub);font-size:11.5px">最高Lv ' + G.lvOf(x.exp) + "・いっしょに" + x.fl + "階まで・" + x.days + "日いっしょ</span></span></div>";
       }).join("") + "</div>";
     }
     h += '<div class="zsel" id="zsel">' + (zTab === "mate" ? "割った卵の系統と、進化した姿が入ります" : "タップで名前") + "</div>";

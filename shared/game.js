@@ -76,7 +76,32 @@
   var sfx = function () { try { var s = window.KQ && KQ.session(); return s && KQ.ready() ? "@" + s.nick.toLowerCase() : ""; } catch (e) { return ""; } };
   var key = function () { return "kq-game-v1" + sfx(); };
   function load() { try { var v = JSON.parse(L.getItem(key()) || "null"); return v && typeof v === "object" ? v : null; } catch (e) { return null; } }
-  function save() { if (!S) return; S.at = Date.now(); try { L.setItem(key(), JSON.stringify(S)); } catch (e) {} fire(); }
+  function save() { if (!S) return; snap(); S.at = Date.now(); try { L.setItem(key(), JSON.stringify(S)); } catch (e) {} fire(); }
+  /* ---------- バックアップ ----------
+     ・自動：その日はじめて記録が変わる前に、ひとつ前の記録を端末にとっておく（3日分 kq-game-bak-v1）
+     ・手動：「バックアップをコピー」の文字（KQG1:…）を、メモなどに貼っておけば、どの端末でも戻せる */
+  var bKey = function () { return "kq-game-bak-v1" + sfx(); };
+  function baks() { try { var a = JSON.parse(L.getItem(bKey()) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function snap() {
+    var raw = L.getItem(key()); if (!raw) return;
+    var a = baks(), today = ymd(); if (a.length && a[a.length - 1].day === today) return;
+    a.push({ day: today, at: Date.now(), st: raw, al: L.getItem(aKey()) || "[]" });
+    try { L.setItem(bKey(), JSON.stringify(a.slice(-3))); } catch (e) { try { L.setItem(bKey(), JSON.stringify(a.slice(-1))); } catch (e2) {} }
+  }
+  function toCode() {
+    var j = JSON.stringify({ st: S, al: album() });
+    return "KQG1:" + btoa(unescape(encodeURIComponent(j)));
+  }
+  function use(st, al) {
+    if (!st || !Array.isArray(st.mons) || !st.mons.length) return false;
+    snap();
+    try { L.setItem(key(), JSON.stringify(st)); if (Array.isArray(al)) L.setItem(aKey(), JSON.stringify(al)); } catch (e) { return false; }
+    reload(); return true;
+  }
+  function fromCode(code) {
+    try { var t = String(code || "").trim().replace(/^KQG1:/, ""); var o = JSON.parse(decodeURIComponent(escape(atob(t)))); return use(upgrade(o.st), o.al); } catch (e) { return false; }
+  }
+  function fromBak(i) { var b = baks()[i]; if (!b) return false; try { return use(JSON.parse(b.st), JSON.parse(b.al)); } catch (e) { return false; } }
   function fire() { try { window.dispatchEvent(new Event("kq-game")); } catch (e) {} }
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   function rnd(seed) { var t = (seed * 2654435761) >>> 0 || 1; return function () { t ^= t << 13; t >>>= 0; t ^= t >>> 17; t ^= t << 5; t >>>= 0; return (t % 100000) / 100000; }; }
@@ -419,7 +444,7 @@
 
   window.KQGame = {
     ROOT: ROOT, KINDS: KINDS, TYPES: TYPES, LINES: LINES, STAGE: STAGE, EN: EN, ENS: ENS, ENS2: ENS2, BOSS: BOSS, BOSSES: BOSSES, bossByK: bossByK, TITLES: TITLES,
-    get state() { return S; }, album: album, bringBack: bringBack, answer: answer, grad: grad, start: start, hatch: hatch, setParty: setParty, reset: reset, setName: setName, setNote: setNote,
+    get state() { return S; }, album: album, baks: baks, toCode: toCode, fromCode: fromCode, fromBak: fromBak, bringBack: bringBack, answer: answer, grad: grad, start: start, hatch: hatch, setParty: setParty, reset: reset, setName: setName, setNote: setNote,
     party: party, monOf: monOf, atk1: atk1, floorInfo: floorInfo, eggFloor: eggFloor,
     lvOf: lvOf, needExp: needExp, stageOf: stageOf, info: info, atk: atk, enemiesOf: enemiesOf, NEWS: NEWS, newUnlocked: newUnlocked, enemyLv: enemyLv, isBoss: isBoss, bossOf: bossOf,
     floorHp: floorHp, nEn: nEn, skyOf: skyOf, img: img, charImg: charImg, enName: enName, sozai: sozai, diary: diary, ymd: ymd,
