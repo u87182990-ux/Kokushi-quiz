@@ -169,11 +169,12 @@
   }
 
   /* ---------- 「その他」の設定 ---------- */
-  var mp = null;
+  var mp = null, mpc = null; /* 中身は mpc にだけ書く（見出しと「たたむ」しくみはそのまま） */
   function meBox() {
     var anchor = document.getElementById("calc-box"); if (!anchor) return;
     if (!mp) {
       mp = document.createElement("div"); mp.className = "panel"; mp.id = "gm-me";
+      mp.innerHTML = "<h2>育成と塔ゲーム</h2><div></div>"; mpc = mp.lastChild;
       anchor.parentNode.insertBefore(mp, anchor);
       mp.addEventListener("click", function (e) {
         var b = e.target.closest("button"); if (!b) return;
@@ -198,7 +199,7 @@
       });
     }
     var st = G.state, ld = st && G.party(st)[0];
-    mp.innerHTML = "<h2>育成と塔ゲーム</h2>" + (st ?
+    mpc.innerHTML = (st ?
       '<p class="note">いま ' + esc(ld.name) + "（Lv " + G.lvOf(ld.exp) + "・" + st.fl + "階・なかま" + st.mons.length + '体）</p><label class="note" style="display:block">先頭の子の名前<input maxlength="12" value="' + esc(ld.name) + '" style="display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;padding:6px 10px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink)"></label>' +
       '<div class="row-btns"><button class="btn" type="button" data-a="name">名前を変える</button><a class="btn" href="game/">塔を見る</a></div>' +
       '<div class="row-btns"><button class="btn" type="button" data-a="reset">卵を選び直したい！</button><button class="btn" type="button" data-a="off">ゲームをしまう</button></div>' +

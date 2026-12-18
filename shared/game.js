@@ -454,6 +454,6 @@
 
   // ホーム（index.html）なら、カードと設定を出す
   if (document.getElementById("v-home")) {
-    var s = document.createElement("script"); s.src = ROOT + "shared/game-home.js?v=1"; document.head.appendChild(s);
+    var s = document.createElement("script"); s.src = ROOT + "shared/game-home.js?v=2"; document.head.appendChild(s);
   }
 })();

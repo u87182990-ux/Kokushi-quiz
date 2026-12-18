@@ -51,3 +51,4 @@ body.kt-on .kqg:not(.kqg-t):not(.kqg-free){bottom:calc(80px + env(safe-area-inse
 @media (prefers-color-scheme:dark){.kt[data-skin="e"]{--kt-bg:rgba(19,33,46,.94);--kt-line:#20354a;--kt-sub:#93abc0;--kt-on:#86c4ee;--kt-on-bg:#18304a}}
 
 @media (prefers-reduced-motion:reduce){.kt a{transition:none}}
+body.kt-on .kqc-fab{bottom:calc(80px + env(safe-area-inset-bottom))}
