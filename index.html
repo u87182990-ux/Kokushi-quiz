@@ -764,19 +764,26 @@ body{letter-spacing:.01em}
 
 
 <script>
-/* 「その他」の長い欄（オフライン・アイコン・引っ越し）は、見出しを押すと開く・閉じる。ふだんは閉じる */
+/* 「その他」の欄は全部、見出しを押すと開く・閉じる。ふだんは閉じる（ログイン欄だけは最初から開く）。
+   あとから足される欄（勉強タイマー・BGM など）も同じにする */
 (() => {
-  for (const id of ["off-box", "icon-box", "move-box"]) {
-    const box = document.getElementById(id), h = box && box.querySelector(":scope>h2");
-    if (!h) continue;
-    const body = document.createElement("div"); body.className = "fold-body"; body.id = id + "-body";
+  const me = document.getElementById("v-me"); if (!me) return;
+  const fold = box => {
+    const h = box.querySelector(":scope>h2");
+    if (!h || box.classList.contains("fold")) return;
+    const body = document.createElement("div"); body.className = "fold-body"; body.id = (box.id || "fold" + Math.random().toString(36).slice(2, 7)) + "-body";
     while (h.nextSibling) body.appendChild(h.nextSibling);
     box.appendChild(body); box.classList.add("fold");
-    h.setAttribute("role", "button"); h.tabIndex = 0; h.setAttribute("aria-controls", body.id); h.setAttribute("aria-expanded", "false");
+    const open0 = box.id === "login-box";
+    box.classList.toggle("open", open0);
+    h.setAttribute("role", "button"); h.tabIndex = 0; h.setAttribute("aria-controls", body.id); h.setAttribute("aria-expanded", String(open0));
     const tog = () => { const o = box.classList.toggle("open"); h.setAttribute("aria-expanded", String(o)); };
     h.addEventListener("click", tog);
     h.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tog(); } });
-  }
+  };
+  const all = () => me.querySelectorAll(":scope>.panel").forEach(fold);
+  all();
+  new MutationObserver(all).observe(me, { childList: true });
 })();
 </script>
 <script>
