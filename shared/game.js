@@ -23,7 +23,11 @@
   var LINES = {
     pen: { t: "water", n: "ペンギン" },
     rab: { t: "fire", n: "ウサギ" },
-    tur: { t: "grass", n: "カメ" }
+    tur: { t: "grass", n: "カメ" },
+    // 2026-12-18 りょうさんのオリジナル（第3版）
+    gbs: { t: "grass", n: "サクラけもの" },
+    wtu: { t: "water", n: "イズミガメ" },
+    wpe: { t: "water", n: "マフラーペンギン" }
   };
   var KINDS = LINES;
   var STAGE = ["タマゴ", "1段目", "2段目", "基礎型", "臨床型", "バランス型"];
