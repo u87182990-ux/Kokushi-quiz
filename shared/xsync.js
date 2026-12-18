@@ -17,6 +17,8 @@
   const RES = { kisod: "kd", chiryod: "cd", houka: "hk", keisoku: "kei", yamauchi: "yam", shinohara: "shi", sugiura: "sug", shoken: "shk", "ikou-bunya": "ib", yosou79: "y79" };
   const DEF = {};
   for (const [id, p] of Object.entries(RES)) DEF[id] = { res: [p + "-res{s}", 1], weak: [p + "-res{s}-weak", 1], st: [p + "-st{s}", 0] };
+  // 育成＋塔ゲーム（shared/game.js）。3つ目は「まぜ方」：丸ごと新しい方にすると、もう1台の進みが巻きもどるので中身をまぜる
+  DEF.game = { st: ["kq-game-v1{s}", 0, "game"], al: ["kq-game-album-v1{s}", 0, "album"] };
   DEF.kisoi = { state: ["kc_state{s}", 1], log: ["kc_log{s}", 0], typing: ["kc_typing{s}", 0], n: ["kc_newPerDay2{s}", 0] };
 
   const L = window.localStorage, SP = Storage.prototype, g = SP.getItem, put = SP.setItem, rm = SP.removeItem;
@@ -81,13 +83,51 @@
     return r;
   };
 
+  /* ---------- ゲームの記録をまぜる（2台で遊んでも巻きもどらない） ----------
+     ・卵を選び直した（born がちがう）ときは、新しく始めた方
+     ・同じゲームなら、のぼった階が上の方を土台に、なかまは同じ子（生まれた時刻＋系統）ごとに EXP の多い方、
+       図鑑・たおした数・日記は多い方をとる */
+  const num = v => +v || 0;
+  function mergeGame(a, b){
+    if (!isObj(a)) return b; if (!isObj(b)) return a;
+    if (num(a.born) !== num(b.born)) return num(a.born) > num(b.born) ? a : b;
+    const sum = x => (x.mons || []).reduce((p, m) => p + num(m.exp), 0);
+    const [B, O] = num(a.fl) > num(b.fl) || (num(a.fl) === num(b.fl) && sum(a) >= sum(b)) ? [a, b] : [b, a];
+    const r = JSON.parse(JSON.stringify(B)), who = m => (m.born || 0) + ":" + m.kind;
+    const mine = {}; (r.mons || []).forEach(m => { mine[who(m)] = m; });
+    (O.mons || []).forEach(m => {
+      const x = mine[who(m)];
+      if (x) { if (num(m.exp) > num(x.exp)) { x.exp = m.exp; x.br = m.br || x.br; } x.bp = Math.max(num(x.bp), num(m.bp)); x.cp = Math.max(num(x.cp), num(m.cp)); }
+      else { const c = JSON.parse(JSON.stringify(m)); c.id = r.nid = num(r.nid) + 1; (r.mons = r.mons || []).push(c); mine[who(c)] = c; }
+    });
+    const mx = (k) => { const A = isObj(r[k]) ? r[k] : (r[k] = {}), Bk = isObj(O[k]) ? O[k] : {}; for (const [n, v] of Object.entries(Bk)) if (typeof v === "number" ? v > num(A[n]) : !(n in A)) A[n] = v; };
+    ["z", "dec", "seen", "eggF"].forEach(mx);
+    const fs = isObj(r.fs) ? r.fs : (r.fs = {});
+    for (const [f, v] of Object.entries(isObj(O.fs) ? O.fs : {})) if (Array.isArray(v) && (!Array.isArray(fs[f]) || v[0] > fs[f][0])) fs[f] = v;
+    const d = isObj(r.d) ? r.d : (r.d = {});
+    for (const [k, v] of Object.entries(isObj(O.d) ? O.d : {})) if (isObj(v) && (!isObj(d[k]) || num(v.q) > num(d[k].q) || (v.note && !d[k].note))) d[k] = Object.assign({}, d[k], v, d[k] && d[k].note && !v.note ? { note: d[k].note } : {});
+    r.at = Math.max(num(a.at), num(b.at));
+    return r;
+  }
+  function mergeAlbum(a, b){
+    const A = Array.isArray(a) ? a : [], B = Array.isArray(b) ? b : [], seen = {}, out = [];
+    A.concat(B).forEach(x => { if (x && x.id && !seen[x.id]) { seen[x.id] = 1; out.push(x); } });
+    return out.sort((x, y) => num(x.left) - num(y.left));
+  }
+  const MERGE = { game: mergeGame, album: mergeAlbum };
+
   // ローカルとクラウドをまぜる。cloud の形：{ v:1, d: { ドリル: { キー: { v: 値, t: 時刻 or {問題: 時刻} } } } }
   function mergeDrill(id, s, cd){
     const t = stamps(id, s), out = {}, put2 = {};
     let toLocal = false, toCloud = false;
-    for (const [b, [, m]] of Object.entries(DEF[id])) {
+    for (const [b, [, m, how]] of Object.entries(DEF[id])) {
       const lv = rd(full(id, b, s)), c = (cd && cd[b]) || {};
-      if (m) {
+      if (how && MERGE[how] && lv != null && c.v != null && !same(lv, c.v)) {
+        const v = MERGE[how](lv, c.v), now = Date.now();
+        out[b] = { v, t: now };
+        if (!same(v, lv)) { put2[b] = { v, t: now }; toLocal = true; } else t[b] = now;
+        if (!same(v, c.v)) toCloud = true;
+      } else if (m) {
         const L1 = isObj(lv) ? lv : {}, Lt = isObj(t[b]) ? t[b] : {}, C1 = isObj(c.v) ? c.v : {}, Ct = isObj(c.t) ? c.t : {};
         const v = {}, tt = {};
         let lch = false;

@@ -1,0 +1,459 @@
+/* 育成＋塔ゲーム（2026-12-18〜）
+ *  ・ホームの「🥚 育成と塔ゲームをためす」を押した端末だけで動く（localStorage kq-game-on = "1"）。
+ *    押していない人は、このファイル自体を読みこまない（shared/update.js が読む）。
+ *  ・ドリルの答え合わせのたびに KQGame.answer({app, id, ok, field}) が呼ばれる（過去問・苦手リストのある追加ドリル）。
+ *    解いている間は何も出さない。ホームのカードと塔のページ（game/）でまとめて見せる。
+ *  ・記録は端末に保存（kq-game-v1@ニックネーム）。ログイン中は shared/xsync.js がクラウドとそろえる。
+ *  ・数値はシミュレーション表（2026-12-18）のとおり。
+ */
+(function () {
+  if (window.KQGame) return;
+  var me = document.currentScript;
+  var ROOT = new URL("..", me ? me.src : location.href).href;
+  var L = window.localStorage;
+
+  /* ---------- データ ---------- */
+  // タイプ（卵）と系統。卵を割ると、そのタイプの系統からランダムで1つ出る。
+  // 系統を足すとき：game/img/<系統>0〜5.webp（タマゴ,1段目,2段目,基礎型,臨床型,バランス型）を置いて LINES に1行
+  var TYPES = {
+    water: { n: "水タイプ", egg: "pen0", c: "#2f86f0" },
+    fire: { n: "火タイプ", egg: "rab0", c: "#e0302a" },
+    grass: { n: "草タイプ", egg: "tur0", c: "#2fae4a" }
+  };
+  var LINES = {
+    // 2026-12-18 最初のペンギン（1段目がポッチャマ似）とカメ（頭の芽・背中の木がナエトル似）は卵から出さない。絵は卵の絵として残す
+    rab: { t: "fire", n: "ウサギ" },
+    // 2026-12-18 りょうさんのオリジナル（第3版）
+    gbs: { t: "grass", n: "サクラけもの" },
+    wtu: { t: "water", n: "イズミガメ" },
+    wpe: { t: "water", n: "マフラーペンギン" },
+    fck: { t: "fire", n: "ホムラどり" },
+    fdr: { t: "fire", n: "ホムラりゅう" },
+    fpg: { t: "fire", n: "ホムラぶた" },
+    ggk: { t: "grass", n: "コノハヤモリ" },
+    fhh: { t: "fire", n: "ホムラハリネズミ" },
+    wam: { t: "water", n: "アオガエル" },
+    wcr: { t: "water", n: "ミズワニ" },
+    fmk: { t: "fire", n: "ホムラザル" },
+    glz: { t: "grass", n: "ハナカンムリりゅう" },
+    gtu: { t: "grass", n: "ハスノカメ" }
+  };
+  var KINDS = LINES;
+  var STAGE = ["タマゴ", "1段目", "2段目", "基礎型", "臨床型", "バランス型"];
+  var EN = {
+    e1_0: ["ハグルマゴーレム", "医用工学"], e1_1: ["ジシャクマン", "MRI"], e1_2: ["ホウシャスライム", "放射化学"], e1_3: ["ホネゴースト", "X線撮影"],
+    e1_4: ["デンパクラゲ", "超音波"], e1_5: ["スキャナーマ", "CT"], e1_6: ["ベクレデビル", "放射能"], e1_7: ["キンニクガイコツ", "解剖"],
+    e1_8: ["フラスコン", "化学"], e1_9: ["アトムン", "原子物理"], e1_10: ["メディロボ", "医療機器"], e1_11: ["シャヘイナイト", "防護"],
+    e2_0: ["チュウシャキン", "造影剤"], e2_1: ["ホウタイマミー", "処置"], e2_2: ["テンテキゴースト", "点滴"], e2_3: ["タイオンドラゴン", "バイタル"],
+    e2_4: ["チョウシンスネーク", "診察"], e2_5: ["カプセルン", "薬"], e2_6: ["ビンヅメブレイン", "脳・神経"], e2_7: ["メダマコウモリ", "眼・水晶体"],
+    e2_8: ["ガンコシカ", "歯科撮影"], e2_9: ["ドキドキハート", "循環器"], e2_10: ["ハイクラゲ", "呼吸器"], e2_11: ["ガイコツナイト", "骨"],
+    e3_0: ["ナマリエプロン", "防護衣"], e3_1: ["カウンターロボ", "GM計数管"], e3_2: ["ケンシュツタンク", "検出器"], e3_3: ["フィルムゴースト", "フィルム"],
+    e3_4: ["ヤクビンスライム", "放射性医薬品"], e3_5: ["ホウシャガ", "生物影響"], e3_6: ["ベータバチ", "β線"], e3_7: ["ランダムシ", "統計"],
+    e3_8: ["ナマリガメ", "遮へい"], e3_9: ["ジュウジガニ", "救急"], e3_10: ["デンシフェアリー", "電子"], e3_11: ["クリスタルン", "シンチレータ"]
+  };
+  var ENS = Object.keys(EN);
+  // 2026-12-18 追加の粗ドット版（同じモチーフの別の姿）：x1_/x2_/x3_ ＝ e1_/e2_/e3_ の「Ⅱ」。16階からまざる
+  var ENS2 = ENS.map(function (k) { var x = "x" + k.slice(1); EN[x] = [EN[k][0] + "Ⅱ", EN[k][1]]; return x; });
+  // ボス：10階ごとに順番。f＝特効の分野（過去問の分野名）、a＝特効の追加ドリル
+  var BOSS = [
+    { k: "boss0", n: "ギアキング", s: "医用工学", f: ["医用工学"], a: ["ikou-bunya"] },
+    { k: "boss1", n: "マグネドラゴン", s: "画像検査（MRI）", f: ["診療画像検査学"], a: [] },
+    { k: "boss2", n: "キングRIスライム", s: "放射化学", f: ["放射化学"], a: ["houka"] },
+    { k: "boss3", n: "CTサーペント", s: "画像工学・画像情報", f: ["医用画像情報学", "画像工学"], a: ["shinohara", "sugiura", "shoken"] },
+    { k: "boss4", n: "ヒバクの死神", s: "安全管理", f: ["放射線安全管理学", "医療安全学"], a: [] },
+    { k: "boss5", n: "放射能の魔王", s: "物理・治療", f: ["放射線物理学", "放射線治療技術学"], a: ["chiryod", "yamauchi"] }
+  ];
+  // 基礎 / 臨床
+  var BASIC = ["基礎医学大要", "放射線物理学", "放射化学", "放射線生物学", "放射線計測学", "医用工学", "医用画像情報学", "画像工学"];
+  var APP_KIND = { kisod: "b", chiryod: "c", houka: "b", keisoku: "b", yamauchi: "b", shinohara: "b", sugiura: "b", shoken: "b", "ikou-bunya": "b", yosou79: "x" };
+  var APP_FIELD = { kisod: "基礎医学大要", chiryod: "放射線治療技術学", houka: "放射化学", keisoku: "放射線計測学", yamauchi: "放射線物理学", shinohara: "画像工学", sugiura: "医用画像情報学", shoken: "医用画像情報学", "ikou-bunya": "医用工学" };
+  var TITLES = ["", "塔の見習い", "雲の上の学徒", "星をつかむ者", "天空の研究者", "銀河の技師", "伝説の放射線技師"];
+  var AURA = ["", "#7fd3ff", "#ffcf4a", "#ff8ad8", "#8fff9a", "#c9a0ff"];
+
+  /* ---------- ちいさな道具 ---------- */
+  var pad = function (n) { return String(n).padStart(2, "0"); };
+  var ymd = function (t) { var d = new Date(t == null ? Date.now() : t); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+  var sfx = function () { try { var s = window.KQ && KQ.session(); return s && KQ.ready() ? "@" + s.nick.toLowerCase() : ""; } catch (e) { return ""; } };
+  var key = function () { return "kq-game-v1" + sfx(); };
+  function load() { try { var v = JSON.parse(L.getItem(key()) || "null"); return v && typeof v === "object" ? v : null; } catch (e) { return null; } }
+  function save() { if (!S) return; snap(); S.at = Date.now(); try { L.setItem(key(), JSON.stringify(S)); } catch (e) {} fire(); }
+  /* ---------- バックアップ ----------
+     ・自動：その日はじめて記録が変わる前に、ひとつ前の記録を端末にとっておく（3日分 kq-game-bak-v1）
+     ・手動：「バックアップをコピー」の文字（KQG1:…）を、メモなどに貼っておけば、どの端末でも戻せる */
+  var bKey = function () { return "kq-game-bak-v1" + sfx(); };
+  function baks() { try { var a = JSON.parse(L.getItem(bKey()) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function snap() {
+    var raw = L.getItem(key()); if (!raw) return;
+    var a = baks(), today = ymd(); if (a.length && a[a.length - 1].day === today) return;
+    a.push({ day: today, at: Date.now(), st: raw, al: L.getItem(aKey()) || "[]" });
+    try { L.setItem(bKey(), JSON.stringify(a.slice(-3))); } catch (e) { try { L.setItem(bKey(), JSON.stringify(a.slice(-1))); } catch (e2) {} }
+  }
+  function toCode() {
+    var j = JSON.stringify({ st: S, al: album() });
+    return "KQG1:" + btoa(unescape(encodeURIComponent(j)));
+  }
+  function use(st, al) {
+    if (!st || !Array.isArray(st.mons) || !st.mons.length) return false;
+    snap();
+    try { L.setItem(key(), JSON.stringify(st)); if (Array.isArray(al)) L.setItem(aKey(), JSON.stringify(al)); } catch (e) { return false; }
+    reload(); return true;
+  }
+  function fromCode(code) {
+    try { var t = String(code || "").trim().replace(/^KQG1:/, ""); var o = JSON.parse(decodeURIComponent(escape(atob(t)))); return use(upgrade(o.st), o.al); } catch (e) { return false; }
+  }
+  function fromBak(i) { var b = baks()[i]; if (!b) return false; try { return use(JSON.parse(b.st), JSON.parse(b.al)); } catch (e) { return false; } }
+  function fire() { try { window.dispatchEvent(new Event("kq-game")); } catch (e) {} }
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  function rnd(seed) { var t = (seed * 2654435761) >>> 0 || 1; return function () { t ^= t << 13; t >>>= 0; t ^= t >>> 17; t ^= t << 5; t >>>= 0; return (t % 100000) / 100000; }; }
+
+  /* ---------- 数値 ---------- */
+  var needExp = function (lv) { return lv <= 1 ? 0 : Math.round(100 * Math.pow(lv - 1, 1.5)); };   // その Lv になるまでの累計
+  function lvOf(x) { var l = 1; while (needExp(l + 1) <= x) l++; return l; }
+  // m＝1体の子 { id, type, kind, name, exp, bp, cp, br }
+  function stageOf(m) { var lv = lvOf(m.exp); return lv < 3 ? 0 : lv < 10 ? 1 : lv < 30 ? 2 : (m.br || 5); }
+  function branchNow(m) { var t = (m.bp || 0) + (m.cp || 0), r = t ? (m.bp || 0) / t : 0.5; return r >= 0.6 ? 3 : r <= 0.4 ? 4 : 5; }
+  var baseExp = function (rate) { return rate == null ? 20 : Math.max(5, Math.min(40, Math.round(42 - 0.4 * rate))); };
+  var comboMul = function (n) { return 1 + Math.min(Math.max(n - 1, 0), 10) * 0.05; };
+  var STG_ATK = [1, 1, 1.2, 1.5, 1.5, 1.5];
+  function atk1(m) { var lv = lvOf(m.exp); return (10 + 2 * lv) * STG_ATK[stageOf(m)]; }
+  function party(st) { return (st.party || []).map(function (id) { return monOf(st, id); }).filter(Boolean); }
+  function monOf(st, id) { for (var i = 0; i < st.mons.length; i++) if (st.mons[i].id === id) return st.mons[i]; return null; }
+  function atk(st) { return party(st).reduce(function (a, m) { return a + atk1(m); }, 0); }
+  var isBoss = function (F) { return F % 10 === 0; };
+  // 70階からの2周目は粗ドット版の「真・」ボス（特効の分野は同じ）
+  var BOSS2 = BOSS.map(function (b, i) { return { k: "xb" + i, n: "真・" + b.n, s: b.s, f: b.f, a: b.a }; });
+  var BOSSES = BOSS.concat(BOSS2);
+  var bossOf = function (F) { var n = F / 10 - 1; return (Math.floor(n / 6) % 2 ? BOSS2 : BOSS)[n % 6]; };
+  var bossByK = function (k) { for (var i = 0; i < BOSSES.length; i++) if (BOSSES[i].k === k) return BOSSES[i]; return null; };
+  var nEn = function (F) { return isBoss(F) ? 1 : F < 10 ? 1 : F < 20 ? 2 : F < 30 ? 3 : F < 50 ? 4 : 5; };
+  // パーティで戦うぶん、11階から1.7倍・31階から2.3倍（シミュレーション表 パーティ制 2026-12-18）
+  var floorHp = function (F) { return 50 * Math.pow(1.06, F) * (isBoss(F) ? 5 : 1) * (F <= 10 ? 1 : F <= 30 ? 1.7 : 2.3); };
+  // 卵がもらえるボスの階：10・30、そのあと50・70・90…
+  var eggFloor = function (F) { return F === 10 || F === 30 || (F >= 50 && (F - 50) % 20 === 0); };
+  var enemyLv = function (F) { return Math.ceil(F * 0.45) + (isBoss(F) ? 3 : 0); };
+  var SZN = 200;   // 素材屋さんの敵の数（game/sozai.json）
+  // モケモさん（Mokemo Factory）の48pxの敵110体。二次配布NGなので1枚の画像 game/mk.webp（11列×10行）にまとめて置き、ページで切り分ける
+  var MKN = 110;
+  // 31階からの「新しい敵」の出る順番：素材屋さん2体ごとにモケモさん1体
+  var NEWS = (function () { var a = [], m = 0; for (var i = 0; i < SZN; i++) { a.push("s" + i); if (i % 2 === 1 && m < MKN) a.push("m" + m++); } while (m < MKN) a.push("m" + m++); return a; })();
+  var newUnlocked = function (F) { return F <= 30 ? 0 : Math.min(NEWS.length, (F - 30) * 6); };
+  // その階に出る敵（階ごとにいつも同じ）。31階からは素材屋さんの敵がまざり、上の階ほど新しい敵が出る
+  function enemiesOf(F) {
+    if (isBoss(F)) return [bossOf(F).k];
+    var r = rnd(F * 7 + 3), n = nEn(F), out = [];
+    var unlocked = newUnlocked(F);
+    var guard = 0;
+    while (out.length < n && guard++ < 200) {
+      var k;
+      if (unlocked && r() < 0.75) {
+        // 新しく出てきた敵を多めに（いちばん新しい20体から半分）
+        var lo = r() < 0.5 ? Math.max(0, unlocked - 20) : 0;
+        k = NEWS[lo + Math.floor(r() * (unlocked - lo))];
+      } else { var pool = F < 16 ? ENS : ENS.concat(ENS2); k = pool[Math.floor(r() * pool.length)]; }
+      if (out.indexOf(k) < 0) out.push(k);
+    }
+    return out;
+  }
+  function skyOf(F) { return F < 30 ? "day" : F < 60 ? "eve" : F < 100 ? "night" : "space"; }
+
+  /* ---------- 状態 ---------- */
+  var S = null;
+  // タイプの卵を割る → 系統をランダムで決める
+  function hatchLine(type) {
+    var c = Object.keys(LINES).filter(function (k) { return LINES[k].t === type; });
+    return c[Math.floor(Math.random() * c.length)] || "wpe";
+  }
+  function newMon(st, type, name) {
+    var kind = hatchLine(type), id = (st.nid = (st.nid || 0) + 1);
+    var m = { id: id, type: type, kind: kind, name: name || "わたしの子", exp: 0, bp: 0, cp: 0, br: 0, born: Date.now() };
+    st.mons.push(m);
+    if (st.party.length < 3) st.party.push(id);
+    return m;
+  }
+  function fresh(type, name) {
+    var st = { v: 2, mons: [], party: [], eggs: 0, nid: 0, fl: 1, hp: null, combo: 0,
+      seen: {}, z: {}, dec: {}, fs: {}, d: {}, born: Date.now(), at: Date.now() };
+    newMon(st, type, name);
+    return st;
+  }
+  // 1体だけの古い形（v1）を新しい形にする
+  function upgrade(st) {
+    if (st && !st.mons) {
+      st.mons = [{ id: 1, type: st.type || (LINES[st.kind] || LINES.wpe).t, kind: LINES[st.kind] ? st.kind : "wpe", name: st.name, exp: st.exp || 0, bp: st.bp || 0, cp: st.cp || 0, br: st.br || 0, born: st.born }];
+      st.party = [1]; st.nid = 1; st.eggs = 0; st.v = 2;
+      ["type", "kind", "name", "exp", "bp", "cp", "br"].forEach(function (k) { delete st[k]; });
+    }
+    return st;
+  }
+  function day(st, t) {
+    var k = ymd(t), d = st.d[k];
+    if (!d) {
+      var ld = party(st)[0], lv = ld ? lvOf(ld.exp) : 1;
+      d = st.d[k] = { q: 0, c: 0, x: 0, f0: st.fl, f1: st.fl, lv0: lv, lv1: lv, b: [], evo: [], tx: 0, qs: 0, nw: [], egg: 0 };
+      // 古い日記は60日でけす
+      var ks = Object.keys(st.d).sort(); while (ks.length > 60) delete st.d[ks.shift()];
+    }
+    return d;
+  }
+  function ensureFloor(st) {
+    if (!st.hp || st.hp.length !== nEn(st.fl)) { var n = nEn(st.fl), each = floorHp(st.fl) / n; st.hp = []; for (var i = 0; i < n; i++) st.hp.push(Math.round(each)); }
+  }
+  // ダメージを入れる。倒したら次の階へ（あまりは次の階へ持ちこす）
+  function hit(st, dmg, d) {
+    ensureFloor(st);
+    var guard = 0;
+    while (dmg > 0 && guard++ < 50) {
+      var i = st.hp.findIndex(function (h) { return h > 0; });
+      if (i < 0) break;
+      var take = Math.min(st.hp[i], dmg); st.hp[i] -= take; dmg -= take;
+      st.hp[i] = Math.round(st.hp[i] * 10) / 10;
+      if (st.hp[i] <= 0) {
+        var ens = enemiesOf(st.fl), k = ens[i];
+        if (k) { if (!st.z[k]) d.nw.push(k); st.z[k] = (st.z[k] || 0) + 1; }
+      }
+      if (st.hp.every(function (h) { return h <= 0; })) {
+        if (isBoss(st.fl)) {
+          var b = bossOf(st.fl); st.dec[b.k] = (st.dec[b.k] || 0) + 1; d.b.push(b.k);
+          if (eggFloor(st.fl) && !(st.eggF || {})[st.fl]) { (st.eggF = st.eggF || {})[st.fl] = 1; st.eggs = (st.eggs || 0) + 1; d.egg = (d.egg || 0) + 1; }
+        }
+        st.fl++; st.hp = null; ensureFloor(st);
+        if (d.f1 < st.fl) d.f1 = st.fl;
+        if (dmg > 0) { dmg = Math.min(dmg, floorHp(st.fl) - 1); }   // 1問で何階もとばないように
+      }
+    }
+  }
+  // EXP はパーティ全員に満額。いちばん高い Lv より3以上ひくい子は2倍（追いつきボーナス・案C）
+  function addExp(st, x, d) {
+    var ms = party(st); if (!ms.length) return;
+    var top = Math.max.apply(null, ms.map(function (m) { return lvOf(m.exp); }));
+    // パーティにいない子（おやすみ中）にも2割
+    var bench = st.mons.filter(function (m) { return st.party.indexOf(m.id) < 0; });
+    ms.concat(bench).forEach(function (m) {
+      var rest = st.party.indexOf(m.id) < 0, lv0 = lvOf(m.exp), s0 = stageOf(m), add = rest ? Math.round(x * 0.2) : x * (lv0 <= top - 3 ? 2 : 1);
+      m.exp += add;
+      var lv = lvOf(m.exp);
+      if (lv0 < 30 && lv >= 30 && !m.br) m.br = branchNow(m);
+      var s1 = stageOf(m);
+      if (s1 !== s0) { if (!Array.isArray(d.evo)) d.evo = []; d.evo.push([m.id, s1]); }
+    });
+    d.x += x; d.lv1 = lvOf(ms[0].exp);
+  }
+  function addPts(st, k, pts) {
+    party(st).forEach(function (m) { if (k === "b") m.bp += pts; else if (k === "c") m.cp += pts; else { m.bp += pts / 2; m.cp += pts / 2; } });
+  }
+  function kindOf(app, field) {
+    if (field) return BASIC.indexOf(field) >= 0 ? "b" : "c";
+    return APP_KIND[app] || "x";
+  }
+
+  /* ---------- 正答率（過去問だけ） ---------- */
+  var RATES = null;
+  function loadRates() {
+    if (RATES) return;
+    RATES = {};
+    fetch(ROOT + "kakomon/rates.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && d.r) RATES = d.r; }).catch(function () {});
+  }
+  if (/\/kakomon\//.test(location.pathname)) loadRates();
+
+  /* ---------- 答えたとき ---------- */
+  function answer(o) {
+    if (!S) return;
+    var st = S, now = Date.now(), d = day(st, now);
+    var app = o.app || "", qk = app + ":" + o.id, field = o.field || APP_FIELD[app] || "";
+    var rate = app === "kakomon" && RATES ? (RATES[o.id] != null ? +RATES[o.id] : null) : (o.rate != null ? o.rate : null);
+    d.q++;
+    if (field) { var fsv = st.fs[field] || (st.fs[field] = [0, 0]); fsv[0]++; if (o.ok) fsv[1]++; }
+    var last = st.seen[qk];
+    st.seen[qk] = now;
+    if (!o.ok) {
+      st.combo = 0;
+      addExp(st, 2, d);                    // 解説を読んだら少し
+      hit(st, atk(st) * 0.2, d);           // 小ダメージ
+      save(); return;
+    }
+    d.c++; st.combo = (st.combo || 0) + 1;
+    var b = baseExp(rate), m = comboMul(st.combo), mul = 1;
+    // 見直し（📌ブックマーク）の問題を解き直して正解 → 修行クエスト（1日20問まで）1.5倍＋間があくほどボーナス
+    try {
+      if (window.KQStats && KQStats.bm && KQStats.bm.ids(app).map(String).indexOf(String(o.id)) >= 0 && d.qs < 20) {
+        var days = last ? Math.min(14, Math.floor((now - last) / 864e5)) : 0;
+        mul = 1.5 + days * 0.05; d.qs++;
+      }
+    } catch (e) {}
+    var x = Math.round(b * m * mul);   // 初めてでも2回目以降でも同じ
+    var k = kindOf(app, o.field || APP_FIELD[app]);
+    var pts = b;
+    addPts(st, k, pts);
+    addExp(st, x, d);
+    var dmg = atk(st) * (b / 20) * m * mul;
+    if (isBoss(st.fl)) { var bs = bossOf(st.fl); if (bs.f.indexOf(field) >= 0 || bs.a.indexOf(app) >= 0) dmg *= 2; }
+    hit(st, dmg, d);
+    timeExp(st);
+    save();
+  }
+  // 苦手リストを卒業したら大きなボーナス
+  function grad() { if (!S) return; var d = day(S); addExp(S, 50, d); save(); }
+  // 勉強時間 1分＝1EXP（1日300まで）
+  function timeExp(st) {
+    try {
+      var t = window.KQStats && KQStats.times ? KQStats.times() : null; if (!t) return false;
+      var d = day(st), min = Math.min(300, Math.floor((+t[ymd()] || 0) / 60)), add = min - (d.tx || 0);
+      if (add > 0) { d.tx = min; addExp(st, add, d); return true; }
+    } catch (e) {}
+    return false;
+  }
+
+  /* ---------- 見せるための情報 ---------- */
+  function img(k) {
+    if (k.charAt(0) === "s") { var i = +k.slice(1); return ROOT + "game/m/" + pad3(i) + ".webp"; }
+    if (k.charAt(0) === "m") return MK[k] || BLANK;
+    return ROOT + "game/img/" + k + ".webp";
+  }
+  var pad3 = function (n) { return String(n).padStart(3, "0"); };
+  var SZ = null, szP = null;
+  var MK = {}, mkP = null, BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+  // モケモさんの1枚画像を読んで、1体ずつ4倍（ドットのまま）に切り分ける
+  function mokemo() {
+    if (!mkP) mkP = new Promise(function (ok) {
+      var im = new Image();
+      im.onload = function () {
+        try {
+          var c = document.createElement("canvas"); c.width = c.height = 192; var x = c.getContext("2d"); x.imageSmoothingEnabled = false;
+          for (var i = 0; i < MKN; i++) { x.clearRect(0, 0, 192, 192); x.drawImage(im, (i % 11) * 48, Math.floor(i / 11) * 48, 48, 48, 0, 0, 192, 192); MK["m" + i] = c.toDataURL(); }
+        } catch (e) {}
+        ok(MK);
+      };
+      im.onerror = function () { ok(MK); };
+      im.src = ROOT + "game/mk.webp";
+    });
+    return mkP;
+  }
+  function sozai() {
+    if (!szP) szP = Promise.all([fetch(ROOT + "game/sozai.json").then(function (r) { return r.ok ? r.json() : []; }).then(function (a) { SZ = a; return a; }).catch(function () { SZ = []; return SZ; }), mokemo()]).then(function (a) { return a[0]; });
+    return szP;
+  }
+  function enName(k) {
+    if (EN[k]) return EN[k][0];
+    var bb = bossByK(k); if (bb) return bb.n;
+    if (k.charAt(0) === "m") return "ドット魔物 No." + (+k.slice(1) + 1);
+    var s = SZ && SZ[+k.slice(1)]; return s ? s.n : "？？？";
+  }
+  // タマゴの間はタイプの卵の絵（系統は割れるまでひみつ）
+  function charImg(m, stage) { var g = stage == null ? stageOf(m) : stage; return ROOT + "game/img/" + (g === 0 ? TYPES[m.type || LINES[m.kind].t].egg : m.kind + g) + ".webp"; }
+  function info(m) {
+    var lv = lvOf(m.exp), stg = stageOf(m), a = needExp(lv), b = needExp(lv + 1);
+    var nextEvo = lv < 3 ? 3 : lv < 10 ? 10 : lv < 30 ? 30 : 0;
+    return { lv: lv, stage: stg, stageName: STAGE[stg], pct: b > a ? (m.exp - a) / (b - a) : 0, toNext: b - m.exp, nextEvo: nextEvo,
+      teaseStage: stg > 0 && nextEvo && nextEvo - lv <= 2 ? (nextEvo === 30 ? branchNow(m) : nextEvo === 10 ? 2 : 1) : null,
+      lineName: stg === 0 ? "？？？" : LINES[m.kind].n };
+  }
+  function floorInfo(st) {
+    var F = st.fl;
+    return { title: TITLES[Math.min(TITLES.length - 1, Math.floor((F - 1) / 50))], aura: AURA[Math.min(AURA.length - 1, Math.floor((F - 1) / 100))] };
+  }
+  // 苦手な分野（10問以上・正答率がひくい3つ）
+  function weakFields(st) {
+    var a = Object.keys(st.fs).filter(function (f) { return st.fs[f][0] >= 10; }).map(function (f) { return [f, st.fs[f][1] / st.fs[f][0]]; });
+    a.sort(function (x, y) { return x[1] - y[1]; });
+    return a.slice(0, 3).filter(function (x) { return x[1] < 0.75; }).map(function (x) { return x[0]; });
+  }
+  function bossAlert(st) {
+    var nb = Math.ceil((st.fl + (isBoss(st.fl) ? 0 : 1)) / 10) * 10; if (isBoss(st.fl)) nb = st.fl;
+    if (nb - st.fl > 3) return null;
+    var b = bossOf(nb), w = weakFields(st), hitF = b.f.filter(function (f) { return w.indexOf(f) >= 0; });
+    return hitF.length ? { floor: nb, left: nb - st.fl, boss: b } : null;
+  }
+  // 一言日記（自動）
+  function diary(dd) {
+    if (dd.note) return dd.note;
+    var p = [];
+    if (dd.q) p.push("正解" + dd.c + "問");
+    if (dd.f1 > dd.f0) p.push((dd.f1 - dd.f0) + "階のぼった（" + dd.f1 + "階へ）");
+    var s = p.join("・") + (p.length ? "。" : "");
+    (dd.b || []).forEach(function (k) { var b = bossByK(k); if (b) s += b.s + "のボス " + b.n + "を倒した！"; });
+    var ev = Array.isArray(dd.evo) ? dd.evo : [];
+    ev.forEach(function (e) { var m = S && monOf(S, e[0]); s += (m ? m.name : "") + (e[1] === 1 ? "が生まれた！" : "が" + STAGE[e[1]] + "に進化した！"); });
+    if (!ev.length && dd.lv1 > dd.lv0) s += "Lv" + dd.lv1 + "になった。";
+    if (dd.egg) s += "新しい卵をもらった！";
+    if (dd.nw && dd.nw.length) s += "はじめて倒した敵が" + dd.nw.length + "体。";
+    if (dd.tx) s += "勉強" + dd.tx + "分。";
+    return s || "";
+  }
+
+  /* ---------- 開始・リセット ---------- */
+  function start(type, name) { S = fresh(type, name); ensureFloor(S); day(S); timeExp(S); save(); }
+  // もらった卵を割る（タイプをえらぶ）
+  function hatch(type, name) { if (!S || !(S.eggs > 0)) return null; S.eggs--; var m = newMon(S, type, name); save(); return m; }
+  // パーティの入れかえ（1〜3体）
+  function setParty(ids) { if (!S) return; ids = ids.filter(function (id) { return monOf(S, id); }).slice(0, 3); if (!ids.length) return; S.party = ids; save(); }
+  /* ---------- 思い出アルバム（選び直した子は消さずにここへ。図鑑の「なかま」で見られる） ---------- */
+  var aKey = function () { return "kq-game-album-v1" + sfx(); };
+  // つれもどした子（m.from）はアルバムに出さない（ほかの端末とまぜた時に戻ってきても）
+  function album() {
+    var a = []; try { a = JSON.parse(L.getItem(aKey()) || "[]"); } catch (e) {} if (!Array.isArray(a)) a = [];
+    var back = {}; if (S) S.mons.forEach(function (m) { if (m.from) back[m.from] = 1; });
+    return a.filter(function (x) { return x && !back[x.id]; });
+  }
+  function saveAlbum(a) { try { L.setItem(aKey(), JSON.stringify(a.slice(-60))); } catch (e) {} }
+  function reset() {
+    if (S) {
+      var a = [], now = Date.now(); try { a = JSON.parse(L.getItem(aKey()) || "[]"); } catch (e) {} if (!Array.isArray(a)) a = [];
+      S.mons.forEach(function (m) {
+        if (stageOf(m) === 0) return;   // タマゴのままの子は思い出に入れない
+        if (m.from) a = a.filter(function (x) { return x.id !== m.from; });   // つれもどした子は前の思い出を新しくする
+        a.push({ id: m.from || (m.born || now) + "-" + m.kind, kind: m.kind, type: m.type, name: m.name, exp: m.exp, br: m.br || 0, fl: S.fl, days: Math.max(1, Math.round((now - (m.born || S.born || now)) / 864e5)), left: now });
+      });
+      saveAlbum(a);
+    }
+    try { L.removeItem(key()); } catch (e) {} S = null; fire();
+  }
+  // もらった卵の代わりに、アルバムの子をつれもどす（そのときの Lv のまま）
+  function bringBack(aid) {
+    if (!S || !(S.eggs > 0)) return null;
+    var a = album(), i = a.findIndex(function (x) { return x.id === aid; }); if (i < 0) return null;
+    var x = a[i], id = (S.nid = (S.nid || 0) + 1);
+    var m = { id: id, from: x.id, type: x.type, kind: LINES[x.kind] ? x.kind : hatchLine(x.type), name: x.name, exp: x.exp, bp: 0, cp: 0, br: x.br, born: Date.now() - x.days * 864e5 };
+    S.mons.push(m); if (S.party.length < 3) S.party.push(id); S.eggs--;
+    save(); return m;
+  }
+  function setName(n, id) { if (!S) return; var m = id ? monOf(S, id) : party(S)[0]; if (!m) return; m.name = String(n || "").slice(0, 12) || "わたしの子"; save(); }
+  function setNote(k, t) { if (!S || !S.d[k]) return; S.d[k].note = String(t || "").slice(0, 80); save(); }
+
+  // 読みこみ（ログイン状態が決まってから。xsync がクラウドから入れた時も読みなおす）
+  function reload() { S = upgrade(load()); if (S) { ensureFloor(S); if (timeExp(S)) save(); } fire(); }
+  reload();
+  window.addEventListener("storage", function (e) { if (e.key === key() || e.key === aKey()) reload(); });
+  window.addEventListener("kq-xsync", reload);
+  window.addEventListener("pageshow", function (e) { if (e.persisted) reload(); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && S) { if (timeExp(S)) save(); } });
+
+  // 画像をあらかじめ取っておく（オフラインで見られるように。サービスワーカーが保存する）
+  function prefetch() {
+    if (!S || navigator.onLine === false) return;
+    var list = [];
+    Object.keys(LINES).forEach(function (k) { for (var i = 0; i < 6; i++) list.push(ROOT + "game/img/" + k + i + ".webp"); });
+    BOSSES.forEach(function (b) { list.push(img(b.k)); });
+    ENS.concat(ENS2).forEach(function (k) { list.push(img(k)); });
+    for (var f = Math.max(1, S.fl - 3); f <= S.fl + 20; f++) enemiesOf(f).forEach(function (k) { if (k.charAt(0) !== "m") list.push(img(k)); });
+    list.push(ROOT + "game/sozai.json", ROOT + "game/mk.webp", ROOT + "game/");
+    var done = {}; list = list.filter(function (u) { return done[u] ? false : (done[u] = 1); });
+    var i = 0;
+    (function next() { if (i >= list.length) return; var u = list[i++]; fetch(u).catch(function () {}).then(function () { setTimeout(next, 30); }); })();
+  }
+  setTimeout(prefetch, 4000);
+
+  window.KQGame = {
+    ROOT: ROOT, KINDS: KINDS, TYPES: TYPES, LINES: LINES, STAGE: STAGE, EN: EN, ENS: ENS, ENS2: ENS2, BOSS: BOSS, BOSSES: BOSSES, bossByK: bossByK, TITLES: TITLES,
+    get state() { return S; }, album: album, baks: baks, toCode: toCode, fromCode: fromCode, fromBak: fromBak, bringBack: bringBack, answer: answer, grad: grad, start: start, hatch: hatch, setParty: setParty, reset: reset, setName: setName, setNote: setNote,
+    party: party, monOf: monOf, atk1: atk1, floorInfo: floorInfo, eggFloor: eggFloor,
+    lvOf: lvOf, needExp: needExp, stageOf: stageOf, info: info, atk: atk, enemiesOf: enemiesOf, NEWS: NEWS, newUnlocked: newUnlocked, enemyLv: enemyLv, isBoss: isBoss, bossOf: bossOf,
+    floorHp: floorHp, nEn: nEn, skyOf: skyOf, img: img, charImg: charImg, enName: enName, sozai: sozai, diary: diary, ymd: ymd,
+    bossAlert: bossAlert, weakFields: weakFields, esc: esc, reload: reload
+  };
+  fire();
+
+  // ホーム（index.html）なら、カードと設定を出す
+  if (document.getElementById("v-home")) {
+    var s = document.createElement("script"); s.src = ROOT + "shared/game-home.js?v=1"; document.head.appendChild(s);
+  }
+})();

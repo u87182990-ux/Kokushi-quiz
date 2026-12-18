@@ -17,6 +17,7 @@
   const dKey = () => "kq-days-v1" + sfx();
   const days = () => get(dKey(), {});
   function hit(ok){
+    answerTime();
     const d = days(), k = ymd(Date.now()), v = Array.isArray(d[k]) ? d[k] : [0, 0];
     v[0]++; if (ok) v[1]++; d[k] = v; put(dKey(), d);
   }
@@ -41,13 +42,22 @@
   const vKey = () => "kq-visit-v1" + sfx(), tKey = () => "kq-time-v1" + sfx();
   const visits = () => get(vKey(), {}), times = () => get(tKey(), {});
   function markVisit(){ const v = visits(), k = ymd(Date.now()); if (!v[k]) { v[k] = 1; put(vKey(), v); } }
-  const IDLE = 90e3, TICK = 15e3;
-  let lastAct = Date.now(), lastTick = Date.now();
+  const IDLE = 90e3, TICK = 15e3, QMAX = 180e3;
+  let lastAct = Date.now(), lastTick = Date.now(), lastMark = Date.now();
   const isHome = () => !!document.getElementById("v-home");   // ホーム（index.html）は数えない
   function tick(){
     const now = Date.now(), dt = Math.min(now - lastTick, TICK * 2); lastTick = now;
     if (document.hidden || now - lastAct > IDLE || dt <= 0 || isHome()) return;
     const t = times(), k = ymd(now); t[k] = Math.round((+t[k] || 0) + dt / 1000); put(tKey(), t);
+    lastMark = now;
+  }
+  /* 答えたとき：前に数えた時から今までを足す（1問最大3分。さわらずに考えていた時間も入る）
+     最初の1問はページを開いてから。さわって数えた分は lastMark で引くので二重にならない */
+  function answerTime(){
+    if (isHome()) return;
+    const now = Date.now(), gap = Math.min(now - lastMark, QMAX); lastMark = now; lastAct = now; lastTick = now;
+    if (gap < 1000) return;
+    const t = times(), k = ymd(now); t[k] = Math.round((+t[k] || 0) + gap / 1000); put(tKey(), t);
   }
   function mergeNum(key, cur, add){
     if (!add || typeof add !== "object") return false;
@@ -63,7 +73,7 @@
     markVisit();
     {
       for (const ev of ["pointerdown", "keydown", "scroll", "touchstart"]) addEventListener(ev, () => { if (Date.now() - lastAct > IDLE) lastTick = Date.now(); lastAct = Date.now(); }, { passive: true, capture: true });
-      document.addEventListener("visibilitychange", () => { if (document.hidden) tick(); else { lastTick = Date.now(); lastAct = Date.now(); } });
+      document.addEventListener("visibilitychange", () => { if (document.hidden) tick(); else { lastTick = lastMark = lastAct = Date.now(); } });
       addEventListener("pagehide", tick);
       setInterval(tick, TICK);
     }

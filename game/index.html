@@ -1,0 +1,296 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>塔 — 育成と塔ゲーム</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0f1b2d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="国試ドリル"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>
+/* 育成と塔ゲームの「塔」のページ。ホームのカードから来る。ゲームを有効にした人だけが見る */
+:root{--paper:#eef2f6;--sheet:#fff;--ink:#152033;--sub:#5d6a7e;--line:#dbe2ea;--accent:#1d6fd8;--accent-ink:#fff;--ok:#14885a;--ng:#d23c3c;--ground:#d9cfb8;--hp:#d23c3c;--xp:#1d6fd8;--sky2:#eef7fe;
+--f-disp:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;--f-body:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0b111a;--sheet:#131b27;--ink:#e6ecf4;--sub:#93a1b5;--line:#233044;--accent:#4fa8ff;--accent-ink:#06121f;--ok:#4cc790;--ng:#ff7b73;--ground:#2a2a33;--hp:#ff7b73;--xp:#4fa8ff;--sky2:#0e1828;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0b111a;--sheet:#131b27;--ink:#e6ecf4;--sub:#93a1b5;--line:#233044;--accent:#4fa8ff;--accent-ink:#06121f;--ok:#4cc790;--ng:#ff7b73;--ground:#2a2a33;--hp:#ff7b73;--xp:#4fa8ff;--sky2:#0e1828;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6;padding-bottom:env(safe-area-inset-bottom,0px)}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;padding-top:env(safe-area-inset-top,0px);box-sizing:content-box;border-bottom:1px solid var(--line);background:var(--sheet)}
+.top a{color:var(--accent);text-decoration:none;font-size:14px}.top b{flex:1;text-align:center;font-family:var(--f-disp)}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 40px}
+.head{display:flex;align-items:baseline;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.head .f{font:700 34px/1 var(--f-disp);font-variant-numeric:tabular-nums}.head .f small{font-size:16px;margin-left:2px}
+.head .s{color:var(--sub);font-size:13px}.head .tt{margin-left:auto;font:700 12px/1 var(--f-disp);border:1px solid var(--line);border-radius:14px;padding:4px 8px;background:var(--sheet)}
+.sky{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+#cv{display:block;width:100%;height:auto;image-rendering:pixelated}
+#lb{position:absolute;inset:0;pointer-events:none}
+.fno{position:absolute;transform:translateY(-50%);font:700 12px/1 var(--f-disp);color:#fff;background:rgba(20,30,60,.6);border-radius:14px;padding:4px 8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fno.c{background:#f2b632;color:#2a1a00}.fno.b{background:#b8233f;color:#fff}
+.ens{position:absolute;transform:translateY(-50%);display:flex;gap:2px;align-items:center}
+.ens img{width:20px;height:20px;object-fit:contain}.ens.b img{width:34px;height:34px}
+.bossmark{position:absolute;transform:translate(-50%,-50%);font:800 10px/1 var(--f-disp);letter-spacing:.08em;color:#fff;background:#b8233f;border:1px solid #ffd76a;border-radius:4px;padding:3px 5px}
+.nextboss{position:absolute;left:8px;top:8px;display:flex;align-items:center;gap:4px;font:700 11px/1 var(--f-disp);color:#fff;background:rgba(184,35,63,.88);border-radius:14px;padding:3px 8px 3px 3px}
+.nextboss img{width:20px;height:20px;object-fit:contain;background:rgba(255,255,255,.85);border-radius:50%}
+/* 素材屋さんの敵：少し小さく白いふちで、ほかの絵となじませる */
+img.mk{image-rendering:pixelated}
+img.sz{transform:scale(.8);filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)}
+.battle{position:relative;margin-top:10px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:linear-gradient(var(--sky2) 0 68%,var(--ground) 68%);height:280px}
+.u{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px}
+.u img{display:block;object-fit:contain}
+.lv{font:700 12px/1 var(--f-disp);background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:4px 8px;font-variant-numeric:tabular-nums;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis}
+.lv.e{border-color:#e6a3ae;color:#b8233f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lv.e{color:#ff9aa9;border-color:#6b2a37}}
+:root[data-theme="dark"] .lv.e{color:#ff9aa9;border-color:#6b2a37}
+.lv.s{font-size:10.5px;padding:3px 6px}
+.bar{width:100%;height:8px;border-radius:4px;background:rgba(127,127,127,.2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--hp)}.bar.xp i{background:var(--xp)}
+.bname{font:700 12px/1.2 var(--f-disp);text-align:center}
+.atk{position:absolute;left:8px;bottom:8px;font-size:11px;color:var(--sub);background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:2px 8px}
+.chip{display:inline-block;font-size:12px;border:1px solid #b8233f;border-radius:14px;padding:2px 10px;margin-top:8px}
+.hint{margin:10px 0 8px;color:var(--sub);font-size:13px;text-align:center}
+.btn{display:block;width:100%;text-align:center;border:1px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:14px;padding:10px;font:700 14px/1.2 var(--f-disp);text-decoration:none;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);padding:12px;font-size:15px}
+.egg{margin-top:8px}
+h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:baseline;gap:8px}h3 small{font-weight:400;color:var(--sub);font-size:12px}
+.list{border:1px solid var(--line);border-radius:14px;background:var(--sheet);overflow:hidden}
+.row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.35}
+.row:first-child{border-top:0}
+.row .n{width:52px;font:700 13px/1 var(--f-disp);font-variant-numeric:tabular-nums;flex:none}
+.row .ic{display:flex;gap:2px;flex:none}.row .ic img{width:22px;height:22px;object-fit:contain}
+.row .nm{flex:1;min-width:0;color:var(--sub)}
+.row.bs{background:rgba(184,35,63,.07)}.row.bs .ic img{width:34px;height:34px}.row.bs .nm{color:var(--ink)}
+.row.cu{background:rgba(242,182,50,.14)}
+.tag{display:inline-block;font:800 10px/1 var(--f-disp);color:#fff;background:#b8233f;border-radius:4px;padding:2px 4px;margin-right:4px;vertical-align:1px}
+.tag.egg{background:#2f86f0}
+/* なかま */
+.mates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mate{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--sheet);padding:8px 4px;text-align:center;font:inherit;color:inherit;cursor:pointer;min-width:0}
+.mate img{width:56px;height:64px;object-fit:contain;display:block;margin:0 auto}
+.mate b{display:block;font:700 13px/1.3 var(--f-disp);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mate small{display:block;font-size:11px;color:var(--sub);line-height:1.3}
+.mate[aria-pressed=true]{border:2px solid var(--accent);padding:7px 3px}
+.mate .no{position:absolute;left:6px;top:6px;font:700 11px/1 var(--f-disp);color:var(--accent-ink);background:var(--accent);border-radius:14px;padding:3px 6px}
+.note{font-size:12px;color:var(--sub);margin:8px 0 0}
+/* 図鑑 */
+.tabs{display:flex;gap:4px;margin-bottom:8px}
+.tabs button{flex:1;border:1px solid var(--line);background:var(--sheet);color:var(--sub);border-radius:14px;padding:8px 4px;font:700 13px/1 var(--f-disp);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.zk{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;border:1px solid var(--line);border-radius:14px;background:var(--sheet);padding:8px}
+.zk span{aspect-ratio:1;display:grid;place-items:center;min-width:0;position:relative}.zk img{width:100%;height:100%;object-fit:contain}
+.zk .no img{filter:brightness(0);opacity:.16}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .zk .no img{filter:brightness(0) invert(1);opacity:.14}}
+:root[data-theme="dark"] .zk .no img{filter:brightness(0) invert(1);opacity:.14}
+.zk.bz{grid-template-columns:repeat(6,minmax(0,1fr))}
+.zk .q{font:700 11px/1.3 var(--f-disp);color:var(--sub);text-align:center}
+.zc{display:grid;grid-template-columns:52px repeat(5,minmax(0,1fr));gap:4px;align-items:center;border:1px solid var(--line);border-radius:14px;background:var(--sheet);padding:8px;font-size:11px}
+.zc .hd{color:var(--sub);text-align:center;line-height:1.2}
+.zc .ln{font:700 12px/1.2 var(--f-disp)}
+.zc span.c{aspect-ratio:1;display:grid;place-items:center}.zc span.c img{width:100%;height:100%;object-fit:contain}
+.zc span.c.no img{filter:brightness(0);opacity:.16}
+.zc span.c.q{color:var(--sub);font:700 14px/1 var(--f-disp)}
+.zsel{margin-top:8px;font-size:13px;min-height:22px;text-align:center}
+.dia .t{flex:1}.dia input{flex:1;font:inherit;font-size:16px;padding:4px 8px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);min-width:0}
+.dia button{border:0;background:none;color:var(--sub);font:inherit;font-size:12px;cursor:pointer;padding:4px}
+.credit{margin-top:24px;font-size:12px;color:var(--sub);line-height:1.7;border-top:1px solid var(--line);padding-top:12px}
+.credit a{color:var(--accent)}
+.empty{text-align:center;padding:40px 0;color:var(--sub)}
+</style>
+<script src="../shared/config.js?v=1795000000"></script><script src="../shared/account.js?v=1798300000"></script><script src="../shared/quiz-skin.js?v=1798700000"></script><script src="../shared/stats.js?v=1799100000"></script><script src="../shared/xsync.js?v=1799200000"></script><script src="../shared/game.js?v=1"></script><script src="../shared/game-home.js?v=1"></script><script src="../shared/update.js" defer></script>
+</head><body>
+<div class="top"><a href="../">‹ ホーム</a><b>塔</b><a href="rules.html">あそびかた</a></div>
+<div class="wrap" id="w"></div>
+<script>
+(function () {
+  var G = window.KQGame, W = document.getElementById("w"), esc = G.esc;
+  var zTab = "en", editK = null;
+  try { if (localStorage.getItem("kq-game-on") !== "1") localStorage.setItem("kq-game-on", "1"); } catch (e) {}   // 塔を開いた人は有効
+  // 素材屋さん（s）とモケモさん（m）の敵は少し小さく白いふちで、ほかの絵となじませる
+  var im = function (k) { var c = k.charAt(0); return '<img src="' + G.img(k) + '" alt=""' + (c === "s" ? ' class="sz"' : c === "m" ? ' class="sz mk"' : "") + ">"; };
+  function bossTxt(F) { var b = G.bossOf(F); return b.s; }
+  var md = function (k) { var a = k.split("-"); return +a[1] + "/" + +a[2]; };
+
+  function paint() {
+    var st = G.state;
+    if (!st) {
+      W.innerHTML = '<div class="empty">まだ卵をえらんでいません。<br><br><button class="btn primary" type="button" id="st0">卵をえらぶ</button></div>';
+      document.getElementById("st0").onclick = function () { window.KQGameHome && KQGameHome.pick(); };
+      return;
+    }
+    var F = st.fl, d = st.d[G.ymd()] || { f0: F, f1: F }, fi = G.floorInfo(st), ens = G.enemiesOf(F), boss = G.isBoss(F);
+    var up = Math.max(0, (d.f1 || F) - (d.f0 || F)), h = "";
+    h += '<div class="head"><span class="f">' + F + '<small>階</small></span><span class="s">今日 +' + up + "階・きのうまで " + (F - up) + "階</span>" + (fi.title ? '<span class="tt"' + (fi.aura ? ' style="border-color:' + fi.aura + '"' : "") + ">" + esc(fi.title) + "</span>" : "") + "</div>";
+    h += '<div class="sky"><canvas id="cv" width="179" height="236"></canvas><div id="lb"></div></div>';
+
+    // たたかい：左になかま（最大3体）、右に敵
+    var ms = G.party(st), n = ms.length;
+    var MP = { 1: [[16, 40, 112]], 2: [[8, 18, 84], [76, 104, 84]], 3: [[4, 8, 70], [4, 140, 70], [74, 74, 70]] }[n];
+    h += '<div class="battle">';
+    ms.forEach(function (m, i) {
+      var p = MP[i], inf = G.info(m), w = p[2] + 20, aura = fi.aura ? "filter:drop-shadow(0 0 4px " + fi.aura + ")" : "";
+      h += '<div class="u" style="left:' + p[0] + "px;top:" + p[1] + "px;width:" + w + 'px"><span class="lv' + (n > 1 ? " s" : "") + '">' + esc(m.name) + " Lv " + inf.lv + '</span><img src="' + G.charImg(m) + '" alt="" style="width:' + p[2] + "px;height:" + Math.round(p[2] * 1.12) + "px;" + aura + '"><div class="bar xp"><i style="width:' + Math.round(inf.pct * 100) + '%"></i></div></div>';
+    });
+    var each = G.floorHp(F) / ens.length, lv = G.enemyLv(F);
+    if (boss) {
+      h += '<div class="u" style="right:10px;top:16px;width:170px"><span class="lv e">Lv ' + lv + "</span>" + im(ens[0]).replace("<img", '<img style="width:150px;height:150px"') + '<div class="bar"><i style="width:' + Math.round(100 * Math.max(0, st.hp[0]) / each) + '%"></i></div><span class="bname">' + esc(G.enName(ens[0])) + "</span></div>";
+    } else {
+      var k = ens.length, sz = k <= 1 ? 110 : k <= 3 ? 72 : 56;
+      var P = { 1: [[24, 40]], 2: [[110, 20], [14, 136]], 3: [[100, 12], [10, 12], [56, 144]], 4: [[86, 10], [10, 10], [86, 144], [10, 144]], 5: [[132, 10], [70, 10], [8, 10], [100, 150], [38, 150]] }[k];
+      ens.forEach(function (e, i) {
+ var x = P[i][0], y = P[i][1];
+        h += '<div class="u" style="right:' + x + "px;top:" + y + "px;width:" + (sz + 4) + 'px"><span class="lv e' + (k > 2 ? " s" : "") + '">Lv ' + lv + "</span>" + im(e).replace("<img", '<img style="width:' + sz + "px;height:" + sz + 'px"') + '<div class="bar"><i style="width:' + Math.round(100 * Math.max(0, st.hp[i]) / each) + '%"></i></div></div>';
+      });
+    }
+    h += '<span class="atk">こうげき ' + Math.round(G.atk(st)) + "（" + n + "体）</span></div>";
+    if (boss) h += '<div style="text-align:center"><span class="chip">ボス：' + esc(bossTxt(F)) + "の問題でダメージ2倍</span></div>";
+    h += '<p class="hint">問題を解くとパーティ全員で攻撃します（正解1問で1回）</p><a class="btn primary" href="../">問題を解きに行く</a>';
+    if (st.eggs > 0) h += '<button class="btn egg" type="button" data-egg>🥚 新しい卵が' + st.eggs + "こあります。タイプをえらんで割る</button>";
+
+    // これからの階
+    h += "<h3>これからの階の敵</h3><div class=\"list\">";
+    var nb = Math.ceil((F + 1) / 10) * 10, rows = []; for (var f = F; f < F + 6; f++) rows.push(f); if (rows.indexOf(nb) < 0) rows.push(nb);
+    rows.forEach(function (f) {
+      var o = G.enemiesOf(f), b = G.isBoss(f);
+      h += '<div class="row' + (b ? " bs" : "") + (f === F ? " cu" : "") + '"><span class="n">' + f + '階</span><span class="ic">' + o.map(function (e) { return im(e); }).join("") + '</span><span class="nm">' +
+        (b ? '<span class="tag">BOSS</span><b>' + esc(G.enName(o[0])) + "</b>（" + esc(bossTxt(f)) + "で2倍）" + (G.eggFloor(f) && !(st.eggF || {})[f] ? '<span class="tag egg">卵</span>' : "") : o.map(function (e) { return esc(G.enName(e)); }).join("・")) +
+        '<br><span style="font-size:11px">Lv ' + G.enemyLv(f) + "</span></span></div>";
+    });
+    h += "</div>";
+
+    // なかま（パーティ入れかえ）
+    if (st.mons.length > 1) {
+      h += "<h3>パーティ <small>塔へ連れていく子を3体まで</small></h3><div class=\"mates\">";
+      st.mons.forEach(function (m) {
+        var pi = st.party.indexOf(m.id), inf = G.info(m);
+        h += '<button class="mate" type="button" data-m="' + m.id + '" aria-pressed="' + (pi >= 0) + '">' + (pi >= 0 ? '<span class="no">' + (pi + 1) + "</span>" : "") + '<img src="' + G.charImg(m) + '" alt=""><b>' + esc(m.name) + "</b><small>Lv " + inf.lv + "・" + (pi >= 0 ? inf.stageName : "おやすみ中") + "</small></button>";
+      });
+      h += '</div><p class="note">タップで入れる／外す。1番の子がホームに出ます。Lvが3以上ひくい子はEXPが2倍。おやすみ中の子にもEXPが2割入ります。</p>';
+    }
+
+    // 図鑑
+    var zEn = Object.keys(st.z).length, zB = G.BOSSES.filter(function (b) { return st.dec[b.k]; }).length;
+    h += "<h3>図鑑</h3><div class=\"tabs\" role=\"tablist\">" +
+      [["en", "敵 " + zEn], ["boss", "ボス " + zB + "/12"], ["mate", "なかま"]].map(function (t) { return '<button type="button" role="tab" data-z="' + t[0] + '" aria-selected="' + (zTab === t[0]) + '">' + t[1] + "</button>"; }).join("") + "</div>";
+    if (zTab === "en") {
+      // 36体＋いままで出てきた素材屋さんの敵（会っていない敵はかげ）
+      var NW = G.NEWS.length, unl = Math.min(NW, G.newUnlocked(F) + (F > 30 ? 24 : 0)), list = G.ENS.concat(G.ENS2).concat(G.NEWS.slice(0, unl));
+      h += '<div class="zk">' + list.map(function (k) { return '<span class="' + (st.z[k] ? "" : "no") + '" data-e="' + k + '">' + im(k) + "</span>"; }).join("") + (unl < NW ? '<span class="q" style="grid-column:span 2;aspect-ratio:auto">' + (unl ? "あと" + (NW - unl) + "体" : "31階から<br>" + NW + "体") + "</span>" : "") + "</div>";
+    } else if (zTab === "boss") {
+      h += '<div class="zk bz">' + G.BOSSES.map(function (b) { return '<span class="' + (st.dec[b.k] ? "" : "no") + '" data-e="' + b.k + '">' + im(b.k) + "</span>"; }).join("") + "</div>";
+    } else {
+      // なかま図鑑：系統 × 段階。まだの姿はかげ、系統ごとひみつのものは「？」
+      var got = {};
+      var alb = G.album();
+      st.mons.concat(alb).forEach(function (m) { var s = G.stageOf(m); if (s === 0) return; for (var g = 1; g <= Math.min(s, 2); g++) got[m.kind + g] = 1; if (s >= 3) got[m.kind + s] = 1; });
+      h += '<div class="zc"><span></span>' + ["1段目", "2段目", "基礎型", "臨床型", "バランス型"].map(function (t) { return '<span class="hd">' + t + "</span>"; }).join("");
+      var TO = Object.keys(G.TYPES);
+      Object.keys(G.LINES).sort(function (a, b) { return TO.indexOf(G.LINES[a].t) - TO.indexOf(G.LINES[b].t); }).forEach(function (k) {
+        var known = got[k + "1"];
+        h += '<span class="ln">' + esc(G.TYPES[G.LINES[k].t].n) + "</span>";   // 系統の名前は出さない（りょうさん 2026-12-18）
+        for (var g = 1; g <= 5; g++) h += got[k + g] ? '<span class="c"><img src="../game/img/' + k + g + '.webp" alt=""></span>' : '<span class="c q">？</span>';   // まだの姿はひみつ
+      });
+      h += "</div>";
+      if (alb.length) h += '<h3 style="margin-top:16px">思い出アルバム <small>塔のふもとの村で待っている子</small></h3><div class="list">' + alb.slice().reverse().map(function (x) {
+        return '<div class="row"><img src="' + G.charImg(x) + '" alt="" style="width:44px;height:50px;object-fit:contain;flex:none"><span class="nm" style="color:var(--ink)"><b>' + esc(x.name) + '</b><br><span style="color:var(--sub);font-size:11.5px">最高Lv ' + G.lvOf(x.exp) + "・いっしょに" + x.fl + "階まで・" + x.days + "日いっしょ</span></span></div>";
+      }).join("") + "</div>";
+    }
+    h += '<div class="zsel" id="zsel">' + (zTab === "mate" ? "割った卵の系統と、進化した姿が入ります" : "タップで名前") + "</div>";
+
+    // 一言日記
+    var ks = Object.keys(st.d).sort().reverse().filter(function (k) { return G.diary(st.d[k]); }).slice(0, 7);
+    if (ks.length) {
+      h += "<h3>一言日記</h3><div class=\"list\">" + ks.map(function (k) {
+        var t = G.diary(st.d[k]);
+        return '<div class="row dia"><span class="n" style="width:40px;font-weight:400;color:var(--sub)">' + md(k) + "</span>" +
+          (editK === k ? '<input maxlength="80" value="' + esc(t) + '"><button type="button" data-save="' + k + '">保存</button>' : '<span class="t">' + esc(t) + '</span><button type="button" data-ed="' + k + '" aria-label="書きかえる">✎</button>') + "</div>";
+      }).join("") + "</div>";
+    }
+    h += '<p class="credit">モンスター素材（31階からの敵）：<a href="https://xn--zckm7hwc3bw468bgeql23b.jp/" target="_blank" rel="noopener">無料モンスター素材屋</a>／<a href="https://mokemo-factory.booth.pm/" target="_blank" rel="noopener">モケモ（Mokemo Factory）ドット絵モンスター素材集</a><br>記録はこの端末に保存し、ログイン中は自動でほかの端末とそろえます。</p>';
+    W.innerHTML = h;
+    drawTower(st);
+  }
+
+  W.addEventListener("click", function (e) {
+    var b = e.target.closest("button,[data-e]"); if (!b) return;
+    var st = G.state;
+    if (b.hasAttribute("data-egg")) { window.KQGameHome && KQGameHome.pick({ hatch: true }); return; }
+    if (b.dataset.z) { zTab = b.dataset.z; paint(); return; }
+    if (b.dataset.e) { var z = document.getElementById("zsel"), k = b.dataset.e; z.textContent = (st.z[k] || st.dec[k]) ? G.enName(k) + (st.z[k] ? "（" + st.z[k] + "回たおした）" : "") : "まだ会っていない敵"; return; }
+    if (b.dataset.m) {
+      var id = +b.dataset.m, p = st.party.slice(), i = p.indexOf(id);
+      var out = null;
+      if (i >= 0) { if (p.length > 1) { p.splice(i, 1); out = id; } } else if (p.length < 3) p.push(id); else { out = p[2]; p[2] = id; }
+      G.setParty(p);
+      if (out != null && window.KQGameHome) { var om = G.monOf(st, out); if (om) KQGameHome.toast(om.name + "はひなたぼっこ中。いつでも呼べるよ"); }
+      return;
+    }
+    if (b.dataset.ed) { editK = b.dataset.ed; paint(); var inp = W.querySelector(".dia input"); if (inp) inp.focus(); return; }
+    if (b.dataset.save) { G.setNote(b.dataset.save, b.previousElementSibling.value.trim()); editK = null; paint(); }
+  });
+  window.addEventListener("kq-game", function () { if (!editK) paint(); });
+  G.sozai().then(paint);
+  paint();
+
+  // ドット絵の塔（開いたときに1回だけかく）
+  function drawTower(st) {
+    var F = st.fl, c = document.getElementById("cv"); if (!c) return;
+    var x = c.getContext("2d"), W2 = 179, H = 236;
+    var R = function (a, b, w, h, col) { x.fillStyle = col; x.fillRect(a | 0, b | 0, w | 0, h | 0); };
+    var SK = { day: ["#3f97e8", "#55a6ee", "#6cb6f2", "#86c6f6", "#a2d6fa", "#bfe5fc"], eve: ["#4f5aa0", "#8a6aa6", "#d27a7c", "#ee9666", "#f6b46a", "#fad08a"], night: ["#0a1630", "#0e1d3c", "#122448", "#172c56", "#1c3564", "#213e70"], space: ["#04030c", "#07061a", "#0c0a26", "#120d34", "#0c0a26", "#07061a"] };
+    var band = G.skyOf(F), sk = SK[band], starry = band === "night" || band === "space";
+    sk.forEach(function (col, i) { R(0, i * 40, W2, 40, col); });
+    sk.forEach(function (col, i) { if (!i || band === "space") return; x.fillStyle = col; for (var k = 0; k < W2; k += 4) x.fillRect(k + (i % 2) * 2, i * 40 - 2, 2, 2); });
+    if (starry) { x.fillStyle = "#e6f0ff"; for (var i = 0; i < 46; i++) x.fillRect((i * 53 + 7) % W2, (i * 97 + 3) % H, 1, 1); x.fillStyle = "#fff6c8"; [[30, 20], [150, 70], [20, 150]].forEach(function (p) { x.fillRect(p[0], p[1] - 1, 1, 3); x.fillRect(p[0] - 1, p[1], 3, 1); }); }
+    if (band === "space") { x.fillStyle = "#c96bff"; x.beginPath(); x.arc(150, 36, 9, 0, 7); x.fill(); x.fillStyle = "#e0a8ff"; x.fillRect(144, 30, 4, 3); x.fillStyle = "#ffcf5a"; x.beginPath(); x.arc(22, 120, 5, 0, 7); x.fill(); }
+    var cl = band === "night" ? ["#2b4670", "#3a5a86", "#20365a"] : band === "space" ? ["#241f48", "#30296a", "#1a1638"] : band === "eve" ? ["#ffe6cc", "#f6bf98", "#e49a7a"] : ["#ffffff", "#e2f2fd", "#b8daf4"];
+    function cloud(cx, cy, s) { x.fillStyle = cl[2]; x.fillRect(cx - s * 4, cy + s, s * 8, 2); x.fillStyle = cl[1]; x.fillRect(cx - s * 4, cy, s * 8, s); x.fillStyle = cl[0]; x.fillRect(cx - s * 3, cy - s, s * 6, s + 1); x.fillRect(cx - s * 2, cy - s * 2, s * 3, s + 1); x.fillRect(cx, cy - s * 2 - 2, s * 2, s * 2); }
+    function isle(cx, cy, w, fall) {
+      for (var i = 0; i < w / 2; i++) { R(cx - w / 2 + i, cy + 3 + i, w - 2 * i, 1, i % 3 ? "#7a5434" : "#5e3f25"); if (i % 4 === 1) R(cx - w / 2 + i + 2, cy + 3 + i, 2, 1, "#9a6c44"); }
+      R(cx - w / 2, cy, w, 3, "#3f9a46"); R(cx - w / 2, cy, w, 1, "#7ed957"); R(cx - w / 2 + 2, cy - 3, 3, 3, "#2f7a3a"); R(cx + w / 2 - 6, cy - 4, 4, 4, "#2f7a3a");
+      if (fall) { R(cx + w / 4, cy + 3, 3, 22, "rgba(200,240,255,.85)"); R(cx + w / 4 + 1, cy + 3, 1, 22, "#ffffff"); }
+    }
+    if (band !== "space") { cloud(30, 40, 4); cloud(160, 108, 3); isle(158, 52, 26, true); isle(16, 92, 18, false); isle(170, 176, 12, false); R(140, 128, 4, 4, "#6b4a2e"); R(24, 196, 3, 3, "#6b4a2e"); R(150, 214, 5, 4, "#5e3f25"); }
+    var TX = 46, TW = 64, FH = 26, BFH = 34, lo = Math.max(1, F - 3), hi = lo + 6, pos = [], y = 14;
+    for (var f = hi; f >= lo; f--) { var hh = f % 10 === 0 ? BFH : FH; pos.push([f, y, hh]); y += hh; }
+    var baseY = y;
+    R(TX + 6, 0, TW - 12, 14, "#2b2350"); R(TX + 6, 0, 3, 14, "#4a3f86"); R(TX + TW - 9, 0, 3, 14, "#4a3f86");
+    var lb = document.getElementById("lb"); lb.innerHTML = "";
+    var px = function (v) { return (v / W2 * 100) + "%"; }, py = function (v) { return (v / H * 100) + "%"; };
+    function arch(ax, ay, w, h, col, light) { R(ax, ay + 2, w, h - 2, col); R(ax + 1, ay + 1, w - 2, 1, col); R(ax + 2, ay, w - 4, 1, col); if (light) R(ax + 1, ay + 3, 1, h - 4, light); }
+    pos.forEach(function (p) {
+      var f = p[0], y = p[1], hh = p[2], cur = f === F, done = f < F, boss = f % 10 === 0;
+      R(TX, y, TW, hh, "#2b2350");
+      for (var r = 0; r < hh; r += 5) { var off = (r / 5) % 2 ? 0 : 6; for (var k = off; k < TW; k += 12) R(TX + k, y + r, 1, 4, "#382e68"); R(TX, y + r + 4, TW, 1, "#231c44"); }
+      R(TX, y, 5, hh, "#4a3f86"); R(TX, y, 1, hh, "#6b5fb8"); R(TX + TW - 5, y, 5, hh, "#4a3f86"); R(TX + TW - 1, y, 1, hh, "#352c66");
+      R(TX - 2, y, TW + 4, 4, "#c9962e"); R(TX - 2, y, TW + 4, 1, "#f4d27a"); R(TX - 2, y + 3, TW + 4, 1, "#7a5418");
+      [10, TW / 2 - 1, TW - 12].forEach(function (k) { R(TX + k, y + 1, 2, 2, boss ? "#ff5577" : "#5fe3ff"); });
+      var inC = done ? "#1f7a42" : cur ? "#ffcf4a" : boss ? "#5a1028" : "#141836", lit = done ? "#8ff0a8" : cur ? "#fff3b0" : boss ? "#ff6b81" : "#3d6fd8", wh = hh - 10;
+      arch(TX + 10, y + 7, 8, wh, inC, lit); arch(TX + TW - 18, y + 7, 8, wh, inC, lit); arch(TX + TW / 2 - 8, y + 6, 16, wh + 1, inC, lit);
+      if (!done && !cur && !boss) R(TX + TW / 2 - 1, y + 12, 2, 2, "#5fe3ff");
+      if (done) {
+        R(TX - 3, y + 4, 1, hh - 4, "#7dffa0"); R(TX + TW + 2, y + 4, 1, hh - 4, "#7dffa0");
+        var P = [[0, 3], [1, 4], [2, 5], [3, 4], [4, 3], [5, 2], [6, 1], [7, 0]], cx = TX + TW / 2 - 4, cy = y + hh / 2 - 2;
+        P.forEach(function (q) { R(cx + q[0] - 1, cy + q[1] - 1, 3, 4, "#0b3a1e"); }); P.forEach(function (q) { R(cx + q[0], cy + q[1], 2, 2, "#ffffff"); });
+      }
+      if (boss) {
+        x.fillStyle = done ? "#7dffa0" : "#ff3355"; x.fillRect(TX - 4, y, 2, hh); x.fillRect(TX + TW + 2, y, 2, hh);
+        R(TX - 12, y + 4, 2, hh - 6, "#c9962e"); R(TX - 20, y + 4, 8, 7, "#b8233f"); R(TX - 20, y + 11, 4, 2, "#b8233f");
+        R(TX + TW + 10, y + 4, 2, hh - 6, "#c9962e"); R(TX + TW + 12, y + 4, 8, 7, "#b8233f"); R(TX + TW + 16, y + 11, 4, 2, "#b8233f");
+        if (!done) { var bx = TX + TW / 2 - 6, by = y + hh / 2 - 3; R(bx, by + 4, 13, 4, "#f2b632"); [[0, 0], [4, 1], [8, 1], [12, 0]].forEach(function (q) { R(bx + q[0], by + q[1], 1, 4, "#f2b632"); }); R(bx + 6, by + 5, 1, 2, "#d23c3c"); }
+      }
+      if (cur) {
+        x.fillStyle = "rgba(255,215,90,.35)"; x.fillRect(TX - 8, y - 4, TW + 16, hh + 8);
+        x.strokeStyle = "#fff6c2"; x.lineWidth = 1; x.strokeRect(TX - 2.5, y - 1.5, TW + 5, hh + 3); x.strokeStyle = "#ffcf33"; x.strokeRect(TX - 5.5, y - 4.5, TW + 11, hh + 9);
+        x.fillStyle = "#fff2a0"; [[TX - 11, y + 6], [TX + TW + 10, y + hh - 6], [TX + TW + 13, y + 4], [TX - 9, y + hh - 3], [TX + TW / 2, y - 8], [TX + 8, y - 7]].forEach(function (q) { x.fillRect(q[0], q[1] - 2, 1, 5); x.fillRect(q[0] - 2, q[1], 5, 1); });
+      }
+      var s = document.createElement("span"); s.className = "fno" + (cur ? " c" : boss ? " b" : ""); s.textContent = f + "階";
+      s.style.right = px(W2 - TX + (boss ? 22 : 8)); s.style.top = py(y + hh / 2); lb.appendChild(s);
+      if (boss && !done) { var m = document.createElement("span"); m.className = "bossmark"; m.textContent = "BOSS"; m.style.left = px(TX + TW / 2); m.style.top = py(y + hh - 5); lb.appendChild(m); }
+      var e = document.createElement("span"); e.className = "ens" + (boss ? " b" : ""); e.innerHTML = G.enemiesOf(f).map(function (k) { return im(k); }).join("");
+      e.style.left = px(TX + TW + (boss ? 23 : 8)); e.style.top = py(y + hh / 2); if (done) e.style.opacity = .45; lb.appendChild(e);
+    });
+    if (lo === 1) {
+      var w = TW + 56, cx = TX + TW / 2;
+      for (var i2 = 0; i2 < w / 2 - 4; i2++) { R(cx - w / 2 + i2 * 1.2, baseY + 4 + i2, w - 2.4 * i2, 1, i2 % 3 ? "#7a5434" : "#5e3f25"); if (i2 % 5 === 2) R(cx - w / 2 + i2 * 1.2 + 4, baseY + 4 + i2, 3, 1, "#a07048"); }
+      R(cx - w / 2, baseY, w, 4, "#3f9a46"); R(cx - w / 2, baseY, w, 1, "#7ed957"); R(cx - w / 2 + 4, baseY - 4, 5, 4, "#2f7a3a"); R(cx + w / 2 - 12, baseY - 5, 6, 5, "#2f7a3a");
+      R(cx + w / 3, baseY + 4, 3, 30, "rgba(200,240,255,.85)"); R(cx + w / 3 + 1, baseY + 4, 1, 30, "#fff");
+    } else { R(TX, baseY, TW, H - baseY, "#2b2350"); R(TX, baseY, 5, H - baseY, "#4a3f86"); R(TX + TW - 5, baseY, 5, H - baseY, "#4a3f86"); if (band !== "space") { cloud(TX + 10, baseY + 16, 5); cloud(TX + 50, baseY + 22, 6); } }
+    cloud(TX + TW / 2, 10, 5);
+    var nb = Math.ceil((F + (F % 10 === 0 ? 0 : 1)) / 10) * 10;
+    if (nb > hi) { var b = G.bossOf(nb), d = document.createElement("span"); d.className = "nextboss"; d.innerHTML = '<img src="' + G.img(b.k) + '" alt="">↑ ' + nb + "階 BOSS " + esc(b.n); lb.appendChild(d); }
+  }
+})();
+</script></body></html>
