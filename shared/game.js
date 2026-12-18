@@ -104,18 +104,23 @@
   var eggFloor = function (F) { return F === 10 || F === 30 || (F >= 50 && (F - 50) % 20 === 0); };
   var enemyLv = function (F) { return Math.ceil(F * 0.45) + (isBoss(F) ? 3 : 0); };
   var SZN = 200;   // 素材屋さんの敵の数（game/sozai.json）
+  // モケモさん（Mokemo Factory）の48pxの敵110体。二次配布NGなので1枚の画像 game/mk.webp（11列×10行）にまとめて置き、ページで切り分ける
+  var MKN = 110;
+  // 31階からの「新しい敵」の出る順番：素材屋さん2体ごとにモケモさん1体
+  var NEWS = (function () { var a = [], m = 0; for (var i = 0; i < SZN; i++) { a.push("s" + i); if (i % 2 === 1 && m < MKN) a.push("m" + m++); } while (m < MKN) a.push("m" + m++); return a; })();
+  var newUnlocked = function (F) { return F <= 30 ? 0 : Math.min(NEWS.length, (F - 30) * 6); };
   // その階に出る敵（階ごとにいつも同じ）。31階からは素材屋さんの敵がまざり、上の階ほど新しい敵が出る
   function enemiesOf(F) {
     if (isBoss(F)) return [bossOf(F).k];
     var r = rnd(F * 7 + 3), n = nEn(F), out = [];
-    var unlocked = F <= 30 ? 0 : Math.min(SZN, (F - 30) * 4);
+    var unlocked = newUnlocked(F);
     var guard = 0;
     while (out.length < n && guard++ < 200) {
       var k;
       if (unlocked && r() < 0.75) {
         // 新しく出てきた敵を多めに（いちばん新しい20体から半分）
         var lo = r() < 0.5 ? Math.max(0, unlocked - 20) : 0;
-        k = "s" + (lo + Math.floor(r() * (unlocked - lo)));
+        k = NEWS[lo + Math.floor(r() * (unlocked - lo))];
       } else { var pool = F < 16 ? ENS : ENS.concat(ENS2); k = pool[Math.floor(r() * pool.length)]; }
       if (out.indexOf(k) < 0) out.push(k);
     }
@@ -271,17 +276,36 @@
   /* ---------- 見せるための情報 ---------- */
   function img(k) {
     if (k.charAt(0) === "s") { var i = +k.slice(1); return ROOT + "game/m/" + pad3(i) + ".webp"; }
+    if (k.charAt(0) === "m") return MK[k] || BLANK;
     return ROOT + "game/img/" + k + ".webp";
   }
   var pad3 = function (n) { return String(n).padStart(3, "0"); };
   var SZ = null, szP = null;
+  var MK = {}, mkP = null, BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+  // モケモさんの1枚画像を読んで、1体ずつ4倍（ドットのまま）に切り分ける
+  function mokemo() {
+    if (!mkP) mkP = new Promise(function (ok) {
+      var im = new Image();
+      im.onload = function () {
+        try {
+          var c = document.createElement("canvas"); c.width = c.height = 192; var x = c.getContext("2d"); x.imageSmoothingEnabled = false;
+          for (var i = 0; i < MKN; i++) { x.clearRect(0, 0, 192, 192); x.drawImage(im, (i % 11) * 48, Math.floor(i / 11) * 48, 48, 48, 0, 0, 192, 192); MK["m" + i] = c.toDataURL(); }
+        } catch (e) {}
+        ok(MK);
+      };
+      im.onerror = function () { ok(MK); };
+      im.src = ROOT + "game/mk.webp";
+    });
+    return mkP;
+  }
   function sozai() {
-    if (!szP) szP = fetch(ROOT + "game/sozai.json").then(function (r) { return r.ok ? r.json() : []; }).then(function (a) { SZ = a; return a; }).catch(function () { SZ = []; return SZ; });
+    if (!szP) szP = Promise.all([fetch(ROOT + "game/sozai.json").then(function (r) { return r.ok ? r.json() : []; }).then(function (a) { SZ = a; return a; }).catch(function () { SZ = []; return SZ; }), mokemo()]).then(function (a) { return a[0]; });
     return szP;
   }
   function enName(k) {
     if (EN[k]) return EN[k][0];
     var bb = bossByK(k); if (bb) return bb.n;
+    if (k.charAt(0) === "m") return "ドット魔物 No." + (+k.slice(1) + 1);
     var s = SZ && SZ[+k.slice(1)]; return s ? s.n : "？？？";
   }
   // タマゴの間はタイプの卵の絵（系統は割れるまでひみつ）
@@ -351,8 +375,8 @@
     Object.keys(LINES).forEach(function (k) { for (var i = 0; i < 6; i++) list.push(ROOT + "game/img/" + k + i + ".webp"); });
     BOSSES.forEach(function (b) { list.push(img(b.k)); });
     ENS.concat(ENS2).forEach(function (k) { list.push(img(k)); });
-    for (var f = Math.max(1, S.fl - 3); f <= S.fl + 20; f++) enemiesOf(f).forEach(function (k) { list.push(img(k)); });
-    list.push(ROOT + "game/sozai.json", ROOT + "game/");
+    for (var f = Math.max(1, S.fl - 3); f <= S.fl + 20; f++) enemiesOf(f).forEach(function (k) { if (k.charAt(0) !== "m") list.push(img(k)); });
+    list.push(ROOT + "game/sozai.json", ROOT + "game/mk.webp", ROOT + "game/");
     var done = {}; list = list.filter(function (u) { return done[u] ? false : (done[u] = 1); });
     var i = 0;
     (function next() { if (i >= list.length) return; var u = list[i++]; fetch(u).catch(function () {}).then(function () { setTimeout(next, 30); }); })();
@@ -363,7 +387,7 @@
     ROOT: ROOT, KINDS: KINDS, TYPES: TYPES, LINES: LINES, STAGE: STAGE, EN: EN, ENS: ENS, ENS2: ENS2, BOSS: BOSS, BOSSES: BOSSES, bossByK: bossByK, TITLES: TITLES,
     get state() { return S; }, answer: answer, grad: grad, start: start, hatch: hatch, setParty: setParty, reset: reset, setName: setName, setNote: setNote,
     party: party, monOf: monOf, atk1: atk1, floorInfo: floorInfo, eggFloor: eggFloor,
-    lvOf: lvOf, needExp: needExp, stageOf: stageOf, info: info, atk: atk, enemiesOf: enemiesOf, enemyLv: enemyLv, isBoss: isBoss, bossOf: bossOf,
+    lvOf: lvOf, needExp: needExp, stageOf: stageOf, info: info, atk: atk, enemiesOf: enemiesOf, NEWS: NEWS, newUnlocked: newUnlocked, enemyLv: enemyLv, isBoss: isBoss, bossOf: bossOf,
     floorHp: floorHp, nEn: nEn, skyOf: skyOf, img: img, charImg: charImg, enName: enName, sozai: sozai, diary: diary, ymd: ymd,
     bossAlert: bossAlert, weakFields: weakFields, esc: esc, reload: reload
   };

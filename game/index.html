@@ -26,6 +26,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body)
 .nextboss{position:absolute;left:8px;top:8px;display:flex;align-items:center;gap:4px;font:700 11px/1 var(--f-disp);color:#fff;background:rgba(184,35,63,.88);border-radius:14px;padding:3px 8px 3px 3px}
 .nextboss img{width:20px;height:20px;object-fit:contain;background:rgba(255,255,255,.85);border-radius:50%}
 /* 素材屋さんの敵：少し小さく白いふちで、ほかの絵となじませる */
+img.mk{image-rendering:pixelated}
 img.sz{transform:scale(.8);filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)}
 .battle{position:relative;margin-top:10px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:linear-gradient(var(--sky2) 0 68%,var(--ground) 68%);height:280px}
 .u{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px}
@@ -97,7 +98,8 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
   var G = window.KQGame, W = document.getElementById("w"), esc = G.esc;
   var zTab = "en", editK = null;
   try { if (localStorage.getItem("kq-game-on") !== "1") localStorage.setItem("kq-game-on", "1"); } catch (e) {}   // 塔を開いた人は有効
-  var im = function (k, cls) { return '<img src="' + G.img(k) + '" alt=""' + (k.charAt(0) === "s" ? ' class="sz' + (cls ? " " + cls : "") + '"' : cls ? ' class="' + cls + '"' : "") + ">"; };
+  // 素材屋さん（s）とモケモさん（m）の敵は少し小さく白いふちで、ほかの絵となじませる
+  var im = function (k) { var c = k.charAt(0); return '<img src="' + G.img(k) + '" alt=""' + (c === "s" ? ' class="sz"' : c === "m" ? ' class="sz mk"' : "") + ">"; };
   function bossTxt(F) { var b = G.bossOf(F); return b.s; }
   var md = function (k) { var a = k.split("-"); return +a[1] + "/" + +a[2]; };
 
@@ -164,9 +166,8 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
       [["en", "敵 " + zEn], ["boss", "ボス " + zB + "/12"], ["mate", "なかま"]].map(function (t) { return '<button type="button" role="tab" data-z="' + t[0] + '" aria-selected="' + (zTab === t[0]) + '">' + t[1] + "</button>"; }).join("") + "</div>";
     if (zTab === "en") {
       // 36体＋いままで出てきた素材屋さんの敵（会っていない敵はかげ）
-      var unl = F <= 30 ? 0 : Math.min(200, (F - 30) * 4 + 20), list = G.ENS.concat(G.ENS2);
-      for (var i = 0; i < unl; i++) list.push("s" + i);
-      h += '<div class="zk">' + list.map(function (k) { return '<span class="' + (st.z[k] ? "" : "no") + '" data-e="' + k + '">' + im(k) + "</span>"; }).join("") + (unl < 200 ? '<span class="q" style="grid-column:span 2;aspect-ratio:auto">' + (unl ? "あと" + (200 - unl) + "体" : "31階から<br>200体") + "</span>" : "") + "</div>";
+      var NW = G.NEWS.length, unl = Math.min(NW, G.newUnlocked(F) + (F > 30 ? 24 : 0)), list = G.ENS.concat(G.ENS2).concat(G.NEWS.slice(0, unl));
+      h += '<div class="zk">' + list.map(function (k) { return '<span class="' + (st.z[k] ? "" : "no") + '" data-e="' + k + '">' + im(k) + "</span>"; }).join("") + (unl < NW ? '<span class="q" style="grid-column:span 2;aspect-ratio:auto">' + (unl ? "あと" + (NW - unl) + "体" : "31階から<br>" + NW + "体") + "</span>" : "") + "</div>";
     } else if (zTab === "boss") {
       h += '<div class="zk bz">' + G.BOSSES.map(function (b) { return '<span class="' + (st.dec[b.k] ? "" : "no") + '" data-e="' + b.k + '">' + im(b.k) + "</span>"; }).join("") + "</div>";
     } else {
@@ -192,7 +193,7 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
           (editK === k ? '<input maxlength="80" value="' + esc(t) + '"><button type="button" data-save="' + k + '">保存</button>' : '<span class="t">' + esc(t) + '</span><button type="button" data-ed="' + k + '" aria-label="書きかえる">✎</button>') + "</div>";
       }).join("") + "</div>";
     }
-    h += '<p class="credit">モンスター素材（31階からの敵）：<a href="https://xn--zckm7hwc3bw468bgeql23b.jp/" target="_blank" rel="noopener">無料モンスター素材屋</a><br>記録はこの端末に保存し、ログイン中は自動でほかの端末とそろえます。</p>';
+    h += '<p class="credit">モンスター素材（31階からの敵）：<a href="https://xn--zckm7hwc3bw468bgeql23b.jp/" target="_blank" rel="noopener">無料モンスター素材屋</a>／<a href="https://mokemo-factory.booth.pm/" target="_blank" rel="noopener">モケモ（Mokemo Factory）ドット絵モンスター素材集</a><br>記録はこの端末に保存し、ログイン中は自動でほかの端末とそろえます。</p>';
     W.innerHTML = h;
     drawTower(st);
   }
