@@ -9,9 +9,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
 <script src="shared/config.js?v=1795000000"></script>
 <script src="shared/account.js?v=1798300000"></script>
-<script src="shared/xsync.js?v=1798600000"></script>
-<script src="shared/stats.js?v=1796000000"></script>
-<script src="shared/srs.js?v=1796600000"></script><script src="shared/xweak.js?v=1798600000"></script><script src="shared/plan.js?v=1796100000"></script>
+<script src="shared/xsync.js?v=1799100000"></script>
+<script src="shared/stats.js?v=1799100000"></script>
+<script src="shared/srs.js?v=1796600000"></script><script src="shared/xweak.js?v=1799100000"></script><script src="shared/plan.js?v=1796100000"></script>
 <script src="shared/guide.js?v=1796600000" defer></script>
 <link rel="stylesheet" href="shared/skins.css?v=1797200000">
 <link rel="stylesheet" href="shared/tabbar.css?v=1796900000">
@@ -443,6 +443,9 @@ body{letter-spacing:.01em}
 .simple .chip{padding:5px 12px;font-size:13px;font-weight:400}
 .simple .tile b,.simple .big-card .pct b{font-weight:700}
 .simple .nudge{border-radius:12px}
+.gm-on{text-align:center;margin:16px 0 8px}.gm-on .btn{font-size:13px;padding:6px 14px;border-radius:14px}.gm-on small{display:block;font-size:11.5px;color:var(--sub);margin-top:4px}
+.tm-row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;margin-top:10px;font-size:13px;color:var(--sub)}.tm-row b{font-size:18px;color:var(--ink);margin-left:4px}.tm-row b small{font-size:12px}.tm-tmr{font-size:12px}
+.tm-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:96px;margin-top:8px}.tm-bars span{display:grid;grid-template-rows:1fr auto auto;align-items:end;justify-items:center;min-width:0}.tm-bars i{display:block;width:60%;min-height:2px;background:var(--line);border-radius:4px 4px 0 0}.tm-bars .on i{background:var(--accent)}.tm-bars em{font-style:normal;font-size:11px;color:var(--sub);line-height:1.4}.tm-bars small{font-size:11px;color:var(--sub);line-height:1.4}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f1b2d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="国試ドリル"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><script src="shared/update.js" defer></script><script src="shared/notice.js?v=1795700000" defer></script>
 </head>
@@ -490,7 +493,9 @@ body{letter-spacing:.01em}
         <div><b class="num" id="r-time">0<small>分</small></b><span>総学習時間</span></div>
         <div><b class="num" id="r-streak">0<small>日</small></b><span>連続学習日数</span></div>
       </div>
-      <p class="wk-note" id="r-time-note">学習時間は、問題のページで操作している時間を自動で数えます（90秒さわらないと止まる）。</p>
+      <div class="tm-row"><span>今日 <b class="num" id="r-tday">0<small>分</small></b></span><span>今週 <b class="num" id="r-twk">0<small>分</small></b></span><span class="tm-tmr" id="r-ttmr"></span></div>
+      <div class="tm-bars" id="r-bars" aria-label="7日間の学習時間"></div>
+      <p class="wk-note" id="r-time-note">学習時間は、問題を解いている時間を自動で数えます（答えと答えの間・1問3分まで。解かずに読むページは90秒さわらないと止まる）。</p>
     </div>
     <div class="blk panel wk-card rp" data-blk="score">
       <h2 class="wk-title">演習スコア<br><span>全期間</span></h2>
@@ -546,6 +551,11 @@ body{letter-spacing:.01em}
       </div>
     </div>
     </div>
+    <!-- 育成＋塔ゲームの入口（押した人だけ shared/game.js を読む。2026-12-18） -->
+    <div class="gm-on" id="gm-on" hidden><button class="btn" type="button" id="gm-on-b">🥚 育成と塔ゲームをためす</button><small>解いた問題でキャラが育ちます（押した人だけに出ます）</small></div>
+    <script>(function(){var w=document.getElementById("gm-on");try{w.hidden=localStorage.getItem("kq-game-on")==="1";}catch(e){}
+      document.getElementById("gm-on-b").addEventListener("click",function(){try{localStorage.setItem("kq-game-on","1");sessionStorage.setItem("kq-game-pick","1");}catch(e){}w.hidden=true;
+        if(window.KQGame&&window.KQGameHome){KQGameHome.pick();return;}var s=document.createElement("script");s.src="shared/game.js?v=1";document.head.appendChild(s);});})();</script>
   </section>
 
   <!-- ============ 演習 ============ -->
@@ -938,7 +948,16 @@ body{letter-spacing:.01em}
     $("#r-time").innerHTML = h >= 100 ? unit(fmtN(h), "時間") : h ? unit(h, "時間") + unit(mi, "分") : unit(mi, "分");
     $("#r-streak").innerHTML = unit(streakOf(m), "日");
     const tk = Object.keys(tm).sort()[0];
-    if (tk) { const [, tmo, tda] = tk.split("-").map(Number); $("#r-time-note").textContent = `学習時間は${tmo}月${tda}日から、問題のページで操作している時間を自動で数えています（90秒さわらないと止まる）。`; }
+    if (tk) { const [, tmo, tda] = tk.split("-").map(Number); $("#r-time-note").textContent = `学習時間は${tmo}月${tda}日から自動で数えています（答えと答えの間・1問3分まで。解かずに読むページは90秒さわらないと止まる）。`; }
+    // 今日・今週（月曜から）・7日の棒
+    { const mn = k => Math.floor((+tm[k] || 0) / 60), now = dayStart(Date.now()), dk = i => KQStats.ymd(now.getTime() - i * 864e5);
+      const wd = (now.getDay() + 6) % 7; let wk = 0; for (let i = 0; i <= wd; i++) wk += mn(dk(i));
+      const fm = v => v >= 60 ? unit(Math.floor(v / 60), "時間") + unit(v % 60, "分") : unit(v, "分");
+      $("#r-tday").innerHTML = fm(mn(dk(0))); $("#r-twk").innerHTML = fm(wk);
+      let tl = 0; try { const lg = JSON.parse(localStorage.getItem("kq-timer-log-v1") || "{}")[dk(0)]; if (Array.isArray(lg)) tl = Math.round(+lg[1] || 0); } catch {}
+      $("#r-ttmr").textContent = tl ? `うちタイマー ${tl}分` : "";
+      const ds = [6, 5, 4, 3, 2, 1, 0].map(i => [dk(i), mn(dk(i))]), mx = Math.max(30, ...ds.map(x => x[1]));
+      $("#r-bars").innerHTML = ds.map(([k, v], j) => `<span class="${j === 6 ? "on" : ""}"><i style="height:${Math.round(v / mx * 100)}%"></i><em class="num">${v || ""}</em><small>${"日月火水木金土"[new Date(k.replace(/-/g, "/")).getDay()]}</small></span>`).join(""); }
     // 演習スコア（成績と同じ計算）
     const T = totals();
     $("#r-att").textContent = fmtN(T.att);

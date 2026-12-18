@@ -300,7 +300,7 @@
       '<div class="kqt-btns"><button type="button" class="main" data-a="main"></button><div class="kqt-sub"><button type="button" data-a="reset">リセット</button><button type="button" data-a="stop">終了</button></div></div>' +
       '<div class="kqt-sec">' + seg("focus", FOCUS, "集中") + seg("brk", BRK, "休憩") + seg("sets", SETS, "セット数") +
       '<p class="kqt-lock">動いている間は変えられません（「終了」で変えられます）</p>' +
-      '<p class="kqt-today">今日の集中　<b class="n"></b></p></div></div>' +
+      '<p class="kqt-today">今日の勉強時間　<b class="n"></b></p></div></div>' +
       '<details class="kqt-more"><summary>詳細設定</summary>' +
         '<div class="kqt-use"><span><b>小さい表示</b><small>画面のすみの残り時間・一時停止</small></span><button type="button" class="kqt-tg" data-a="vis" role="switch" aria-label="小さい表示"></button></div>' +
         '<div class="kqt-use"><span><b>音楽もいっしょに</b><small>タイマーのスタート・再開でBGMも流れて、一時停止・終了で止まる</small></span><button type="button" class="kqt-tg" data-a="link" role="switch" aria-label="音楽もいっしょに"></button></div>' +
@@ -431,7 +431,10 @@
     box.querySelector('[data-a="link"]').setAttribute("aria-checked", String(linked()));
     box.querySelector('[data-a="snd"]').setAttribute("aria-checked", String(sndOn()));
     var lg = jget(LOG, {})[ymd(now)] || [0, 0];
-    el.today.textContent = lg[0] ? lg[1] + "分（" + lg[0] + "セット）" : "まだありません";
+    // 今日の勉強時間（自動で数えた分・タイマーの集中も入っている）と、そのうちタイマーの分
+    var all = 0; try { all = Math.floor((+(window.KQStats && KQStats.times ? KQStats.times() : jget("kq-time-v1", {}))[ymd(now)] || 0) / 60); } catch (_) {}
+    all = Math.max(all, lg[1] || 0);
+    el.today.textContent = all || lg[0] ? all + "分" + (lg[0] ? "（うちタイマー" + lg[1] + "分）" : "") : "まだありません";
   }
 
   /* ---------- どこに置くか ----------

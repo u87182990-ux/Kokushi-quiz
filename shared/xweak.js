@@ -142,6 +142,8 @@
       hit(qid, ok, after){
         answered.add(qid); seenW.add(qid);
         const r = KQSrs.answer(weak[qid], ok);
+        // 育成＋塔ゲーム（有効にした人だけ shared/game.js がある）
+        try { if (window.KQGame) { KQGame.answer({ app: id, id: qid, ok }); if (r && r.adv && r.w && r.w.out) KQGame.grad(); } } catch (_) {}
         if (r) { weak[qid] = r.w; save(); }
         if (after && r) { const p = document.createElement("p"); p.className = "note xw-note"; p.style.margin = "8px 0"; p.textContent = "🔁 " + KQSrs.note(r); after.prepend(p); }
         paint();

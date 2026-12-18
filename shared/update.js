@@ -60,6 +60,15 @@
     }
   } catch (_) {}
 
+  // 育成＋塔ゲーム（shared/game.js）… ホームの「🥚 育成と塔ゲームをためす」を押した端末だけ読みこむ（2026-12-18）
+  try {
+    if (localStorage.getItem("kq-game-on") === "1" && !window.KQGame && !document.querySelector('script[src*="shared/game.js"]')) {
+      var gm = document.createElement("script");
+      gm.src = new URL("shared/game.js?v=1", root).href;
+      (document.head || document.documentElement).appendChild(gm);
+    }
+  } catch (_) {}
+
   // 左下の電卓・タイマーのボタンが、長いページで下の文字やボタンに重なって押しにくい（2026-12-17 予想問題のテーマ㉟㊱）
   //   → 下へスクロールしている間はそっと隠し、上へ少し戻す・ページの上や いちばん下に着くと また出す（ホームは下のタブがあるので対象外）
   try {
