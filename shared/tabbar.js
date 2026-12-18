@@ -11,9 +11,12 @@
     home: '<path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z"/>',
     drill: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>',
     mock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/>',
+    game: '<path d="M6 21V9h12v12M6 9V5h2.5v2h2V5h3v2h2V5H18v4M10 21v-4a2 2 0 0 1 4 0v4M4 21h16"/>',
     me: '<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/>'
   };
   const TABS = [["home", "ホーム", ""], ["drill", "演習", "#drill"], ["mock", "模試", "#mock"], ["me", "その他", "#me"]];
+  /* 育成と塔ゲームを有効にした人だけ、模試とその他の間に「塔」タブ */
+  try { if (localStorage.getItem("kq-game-on") === "1") TABS.splice(3, 0, ["game", "塔", "game/"]); } catch {}
   let nav = null, cur = (me && me.dataset.tab) || "";
 
   function skin(){

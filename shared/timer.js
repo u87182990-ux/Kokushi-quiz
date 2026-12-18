@@ -660,7 +660,7 @@
     var lift = !!bar;
     mini.classList.toggle("lift", lift);
     document.documentElement.classList.toggle("kqt-lift", lift);
-    var off = calc && !lift ? "calc(68px + env(safe-area-inset-" + (right ? "right" : "left") + "))" : "";
+    var off = calc ? "calc(68px + env(safe-area-inset-" + (right ? "right" : "left") + "))" : "";
     mini.style.left = !right && off ? "max(68px," + off + ")" : "";
     mini.style.right = right && off ? "max(68px," + off + ")" : "";
     mini.hidden = isHidden() || !!document.querySelector(".kqc:not([hidden])");   // 「かくす」にした時・電卓をひらいている間はかくす

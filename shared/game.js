@@ -394,18 +394,34 @@
     var back = {}; if (S) S.mons.forEach(function (m) { if (m.from) back[m.from] = 1; });
     return a.filter(function (x) { return x && !back[x.id]; });
   }
-  function saveAlbum(a) { try { L.setItem(aKey(), JSON.stringify(a.slice(-60))); } catch (e) {} }
+  function saveAlbum(a) { try { L.setItem(aKey(), JSON.stringify(a.slice(-400))); } catch (e) {} }
+  function memo(a, m, now) {
+    if (m.from) a = a.filter(function (x) { return x.id !== m.from; });   // つれもどした子は前の思い出を新しくする
+    a.push({ id: m.from || (m.born || now) + "-" + m.kind, kind: m.kind, type: m.type, name: m.name, exp: m.exp, br: m.br || 0, fl: S.fl, days: Math.max(1, Math.round((now - (m.born || S.born || now)) / 864e5)), left: now });
+    return a;
+  }
+  function rawAlbum() { var a = []; try { a = JSON.parse(L.getItem(aKey()) || "[]"); } catch (e) {} return Array.isArray(a) ? a : []; }
   function reset() {
     if (S) {
-      var a = [], now = Date.now(); try { a = JSON.parse(L.getItem(aKey()) || "[]"); } catch (e) {} if (!Array.isArray(a)) a = [];
+      var a = rawAlbum(), now = Date.now();
       S.mons.forEach(function (m) {
         if (stageOf(m) === 0) return;   // タマゴのままの子は思い出に入れない
-        if (m.from) a = a.filter(function (x) { return x.id !== m.from; });   // つれもどした子は前の思い出を新しくする
-        a.push({ id: m.from || (m.born || now) + "-" + m.kind, kind: m.kind, type: m.type, name: m.name, exp: m.exp, br: m.br || 0, fl: S.fl, days: Math.max(1, Math.round((now - (m.born || S.born || now)) / 864e5)), left: now });
+        a = memo(a, m, now);
       });
       saveAlbum(a);
     }
     try { L.removeItem(key()); } catch (e) {} S = null; fire();
+  }
+  // 村へ送る（2026-12-18 りょうさん）：パーティに入っていない子を思い出アルバムへ。消さない・卵でつれもどせる。
+  // ほかの端末とまぜた時に戻ってこないよう、S.gone に「born:kind」を残す（xsync の mergeGame が見る）
+  function sendOff(id) {
+    if (!S) return null; var m = monOf(S, id);
+    if (!m || S.party.indexOf(id) >= 0 || stageOf(m) === 0) return null;
+    var now = Date.now();
+    saveAlbum(memo(rawAlbum(), m, now));
+    S.gone = S.gone || {}; S.gone[(m.born || 0) + ":" + m.kind] = now;
+    S.mons = S.mons.filter(function (x) { return x.id !== id; });
+    save(); return m;
   }
   // もらった卵の代わりに、アルバムの子をつれもどす（そのときの Lv のまま）
   function bringBack(aid) {
@@ -444,7 +460,7 @@
 
   window.KQGame = {
     ROOT: ROOT, KINDS: KINDS, TYPES: TYPES, LINES: LINES, STAGE: STAGE, EN: EN, ENS: ENS, ENS2: ENS2, BOSS: BOSS, BOSSES: BOSSES, bossByK: bossByK, TITLES: TITLES,
-    get state() { return S; }, album: album, baks: baks, toCode: toCode, fromCode: fromCode, fromBak: fromBak, bringBack: bringBack, answer: answer, grad: grad, start: start, hatch: hatch, setParty: setParty, reset: reset, setName: setName, setNote: setNote,
+    get state() { return S; }, album: album, baks: baks, toCode: toCode, fromCode: fromCode, fromBak: fromBak, bringBack: bringBack, sendOff: sendOff, answer: answer, grad: grad, start: start, hatch: hatch, setParty: setParty, reset: reset, setName: setName, setNote: setNote,
     party: party, monOf: monOf, atk1: atk1, floorInfo: floorInfo, eggFloor: eggFloor,
     lvOf: lvOf, needExp: needExp, stageOf: stageOf, info: info, atk: atk, enemiesOf: enemiesOf, NEWS: NEWS, newUnlocked: newUnlocked, enemyLv: enemyLv, isBoss: isBoss, bossOf: bossOf,
     floorHp: floorHp, nEn: nEn, skyOf: skyOf, img: img, charImg: charImg, enName: enName, sozai: sozai, diary: diary, ymd: ymd,
@@ -454,6 +470,6 @@
 
   // ホーム（index.html）なら、カードと設定を出す
   if (document.getElementById("v-home")) {
-    var s = document.createElement("script"); s.src = ROOT + "shared/game-home.js?v=1"; document.head.appendChild(s);
+    var s = document.createElement("script"); s.src = ROOT + "shared/game-home.js?v=2"; document.head.appendChild(s);
   }
 })();
