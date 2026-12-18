@@ -45,7 +45,14 @@
     ".gm-pick input{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink)}" +
     ".gm-pick .ok{width:100%;margin-top:10px}" +
     ".gm-pick .no{display:block;margin:8px auto 0;background:none;border:0;color:var(--sub);font:inherit;font-size:13px;cursor:pointer}" +
-    ".gm-pick .warn{color:var(--ng)}";
+    ".gm-pick .warn{color:var(--ng)}" +
+    ".gm-bye .in{text-align:center;animation:gmIn .2s ease-out}.gm-bye p{text-align:left}" +
+    ".bye-ims{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.bye-ims img{width:64px;height:72px;object-fit:contain}" +
+    "@keyframes gmIn{from{opacity:0;transform:translateY(8px)}}" +
+    ".gm-back{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}.gm-back h4{font-family:var(--f-disp);font-size:14px;margin:0 0 4px}" +
+    ".gm-back .ls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}" +
+    ".gm-back button{border:1px solid var(--line);border-radius:14px;background:var(--sheet);color:var(--ink);padding:8px 4px;font:inherit;font-size:12px;cursor:pointer;min-width:0}" +
+    ".gm-back button img{display:block;width:48px;height:54px;object-fit:contain;margin:0 auto}";
   document.head.appendChild(css);
 
   /* ---------- カード ---------- */
@@ -90,11 +97,17 @@
       }).join("") + "</div>" +
       '<label>名前<input maxlength="12" placeholder="わたしの子" value=""></label>' +
       '<button class="btn primary ok" type="button">' + (hatchMode ? "この卵を割る" : "この卵ではじめる") + '</button>' +
+      (hatchMode ? backList() : "") +
       '<button class="no" type="button">' + (again || hatchMode ? "あとで" : "やめておく") + "</button></div>";
     document.body.appendChild(box);
     box.querySelector(".gm-eggs").addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return; sel = b.getAttribute("data-t");
       box.querySelectorAll(".gm-eggs button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+    });
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-back]"); if (!b) return;
+      var m = G.bringBack(b.getAttribute("data-back")); close(); paint();
+      if (m) toast("おかえり、" + m.name + "！");
     });
     box.querySelector(".ok").addEventListener("click", function () {
       var nm = box.querySelector("input").value.trim();
@@ -107,6 +120,29 @@
     });
   }
   function close() { if (box) { box.remove(); box = null; } try { sessionStorage.removeItem("kq-game-pick"); } catch (e) {} }
+
+  // 思い出アルバムの子（卵の代わりにつれもどせる）
+  function backList() {
+    var a = G.album(); if (!a.length) return "";
+    return '<div class="gm-back"><h4>思い出アルバムからつれもどす</h4><p>卵を割る代わりに、前に育てた子をそのときのLvで呼びもどせます。</p><div class="ls">' +
+      a.slice().reverse().map(function (x) { return '<button type="button" data-back="' + esc(x.id) + '"><img src="' + G.charImg(x) + '" alt="">' + esc(x.name) + "<br>Lv " + G.lvOf(x.exp) + "</button>"; }).join("") + "</div></div>";
+  }
+  function toast(t) {
+    var d = document.createElement("div"); d.textContent = t; d.setAttribute("role", "status");
+    d.style.cssText = "position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--sheet);padding:8px 16px;border-radius:14px;font-size:14px;z-index:2147483001";
+    document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2600);
+  }
+
+  /* ---------- 「また会えるよ！」（選び直したあと1回だけ） ---------- */
+  function bye(ms, next) {
+    if (!ms.length) { next(); return; }
+    var b = document.createElement("div"); b.className = "gm-pick gm-bye"; b.setAttribute("role", "dialog"); b.setAttribute("aria-modal", "true");
+    b.innerHTML = '<div class="in"><div class="bye-ims">' + ms.slice(0, 6).map(function (m) { return '<img src="' + G.charImg(m) + '" alt="">'; }).join("") + "</div><h3>また会えるよ！</h3><p>" +
+      esc(ms.map(function (m) { return m.name; }).join("・")) + "は、塔のふもとの村でのんびり待っています。図鑑の「思い出アルバム」で、いつでも会えます。新しい卵をもらったら、つれもどすこともできます。</p>" +
+      '<button class="btn primary ok" type="button">またね！ 新しい卵をえらぶ</button></div>';
+    document.body.appendChild(b);
+    b.querySelector(".ok").addEventListener("click", function () { b.remove(); next(); });
+  }
 
   /* ---------- 確認のまど ---------- */
   function ask(title, body, okLabel, fn) {
@@ -128,7 +164,13 @@
         var b = e.target.closest("button"); if (!b) return;
         var a = b.getAttribute("data-a");
         if (a === "name") { var v = mp.querySelector("input").value; G.setName(v); b.textContent = "変えました"; setTimeout(meBox, 1200); }
-        if (a === "reset") ask("卵を選び直す？", "育成と塔の記録（なかま全員・レベル・のぼった階・図鑑・一言日記）が最初からになります。<br>問題の成績・苦手リスト・勉強時間は消えません。", "リセットして卵をえらぶ", function () { G.reset(); paint(); pick({ again: true }); });
+        if (a === "reset") {
+          var nm = G.state ? G.state.mons.filter(function (m) { return G.stageOf(m) > 0; }).map(function (m) { return esc(m.name); }) : [];
+          ask("卵を選び直す？", (nm.length ? "<b>" + nm.join("・") + "</b>は、塔のふもとの村で待っています。図鑑の「思い出アルバム」で、いつでも会えます。<br>" : "") + "塔は1階から、新しい卵でスタートします。問題の成績・苦手リスト・勉強時間は消えません。", "新しい卵をえらぶ", function () {
+            var ms = G.state ? G.state.mons.filter(function (m) { return G.stageOf(m) > 0; }) : [];
+            G.reset(); paint(); bye(ms, function () { pick({ again: true }); });
+          });
+        }
         if (a === "off") ask("ゲームをしまう？", "ホームのカードが消えて、問題を解いても育たなくなります。育てた記録は残るので、ホームの「育成と塔ゲームをためす」でまた続きから遊べます。", "しまう", function () { try { localStorage.setItem("kq-game-on", "0"); } catch (e) {} location.reload(); });
         if (a === "start") pick();
       });
@@ -145,7 +187,7 @@
   window.addEventListener("kq-game", all);
   window.addEventListener("kq-xsync", all);
   window.addEventListener("pageshow", all);
-  window.KQGameHome = { pick: pick, paint: all };
+  window.KQGameHome = { pick: pick, paint: all, toast: toast };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start0); else start0();
   function start0() {
     all();

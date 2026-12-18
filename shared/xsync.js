@@ -17,7 +17,7 @@
   const RES = { kisod: "kd", chiryod: "cd", houka: "hk", keisoku: "kei", yamauchi: "yam", shinohara: "shi", sugiura: "sug", shoken: "shk", "ikou-bunya": "ib", yosou79: "y79" };
   const DEF = {};
   for (const [id, p] of Object.entries(RES)) DEF[id] = { res: [p + "-res{s}", 1], weak: [p + "-res{s}-weak", 1], st: [p + "-st{s}", 0] };
-  DEF.game = { st: ["kq-game-v1{s}", 0] };   // 育成＋塔ゲーム（shared/game.js）
+  DEF.game = { st: ["kq-game-v1{s}", 0], al: ["kq-game-album-v1{s}", 0] };   // 育成＋塔ゲーム（shared/game.js）
   DEF.kisoi = { state: ["kc_state{s}", 1], log: ["kc_log{s}", 0], typing: ["kc_typing{s}", 0], n: ["kc_newPerDay2{s}", 0] };
 
   const L = window.localStorage, SP = Storage.prototype, g = SP.getItem, put = SP.setItem, rm = SP.removeItem;

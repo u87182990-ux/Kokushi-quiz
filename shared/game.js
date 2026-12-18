@@ -33,7 +33,10 @@
     ggk: { t: "grass", n: "コノハヤモリ" },
     fhh: { t: "fire", n: "ホムラハリネズミ" },
     wam: { t: "water", n: "アオガエル" },
-    wcr: { t: "water", n: "ミズワニ" }
+    wcr: { t: "water", n: "ミズワニ" },
+    fmk: { t: "fire", n: "ホムラザル" },
+    glz: { t: "grass", n: "ハナカンムリりゅう" },
+    gtu: { t: "grass", n: "ハスノカメ" }
   };
   var KINDS = LINES;
   var STAGE = ["タマゴ", "1段目", "2段目", "基礎型", "臨床型", "バランス型"];
@@ -198,8 +201,10 @@
   function addExp(st, x, d) {
     var ms = party(st); if (!ms.length) return;
     var top = Math.max.apply(null, ms.map(function (m) { return lvOf(m.exp); }));
-    ms.forEach(function (m) {
-      var lv0 = lvOf(m.exp), s0 = stageOf(m), add = x * (lv0 <= top - 3 ? 2 : 1);
+    // パーティにいない子（おやすみ中）にも2割
+    var bench = st.mons.filter(function (m) { return st.party.indexOf(m.id) < 0; });
+    ms.concat(bench).forEach(function (m) {
+      var rest = st.party.indexOf(m.id) < 0, lv0 = lvOf(m.exp), s0 = stageOf(m), add = rest ? Math.round(x * 0.2) : x * (lv0 <= top - 3 ? 2 : 1);
       m.exp += add;
       var lv = lvOf(m.exp);
       if (lv0 < 30 && lv >= 30 && !m.br) m.br = branchNow(m);
@@ -356,14 +361,37 @@
   function hatch(type, name) { if (!S || !(S.eggs > 0)) return null; S.eggs--; var m = newMon(S, type, name); save(); return m; }
   // パーティの入れかえ（1〜3体）
   function setParty(ids) { if (!S) return; ids = ids.filter(function (id) { return monOf(S, id); }).slice(0, 3); if (!ids.length) return; S.party = ids; save(); }
-  function reset() { try { L.removeItem(key()); } catch (e) {} S = null; fire(); }
+  /* ---------- 思い出アルバム（選び直した子は消さずにここへ。図鑑の「なかま」で見られる） ---------- */
+  var aKey = function () { return "kq-game-album-v1" + sfx(); };
+  function album() { try { var a = JSON.parse(L.getItem(aKey()) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function saveAlbum(a) { try { L.setItem(aKey(), JSON.stringify(a.slice(-60))); } catch (e) {} }
+  function reset() {
+    if (S) {
+      var a = album(), now = Date.now();
+      S.mons.forEach(function (m) {
+        if (stageOf(m) === 0) return;   // タマゴのままの子は思い出に入れない
+        a.push({ id: (m.born || now) + "-" + m.kind, kind: m.kind, type: m.type, name: m.name, exp: m.exp, br: m.br || 0, fl: S.fl, days: Math.max(1, Math.round((now - (m.born || S.born || now)) / 864e5)), left: now });
+      });
+      saveAlbum(a);
+    }
+    try { L.removeItem(key()); } catch (e) {} S = null; fire();
+  }
+  // もらった卵の代わりに、アルバムの子をつれもどす（そのときの Lv のまま）
+  function bringBack(aid) {
+    if (!S || !(S.eggs > 0)) return null;
+    var a = album(), i = a.findIndex(function (x) { return x.id === aid; }); if (i < 0) return null;
+    var x = a[i], id = (S.nid = (S.nid || 0) + 1);
+    var m = { id: id, type: x.type, kind: LINES[x.kind] ? x.kind : hatchLine(x.type), name: x.name, exp: x.exp, bp: 0, cp: 0, br: x.br, born: Date.now() - x.days * 864e5 };
+    S.mons.push(m); if (S.party.length < 3) S.party.push(id); S.eggs--;
+    a.splice(i, 1); saveAlbum(a); save(); return m;
+  }
   function setName(n, id) { if (!S) return; var m = id ? monOf(S, id) : party(S)[0]; if (!m) return; m.name = String(n || "").slice(0, 12) || "わたしの子"; save(); }
   function setNote(k, t) { if (!S || !S.d[k]) return; S.d[k].note = String(t || "").slice(0, 80); save(); }
 
   // 読みこみ（ログイン状態が決まってから。xsync がクラウドから入れた時も読みなおす）
   function reload() { S = upgrade(load()); if (S) { ensureFloor(S); if (timeExp(S)) save(); } fire(); }
   reload();
-  window.addEventListener("storage", function (e) { if (e.key === key()) reload(); });
+  window.addEventListener("storage", function (e) { if (e.key === key() || e.key === aKey()) reload(); });
   window.addEventListener("kq-xsync", reload);
   window.addEventListener("pageshow", function (e) { if (e.persisted) reload(); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden && S) { if (timeExp(S)) save(); } });
@@ -385,7 +413,7 @@
 
   window.KQGame = {
     ROOT: ROOT, KINDS: KINDS, TYPES: TYPES, LINES: LINES, STAGE: STAGE, EN: EN, ENS: ENS, ENS2: ENS2, BOSS: BOSS, BOSSES: BOSSES, bossByK: bossByK, TITLES: TITLES,
-    get state() { return S; }, answer: answer, grad: grad, start: start, hatch: hatch, setParty: setParty, reset: reset, setName: setName, setNote: setNote,
+    get state() { return S; }, album: album, bringBack: bringBack, answer: answer, grad: grad, start: start, hatch: hatch, setParty: setParty, reset: reset, setName: setName, setNote: setNote,
     party: party, monOf: monOf, atk1: atk1, floorInfo: floorInfo, eggFloor: eggFloor,
     lvOf: lvOf, needExp: needExp, stageOf: stageOf, info: info, atk: atk, enemiesOf: enemiesOf, NEWS: NEWS, newUnlocked: newUnlocked, enemyLv: enemyLv, isBoss: isBoss, bossOf: bossOf,
     floorHp: floorHp, nEn: nEn, skyOf: skyOf, img: img, charImg: charImg, enName: enName, sozai: sozai, diary: diary, ymd: ymd,

@@ -155,9 +155,9 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
       h += "<h3>パーティ <small>塔へ連れていく子を3体まで</small></h3><div class=\"mates\">";
       st.mons.forEach(function (m) {
         var pi = st.party.indexOf(m.id), inf = G.info(m);
-        h += '<button class="mate" type="button" data-m="' + m.id + '" aria-pressed="' + (pi >= 0) + '">' + (pi >= 0 ? '<span class="no">' + (pi + 1) + "</span>" : "") + '<img src="' + G.charImg(m) + '" alt=""><b>' + esc(m.name) + "</b><small>Lv " + inf.lv + "・" + inf.stageName + "</small></button>";
+        h += '<button class="mate" type="button" data-m="' + m.id + '" aria-pressed="' + (pi >= 0) + '">' + (pi >= 0 ? '<span class="no">' + (pi + 1) + "</span>" : "") + '<img src="' + G.charImg(m) + '" alt=""><b>' + esc(m.name) + "</b><small>Lv " + inf.lv + "・" + (pi >= 0 ? inf.stageName : "おやすみ中") + "</small></button>";
       });
-      h += '</div><p class="note">タップで入れる／外す。1番の子がホームに出ます。Lvが3以上ひくい子はEXPが2倍。</p>';
+      h += '</div><p class="note">タップで入れる／外す。1番の子がホームに出ます。Lvが3以上ひくい子はEXPが2倍。おやすみ中の子にもEXPが2割入ります。</p>';
     }
 
     // 図鑑
@@ -173,7 +173,8 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
     } else {
       // なかま図鑑：系統 × 段階。まだの姿はかげ、系統ごとひみつのものは「？」
       var got = {};
-      st.mons.forEach(function (m) { var s = G.stageOf(m); if (s === 0) return; for (var g = 1; g <= Math.min(s, 2); g++) got[m.kind + g] = 1; if (s >= 3) got[m.kind + s] = 1; });
+      var alb = G.album();
+      st.mons.concat(alb).forEach(function (m) { var s = G.stageOf(m); if (s === 0) return; for (var g = 1; g <= Math.min(s, 2); g++) got[m.kind + g] = 1; if (s >= 3) got[m.kind + s] = 1; });
       h += '<div class="zc"><span></span>' + ["1段目", "2段目", "基礎型", "臨床型", "バランス型"].map(function (t) { return '<span class="hd">' + t + "</span>"; }).join("");
       Object.keys(G.LINES).forEach(function (k) {
         var known = got[k + "1"];
@@ -181,6 +182,9 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
         for (var g = 1; g <= 5; g++) h += got[k + g] ? '<span class="c"><img src="../game/img/' + k + g + '.webp" alt=""></span>' : '<span class="c q">？</span>';   // まだの姿はひみつ
       });
       h += "</div>";
+      if (alb.length) h += '<h3 style="margin-top:16px">思い出アルバム <small>塔のふもとの村で待っている子</small></h3><div class="list">' + alb.slice().reverse().map(function (x) {
+        return '<div class="row"><img src="' + G.charImg(x) + '" alt="" style="width:44px;height:50px;object-fit:contain;flex:none"><span class="nm" style="color:var(--ink)"><b>' + esc(x.name) + "</b>（" + esc((G.LINES[x.kind] || {}).n || "") + '）<br><span style="color:var(--sub);font-size:11.5px">最高Lv ' + G.lvOf(x.exp) + "・いっしょに" + x.fl + "階まで・" + x.days + "日いっしょ</span></span></div>";
+      }).join("") + "</div>";
     }
     h += '<div class="zsel" id="zsel">' + (zTab === "mate" ? "割った卵の系統と、進化した姿が入ります" : "タップで名前") + "</div>";
 
@@ -206,8 +210,11 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
     if (b.dataset.e) { var z = document.getElementById("zsel"), k = b.dataset.e; z.textContent = (st.z[k] || st.dec[k]) ? G.enName(k) + (st.z[k] ? "（" + st.z[k] + "回たおした）" : "") : "まだ会っていない敵"; return; }
     if (b.dataset.m) {
       var id = +b.dataset.m, p = st.party.slice(), i = p.indexOf(id);
-      if (i >= 0) { if (p.length > 1) p.splice(i, 1); } else if (p.length < 3) p.push(id); else p[2] = id;
-      G.setParty(p); return;
+      var out = null;
+      if (i >= 0) { if (p.length > 1) { p.splice(i, 1); out = id; } } else if (p.length < 3) p.push(id); else { out = p[2]; p[2] = id; }
+      G.setParty(p);
+      if (out != null && window.KQGameHome) { var om = G.monOf(st, out); if (om) KQGameHome.toast(om.name + "はひなたぼっこ中。いつでも呼べるよ"); }
+      return;
     }
     if (b.dataset.ed) { editK = b.dataset.ed; paint(); var inp = W.querySelector(".dia input"); if (inp) inp.focus(); return; }
     if (b.dataset.save) { G.setNote(b.dataset.save, b.previousElementSibling.value.trim()); editK = null; paint(); }
