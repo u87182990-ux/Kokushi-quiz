@@ -27,26 +27,39 @@
 // 棚/暖炉は右壁向き（前面の上辺が右下がり・左端キャップのみ）。
 // 窓は左壁向き（上辺が右上がり）。ベッドは頭が左上・長辺が右下がり。
 // 机は長辺が右上がり。家具はモック寄せで大きめに配置。
-// 接地ライン：机＝椅子78 / ベッド74 / ランプ65 / 棚64 / 暖炉61（奥ほど上）。
+// fix5 配置の自然化：暖炉は右壁に寄せて奥へ（底辺54。机に塞がれない・炉前の余白を確保）。
+// ベッド/机/椅子/ランプは壁際から内側へ寄せ、丸ラグ中心に生活の場を作る。
+// 接地ライン：机＝椅子79 / ベッド74 / ランプ66 / 棚62 / 暖炉54（奥ほど上）。
 var SLOT_BOX = {
   wallpaper: { x: 0,  y: 0,  w: 100, h: 100, z: 0 },
   floor:     { x: 0,  y: 0,  w: 100, h: 100, z: 1 },
   window:    { x: 14, y: 16, w: 16,  h: 26,  z: 2 },   // 左壁。平行四辺形（上辺は右上がり）
-  fireplace: { x: 52, y: 31, w: 22,  h: 30,  z: 3 },   // 右壁沿い。底辺61%
-  shelf:     { x: 74, y: 18, w: 20,  h: 46,  z: 4 },   // 右壁。上面にトロフィー
-  bed:       { x: 7,  y: 44, w: 33,  h: 30,  z: 5 },   // 左壁沿い。底辺74%
-  lamp:      { x: 35, y: 39, w: 12,  h: 26,  z: 8 },   // 奥の角寄り。底辺65%
-  chair:     { x: 41, y: 58, w: 14,  h: 20,  z: 7 },   // 右上の机を向く。底辺78%
-  desk:      { x: 55, y: 55, w: 23,  h: 23,  z: 6 }    // 右手前。底辺78%
+  fireplace: { x: 51, y: 25, w: 21,  h: 29,  z: 3 },   // 右壁に寄せた奥。底辺54%
+  shelf:     { x: 74, y: 17, w: 19,  h: 45,  z: 4 },   // 右壁。上面にトロフィー
+  bed:       { x: 10, y: 46, w: 32,  h: 28,  z: 5 },   // 左壁から内側へ。底辺74%
+  lamp:      { x: 37, y: 42, w: 11,  h: 24,  z: 8 },   // ベッド脇・ラグの奥。底辺66%
+  chair:     { x: 43, y: 60, w: 13,  h: 19,  z: 7 },   // 右上の机を向く。底辺79%
+  desk:      { x: 57, y: 58, w: 22,  h: 21,  z: 6 }    // ラグ右手前。底辺79%
 };
 var SLOTS = ["wallpaper", "floor", "desk", "chair", "bed", "lamp", "shelf", "window", "fireplace"];
 var SLOT_NAME = { wallpaper: "壁紙", floor: "床", desk: "机", chair: "椅子", bed: "ベッド",
                   lamp: "ランプ", shelf: "棚", window: "窓飾り", fireplace: "暖炉" };
-// トロフィー4座標：棚の天面の上に乗せる（浮かせない）。
-var TROPHY_BOX = [0, 1, 2, 3].map(function (i) {
-  // 棚の天面（右壁向きで右下がり）に直接乗せる。底辺 25 / 26 / 27 / 28
-  return { x: 75.5 + i * 4.6, y: 14 + i * 1.0, w: 4.4, h: 11, z: 9 };
-});
+// トロフィー（fix5 自然化）：棚板を撤去し、棚の天面そのものに小さく置く。
+// 一列に押し込まず、個数ごとに余白のある群れ配置（奥は小さく・手前は大きく）。
+// 素材は trophy_<material>_<a|b>.webp（木/銀/金/宝石×2形状）。番号は台座プレートに刻む。
+var TROPHY_LAYOUTS = {
+  1: [{ x: 79.6, y: 16.0, w: 4.1, h: 8.8, z: 10 }],
+  2: [{ x: 77.8, y: 16.8, w: 3.7, h: 8.0, z: 9 },
+      { x: 84.6, y: 17.4, w: 3.9, h: 8.4, z: 10 }],
+  3: [{ x: 76.9, y: 16.6, w: 3.5, h: 7.6, z: 9 },
+      { x: 83.9, y: 17.2, w: 3.6, h: 7.8, z: 9 },
+      { x: 80.4, y: 17.8, w: 3.9, h: 8.4, z: 10 }],
+  4: [{ x: 76.6, y: 16.5, w: 3.4, h: 7.4, z: 9 },
+      { x: 82.7, y: 17.0, w: 3.5, h: 7.6, z: 9 },
+      { x: 79.5, y: 17.8, w: 3.8, h: 8.2, z: 10 },
+      { x: 86.1, y: 18.3, w: 3.9, h: 8.4, z: 10 }]
+};
+var TROPHY_BOX = TROPHY_LAYOUTS[4]; // 互換用（4個配置）
 // パーティは最前列（y78〜93、床菱形の内側）。机・椅子より手前レイヤー。
 var PARTY_BOX = [ // キャラ手前固定・最大3体
   { x: 29, y: 79, w: 15, h: 14, z: 20 },
@@ -208,6 +221,10 @@ function mergeNest(a, b) {
 }
 function trophyMaterial(floor) { // 10-40木 / 50-90銀 / 100-金 / 200-宝石
   return floor >= 200 ? "gem" : floor >= 100 ? "gold" : floor >= 50 ? "silver" : "wood";
+}
+function trophyImg(floor) { // 形状は階で交互（同じ素材でも単調にならない）
+  return "nest-img/trophy_" + trophyMaterial(floor) + "_" +
+    ((Math.floor(floor / 10) % 2) ? "a" : "b") + ".webp";
 }
 
 /* ---------- ストア（保存先：S.nest 優先、なければ localStorage 単体） ---------- */
@@ -374,15 +391,32 @@ function roomHTML(equipped, opts) {
       '<div class="nest-ph" style="--c:' + t.color + ";--c2:" + shade(t.color, 0.72) +
       ";--sub:" + t.sub + '"><span>' + esc(item.name) + "</span></div></div>";
   });
-  // トロフィー棚板（棚の上面に渡す板。トロフィーが壁に浮いて見えないよう必ず描く）
-  html += '<div class="nest-trophy-plank"></div>';
-  // トロフィー（棚板の上・固定4座標・別レイヤー）
-  trophies.slice(0, 4).forEach(function (f, i) {
-    var box = TROPHY_BOX[i];
+  // 壁飾り（fix5）：壁紙テーマに合わせた額絵（左壁）＋ガーランド（右壁・暖炉の上）。
+  // 購入スロットではなく自動装飾。素材が無ければ出ないだけ。
+  var base = opts.assetBase || "";
+  html += '<img class="nest-decor nest-decor-frame" src="' + esc(base + "nest-img/" + wp.id + "_wallframe.webp") +
+    '" alt="" onerror="this.remove()">';
+  html += '<img class="nest-decor nest-decor-garland" src="' + esc(base + "nest-img/" + wp.id + "_garland.webp") +
+    '" alt="" onerror="this.remove()">';
+  // 生活小物（fix5）：机の上の本・カップ（机テーマ）／ベッドのクッション（ベッドテーマ）／
+  // 床のスリッパと本（床テーマ）。スロット範囲内に収める自動装飾。
+  html += '<img class="nest-prop nest-prop-desk" src="' + esc(base + "nest-img/" + ITEM[equipped.desk].theme + "_deskprop.webp") +
+    '" alt="" onerror="this.remove()">';
+  html += '<img class="nest-prop nest-prop-cushion" src="' + esc(base + "nest-img/" + ITEM[equipped.bed].theme + "_cushion.webp") +
+    '" alt="" onerror="this.remove()">';
+  html += '<img class="nest-prop nest-prop-floor" src="' + esc(base + "nest-img/" + ITEM[equipped.floor].theme + "_floorprop.webp") +
+    '" alt="" onerror="this.remove()">';
+  // トロフィー（fix5）：棚の天面に直接・小さく・群れ配置。台座プレートに階の数字。
+  var shown = trophies.slice(0, 4), layout = TROPHY_LAYOUTS[shown.length] || [];
+  shown.forEach(function (f, i) {
+    var box = layout[i];
     html += '<div class="nest-trophy nest-trophy-' + trophyMaterial(f) + '" style="left:' + box.x +
       "%;top:" + box.y + "%;width:" + box.w + "%;height:" + box.h + "%;z-index:" + box.z +
-      '" title="' + f + '階"><span>' + f + "</span></div>";
+      '" title="' + f + '階トロフィー"><img src="' + esc(base + trophyImg(f)) +
+      '" alt="" onerror="this.remove()"><span class="nest-trophy-num">' + f + "</span></div>";
   });
+  // 光の演出（fix5）：暖炉とランプの光だまり＋壁のグラデーション（夜のドールハウス）
+  html += '<div class="nest-light"></div>';
   // パーティ（手前固定）
   (opts.party || []).slice(0, 3).forEach(function (p, i) {
     var box = PARTY_BOX[i];
@@ -466,7 +500,9 @@ function mount(el, opts) {
     h += st.claimedBossRewardFloors.map(function (f) {
       var on = st.displayedTrophyFloors.indexOf(f) >= 0;
       return '<button type="button" class="nest-trophy-btn nest-trophy-' + trophyMaterial(f) +
-        (on ? " on" : "") + '" data-trophy="' + f + '">' + f + (on ? " 飾ってる" : "") + "</button>";
+        (on ? " on" : "") + '" data-trophy="' + f + '"><img src="' +
+        esc((opts.assetBase || "") + trophyImg(f)) + '" alt="" onerror="this.remove()">' +
+        f + "階" + (on ? " 飾ってる" : "") + "</button>";
     }).join("") + "</div>";
     // 購入確認（誤タップ防止）
     if (view.confirmId) {
@@ -503,12 +539,12 @@ function mount(el, opts) {
 }
 
 var api = { THEMES: THEMES, THEME: THEME, ITEM: ITEM, SLOTS: SLOTS, SLOT_NAME: SLOT_NAME,
-  SLOT_BOX: SLOT_BOX, TROPHY_BOX: TROPHY_BOX, PARTY_BOX: PARTY_BOX,
+  SLOT_BOX: SLOT_BOX, TROPHY_BOX: TROPHY_BOX, TROPHY_LAYOUTS: TROPHY_LAYOUTS, PARTY_BOX: PARTY_BOX,
   initialState: initialState, sanitize: sanitize, mergeNest: mergeNest, coinsOf: coinsOf,
   load: load, persist: persist, onChange: onChange, maxFloor: maxFloor,
   grantBossReward: grantBossReward, grantQuestReward: grantQuestReward,
   buy: buy, equip: equip, equipTheme: equipTheme, toggleTrophy: toggleTrophy,
-  randomEquipped: randomEquipped, trophyMaterial: trophyMaterial,
+  randomEquipped: randomEquipped, trophyMaterial: trophyMaterial, trophyImg: trophyImg,
   roomHTML: roomHTML, mount: mount,
   _setMemState: function (st) { memState = st ? sanitize(st) : null; } };
 global.KQNest = api;

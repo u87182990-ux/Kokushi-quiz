@@ -75,10 +75,25 @@ assert.ok(base("bed") < base("desk"));
 // 窓（左壁）と棚（右壁）は重ならない。パーティは机・椅子の底辺より下
 assert.ok(N.SLOT_BOX.window.x + N.SLOT_BOX.window.w < N.SLOT_BOX.shelf.x);
 N.PARTY_BOX.forEach(b => assert.ok(b.y >= base("desk")));
-// トロフィーは棚板の上：底辺が右下がりの棚板上面に沿い、x範囲は棚の内側
-N.TROPHY_BOX.forEach((b, i) => {
-  assert.ok(b.x >= N.SLOT_BOX.shelf.x && b.x + b.w <= N.SLOT_BOX.shelf.x + N.SLOT_BOX.shelf.w + 0.01);
-  assert.ok(Math.abs((b.y + b.h) - (25 + i * 1.0)) < 0.01, "trophy base on shelf top");
-  assert.ok(b.y + b.h > N.SLOT_BOX.shelf.y && b.y + b.h < N.SLOT_BOX.shelf.y + 17); // 棚上面付近
+// fix5 配置：暖炉は奥（机に塞がれない）、家具は内側寄せ
+assert.ok(base("fireplace") <= 54 && N.SLOT_BOX.desk.y > base("fireplace"));
+assert.ok(N.SLOT_BOX.bed.x >= 10 && N.SLOT_BOX.chair.x >= 43);
+// トロフィー：棚天面に直接・個数別レイアウト・素材画像（木/銀/金/宝石×2形状）
+assert.strictEqual(N.trophyImg(10), "nest-img/trophy_wood_a.webp");
+assert.strictEqual(N.trophyImg(20), "nest-img/trophy_wood_b.webp");
+assert.strictEqual(N.trophyImg(200), "nest-img/trophy_gem_b.webp");
+[1,2,3,4].forEach(n => {
+  assert.strictEqual(N.TROPHY_LAYOUTS[n].length, n);
+  N.TROPHY_LAYOUTS[n].forEach(b => {
+    assert.ok(b.x >= N.SLOT_BOX.shelf.x && b.x + b.w <= N.SLOT_BOX.shelf.x + N.SLOT_BOX.shelf.w);
+    assert.ok(b.y + b.h >= 23.5 && b.y + b.h <= 27, "trophy base on shelf top");
+    assert.ok(b.h <= 8.8, "trophy not oversized");
+  });
 });
+// 部屋HTML：壁飾り・生活小物・光・トロフィー画像が出る（棚板は出ない）
+const html = N.roomHTML(N.load().equipped, { trophies: [10, 50, 100, 200] });
+["nest-decor-frame","nest-decor-garland","nest-prop-desk","nest-prop-cushion",
+ "nest-prop-floor","nest-light","trophy_wood_a.webp","trophy_gem_b.webp"]
+  .forEach(c => assert.ok(html.includes(c), c));
+assert.ok(!html.includes("nest-trophy-plank"));
 console.log("all nest tests passed");
