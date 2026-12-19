@@ -157,7 +157,7 @@ svg .field{fill:var(--dose);fill-opacity:.18;stroke:var(--dose);stroke-width:1.2
 </div>
 
 <script src="../shared/memo.js?v=1798100000"></script>
-<script src="../shared/srs.js?v=1796600000"></script><script src="../shared/xweak.js?v=1799100000"></script><script src="../shared/tip.js?v=1796700000"></script><script src="tips.js?v=1796700000"></script><script src="data.js?v=1796200000"></script>
+<script src="../shared/resume.js?v=1800000000"></script><script src="../shared/srs.js?v=1796600000"></script><script src="../shared/xweak.js?v=1799100000"></script><script src="../shared/tip.js?v=1796700000"></script><script src="tips.js?v=1796700000"></script><script src="data.js?v=1796200000"></script>
 <script>
 (()=>{
 const Q = window.QUIZ || [];
@@ -197,6 +197,7 @@ function build(){
   /*xw*/if(XW.on){ list = XW.pick(Q); if(!XW.started){ XW.started=1; st.pos=0; st.shuffle=false; } }   // 今日の苦手の復習（はじめから・並びは固定）
   order = st.shuffle? seededShuffle(list): list;
   if(st.pos>=order.length) st.pos=0;
+  /*rs*/KQResume.build(st,order,XW.on);   // 分野ごとに前回の続きから（shared/resume.js）
   render();
 }
 function stats(){
@@ -214,6 +215,7 @@ function dots(){
     b.setAttribute("aria-label",`${i+1}問目`);b.onclick=()=>{st.pos=i;render();window.scrollTo({top:$("card").offsetTop-12})};d.appendChild(b)});
 }
 function render(){
+  /*rs*/KQResume.save(st,order,XW.on);
   /*xw*/if(!XW.on)store.set("kd-st"+SFX,st);stats();dots();
   const c=$("card");
   if(!order.length){/*xw*/if(XW.empty(c))return;c.innerHTML=`<p class="empty">${st.wrong?"間違えた問題はありません。":"条件に合う問題がありません。"}</p>`;return}
@@ -229,6 +231,7 @@ function render(){
     <div class="opts">${q.o.map((t,i)=>`<button class="opt" data-i="${i}"><span class="n">${nums[i]}</span><span>${t}</span></button>`).join("")}</div>
     <div id="after"></div>
     <div class="nav"><button class="btn" id="prev">← 前へ</button><button class="btn primary" id="next">次へ →</button></div>`;
+  /*rs*/KQResume.banner(c,st,render);
   let picks=[];
   c.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
     if(q.a.length===1){answer(q,[i]);return}
