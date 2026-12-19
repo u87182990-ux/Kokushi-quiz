@@ -95,7 +95,6 @@
       const A = isObj(r.own) ? r.own : (r.own = {});
       for (const [n, v] of Object.entries(isObj(Od.own) ? Od.own : {})) if (!(n in A) || num(v) > num(A[n])) A[n] = v;
       ["ce", "top"].forEach(k => { if (num(Od[k]) > num(r[k])) r[k] = Od[k]; });
-      mergeNestInto(r, N, Od);
       return r;
     }
     const sum = x => (x.mons || []).reduce((p, m) => p + num(m.exp), 0);
@@ -123,24 +122,8 @@
       r.party = (r.party || []).filter(id => ids[id]);
       if (!r.party.length && r.mons.length) r.party = [r.mons[0].id];
     }
-    mergeNestInto(r, a, b);
     r.at = Math.max(num(a.at), num(b.at));
     return r;
-  }
-  // 巣（game/nest.js・Muse作）：所有・報酬・取引台帳は和集合、配置はスロットごとに新しい方。
-  // nest.js をまだ読んでいないページでは、もう一方を nestPend に取っておき、nest.js を読んだ時にまぜる（巻きもどさない）
-  function mergeNestInto(r, a, b){
-    const pend = [].concat(Array.isArray(a.nestPend) ? a.nestPend : [], Array.isArray(b.nestPend) ? b.nestPend : []);
-    if (window.KQNest && KQNest.mergeNest) {
-      let n = KQNest.mergeNest(a.nest, b.nest);
-      pend.forEach(x => { n = KQNest.mergeNest(n, x); });
-      r.nest = n; delete r.nestPend;
-    } else if (a.nest || b.nest) {
-      const [P, Q] = num(a.at) >= num(b.at) ? [a, b] : [b, a];
-      r.nest = P.nest || Q.nest;
-      if (P.nest && Q.nest) pend.push(Q.nest);
-      if (pend.length) r.nestPend = pend.slice(-5); else delete r.nestPend;
-    }
   }
   function mergeAlbum(a, b){
     const A = Array.isArray(a) ? a : [], B = Array.isArray(b) ? b : [], seen = {}, out = [];

@@ -221,7 +221,7 @@
       if (st.hp.every(function (h) { return h <= 0; })) {
         if (isBoss(st.fl)) {
           var b = bossOf(st.fl); st.dec[b.k] = (st.dec[b.k] || 0) + 1; d.b.push(b.k);
-          if (window.KQNest) { var rw = KQNest.grantBossReward(st.fl); if (rw && rw.ok) d.coin = (d.coin || 0) + rw.amount; }   // 巣のコイン（game/nest.js、同じ階は1回だけ）
+          if (st.fl >= (st.top || 0)) { st.ce = (st.ce || 0) + (b.k.charAt(0) === "x" ? 300 : 200); d.coin = (d.coin || 0) + (b.k.charAt(0) === "x" ? 300 : 200); }   // コインはまだ行ったことのない階のボスだけ（選び直したあとの二重取りなし）
           if (eggFloor(st.fl) && !(st.eggF || {})[st.fl]) { (st.eggF = st.eggF || {})[st.fl] = 1; st.eggs = (st.eggs || 0) + 1; d.egg = (d.egg || 0) + 1; }
         }
         st.fl++; st.hp = null; ensureFloor(st); if (st.fl > (st.top || 0)) st.top = st.fl;
@@ -340,7 +340,7 @@
     else if (!d.qk || d.qk === "mock") return;
     if (d.qk !== "mock" && d.qf && field !== d.qf) return;
     d.qn = (d.qn || 0) + 1;
-    if (d.qn >= QN) { d.qd = 1; st.qc = (st.qc || 0) + 1; addExp(st, QX, d); if (window.KQNest) { var rq = KQNest.grantQuestReward(ymd() + "-" + d.qk, 10); if (rq && rq.ok) d.coin = (d.coin || 0) + rq.amount; } }
+    if (d.qn >= QN) { d.qd = 1; st.qc = (st.qc || 0) + 1; addExp(st, QX, d); st.ce = (st.ce || 0) + 20; d.coin = (d.coin || 0) + 20; }
   }
 
   /* ---------- 称号（とった記録で増える。1つえらんで名前のよこに）---------- */
@@ -488,7 +488,7 @@
   function start(type, name) {
     S = fresh(type, name);
     // 選び直す前の巣（家具・コイン・トロフィー・いちばん上の階）はそのまま引きつぐ（りょうさん：罰なし）
-    try { var nb = JSON.parse(L.getItem(nKey()) || "null"); if (nb && typeof nb === "object") { if (nb.nest && typeof nb.nest === "object") S.nest = nb.nest; S.top = Math.max(1, +nb.top || 1); } } catch (e) {}
+    try { var nb = JSON.parse(L.getItem(nKey()) || "null"); if (nb && typeof nb === "object") { ["own", "room", "tro"].forEach(function (k) { if (nb[k]) S[k] = nb[k]; }); S.ce = Math.max(0, +nb.ce || 0); S.top = Math.max(1, +nb.top || 1); } } catch (e) {}
     ensureFloor(S); day(S); timeExp(S); save();
   }
   var nKey = function () { return "kq-game-nest-v1" + sfx(); };
@@ -520,7 +520,7 @@
       });
       saveAlbum(a);
     }
-    if (S) try { L.setItem(nKey(), JSON.stringify({ nest: S.nest || null, top: maxF(S) })); } catch (e) {}
+    if (S) try { L.setItem(nKey(), JSON.stringify({ own: S.own || {}, room: S.room || {}, tro: S.tro || [], ce: S.ce || 0, top: maxF(S) })); } catch (e) {}
     try { L.removeItem(key()); } catch (e) {} S = null; fire();
   }
   // 村へ送る（2026-12-18 りょうさん）：パーティに入っていない子を思い出アルバムへ。消さない・卵でつれもどせる。
@@ -583,13 +583,4 @@
   if (document.getElementById("v-home")) {
     var s = document.createElement("script"); s.src = ROOT + "shared/game-home.js?v=4"; document.head.appendChild(s);
   }
-  // 巣（game/nest.js・Muse作）：ゲームをオンにした人のページだけで読む。報酬と2台のマージ（xsync）に使う
-  function nestReady() {
-    if (!window.KQNest || !S) return;
-    // 前にたおしたボスの分（コインとトロフィー）を1回だけ入れる。同じ階は二重にならない
-    for (var f = 10; f < (+S.fl || 1); f += 10) KQNest.grantBossReward(f);
-  }
-  if (window.KQNest) nestReady();
-  else if (!document.querySelector('script[src*="nest.js"]')) { var ns = document.createElement("script"); ns.src = ROOT + "game/nest.js?v=1"; ns.onload = nestReady; document.head.appendChild(ns); }
-  else window.addEventListener("load", nestReady);
 })();
