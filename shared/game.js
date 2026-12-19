@@ -267,6 +267,7 @@
     var app = o.app || "", qk = app + ":" + o.id, field = o.field || APP_FIELD[app] || "";
     var rate = app === "kakomon" && RATES ? (RATES[o.id] != null ? +RATES[o.id] : null) : (o.rate != null ? o.rate : null);
     d.q++;
+    questStep(st, d, o, field);
     if (field) { var fsv = st.fs[field] || (st.fs[field] = [0, 0]); fsv[0]++; if (o.ok) fsv[1]++; }
     var last = st.seen[qk];
     st.seen[qk] = now;
@@ -305,7 +306,58 @@
     save();
   }
   // 苦手リストを卒業したら大きなボーナス
-  function grad() { if (!S) return; var d = day(S); addExp(S, 50, d); save(); }
+  function grad() { if (!S) return; var d = day(S); S.gr = (S.gr || 0) + 1; addExp(S, 50, d); save(); }
+
+  /* ---------- 日替わりクエスト（2026-12-19 りょうさん Phase1）----------
+     苦手 / ランダム / 得意 から1つえらんで10問。未達成でも何もなし。模試を解いた日は模試がクエスト。
+     記録はその日の d に（qk=種類, qf=分野, qn=解いた数, qd=達成） */
+  var QN = 10, QX = 40;
+  function fieldRates(st, min) {
+    return Object.keys(st.fs || {}).filter(function (f) { return st.fs[f][0] >= min; }).map(function (f) { return [f, st.fs[f][1] / st.fs[f][0]]; }).sort(function (a, b) { return a[1] - b[1]; });
+  }
+  function questOpts(st) {
+    var r = fieldRates(st, 5), o = [];
+    o.push({ k: "weak", n: "苦手", f: r.length ? r[0][0] : "", sub: r.length ? r[0][0] : "苦手リストから" });
+    o.push({ k: "rand", n: "ランダム", f: "", sub: "過去問から" });
+    if (r.length >= 2 && r[r.length - 1][1] >= 0.6) o.push({ k: "good", n: "得意", f: r[r.length - 1][0], sub: r[r.length - 1][0] });
+    return o;
+  }
+  function questHref(k, f) {
+    return ROOT + "kakomon/?" + (f ? "field=" + encodeURIComponent(f) + "&n=" + QN : k === "weak" ? "start=weak" : "start=random");
+  }
+  function quest(st) { var d = st && st.d[ymd()]; return d && d.qk ? { k: d.qk, f: d.qf || "", n: Math.min(QN, d.qn || 0), N: QN, done: !!d.qd, x: QX, href: questHref(d.qk, d.qf) } : null; }
+  function questPick(k) {
+    if (!S) return null; var d = day(S); if (d.qk) return questHref(d.qk, d.qf);
+    var o = questOpts(S).filter(function (x) { return x.k === k; })[0]; if (!o) return null;
+    d.qk = k; d.qf = o.f; d.qn = 0; save(); return questHref(k, o.f);
+  }
+  function questStep(st, d, o, field) {
+    if (d.qd) return;
+    if (o.mock) { if (!d.qk || d.qk !== "mock") { d.qk = "mock"; d.qf = ""; d.qn = 0; } }
+    else if (!d.qk || d.qk === "mock") return;
+    if (d.qk !== "mock" && d.qf && field !== d.qf) return;
+    d.qn = (d.qn || 0) + 1;
+    if (d.qn >= QN) { d.qd = 1; st.qc = (st.qc || 0) + 1; addExp(st, QX, d); }
+  }
+
+  /* ---------- 称号（とった記録で増える。1つえらんで名前のよこに）---------- */
+  var BADGES = [
+    { k: "q1", n: "はじめの一歩", h: "日替わりクエストを1回たっせい", ok: function (s) { return (s.qc || 0) >= 1; } },
+    { k: "q7", n: "七日の旅人", h: "クエストを7回たっせい", ok: function (s) { return (s.qc || 0) >= 7; } },
+    { k: "q30", n: "クエストの達人", h: "クエストを30回たっせい", ok: function (s) { return (s.qc || 0) >= 30; } },
+    { k: "b1", n: "ボスをこえし者", h: "はじめてボスをたおす", ok: function (s) { return Object.keys(s.dec || {}).length >= 1; } },
+    { k: "b6", n: "六つの試練", h: "6種類のボスをぜんぶたおす", ok: function (s) { return BOSS.every(function (b) { return (s.dec || {})[b.k]; }); } },
+    { k: "z30", n: "モンスター博士", h: "敵図鑑を30種類うめる", ok: function (s) { return Object.keys(s.z || {}).length >= 30; } },
+    { k: "z100", n: "図鑑マスター", h: "敵図鑑を100種類うめる", ok: function (s) { return Object.keys(s.z || {}).length >= 100; } },
+    { k: "g1", n: "苦手に勝った", h: "苦手リストから1問卒業", ok: function (s) { return (s.gr || 0) >= 1; } },
+    { k: "g30", n: "克服の名人", h: "苦手リストから30問卒業", ok: function (s) { return (s.gr || 0) >= 30; } },
+    { k: "m3", n: "なかまと共に", h: "なかまが3体そろう", ok: function (s) { return (s.mons || []).length >= 3; } },
+    { k: "f50", n: "雲の上の学徒", h: "50階に着く", ok: function (s) { return s.fl >= 50; } },
+    { k: "f100", n: "星をつかむ者", h: "100階に着く", ok: function (s) { return s.fl >= 100; } }
+  ];
+  function badges(st) { return BADGES.map(function (b) { return { k: b.k, n: b.n, h: b.h, got: !!(st && b.ok(st)) }; }); }
+  function badge(st) { if (!st || !st.ttl) return ""; var b = BADGES.filter(function (x) { return x.k === st.ttl; })[0]; return b && b.ok(st) ? b.n : ""; }
+  function setBadge(k) { if (!S) return; S.ttl = k || ""; save(); }
   // 勉強時間 1分＝1EXP（1日300まで）
   function timeExp(st) {
     try {
@@ -485,7 +537,7 @@
     party: party, monOf: monOf, atk1: atk1, floorInfo: floorInfo, eggFloor: eggFloor,
     lvOf: lvOf, needExp: needExp, stageOf: stageOf, info: info, atk: atk, enemiesOf: enemiesOf, NEWS: NEWS, newUnlocked: newUnlocked, enemyLv: enemyLv, isBoss: isBoss, bossOf: bossOf,
     floorHp: floorHp, nEn: nEn, skyOf: skyOf, img: img, charImg: charImg, enName: enName, sozai: sozai, diary: diary, ymd: ymd,
-    bossAlert: bossAlert, nextBoss: nextBoss, qsFor: qsFor, weakFields: weakFields, esc: esc, reload: reload
+    bossAlert: bossAlert, nextBoss: nextBoss, qsFor: qsFor, quest: quest, questOpts: questOpts, questPick: questPick, badges: badges, badge: badge, setBadge: setBadge, weakFields: weakFields, esc: esc, reload: reload
   };
   fire();
 

@@ -555,7 +555,7 @@ function record(id, ok){
   const r = rec[id] || { c: 0, w: 0, r: null, t: 0 };
   ok ? r.c++ : r.w++; r.r = ok ? 1 : 0; r.t = Date.now();
   rec[id] = r; if (window.KQStats) KQStats.hit(ok);
-  /*game*/try { if (window.KQGame) KQGame.answer({ app: "kakomon", id, ok, field: byId[id] && byId[id].field, rate: crowdOf(id) }); } catch (_) {} saveLocal(); dirty.add(kaiOf(id)); flush();
+  /*game*/try { if (window.KQGame) KQGame.answer({ app: "kakomon", id, ok, field: byId[id] && byId[id].field, rate: crowdOf(id), mock: mockRun() }); } catch (_) {} saveLocal(); dirty.add(kaiOf(id)); flush();
 }
 function setSync(t){ $("#sync").textContent = t; }
 
