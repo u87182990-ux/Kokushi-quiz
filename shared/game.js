@@ -183,6 +183,8 @@
       st.party = [1]; st.nid = 1; st.eggs = 0; st.v = 2;
       ["type", "kind", "name", "exp", "bp", "cp", "br"].forEach(function (k) { delete st[k]; });
     }
+    // コイン（2026-12-19）：前にたおしたボス・たっせいしたクエストの分も最初に入れる
+    if (st && st.ce == null) { st.ce = 0; Object.keys(st.dec || {}).forEach(function (k) { st.ce += (k.charAt(0) === "x" ? 150 : 100) * st.dec[k]; }); st.ce += (st.qc || 0) * 10; }
     return st;
   }
   function day(st, t) {
@@ -219,6 +221,7 @@
       if (st.hp.every(function (h) { return h <= 0; })) {
         if (isBoss(st.fl)) {
           var b = bossOf(st.fl); st.dec[b.k] = (st.dec[b.k] || 0) + 1; d.b.push(b.k);
+          st.ce = (st.ce || 0) + (b.k.charAt(0) === "x" ? 150 : 100); d.coin = (d.coin || 0) + (b.k.charAt(0) === "x" ? 150 : 100);
           if (eggFloor(st.fl) && !(st.eggF || {})[st.fl]) { (st.eggF = st.eggF || {})[st.fl] = 1; st.eggs = (st.eggs || 0) + 1; d.egg = (d.egg || 0) + 1; }
         }
         st.fl++; st.hp = null; ensureFloor(st);
@@ -337,7 +340,7 @@
     else if (!d.qk || d.qk === "mock") return;
     if (d.qk !== "mock" && d.qf && field !== d.qf) return;
     d.qn = (d.qn || 0) + 1;
-    if (d.qn >= QN) { d.qd = 1; st.qc = (st.qc || 0) + 1; addExp(st, QX, d); }
+    if (d.qn >= QN) { d.qd = 1; st.qc = (st.qc || 0) + 1; addExp(st, QX, d); st.ce = (st.ce || 0) + 10; d.coin = (d.coin || 0) + 10; }
   }
 
   /* ---------- 称号（とった記録で増える。1つえらんで名前のよこに）---------- */
@@ -355,6 +358,21 @@
     { k: "f50", n: "雲の上の学徒", h: "50階に着く", ok: function (s) { return s.fl >= 50; } },
     { k: "f100", n: "星をつかむ者", h: "100階に着く", ok: function (s) { return s.fl >= 100; } }
   ];
+  /* ---------- 巣の家具（2026-12-19 りょうさん）：コインで欲しい家具を直接買う。ガチャなし ----------
+     コイン＝ボス100（真・150）、クエスト10。残り＝ためた合計(ce) − 持っている家具の値段の合計（端末をまたいでもずれない） */
+  var SLOTS = [["wall", "壁紙", 60], ["floor", "床", 60], ["bed", "ベッド", 80], ["desk", "机", 60], ["chair", "いす", 40], ["lamp", "ランプ", 30], ["shelf", "棚", 60], ["win", "窓の飾り", 30]];
+  var THEMES = [["base", "いつもの"], ["cafe", "カフェ風"], ["wa", "和風"], ["lab", "実験室風"], ["star", "星空風"], ["snow", "雪国風"], ["sea", "海辺風"], ["forest", "森風"], ["lib", "図書館風"], ["hosp", "病院風"], ["xmas", "クリスマス", 12]];
+  function price(slot, th) { if (th === "base") return 0; for (var i = 0; i < SLOTS.length; i++) if (SLOTS[i][0] === slot) return SLOTS[i][2]; return 0; }
+  function owns(st, slot, th) { return th === "base" || !!(st.own || {})[slot + ":" + th]; }
+  function coins(st) { if (!st) return 0; var sp = 0; Object.keys(st.own || {}).forEach(function (k) { var a = k.split(":"); sp += price(a[0], a[1]); }); return Math.max(0, (st.ce || 0) - sp); }
+  function onSale(th) { var t = THEMES.filter(function (x) { return x[0] === th; })[0]; return !!t && (!t[2] || new Date().getMonth() + 1 === t[2]); }   // 季節もの：その月だけ買える（買ったらずっと使える）
+  function room(st) { var r = {}; SLOTS.forEach(function (x) { var v = (st.room || {})[x[0]]; r[x[0]] = v && owns(st, x[0], v) ? v : "base"; }); return r; }
+  function buy(slot, th) {
+    if (!S || owns(S, slot, th) || !onSale(th) || coins(S) < price(slot, th)) return false;
+    (S.own = S.own || {})[slot + ":" + th] = 1; (S.room = S.room || {})[slot] = th; save(); return true;
+  }
+  function place(slot, th) { if (!S || !owns(S, slot, th)) return false; (S.room = S.room || {})[slot] = th; save(); return true; }
+
   function badges(st) { return BADGES.map(function (b) { return { k: b.k, n: b.n, h: b.h, got: !!(st && b.ok(st)) }; }); }
   function badge(st) { if (!st || !st.ttl) return ""; var b = BADGES.filter(function (x) { return x.k === st.ttl; })[0]; return b && b.ok(st) ? b.n : ""; }
   function setBadge(k) { if (!S) return; S.ttl = k || ""; save(); }
@@ -537,7 +555,7 @@
     party: party, monOf: monOf, atk1: atk1, floorInfo: floorInfo, eggFloor: eggFloor,
     lvOf: lvOf, needExp: needExp, stageOf: stageOf, info: info, atk: atk, enemiesOf: enemiesOf, NEWS: NEWS, newUnlocked: newUnlocked, enemyLv: enemyLv, isBoss: isBoss, bossOf: bossOf,
     floorHp: floorHp, nEn: nEn, skyOf: skyOf, img: img, charImg: charImg, enName: enName, sozai: sozai, diary: diary, ymd: ymd,
-    bossAlert: bossAlert, nextBoss: nextBoss, qsFor: qsFor, quest: quest, questOpts: questOpts, questPick: questPick, badges: badges, badge: badge, setBadge: setBadge, weakFields: weakFields, esc: esc, reload: reload
+    bossAlert: bossAlert, nextBoss: nextBoss, qsFor: qsFor, quest: quest, questOpts: questOpts, SLOTS: SLOTS, THEMES: THEMES, price: price, owns: owns, coins: coins, onSale: onSale, room: room, buy: buy, place: place, questPick: questPick, badges: badges, badge: badge, setBadge: setBadge, weakFields: weakFields, esc: esc, reload: reload
   };
   fire();
 

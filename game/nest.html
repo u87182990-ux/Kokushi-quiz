@@ -23,6 +23,11 @@ h3{font:700 16px/1.3 var(--f-disp);margin:20px 0 8px}h3 small{font-size:12px;col
 .it{border:1px solid var(--line);border-radius:14px;background:var(--sheet);padding:8px 10px;min-width:0}
 .it b{display:block;font:700 13px/1.3 var(--f-disp)}.it small{display:block;font-size:11px;color:var(--sub);line-height:1.35}
 .it.off{opacity:.5}
+.coin{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-top:10px;font-size:14px}.coin b{font:700 22px/1 var(--f-disp);color:#c9962e}.coin small{font-size:11.5px;color:var(--sub);width:100%}
+.pv{margin-top:10px;padding:10px;border:1px solid var(--accent);border-radius:14px;background:var(--sheet);font-size:13.5px}.pvb{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:8px}
+.btn{display:block;width:100%;text-align:center;border:1px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:14px;padding:10px;font:700 14px/1.2 var(--f-disp);cursor:pointer}.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.btn[disabled]{opacity:.5;cursor:default}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0 8px}.tabs button{border:1px solid var(--line);background:var(--sheet);color:var(--sub);border-radius:14px;padding:6px 10px;font:700 12.5px/1 var(--f-disp);cursor:pointer}.tabs button[aria-pressed="true"]{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
+button.it{text-align:left;font:inherit;color:inherit;cursor:pointer}.it.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .note{font-size:12.5px;color:var(--sub);margin:8px 0 0}
 </style>
 
@@ -31,79 +36,145 @@ h3{font:700 16px/1.3 var(--f-disp);margin:20px 0 8px}h3 small{font-size:12px;col
 <div class="top"><a href="./">‹ 塔</a><b>巣</b><a href="rules.html">あそびかた</a></div>
 <div class="wrap" id="w"></div>
 <script>
-/* 巣（部屋）2026-12-19 りょうさん Phase2：ボス・称号・階で飾りが増える。通貨・ガチャなし。
-   思い出アルバムの子が、日によって遊びに来る。動きなし（1回かくだけ） */
+/* 巣（部屋）2026-12-19 りょうさん：コインで家具を直接買って、決まった場所（スロット）に置く。ガチャなし。
+   壁紙・床・ベッド・机・いす・ランプ・棚・窓の飾り × テーマ。同じテーマで8つそろうと「コンプリート」の飾りが出る。
+   ボスの像は棚に、称号の旗は壁に。思い出アルバムの子が日によって遊びに来る。動きなし（1回かくだけ） */
 (function () {
   var G = window.KQGame, W = document.getElementById("w"), esc = G.esc;
-  var RW = 192, RH = 132;
-  // 階で解禁する家具
-  var FURN = [
-    { f: 10, k: "rug", n: "ふかふかラグ" }, { f: 20, k: "lamp", n: "星のランプ" }, { f: 30, k: "plant", n: "観葉植物" },
-    { f: 50, k: "book", n: "本だな" }, { f: 70, k: "tank", n: "小さな水そう" }, { f: 100, k: "scope", n: "望遠鏡" }
-  ];
+  var RW = 192, RH = 132, tab = "wall", prev = null;
+  // テーマの色：壁(地,もよう) 床(地,線) 木 布 アクセント、壁と床のもよう
+  var TH = {
+    base:   { w: ["#2b2350", "#382e68"], f: ["#7a5434", "#5e3f25"], wd: "#a0663a", cl: "#4f7fd8", ac: "#ffcf4a", wp: "stone", fp: "board" },
+    cafe:   { w: ["#ead9bf", "#d6bf9a"], f: ["#3a2a20", "#e9dcc8"], wd: "#6b4226", cl: "#c0504d", ac: "#f6ead2", wp: "stripe", fp: "check" },
+    wa:     { w: ["#ece2c6", "#8a6a3a"], f: ["#b9c27a", "#8f9a52"], wd: "#6b4a2e", cl: "#3d5a8a", ac: "#c0392b", wp: "shoji", fp: "tatami" },
+    lab:    { w: ["#e2eaf0", "#c5d1db"], f: ["#9aa8b5", "#7d8b98"], wd: "#b8c4ce", cl: "#eef4f8", ac: "#4cc790", wp: "tile", fp: "tile" },
+    star:   { w: ["#10183a", "#fff6c8"], f: ["#1c2550", "#141c40"], wd: "#3a3f7a", cl: "#6b5fb8", ac: "#ffe066", wp: "stars", fp: "board" },
+    snow:   { w: ["#e8f2fa", "#c3d8ea"], f: ["#d8c3a0", "#c4ab84"], wd: "#b98a5a", cl: "#d9474f", ac: "#ffffff", wp: "flake", fp: "board" },
+    sea:    { w: ["#bfe8f2", "#8fd3e6"], f: ["#f2dfb0", "#e2c98a"], wd: "#d9b07a", cl: "#2f8fc9", ac: "#ff8a7a", wp: "wave", fp: "sand" },
+    forest: { w: ["#2f5a3a", "#3f7a4a"], f: ["#6b4a2e", "#4f8a3a"], wd: "#8a5a34", cl: "#7cbf5a", ac: "#ffcf4a", wp: "leaf", fp: "moss" },
+    lib:    { w: ["#5a2e2a", "#6e3a34"], f: ["#7a5434", "#5e3f25"], wd: "#4a2e1a", cl: "#2f5a3a", ac: "#c9962e", wp: "paper", fp: "herring" },
+    hosp:   { w: ["#f4f8fb", "#dfe8ef"], f: ["#cfe3dc", "#b5d0c6"], wd: "#e3eaef", cl: "#8fd3c9", ac: "#d23c3c", wp: "tile", fp: "tile" },
+    xmas:   { w: ["#1f4a32", "#2d6044"], f: ["#7a3a2a", "#5e2a1e"], wd: "#a0663a", cl: "#c0392b", ac: "#ffcf4a", wp: "stripe", fp: "board" }
+  };
+  var tn = function (k) { return (G.THEMES.filter(function (t) { return t[0] === k; })[0] || [k, k])[1]; };
   function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
-  function visitor(st) {
-    var a = G.album(); if (!a.length) return null;
-    var h = hash(G.ymd()); if (h % 3 === 0) return null;   // 3日に2日くらい
-    return a[h % a.length];
-  }
+  function visitor() { var a = G.album(); if (!a.length) return null; var h = hash(G.ymd()); return h % 3 === 0 ? null : a[h % a.length]; }
+  function full(rm) { var t = rm.wall; return t !== "base" && G.SLOTS.every(function (x) { return rm[x[0]] === t; }) ? t : ""; }
+
   function paint() {
     var st = G.state;
     if (!st) { W.innerHTML = '<p class="note">まだ卵をえらんでいません。ホームのカードからはじめてね。</p>'; return; }
-    var bossK = G.BOSSES.filter(function (b) { return (st.dec || {})[b.k]; });
-    var bd = G.badges(st), got = bd.filter(function (x) { return x.got; });
-    var vs = visitor(st);
+    var rm = G.room(st); if (prev) rm[prev.slot] = prev.th;
+    var vs = visitor(), cp = full(rm), coin = G.coins(st);
     var h = '<div class="room"><canvas id="rc" width="' + RW + '" height="' + RH + '"></canvas><div id="ro"></div></div>';
-    h += '<p class="vis">' + (vs ? "今日は <b>" + esc(vs.name) + "</b> が遊びに来ています" : "のんびりした一日。") + "</p>";
-    h += "<h3>ボスの像 <small>" + bossK.length + "/" + G.BOSSES.length + "・たおすと棚にふえる</small></h3><div class=\"its\">" +
-      G.BOSSES.map(function (b) { var ok = (st.dec || {})[b.k]; return '<div class="it' + (ok ? "" : " off") + '"><b>' + (ok ? esc(b.n) + "の像" : "？？？") + "</b><small>" + (ok ? esc(b.s) : (b.k.charAt(0) === "x" ? "70階より上のボス" : "10階ごとのボス")) + "</small></div>"; }).join("") + "</div>";
-    h += "<h3>旗 <small>" + got.length + "/" + bd.length + "・称号をとると壁にふえる</small></h3><div class=\"its\">" +
-      bd.map(function (x) { return '<div class="it' + (x.got ? "" : " off") + '"><b>' + (x.got ? esc(x.n) + "の旗" : "？？？") + "</b><small>" + esc(x.h) + "</small></div>"; }).join("") + "</div>";
-    h += "<h3>家具 <small>のぼった階でふえる</small></h3><div class=\"its\">" +
-      FURN.map(function (x) { var ok = st.fl >= x.f; return '<div class="it' + (ok ? "" : " off") + '"><b>' + (ok ? x.n : "？？？") + "</b><small>" + x.f + "階で</small></div>"; }).join("") + "</div>";
-    h += '<p class="note">飾りはぜんぶ記録でふえます。お金やガチャはありません。</p>';
+    h += '<p class="vis">' + (cp ? "✨ " + tn(cp) + " コンプリート！ " : "") + (vs ? "今日は <b>" + esc(vs.name) + "</b> が遊びに来ています" : "") + "</p>";
+    h += '<div class="coin"><b class="num">' + coin + '</b> コイン<small>ボスをたおすと100（真・ボス150）、クエストたっせいで10</small></div>';
+    // プレビュー中
+    if (prev) {
+      var pr = G.price(prev.slot, prev.th), can = G.onSale(prev.th) && coin >= pr, sl = G.SLOTS.filter(function (x) { return x[0] === prev.slot; })[0][1];
+      h += '<div class="pv"><span>ためし置き：<b>' + tn(prev.th) + "の" + sl + "</b>（" + pr + 'コイン）</span><span class="pvb"><button class="btn primary" type="button" data-buy' + (can ? "" : " disabled") + ">" + (can ? "買って置く" : G.onSale(prev.th) ? "あと" + (pr - coin) + "コイン" : "季節が来たら買える") + '</button><button class="btn" type="button" data-cancel>もどす</button></span></div>';
+    }
+    h += '<div class="tabs">' + G.SLOTS.map(function (x) { return '<button type="button" data-tab="' + x[0] + '" aria-pressed="' + (tab === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>";
+    h += '<div class="its">' + G.THEMES.map(function (t) {
+      var k = t[0], own = G.owns(st, tab, k), on = G.room(st)[tab] === k, sale = G.onSale(k);
+      if (!own && !sale) return '<div class="it off"><b>' + t[1] + "</b><small>" + t[2] + "月に買える（買えばずっと使える）</small></div>";
+      return '<button type="button" class="it' + (on ? " on" : "") + '" data-th="' + k + '"><b>' + t[1] + "</b><small>" + (on ? "置いている" : own ? "持っている・タップで置く" : G.price(tab, k) + "コイン・タップでためし置き") + "</small></button>";
+    }).join("") + "</div>";
+    // テーマでそろえる
+    var sets = G.THEMES.filter(function (t) { return t[0] !== "base"; }).map(function (t) { var n = G.SLOTS.filter(function (x) { return G.owns(st, x[0], t[0]); }).length; return [t, n]; }).filter(function (x) { return x[1]; });
+    if (sets.length) h += "<h3>テーマでそろえる <small>持っている家具だけ、まとめて置く</small></h3><div class=\"its\">" + sets.map(function (x) { return '<button type="button" class="it" data-set="' + x[0][0] + '"><b>' + x[0][1] + "</b><small>" + x[1] + "/" + G.SLOTS.length + (x[1] === G.SLOTS.length ? "・コンプリート" : "") + "</small></button>"; }).join("") + "</div>";
+    var bossK = G.BOSSES.filter(function (b) { return (st.dec || {})[b.k]; }), got = G.badges(st).filter(function (x) { return x.got; });
+    h += '<p class="note">棚にはたおしたボスの像（' + bossK.length + "/" + G.BOSSES.length + "）、壁には称号の旗（" + got.length + "）がならびます。いつもの家具はタダ。お金やガチャはありません。</p>";
     W.innerHTML = h;
-    draw(st, bossK, got, vs);
+    draw(st, rm, bossK, got, vs, cp);
   }
-  function draw(st, bossK, got, vs) {
+
+  function draw(st, rm, bossK, got, vs, cp) {
     var c = document.getElementById("rc"), x = c.getContext("2d"), o = document.getElementById("ro");
     var R = function (a, b, w, hh, col) { x.fillStyle = col; x.fillRect(a | 0, b | 0, w | 0, hh | 0); };
     var px = function (v) { return (v / RW * 100) + "%"; }, py = function (v) { return (v / RH * 100) + "%"; };
+    var T = function (sl) { return TH[rm[sl]] || TH.base; };
+    // 壁
+    var tw = T("wall"), a = tw.w[0], b = tw.w[1]; R(0, 0, RW, 92, a);
+    if (tw.wp === "stone") for (var r = 0; r < 92; r += 6) { var off = (r / 6) % 2 ? 0 : 8; for (var k = off; k < RW; k += 16) R(k, r, 1, 5, b); R(0, r + 5, RW, 1, "#231c44"); }
+    if (tw.wp === "stripe") for (var k1 = 0; k1 < RW; k1 += 12) R(k1, 0, 5, 92, b);
+    if (tw.wp === "shoji") { for (var k2 = 0; k2 < RW; k2 += 16) R(k2, 0, 1, 92, b); for (var r2 = 0; r2 < 92; r2 += 14) R(0, r2, RW, 1, b); }
+    if (tw.wp === "tile") { for (var k3 = 0; k3 < RW; k3 += 12) R(k3, 0, 1, 92, b); for (var r3 = 0; r3 < 92; r3 += 12) R(0, r3, RW, 1, b); }
+    if (tw.wp === "stars") { x.fillStyle = b; for (var i = 0; i < 60; i++) x.fillRect((i * 53 + 7) % RW, (i * 37 + 3) % 90, 1, 1); [[40, 20], [110, 60], [70, 10]].forEach(function (p) { x.fillRect(p[0], p[1] - 1, 1, 3); x.fillRect(p[0] - 1, p[1], 3, 1); }); }
+    if (tw.wp === "flake") { x.fillStyle = b; for (var i2 = 0; i2 < 18; i2++) { var fx = (i2 * 41 + 9) % RW, fy = (i2 * 29 + 6) % 86; x.fillRect(fx - 2, fy, 5, 1); x.fillRect(fx, fy - 2, 1, 5); } }
+    if (tw.wp === "wave") for (var r4 = 8; r4 < 92; r4 += 14) for (var k4 = 0; k4 < RW; k4 += 8) R(k4, r4 + ((k4 / 8) % 2 ? 1 : 0), 5, 2, b);
+    if (tw.wp === "leaf") { x.fillStyle = b; for (var i3 = 0; i3 < 40; i3++) { var lx = (i3 * 47 + 3) % RW, ly = (i3 * 31 + 5) % 88; x.fillRect(lx, ly, 3, 2); x.fillRect(lx + 1, ly + 2, 1, 2); } }
+    if (tw.wp === "paper") for (var k5 = 0; k5 < RW; k5 += 10) for (var r5 = 4; r5 < 92; r5 += 10) R(k5 + ((r5 / 10) % 2 ? 5 : 0), r5, 2, 2, b);
+    // 床
+    var tf = T("floor"), fa = tf.f[0], fb = tf.f[1]; R(0, 92, RW, 40, fa);
+    if (tf.fp === "board") { for (var y2 = 92; y2 < RH; y2 += 6) R(0, y2, RW, 1, fb); for (var k6 = 0; k6 < RW; k6 += 24) R(k6 + ((k6 / 24) % 2 ? 0 : 12), 92, 1, 40, fb); }
+    if (tf.fp === "check") for (var y3 = 92; y3 < RH; y3 += 8) for (var k7 = 0; k7 < RW; k7 += 8) if (((y3 - 92) / 8 + k7 / 8) % 2) R(k7, y3, 8, 8, fb);
+    if (tf.fp === "tatami") { for (var k8 = 0; k8 < RW; k8 += 32) R(k8, 92, 2, 40, fb); R(0, 111, RW, 2, fb); }
+    if (tf.fp === "tile") { for (var k9 = 0; k9 < RW; k9 += 12) R(k9, 92, 1, 40, fb); for (var y4 = 92; y4 < RH; y4 += 10) R(0, y4, RW, 1, fb); }
+    if (tf.fp === "sand") { x.fillStyle = fb; for (var i4 = 0; i4 < 80; i4++) x.fillRect((i4 * 37 + 5) % RW, 93 + (i4 * 13) % 38, 1, 1); }
+    if (tf.fp === "moss") { for (var y5 = 92; y5 < RH; y5 += 6) R(0, y5, RW, 1, "#5e3f25"); for (var i5 = 0; i5 < 30; i5++) R((i5 * 43 + 7) % RW, 94 + (i5 * 11) % 34, 4, 2, fb); }
+    if (tf.fp === "herring") for (var y6 = 92; y6 < RH; y6 += 4) for (var k10 = 0; k10 < RW; k10 += 8) R(k10 + ((y6 / 4) % 2 ? 4 : 0), y6, 4, 1, fb);
+    R(0, 90, RW, 3, tw.wp === "stone" ? "#c9962e" : T("shelf").wd); R(0, 90, RW, 1, "rgba(255,255,255,.35)");
+    // 窓（いまの階の空）＋窓の飾り
     var band = G.skyOf(st.fl), sky = { day: ["#6cb6f2", "#bfe5fc"], eve: ["#d27a7c", "#fad08a"], night: ["#0e1d3c", "#213e70"], space: ["#07061a", "#120d34"] }[band];
-    // かべ（塔と同じ紫の石）
-    R(0, 0, RW, 92, "#2b2350");
-    for (var r = 0; r < 92; r += 6) { var off = (r / 6) % 2 ? 0 : 8; for (var k = off; k < RW; k += 16) R(k, r, 1, 5, "#382e68"); R(0, r + 5, RW, 1, "#231c44"); }
-    // 床（木）
-    R(0, 92, RW, 40, "#7a5434"); for (var y2 = 92; y2 < RH; y2 += 6) R(0, y2, RW, 1, "#5e3f25"); for (var k2 = 0; k2 < RW; k2 += 24) R(k2 + ((k2 / 24) % 2 ? 0 : 12), 92, 1, 40, "#6b4a2e");
-    R(0, 90, RW, 3, "#c9962e"); R(0, 90, RW, 1, "#f4d27a");
-    // 窓（いまの階の空）
-    var wx = 132, wy = 14, ww = 44, wh = 34;
-    R(wx - 3, wy - 3, ww + 6, wh + 6, "#c9962e"); R(wx, wy, ww, wh / 2, sky[0]); R(wx, wy + wh / 2, ww, wh / 2, sky[1]);
-    if (band === "day" || band === "eve") { R(wx + 6, wy + 8, 12, 3, "#fff"); R(wx + 9, wy + 6, 6, 2, "#fff"); }
-    else { x.fillStyle = "#fff6c8"; [[6, 6], [20, 12], [34, 5], [28, 22], [10, 24]].forEach(function (p) { x.fillRect(wx + p[0], wy + p[1], 1, 1); }); }
-    R(wx + ww / 2 - 1, wy, 2, wh, "#c9962e"); R(wx, wy + wh / 2 - 1, ww, 2, "#c9962e");
-    // 旗（称号ひとつにつき1まい）
+    var wx = 134, wy = 12, ww = 42, wh = 32, tv = T("win"), wk = rm.win;
+    R(wx - 3, wy - 3, ww + 6, wh + 6, tv.wd); R(wx, wy, ww, wh / 2, sky[0]); R(wx, wy + wh / 2, ww, wh / 2, sky[1]);
+    if (band === "day" || band === "eve") { R(wx + 6, wy + 8, 12, 3, "#fff"); R(wx + 9, wy + 6, 6, 2, "#fff"); } else { x.fillStyle = "#fff6c8"; [[6, 6], [20, 12], [34, 5], [28, 22]].forEach(function (p) { x.fillRect(wx + p[0], wy + p[1], 1, 1); }); }
+    if (wk === "wa") { for (var k11 = 0; k11 < ww; k11 += 7) R(wx + k11, wy, 1, wh, tv.wd); for (var r6 = 0; r6 < wh; r6 += 8) R(wx, wy + r6, ww, 1, tv.wd); }
+    else { R(wx + ww / 2 - 1, wy, 2, wh, tv.wd); R(wx, wy + wh / 2 - 1, ww, 2, tv.wd); }
+    if (wk !== "wa" && wk !== "base") { R(wx - 6, wy - 4, 8, wh + 10, tv.cl); R(wx + ww - 2, wy - 4, 8, wh + 10, tv.cl); R(wx - 6, wy - 6, ww + 12, 3, tv.wd); }
+    var wm = { cafe: [["#6b4226", 6, 3]], star: [["#ffe066", 3, 3]], snow: [["#ffffff", 4, 3]], sea: [["#ff8a7a", 4, 3]], forest: [["#3f9a46", 5, 3]], lib: [["#c9962e", 4, 2]], hosp: [["#d23c3c", 3, 3]], lab: [["#4cc790", 3, 4]], xmas: [["#2f7a3a", 6, 6]] }[wk];
+    if (wm) { var mc = wm[0]; R(wx + ww / 2 - mc[1] / 2, wy + wh + 3, mc[1], mc[2], mc[0]); if (wk === "xmas") { R(wx + ww / 2 - 1, wy + wh + 4, 2, 2, "#d23c3c"); } if (wk === "hosp") { R(wx + ww / 2 - 0.5, wy + wh + 2, 1, 5, "#d23c3c"); R(wx + ww / 2 - 2.5, wy + wh + 4, 5, 1, "#d23c3c"); } }
+    // 称号の旗
     var cols = ["#ff5577", "#ffcf4a", "#5fe3ff", "#8fff9a", "#c9a0ff", "#ff8ad8"];
-    if (got.length) { R(6, 6, 118, 1, "#c9962e"); got.forEach(function (b, i) { var fx = 8 + i * 9.5; x.fillStyle = cols[i % cols.length]; x.beginPath(); x.moveTo(fx, 7); x.lineTo(fx + 8, 7); x.lineTo(fx + 4, 15); x.fill(); }); }
-    // 棚（ボスの像）
-    R(8, 50, 112, 3, "#c9962e"); R(8, 53, 112, 1, "#7a5418");
-    if (bossK.length > 6) { R(8, 76, 112, 3, "#c9962e"); R(8, 79, 112, 1, "#7a5418"); }
+    if (got.length) { R(6, 6, 118, 1, "#c9962e"); got.forEach(function (bb, i) { var fx = 8 + i * 9.5; x.fillStyle = cols[i % cols.length]; x.beginPath(); x.moveTo(fx, 7); x.lineTo(fx + 8, 7); x.lineTo(fx + 4, 15); x.fill(); }); }
+    // 棚（ボスの像をのせる）
+    var ts = T("shelf"), sk = rm.shelf;
+    [46, 70].forEach(function (yy, j) { if (j && bossK.length <= 6 && sk === "base") return; R(8, yy, 112, 3, ts.wd); R(8, yy + 3, 112, 1, "rgba(0,0,0,.3)"); R(10, yy + 4, 2, 4, ts.wd); R(116, yy + 4, 2, 4, ts.wd); });
+    if (sk !== "base") { // 棚のはしの小物（テーマごと）
+      var sx = 104, sy = 46;
+      if (sk === "cafe") { R(sx, sy - 5, 6, 5, "#f6ead2"); R(sx + 6, sy - 4, 2, 2, "#f6ead2"); R(sx + 1, sy - 6, 4, 1, "#6b4226"); }
+      if (sk === "wa") { R(sx, sy - 8, 5, 8, "#c0392b"); R(sx + 1, sy - 9, 3, 1, "#2a1a10"); }
+      if (sk === "lab") { R(sx + 2, sy - 9, 2, 4, "#cfe3ee"); R(sx, sy - 5, 6, 5, "#4cc790"); }
+      if (sk === "star") { R(sx, sy - 7, 7, 7, "#3a3f7a"); R(sx + 3, sy - 6, 1, 5, "#ffe066"); R(sx + 1, sy - 4, 5, 1, "#ffe066"); }
+      if (sk === "snow") { R(sx, sy - 6, 8, 6, "#ffffff"); R(sx + 2, sy - 4, 1, 1, "#000"); R(sx + 5, sy - 4, 1, 1, "#000"); R(sx + 3, sy - 3, 2, 1, "#e0a050"); }   // シマエナガ
+      if (sk === "sea") { R(sx, sy - 4, 7, 4, "#ff8a7a"); R(sx + 1, sy - 5, 5, 1, "#ffb3a7"); }
+      if (sk === "forest") { R(sx + 2, sy - 3, 2, 3, "#f2e2c4"); R(sx, sy - 6, 6, 3, "#d23c3c"); R(sx + 1, sy - 5, 1, 1, "#fff"); }
+      if (sk === "lib") { ["#d23c3c", "#1d6fd8", "#14885a", "#c9962e"].forEach(function (cc, q) { R(sx - 4 + q * 3, sy - 8, 2, 8, cc); }); }
+      if (sk === "hosp") { R(sx, sy - 7, 7, 7, "#ffffff"); R(sx + 3, sy - 6, 1, 5, "#d23c3c"); R(sx + 1, sy - 4, 5, 1, "#d23c3c"); }
+      if (sk === "xmas") { R(sx, sy - 6, 6, 6, "#d23c3c"); R(sx + 2, sy - 6, 2, 6, "#ffcf4a"); }
+    }
+    // ベッド（左下）
+    var tb = T("bed"); R(4, 82, 4, 34, tb.wd); R(4, 80, 52, 4, tb.wd); R(52, 96, 4, 20, tb.wd); R(8, 98, 44, 10, tb.cl); R(8, 96, 44, 2, "rgba(255,255,255,.35)"); R(10, 90, 14, 7, "#f4f1ea"); R(8, 108, 44, 3, tb.wd);
+    if (rm.bed === "snow") { R(30, 99, 1, 7, "#fff"); R(40, 99, 1, 7, "#fff"); } if (rm.bed === "star") { R(30, 101, 1, 1, "#ffe066"); R(40, 103, 1, 1, "#ffe066"); } if (rm.bed === "wa") { R(4, 104, 52, 12, "#3d5a8a"); R(4, 102, 52, 2, "#f4f1ea"); }
+    // 机・いす・ランプ（右下）
+    var td = T("desk"), tc = T("chair"), tl = T("lamp");
+    R(150, 86, 38, 4, td.wd); R(152, 90, 3, 26, td.wd); R(183, 90, 3, 26, td.wd); R(150, 86, 38, 1, "rgba(255,255,255,.3)");
+    if (rm.desk === "lab") { R(156, 80, 3, 6, "#cfe3ee"); R(160, 82, 5, 4, "#4cc790"); } if (rm.desk === "lib" || rm.desk === "base") { R(160, 82, 10, 4, "#f4f1ea"); R(160, 82, 10, 1, "#1d6fd8"); } if (rm.desk === "cafe") { R(160, 82, 5, 4, "#f6ead2"); } if (rm.desk === "hosp") { R(160, 81, 8, 5, "#f4f8fb"); R(163, 82, 2, 3, "#d23c3c"); }
+    R(136, 98, 14, 3, tc.wd); R(136, 86, 3, 14, tc.wd); R(137, 101, 2, 15, tc.wd); R(147, 101, 2, 15, tc.wd); R(138, 96, 12, 2, tc.cl);
+    R(178, 76, 2, 10, tl.wd); R(173, 70, 12, 6, tl.ac === "#ffffff" ? "#ffe9a8" : tl.ac); R(175, 71, 8, 1, "#fff8d8"); R(176, 85, 6, 1, tl.wd);
+    // コンプリートの飾り
+    if (cp) {
+      var cx = 96, cy = 88;
+      if (cp === "xmas") { R(cx - 1, cy - 2, 2, 4, "#6b4a2e"); x.fillStyle = "#2f7a3a"; x.beginPath(); x.moveTo(cx, cy - 22); x.lineTo(cx - 9, cy - 2); x.lineTo(cx + 9, cy - 2); x.fill(); R(cx - 1, cy - 24, 2, 2, "#ffcf4a"); R(cx - 4, cy - 10, 2, 2, "#d23c3c"); R(cx + 3, cy - 6, 2, 2, "#5fe3ff"); }
+      else if (cp === "snow") { [[cx - 8, cy - 4], [cx + 4, cy - 6]].forEach(function (p) { R(p[0], p[1], 8, 6, "#fff"); R(p[0] + 2, p[1] + 2, 1, 1, "#000"); R(p[0] + 5, p[1] + 2, 1, 1, "#000"); R(p[0] + 3, p[1] + 3, 2, 1, "#e0a050"); R(p[0] - 3, p[1] + 3, 3, 1, "#ddd"); }); }
+      else { var ac = (TH[cp] || TH.base).ac; R(cx - 6, cy - 14, 12, 12, (TH[cp] || TH.base).wd); R(cx - 4, cy - 12, 8, 8, ac); R(cx - 1, cy - 2, 2, 2, (TH[cp] || TH.base).wd); }
+    }
     o.innerHTML = "";
-    var add = function (src, cx, by, w, cls) { var im = document.createElement("img"); im.src = src; im.alt = ""; im.style.left = px(cx); im.style.top = py(by); im.style.width = px(w); if (cls) im.className = cls; o.appendChild(im); };
-    bossK.slice(0, 12).forEach(function (b, i) { add(G.img(b.k), 18 + (i % 6) * 18, i < 6 ? 50 : 76, 16, "bs"); });
-    // 家具
-    var f = st.fl;
-    if (f >= 10) { x.fillStyle = "#b8233f"; x.beginPath(); x.ellipse(96, 116, 44, 9, 0, 0, 7); x.fill(); x.fillStyle = "#e0566f"; x.beginPath(); x.ellipse(96, 116, 36, 6, 0, 0, 7); x.fill(); }
-    if (f >= 20) { R(124, 70, 2, 20, "#c9962e"); R(119, 62, 12, 8, "#ffcf4a"); R(121, 63, 8, 2, "#fff3b0"); }
-    if (f >= 30) { R(8, 98, 12, 10, "#a0663a"); R(9, 99, 10, 2, "#c98a52"); R(6, 84, 6, 14, "#2f7a3a"); R(12, 80, 6, 18, "#3f9a46"); R(16, 86, 6, 12, "#2f7a3a"); }
-    if (f >= 50) { R(150, 56, 34, 34, "#5e3f25"); for (var s = 0; s < 3; s++) { R(152, 58 + s * 11, 30, 9, "#3a2616"); ["#d23c3c", "#1d6fd8", "#14885a", "#ffcf4a", "#c9a0ff"].forEach(function (cc, j) { R(153 + j * 5.5, 60 + s * 11, 4, 7, cc); }); } }
-    if (f >= 70) { R(150, 98, 30, 18, "#8fd3ff"); R(150, 98, 30, 2, "#cfeeff"); R(149, 116, 32, 3, "#5e3f25"); R(158, 106, 4, 3, "#ff8a3d"); R(168, 102, 4, 3, "#ffcf4a"); }
-    if (f >= 100) { R(30, 100, 2, 14, "#5e3f25"); R(38, 100, 2, 14, "#5e3f25"); R(34, 98, 2, 16, "#5e3f25"); x.save(); x.translate(35, 96); x.rotate(-0.6); R(-3, -14, 7, 18, "#c9962e"); R(-3, -14, 7, 3, "#7fd3ff"); x.restore(); }
-    // なかま（パーティ）と、遊びに来た子
-    var ms = G.party(st);
-    ms.forEach(function (m, i) { add(G.charImg(m), 62 + i * 26, 124, 26); });
-    if (vs) add(G.charImg(vs), 136, 126, 24);
+    var add = function (src, cxx, by, w, cls) { var im = document.createElement("img"); im.src = src; im.alt = ""; im.style.left = px(cxx); im.style.top = py(by); im.style.width = px(w); if (cls) im.className = cls; o.appendChild(im); };
+    bossK.slice(0, 12).forEach(function (bb, i) { add(G.img(bb.k), 18 + (i % 6) * 15, i < 6 ? 46 : 70, 14, "bs"); });
+    G.party(st).forEach(function (m, i) { add(G.charImg(m), 72 + i * 22, 126, 24); });
+    if (vs) add(G.charImg(vs), 124, 127, 22);
   }
+
+  W.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b || b.disabled) return; var st = G.state;
+    if (b.dataset.tab) { tab = b.dataset.tab; prev = null; paint(); return; }
+    if (b.dataset.th) { var k = b.dataset.th; if (G.owns(st, tab, k)) { G.place(tab, k); prev = null; } else prev = { slot: tab, th: k }; paint(); return; }
+    if (b.hasAttribute("data-buy") && prev) { if (G.buy(prev.slot, prev.th) && window.KQGameHome) KQGameHome.toast(tn(prev.th) + "の家具を置きました"); prev = null; paint(); return; }
+    if (b.hasAttribute("data-cancel")) { prev = null; paint(); return; }
+    if (b.dataset.set) { var t = b.dataset.set; G.SLOTS.forEach(function (x) { if (G.owns(st, x[0], t)) G.place(x[0], t); }); prev = null; paint(); }
+  });
   window.addEventListener("kq-game", paint); window.addEventListener("kq-xsync", paint);
   paint();
 })();
