@@ -136,3 +136,23 @@
 }
 /* 素材画像が読めたらプレースホルダの箱を消す（Claude 統合時） */
 .has-img > .nest-ph { display: none; }
+
+/* ショップを短く（2026-12-19 りょうさん「縦に長すぎる」）：部屋プレビュー小さめ、タブ・チップ細め、カードは2列のまま絵を低く */
+.nest-preview .nest-room { width: 82%; max-width: 320px; margin: 0 auto; }
+.nest-tabs, .nest-chips { gap: 4px; padding: 4px 2px; }
+.nest-tab, .nest-chip { min-height: 34px; padding: 4px 10px; font-size: 13px; border-width: 1.5px; }
+.nest-chip { border-bottom-width: 3px; }
+.nest-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.nest-card { border-radius: 12px; border-width: 2px; }
+.nest-card-band { font-size: 11px; padding: 2px 8px; }
+.nest-card-art { aspect-ratio: 2 / 1; padding: 4px; }
+.nest-card-art .nest-img { inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: contain; }
+.nest-card-name { font-size: 13px; line-height: 1.3; padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nest-card-row { gap: 6px; padding: 4px 8px 8px; }
+.nest-buy { min-height: 34px; padding: 4px 12px; font-size: 13px; }
+.nest-badge { font-size: 11px; padding: 2px 8px; }
+.nest-card-art { overflow: hidden; }
+.nest-card-art > img { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: contain; }
+.nest-set, .nest-trophy-btn { min-height: 34px; padding: 4px 10px; font-size: 13px; }
+.nest-sets, .nest-trophies { display: flex; flex-wrap: wrap; gap: 6px; }
+.nest-sets h3, .nest-trophies h3, .nest-trophies p { flex-basis: 100%; margin: 12px 0 2px; font-size: 14px; }
