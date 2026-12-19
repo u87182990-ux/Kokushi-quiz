@@ -246,3 +246,8 @@
 /* 統合の直し（Claude）：カードの絵は枠の中に収める（img にクラスがないため元の大きさで出てページが伸びていた） */
 .nest-card-art { overflow: hidden; }
 .nest-card-art > img { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: contain; }
+
+/* 一式の絵のトロフィー：まだの階はうすい灰色の影（Claude 統合） */
+.nest-mock-ghost { position: absolute; z-index: 9; pointer-events: none;
+  -webkit-backdrop-filter: grayscale(1) brightness(.6) contrast(.55); backdrop-filter: grayscale(1) brightness(.6) contrast(.55);
+  -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); }

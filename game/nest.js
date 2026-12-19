@@ -87,6 +87,22 @@ var PET_SPOTS = {
   white:     [{kind:"bed",cx:28,by:65,w:12},{kind:"rug",cx:51,by:85,w:13},{kind:"chair",cx:71,by:66,w:10}],
   nordic:    [{kind:"bed",cx:28,by:69,w:12},{kind:"rug",cx:51,by:85,w:13},{kind:"chair",cx:62,by:62,w:10}]
 };
+// 一式の絵に描かれているトロフィーの位置（x,y,w,h %、左から 10・20・30・40階）。
+// まだたおしていない階のトロフィーは、色をぬいてうすい影にする（2026-12-19 島田さん「達成してからでしょ」）
+var MOCK_TROPHY = {
+  white: [[66.3,19.5,5.9,10.0], [72.5,22.8,5.8,9.9], [78.5,26.2,5.8,9.8], [84.6,29.6,5.7,8.2]],
+  cafe: [[55.8,8.7,5.2,9.3], [60.5,11.3,5.5,10.7], [65.5,14.0,5.7,10.7], [70.5,17.1,5.7,10.5]],
+  snow: [[60.5,8.4,3.7,12.9], [62.8,12.3,5.5,10.7], [67.0,18.0,3.5,6.7], [69.0,16.0,3.2,6.9]],
+  star: [[33.5,15.8,5.5,7.7], [38.0,12.5,6.0,8.0], [43.5,15.0,3.2,4.2]],
+  japanese: [[57.2,8.0,6.0,12.0], [62.0,12.7,3.5,9.3], [69.5,17.3,4.7,10.3], [73.5,18.7,4.7,10.7]],
+  beach: [[60.0,12.2,6.5,10.3], [66.5,15.5,6.3,10.3], [73.0,19.0,6.5,10.2], [79.5,22.5,6.7,10.7]],
+  forest: [[62.5,15.8,6.5,10.2], [68.0,19.0,6.5,10.0], [72.8,22.0,6.7,10.0], [78.0,24.8,7.0,10.2]],
+  library: [[52.0,10.0,6.3,10.0], [58.0,13.5,6.5,10.0], [64.2,16.5,6.3,10.3], [70.0,20.0,6.5,9.8]],
+  lab: [[70.5,19.0,5.5,8.8], [75.7,20.5,5.8,9.5], [81.5,23.5,6.0,9.5], [87.2,26.5,6.3,10.0]],
+  hospital: [[57.2,10.8,7.3,12.0], [65.0,14.5,7.5,12.0], [72.8,18.0,7.2,12.5], [81.0,21.0,6.0,12.5]],
+  christmas: [[73.2,17.0,5.8,9.2], [78.8,19.5,5.7,9.5], [84.2,22.2,5.8,9.0], [90.0,24.5,5.5,10.0]],
+  nordic: [[78.0,22.0,4.2,7.2], [81.5,24.0,3.5,6.6], [84.8,25.5,3.0,6.5], [87.4,27.2,3.6,6.6]]
+};
 // 合成表示（家具混在・将来の個別選択）用：SLOT_BOX のベッド/椅子座標に合わせた既定スポット
 var PET_SPOTS_DEFAULT = [{kind:"bed",cx:24,by:63,w:11},{kind:"rug",cx:47,by:86,w:13},{kind:"chair",cx:49,by:71,w:10}];
 var PARTY_BOX = PET_SPOTS_DEFAULT; // 互換用
@@ -352,15 +368,12 @@ function equipTheme(themeId) { // テーマでそろえる：持っている分�
   if (placed) persist(st);
   return { ok: true, placed: placed, missing: missing };
 }
-// 一式の値段（2026-12-19 島田さん「一式を安くする」：ふつう約600・特別テーマ約1200＝ボス6〜12体分）。
-// 持っている家具があれば、その分だけ安くなる（未所持の数 ÷ 9）。コインは消さない・将来も使う。
-var SET_BASE = 600, SET_FIXED = { star: 1200 };
-function themeSetFull(themeId) { return SET_FIXED[themeId] || Math.round(SET_BASE * (THEME[themeId].mul || 1) / 10) * 10; }
-function themeSetPrice(themeId) {
+function themeSetPrice(themeId) { // 一式のうち未所持分の合計（2026-12-19 島田さん「やっぱ元に戻そう」→ 家具の値段の合計にもどした）
   var st = load();
-  var miss = SLOTS.filter(function (s) { return st.ownedItemIds.indexOf(themeId + "_" + s) < 0; }).length;
-  if (!miss) return 0;
-  return Math.max(10, Math.round(themeSetFull(themeId) * miss / SLOTS.length / 10) * 10);
+  return SLOTS.reduce(function (sum, s) {
+    var id = themeId + "_" + s;
+    return sum + (st.ownedItemIds.indexOf(id) >= 0 ? 0 : ITEM[id].price);
+  }, 0);
 }
 function buyThemeSet(themeId) { // テーマ一式をまとめて買ってセット。原子的に・連打防止
   if (busy) return { ok: false, reason: "busy" };
@@ -492,6 +505,16 @@ function roomHTML(equipped, opts) {
   // 読めなければ下の合成が見える。パーティだけこの上。
   if (setTheme) html += '<img class="nest-mock-img" src="' +
     esc(base + "nest-img/room_" + setTheme + ".webp") + '" alt="" onerror="this.remove()">';
+  if (setTheme && MOCK_TROPHY[setTheme]) {
+    var got = opts.claimed;
+    if (!got) { try { got = load().claimedBossRewardFloors; } catch (e) { got = []; } }
+    MOCK_TROPHY[setTheme].forEach(function (q, i) {
+      var f = (i + 1) * 10;
+      if ((got || []).indexOf(f) >= 0) return;
+      html += '<div class="nest-mock-ghost" title="' + f + '階のボスをたおすと光る" style="left:' + q[0] + "%;top:" + q[1] +
+        "%;width:" + q[2] + "%;height:" + q[3] + '%"></div>';
+    });
+  }
   // パーティ（fix9 スポット制）：一式表示はテーマ別スポット、合成表示は既定スポット。
   // p.stage（0=卵/1/2/3=最終）があれば大きさに反映（卵は小さくちょこん）。
   var spots = (setTheme && PET_SPOTS[setTheme]) || PET_SPOTS_DEFAULT;
