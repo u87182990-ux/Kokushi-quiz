@@ -135,7 +135,7 @@ button.it{text-align:left;font:inherit;color:inherit;cursor:pointer}.it.on{borde
     if (tf.fp === "herring") for (var y6 = 92; y6 < RH; y6 += 4) for (var k10 = 0; k10 < RW; k10 += 8) R(k10 + ((y6 / 4) % 2 ? 4 : 0), y6, 4, 1, fb);
     R(0, 90, RW, 3, tw.wp === "stone" ? "#c9962e" : T("shelf").wd); R(0, 90, RW, 1, "rgba(255,255,255,.35)");
     // 窓（いまの階の空）＋窓の飾り
-    var wx = 134, wy = 12, ww = 42, wh = 32, tv = T("win"), wk = rm.win;
+    var wx = 134, wy = 10, ww = 42, wh = 28, tv = T("win"), wk = rm.win;
     R(wx - 3, wy - 3, ww + 6, wh + 6, tv.wd); R(wx, wy, ww, wh / 2, sky[0]); R(wx, wy + wh / 2, ww, wh / 2, sky[1]);
     if (band === "day" || band === "eve") { R(wx + 6, wy + 8, 12, 3, "#fff"); R(wx + 9, wy + 6, 6, 2, "#fff"); } else { x.fillStyle = "#fff6c8"; [[6, 6], [20, 12], [34, 5], [28, 22]].forEach(function (p) { x.fillRect(wx + p[0], wy + p[1], 1, 1); }); }
     if (wk === "wa") { for (var k11 = 0; k11 < ww; k11 += 7) R(wx + k11, wy, 1, wh, tv.wd); for (var r6 = 0; r6 < wh; r6 += 8) R(wx, wy + r6, ww, 1, tv.wd); }
@@ -172,15 +172,51 @@ button.it{text-align:left;font:inherit;color:inherit;cursor:pointer}.it.on{borde
       if (sk === "hosp") { R(sx, sy - 7, 7, 7, "#ffffff"); R(sx + 3, sy - 6, 1, 5, "#d23c3c"); R(sx + 1, sy - 4, 5, 1, "#d23c3c"); }
       if (sk === "xmas") { R(sx, sy - 6, 6, 6, "#d23c3c"); R(sx + 2, sy - 6, 2, 6, "#ffcf4a"); }
     }
-    // ベッド（左下）
-    var tb = T("bed"); R(4, 82, 4, 34, tb.wd); R(4, 80, 52, 4, tb.wd); R(52, 96, 4, 20, tb.wd); R(8, 98, 44, 10, tb.cl); R(8, 96, 44, 2, "rgba(255,255,255,.35)"); R(10, 90, 14, 7, "#f4f1ea"); R(8, 108, 44, 3, tb.wd);
-    if (rm.bed === "snow") { R(30, 99, 1, 7, "#fff"); R(40, 99, 1, 7, "#fff"); } if (rm.bed === "star") { R(30, 101, 1, 1, "#ffe066"); R(40, 103, 1, 1, "#ffe066"); } if (rm.bed === "wa") { R(4, 104, 52, 12, "#3d5a8a"); R(4, 102, 52, 2, "#f4f1ea"); }
-    // 机・いす・ランプ（右下）
-    var td = T("desk"), tc = T("chair"), tl = T("lamp");
-    R(150, 86, 38, 4, td.wd); R(152, 90, 3, 26, td.wd); R(183, 90, 3, 26, td.wd); R(150, 86, 38, 1, "rgba(255,255,255,.3)");
-    if (rm.desk === "lab") { R(156, 80, 3, 6, "#cfe3ee"); R(160, 82, 5, 4, "#4cc790"); } if (rm.desk === "lib" || rm.desk === "base") { R(160, 82, 10, 4, "#f4f1ea"); R(160, 82, 10, 1, "#1d6fd8"); } if (rm.desk === "cafe") { R(160, 82, 5, 4, "#f6ead2"); } if (rm.desk === "hosp") { R(160, 81, 8, 5, "#f4f8fb"); R(163, 82, 2, 3, "#d23c3c"); }
-    R(136, 98, 14, 3, tc.wd); R(136, 86, 3, 14, tc.wd); R(137, 101, 2, 15, tc.wd); R(147, 101, 2, 15, tc.wd); R(138, 96, 12, 2, tc.cl);
-    R(178, 76, 2, 10, tl.wd); R(173, 70, 12, 6, tl.ac === "#ffffff" ? "#ffe9a8" : tl.ac); R(175, 71, 8, 1, "#fff8d8"); R(176, 85, 6, 1, tl.wd);
+    // 立体感のための道具：色を明るく/暗く、上面・正面・側面とふちどり
+    var sh = function (c, k) { var n = parseInt(c.slice(1), 16), r = n >> 16, g = n >> 8 & 255, bl = n & 255, f = function (v) { return Math.max(0, Math.min(255, Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)))); }; return "#" + ((1 << 24) + (f(r) << 16) + (f(g) << 8) + f(bl)).toString(16).slice(1); };
+    var OL = "rgba(20,12,8,.55)";
+    var box = function (bx, by, bw, bh, top, col, side) { R(bx - 1, by - top - 1, bw + (side || 0) + 2, bh + top + 2, OL); R(bx, by - top, bw, top, sh(col, .28)); R(bx, by, bw, bh, col); R(bx, by + bh - 1, bw, 1, sh(col, -.3)); if (side) R(bx + bw, by - top + 1, side, bh + top - 1, sh(col, -.32)); R(bx, by - top, bw, 1, sh(col, .5)); };
+    // 部屋の奥行き：床の奥を明るく手前を暗く、かべのはしに影
+    var gF = x.createLinearGradient(0, 92, 0, RH); gF.addColorStop(0, "rgba(255,240,210,.12)"); gF.addColorStop(1, "rgba(0,0,0,.28)"); x.fillStyle = gF; x.fillRect(0, 92, RW, RH - 92);
+    var gL = x.createLinearGradient(0, 0, 26, 0); gL.addColorStop(0, "rgba(0,0,0,.35)"); gL.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = gL; x.fillRect(0, 0, 26, 92);
+    var gR = x.createLinearGradient(RW, 0, RW - 26, 0); gR.addColorStop(0, "rgba(0,0,0,.35)"); gR.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = gR; x.fillRect(RW - 26, 0, 26, 92);
+    R(0, 86, RW, 4, sh(T("floor").f[0], -.25)); R(0, 86, RW, 1, sh(T("floor").f[0], .2));   // はばき
+    // 暖炉の前のラグ
+    var rugC = T("fire").cl; x.fillStyle = OL; x.beginPath(); x.ellipse(94, 104, 30, 7, 0, 0, 7); x.fill(); x.fillStyle = sh(rugC, -.15); x.beginPath(); x.ellipse(94, 103.5, 29, 6.5, 0, 0, 7); x.fill(); x.fillStyle = sh(rugC, .25); x.beginPath(); x.ellipse(94, 103, 23, 4.5, 0, 0, 7); x.fill(); x.fillStyle = sh(rugC, .45); x.fillRect(80, 102, 28, 1);
+    // ベッド（左下）：ヘッドボード・マットレス・ふとん・まくら・あし
+    var tb = T("bed"), wd = tb.wd, cl = tb.cl;
+    box(4, 78, 6, 34, 2, wd, 2); R(6, 82, 2, 26, sh(wd, -.2));                      // ヘッドボード
+    R(12, 111, 3, 5, sh(wd, -.35)); R(50, 111, 3, 5, sh(wd, -.35));                   // あし
+    box(10, 100, 44, 11, 0, sh(wd, -.05), 0);                                          // わく
+    R(10, 95, 44, 6, "#f4f1ea"); R(10, 95, 44, 1, "#ffffff");                         // マットレス
+    box(22, 96, 32, 10, 3, cl, 0); R(22, 93, 32, 2, sh(cl, .4)); for (var q = 26; q < 54; q += 6) R(q, 97, 1, 8, sh(cl, -.18));   // ふとん
+    R(12, 89, 12, 6, OL); R(12, 89, 11, 5, "#fbf8f2"); R(13, 90, 9, 1, "#ffffff"); R(12, 93, 11, 1, "#d9d2c4");   // まくら
+    box(52, 92, 4, 20, 2, wd, 0);                                                      // あしもと板
+    if (rm.bed === "snow") { R(30, 99, 3, 1, "#fff"); R(31, 98, 1, 3, "#fff"); R(44, 101, 3, 1, "#fff"); R(45, 100, 1, 3, "#fff"); }
+    if (rm.bed === "star") { R(30, 100, 1, 1, "#ffe066"); R(40, 102, 1, 1, "#ffe066"); R(48, 99, 1, 1, "#ffe066"); }
+    if (rm.bed === "cafe" || rm.bed === "xmas") for (var q2 = 22; q2 < 54; q2 += 4) for (var q3 = 96; q3 < 106; q3 += 4) if (((q2 + q3) / 4) % 2) R(q2, q3, 2, 2, sh(cl, .3));
+    if (rm.bed === "wa") { R(10, 104, 44, 8, "#3d5a8a"); R(10, 103, 44, 1, "#f4f1ea"); }
+    // 机（右）：天板・引き出し・あし・小物
+    var td = T("desk"), dw = td.wd;
+    box(148, 84, 40, 4, 3, dw, 0);                                                      // 天板
+    R(150, 88, 3, 26, sh(dw, -.25)); R(150, 88, 1, 26, sh(dw, .1));                    // 左のあし
+    box(170, 88, 16, 24, 0, sh(dw, -.08), 0); R(172, 92, 12, 8, sh(dw, .05)); R(172, 102, 12, 8, sh(dw, .05)); R(176, 95, 4, 1, "#e8d49a"); R(176, 105, 4, 1, "#e8d49a");   // 引き出し
+    var dk = rm.desk;
+    if (dk === "lab") { R(154, 74, 2, 7, "#cfe3ee"); R(152, 78, 6, 3, "#9aa8b5"); R(160, 76, 3, 5, "#b06bff"); R(164, 76, 3, 5, "#4cc790"); R(168, 76, 3, 5, "#5fe3ff"); R(159, 80, 13, 1, "#6b4a2e"); }
+    else if (dk === "cafe") { R(156, 77, 6, 4, "#f6ead2"); R(162, 78, 2, 2, "#f6ead2"); R(157, 77, 4, 1, "#6b4226"); R(165, 79, 6, 2, "#f4c6a0"); R(166, 78, 4, 1, "#d23c3c"); }
+    else if (dk === "hosp") { R(156, 76, 9, 5, "#f4f8fb"); R(159, 77, 3, 3, "#d23c3c"); R(160, 76, 1, 5, "#d23c3c"); }
+    else { R(154, 78, 14, 3, "#f4f1ea"); R(161, 78, 1, 3, "#c9bfae"); R(155, 79, 5, 1, "#8a8a8a"); R(163, 79, 4, 1, "#8a8a8a"); R(169, 77, 4, 4, sh(td.cl, 0)); }
+    // いす：せもたれの格子・ざぶとん・あし
+    var tc = T("chair"), cw = tc.wd;
+    box(132, 84, 3, 16, 1, cw, 0); box(144, 84, 3, 16, 1, cw, 0); R(135, 86, 9, 2, cw); R(135, 91, 9, 1, sh(cw, -.2)); for (var q4 = 137; q4 < 144; q4 += 3) R(q4, 86, 1, 12, sh(cw, -.1));
+    box(131, 100, 17, 3, 2, tc.cl, 0); R(132, 98, 15, 1, sh(tc.cl, .45));
+    R(132, 103, 2, 12, sh(cw, -.3)); R(145, 103, 2, 12, sh(cw, -.3));
+    // ランプ（机の上）：台・うで・かさ
+    var tl = T("lamp"), shade = tl.ac === "#ffffff" ? "#ffe9a8" : tl.ac;
+    R(176, 79, 8, 2, sh(tl.wd, -.2)); R(179, 70, 2, 9, tl.wd); R(179, 70, 1, 9, sh(tl.wd, .3));
+    x.fillStyle = OL; x.beginPath(); x.moveTo(172, 70); x.lineTo(176, 62); x.lineTo(184, 62); x.lineTo(188, 70); x.fill();
+    x.fillStyle = shade; x.beginPath(); x.moveTo(173, 69); x.lineTo(176.5, 63); x.lineTo(183.5, 63); x.lineTo(187, 69); x.fill();
+    R(176, 63, 3, 6, sh(shade, .45)); R(173, 69, 14, 1, "#fff6cc");
     // コンプリートの飾り
     if (cp) {
       var cx = 124, cy = 90;
@@ -191,9 +227,9 @@ button.it{text-align:left;font:inherit;color:inherit;cursor:pointer}.it.on{borde
     // トロフィーの棚（窓の下）：新しい4つを、数字入りで
     var tro = G.shownTro(st);
     if (tro.length) {
-      R(124, 67, 66, 3, ts.wd); R(124, 70, 66, 1, "rgba(0,0,0,.3)");
+      R(124, 57, 66, 3, ts.wd); R(124, 60, 66, 1, "rgba(0,0,0,.3)");
       tro.forEach(function (f, i) {
-        var m = mat(f), cx = 132 + i * 16, by = 67, sh = f % 50 === 0;
+        var m = mat(f), cx = 132 + i * 16, by = 57, sh = f % 50 === 0;
         if (sh) { R(cx - 6, by - 14, 12, 9, m[0]); R(cx - 5, by - 5, 10, 2, m[0]); R(cx - 3, by - 3, 6, 2, m[0]); R(cx - 6, by - 14, 12, 1, m[1]); R(cx - 6, by - 14, 1, 9, m[1]); }
         else { R(cx - 6, by - 15, 12, 8, m[0]); R(cx - 6, by - 15, 12, 1, m[1]); if (f < 100) { R(cx - 8, by - 14, 2, 4, m[2]); R(cx + 6, by - 14, 2, 4, m[2]); } R(cx - 4, by - 7, 8, 1, m[0]); R(cx - 1, by - 6, 2, 3, m[2]); R(cx - 4, by - 3, 8, 3, m[2]); }
         var ds = String(f), dw = ds.length * 4 - 1, dx = cx - Math.floor(dw / 2), dy = by - 14;
@@ -203,7 +239,7 @@ button.it{text-align:left;font:inherit;color:inherit;cursor:pointer}.it.on{borde
     }
     // 明かり：夜は部屋を少し暗くして、ランプと暖炉のまわりだけ暖かく
     if (band === "night" || band === "space") { R(0, 0, RW, RH, "rgba(10,12,40,.22)"); }
-    [[179, 74, 34, .30], [94, 82, 40, .34]].forEach(function (g) {
+    [[180, 72, 38, .38], [94, 84, 44, .40], [155, 30, 26, .10]].forEach(function (g) {
       var gr = x.createRadialGradient(g[0], g[1], 2, g[0], g[1], g[2]); gr.addColorStop(0, "rgba(255,196,110," + g[3] + ")"); gr.addColorStop(1, "rgba(255,196,110,0)");
       x.fillStyle = gr; x.fillRect(g[0] - g[2], g[1] - g[2], g[2] * 2, g[2] * 2);
     });
