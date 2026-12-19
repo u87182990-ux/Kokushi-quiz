@@ -9,13 +9,13 @@
 /* 部屋プレビュー（上部固定で試着が見える） */
 .nest-preview { position: sticky; top: 0; z-index: 30; background: var(--nest-bg, #fff8ee);
   padding: 4px 0; }
-.nest-preview .nest-room { max-width: 440px; margin: 0 auto; }
+.nest-preview .nest-room { max-width: 380px; margin: 0 auto; } /* 正方形でも縦が伸びすぎない */
 .nest-trying { text-align: center; font-size: 13px; font-weight: 700; padding: 4px; }
 
-/* 真アイソメトリック部屋（fix4）：床は菱形、奥の壁2面。家具は SLOT_BOX の%座標に置く。
-   床菱形 奥(50,42)・左(8,63)・手前(50,94)・右(92,63)。
+/* 真アイソメトリック部屋（fix6）：正方形・モックと同じ角度。家具は SLOT_BOX の%座標。
+   床菱形 奥(50,40)・左(5,66)・手前(50,97)・右(95,66)。
    外側は暖かい闇＋暖炉/ランプの光で、モックのドールハウス感に寄せる */
-.nest-room { position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden;
+.nest-room { position: relative; width: 100%; aspect-ratio: 1 / 1; overflow: hidden;
   border-radius: 18px; box-shadow: 0 10px 28px rgba(40,22,4,.45), inset 0 0 0 3px rgba(90,60,20,.4);
   background: radial-gradient(ellipse 90% 70% at 50% 42%, #4a3220 0%, #2b1c10 55%, #17100a 100%); }
 .nest-room::before { /* 暖炉とランプの光だまり */
@@ -24,13 +24,13 @@
     radial-gradient(circle at 42% 50%, rgba(255,205,120,.42), transparent 30%),
     linear-gradient(180deg, rgba(255,190,110,.14), transparent 45%); }
 .nest-room::after { /* 周辺減光で奥行き */
-  content: ""; position: absolute; inset: 0; z-index: 15; pointer-events: none;
+  content: ""; position: absolute; inset: 0; z-index: 26; pointer-events: none; /* パーティ・トロフィーにもかけて馴染ませる */
   background: radial-gradient(ellipse 105% 92% at 50% 46%, transparent 62%, rgba(24,12,2,.42) 100%); }
 .nest-wall { position: absolute; inset: 0; }
-.nest-wall-l { clip-path: polygon(8% 63%, 50% 42%, 50% 6%, 8% 27%); }
-.nest-wall-r { clip-path: polygon(50% 42%, 92% 63%, 92% 27%, 50% 6%); }
+.nest-wall-l { clip-path: polygon(5% 66%, 50% 40%, 50% 4%, 5% 30%); }
+.nest-wall-r { clip-path: polygon(50% 40%, 95% 66%, 95% 30%, 50% 4%); }
 .nest-floor { position: absolute; inset: 0;
-  clip-path: polygon(50% 42%, 92% 63%, 50% 94%, 8% 63%); }
+  clip-path: polygon(50% 40%, 95% 66%, 50% 97%, 5% 66%); }
 /* 窓穴は SLOT_BOX.window（左壁 x15 y19 w15 h24）の内側。左壁の向きの平行四辺形
    （四角い額にしない＝シールに見せない） */
 .nest-window-hole { display: none; } /* 窓素材に景色焼き込みのため景色レイヤーは出さない */
@@ -52,9 +52,25 @@
   background: radial-gradient(ellipse at center, rgba(35,20,5,.5), rgba(35,20,5,.18) 55%, transparent 72%);
   z-index: 1; pointer-events: none; }
 .nest-slot-window::after { display: none; } /* 窓は壁付け。床の影は付けない */
+/* 影の向きを壁・床の辺に合わせる（右壁沿いは右下がり、左壁沿いは左下がり） */
+.nest-slot-shelf::after, .nest-slot-fireplace::after, .nest-slot-desk::after {
+  transform: rotate(13deg); }
+.nest-slot-bed::after { transform: rotate(-13deg); }
+/* 棚は浮いて見えやすいので、底辺に濃い接地影を重ねる */
+.nest-slot-shelf::after { left: -4%; right: -2%; bottom: -3.5%; height: 10%;
+  background: radial-gradient(ellipse at center, rgba(30,16,3,.62), rgba(30,16,3,.25) 55%, transparent 74%); }
+.nest-slot-fireplace::after { bottom: -3%; height: 11%;
+  background: radial-gradient(ellipse at center, rgba(30,16,3,.55), rgba(30,16,3,.2) 55%, transparent 74%); }
 .nest-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
   object-position: bottom center; image-rendering: pixelated; z-index: 2; }
-.nest-slot-window .nest-img { filter: drop-shadow(-3px 4px 3px rgba(40,25,5,.35)); }
+.nest-slot-window .nest-img { filter: drop-shadow(-3px 4px 3px rgba(40,25,5,.35));
+  transform: skewY(-6deg); transform-origin: 0 100%; } /* 左壁の傾きに合わせる */
+/* 棚・暖炉は右壁の面に沿わせる（上辺・底辺が右下がりになる） */
+.nest-slot-shelf .nest-img { transform: skewY(5deg); transform-origin: 0 100%; }
+.nest-slot-fireplace .nest-img { transform: skewY(4deg); transform-origin: 0 100%; }
+/* テーマ一式のモック画像（合成の上に重ねる。パーティはこの上） */
+.nest-mock-img { position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; z-index: 18; pointer-events: none; }
 .nest-ph { position: relative; z-index: 1; width: 92%; height: 88%;
   display: flex; align-items: center; justify-content: center; text-align: center;
   background: linear-gradient(160deg, var(--c) 0 55%, var(--c2) 55% 100%);
@@ -85,25 +101,29 @@
 /* 壁飾り（fix5）：額絵は左壁・ガーランドは右壁（暖炉の上）。壁の傾きに沿わせる */
 .nest-decor { position: absolute; object-fit: contain; pointer-events: none;
   image-rendering: pixelated; filter: drop-shadow(-3px 4px 3px rgba(40,25,5,.38)); }
-.nest-decor-frame { left: 32.5%; top: 13.5%; width: 12.5%; height: 18%; z-index: 2;
-  transform: scaleX(-1) skewY(-7deg); }
-.nest-decor-garland { left: 50.5%; top: 10.5%; width: 23%; height: 11%; z-index: 2;
-  transform: skewY(6deg); }
+.nest-decor-frame { left: 34%; top: 13%; width: 11%; height: 17%; z-index: 2;
+  transform: scaleX(-1) skewY(-10deg); }
+.nest-decor-garland { left: 52%; top: 10%; width: 21%; height: 10%; z-index: 2;
+  transform: skewY(9deg); }
 /* 生活小物（fix5）：机の上・ベッドのクッション・床のスリッパ */
 .nest-prop { position: absolute; object-fit: contain; object-position: bottom center;
   pointer-events: none; image-rendering: pixelated;
   filter: drop-shadow(0 3px 2px rgba(40,25,5,.35)); }
-.nest-prop-desk { left: 62.5%; top: 54.5%; width: 11%; height: 9%; z-index: 7; }
-.nest-prop-cushion { left: 14.5%; top: 51%; width: 9.5%; height: 9.5%; z-index: 6;
+.nest-prop-desk { left: 61%; top: 51.5%; width: 11%; height: 9%; z-index: 7; }
+.nest-prop-cushion { left: 13%; top: 49.5%; width: 9.5%; height: 9.5%; z-index: 6;
   transform: rotate(-6deg); }
-.nest-prop-floor { left: 31.5%; top: 69%; width: 10.5%; height: 8.5%; z-index: 8; }
+.nest-prop-floor { left: 29.5%; top: 66.5%; width: 10.5%; height: 8.5%; z-index: 8; }
 /* 光の演出（fix5）：家具の上にも暖炉・ランプの光を重ねる */
-.nest-light { position: absolute; inset: 0; z-index: 14; pointer-events: none;
+.nest-light { position: absolute; inset: 0; z-index: 23; /* パーティにも光をかける */ pointer-events: none;
   mix-blend-mode: screen;
   background: radial-gradient(circle at 61% 43%, rgba(255,145,55,.38), transparent 34%),
     radial-gradient(circle at 42% 51%, rgba(255,205,120,.3), transparent 27%),
     radial-gradient(ellipse 70% 45% at 50% 18%, rgba(255,195,120,.16), transparent 70%); }
 .nest-party { position: absolute; display: flex; align-items: flex-end; justify-content: center; }
+.nest-party::before { /* 足元の接地影（浮き・はみ出し感を消す） */
+  content: ""; position: absolute; left: 14%; right: 14%; bottom: -2%; height: 9%;
+  background: radial-gradient(ellipse at center, rgba(30,16,3,.5), rgba(30,16,3,.16) 58%, transparent 74%);
+  border-radius: 50%; }
 .nest-party img { max-width: 100%; max-height: 100%; object-fit: contain; image-rendering: pixelated;
   filter: drop-shadow(0 4px 3px rgba(40,25,5,.35)); }
 
@@ -117,21 +137,23 @@
 .nest-chip { border-bottom: 5px solid var(--c, #ccc); }
 
 /* 商品カード */
-.nest-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.nest-cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; } /* モックどおり3列で縦を詰める */
 .nest-card { border-radius: 16px; overflow: hidden; background: #fffaf0; cursor: pointer;
   box-shadow: 0 4px 12px rgba(60,40,10,.22); border: 3px solid #e8dcc2; }
 .nest-card.trying { border-color: #2e5a3e; box-shadow: 0 0 0 3px rgba(46,90,62,.35); }
-.nest-card-band { background: var(--c); color: #fff; font-size: 11px; font-weight: 800;
-  padding: 3px 8px; text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+.nest-card-band { background: #2e5a3e; color: #fff8e8; font-size: 12px; font-weight: 800;
+  padding: 5px 7px; text-align: center; border-bottom: 4px solid var(--c);
+  text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+.nest-card-theme { font-size: 10px; opacity: .7; text-align: center; padding-top: 3px; }
 .nest-card-art { position: relative; aspect-ratio: 16 / 10; display: flex;
   align-items: center; justify-content: center; padding: 4px;
   background: radial-gradient(ellipse 80% 70% at 50% 42%, #fffdf4, #f3e8cf); }
 .nest-card-art .nest-img { position: absolute; inset: 6px; width: calc(100% - 12px);
   height: calc(100% - 12px); }
 .nest-card-art .nest-ph { height: 92%; }
-.nest-card-name { font-weight: 800; font-size: 13px; padding: 1px 8px; }
-.nest-card-row { display: flex; align-items: center; gap: 6px; padding: 3px 8px 7px; }
-.nest-buy { min-height: 38px; padding: 5px 13px; border-radius: 999px; border: 0;
+
+.nest-card-row { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 3px 5px 7px; flex-wrap: wrap; }
+.nest-buy { min-height: 36px; padding: 4px 10px; border-radius: 999px; border: 0;
   background: linear-gradient(180deg,#ffd76a,#f2b93a); color: #5e3d00;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 2px 5px rgba(120,80,10,.35);
   font-weight: 900; font-size: 14px; cursor: pointer; }
@@ -168,18 +190,6 @@
   .nest-dialog-row button { background: #2a251c; color: #f3ead8; }
 }
 
-/* Claude 統合時：素材画像が読めたらプレースホルダの箱を消す／カードの絵は枠の中に収める */
-.has-img > .nest-ph { display: none; }
+/* 統合の直し（Claude）：カードの絵は枠の中に収める（img にクラスがないため元の大きさで出てページが伸びていた） */
 .nest-card-art { overflow: hidden; }
 .nest-card-art > img { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: contain; }
-/* ショップを短く（Claude、2026-12-19 りょうさん「縦に長すぎる」）：部屋プレビュー最大320px、タブ・チップ34px、カード2列で絵 2:1 */
-.nest-preview .nest-room { width: 82%; max-width: 320px; margin: 0 auto; }
-.nest-tabs, .nest-chips { gap: 4px; padding: 4px 2px; }
-.nest-tab, .nest-chip { min-height: 34px; padding: 4px 10px; font-size: 13px; }
-.nest-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.nest-card-band { font-size: 11px; padding: 2px 8px; }
-.nest-card-art { aspect-ratio: 2 / 1; padding: 4px; }
-.nest-card-name { font-size: 13px; line-height: 1.3; padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nest-card-row { gap: 6px; padding: 4px 8px 8px; }
-.nest-buy { min-height: 34px; padding: 4px 12px; font-size: 13px; }
-.nest-set, .nest-trophy-btn { min-height: 34px; padding: 4px 10px; font-size: 13px; }

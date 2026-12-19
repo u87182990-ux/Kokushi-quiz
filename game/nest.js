@@ -20,27 +20,31 @@
 
 /* ---------- スロット定義（座標表が正。単位は部屋ボックスに対する%） ---------- */
 // x,y = 左上 / w,h = 占有範囲 / z = 重なり順 / anchor = 接地アンカー（底辺中央が基準）
-// 2026-12-19 fix4（方向統一＋モック寄せ）：真アイソメトリックのドールハウス。
-// 床は菱形：奥(50,42)・左(8,63)・手前(50,94)・右(92,63)。
-// 左壁(8,63)-(50,42)-(50,6)-(8,27)・右壁(50,42)-(92,63)-(92,27)-(50,6)。
+// 2026-12-19 fix6（モックまんま寄せ）：部屋は正方形で、モックと同じ角度。
+// 床は菱形：奥(50,40)・左(5,66)・手前(50,97)・右(95,66)（辺の傾き約30度）。
+// 左壁(5,66)-(50,40)-(50,4)-(5,30)・右壁(50,40)-(95,66)-(95,30)-(50,4)。
+// 全スロット同じテーマならモック画像そのもの（room_<theme>.webp）を表示する。
+// 混ぜたときは下の座標で合成する（モック画像が読めなければ合成が透けて見える）。
 // 方向の約束（全テーマ共通）：椅子は右上（机）を向く・背もたれ左下。
 // 棚/暖炉は右壁向き（前面の上辺が右下がり・左端キャップのみ）。
 // 窓は左壁向き（上辺が右上がり）。ベッドは頭が左上・長辺が右下がり。
 // 机は長辺が右上がり。家具はモック寄せで大きめに配置。
-// fix5 配置の自然化：暖炉は右壁に寄せて奥へ（底辺54。机に塞がれない・炉前の余白を確保）。
-// ベッド/机/椅子/ランプは壁際から内側へ寄せ、丸ラグ中心に生活の場を作る。
-// 接地ライン：机＝椅子79 / ベッド74 / ランプ66 / 棚62 / 暖炉54（奥ほど上）。
+// fix6：棚は右壁の内側（右端91<壁95）で底辺62、手前に床が見えて接地する。
+// 机・ベッドの底辺も床菱形の内側。接地ライン：机＝椅子76 / ベッド71 /
+// ランプ64 / 棚62 / 暖炉51（奥ほど上）。
 var SLOT_BOX = {
   wallpaper: { x: 0,  y: 0,  w: 100, h: 100, z: 0 },
   floor:     { x: 0,  y: 0,  w: 100, h: 100, z: 1 },
-  window:    { x: 14, y: 16, w: 16,  h: 26,  z: 2 },   // 左壁。平行四辺形（上辺は右上がり）
-  fireplace: { x: 51, y: 25, w: 21,  h: 29,  z: 3 },   // 右壁に寄せた奥。底辺54%
-  shelf:     { x: 74, y: 17, w: 19,  h: 45,  z: 4 },   // 右壁。上面にトロフィー
-  bed:       { x: 10, y: 46, w: 32,  h: 28,  z: 5 },   // 左壁から内側へ。底辺74%
-  lamp:      { x: 37, y: 42, w: 11,  h: 24,  z: 8 },   // ベッド脇・ラグの奥。底辺66%
-  chair:     { x: 43, y: 60, w: 13,  h: 19,  z: 7 },   // 右上の机を向く。底辺79%
-  desk:      { x: 57, y: 58, w: 22,  h: 21,  z: 6 }    // ラグ右手前。底辺79%
+  window:    { x: 12, y: 17, w: 18,  h: 27,  z: 2 },   // 左壁。平行四辺形（上辺は右上がり）
+  fireplace: { x: 51, y: 24, w: 20,  h: 27,  z: 3 },   // 右壁に寄せた奥。底辺51%
+  shelf:     { x: 72, y: 16, w: 19,  h: 46,  z: 4 },   // 右壁の内側・底辺62%。上面にトロフィー
+  bed:       { x: 8,  y: 45, w: 32,  h: 26,  z: 5 },   // 左壁沿い。底辺71%
+  lamp:      { x: 36, y: 42, w: 11,  h: 22,  z: 8 },   // ベッド脇・ラグの奥。底辺64%
+  chair:     { x: 42, y: 58, w: 13,  h: 18,  z: 7 },   // 右上の机を向く。底辺76%
+  desk:      { x: 56, y: 56, w: 22,  h: 20,  z: 6 }    // ラグ右手前。底辺76%・右端78
 };
+// モック画像の縦横比（テーマ一式のとき部屋の形をモックに合わせる）
+var MOCK_ASPECT = { cafe: "4/3", snow: "4/3", japanese: "4/3" }; // 他は正方形
 var SLOTS = ["wallpaper", "floor", "desk", "chair", "bed", "lamp", "shelf", "window", "fireplace"];
 var SLOT_NAME = { wallpaper: "壁紙", floor: "床", desk: "机", chair: "椅子", bed: "ベッド",
                   lamp: "ランプ", shelf: "棚", window: "窓飾り", fireplace: "暖炉" };
@@ -48,23 +52,24 @@ var SLOT_NAME = { wallpaper: "壁紙", floor: "床", desk: "机", chair: "椅子
 // 一列に押し込まず、個数ごとに余白のある群れ配置（奥は小さく・手前は大きく）。
 // 素材は trophy_<material>_<a|b>.webp（木/銀/金/宝石×2形状）。番号は台座プレートに刻む。
 var TROPHY_LAYOUTS = {
-  1: [{ x: 79.6, y: 16.0, w: 4.1, h: 8.8, z: 10 }],
-  2: [{ x: 77.8, y: 16.8, w: 3.7, h: 8.0, z: 9 },
-      { x: 84.6, y: 17.4, w: 3.9, h: 8.4, z: 10 }],
-  3: [{ x: 76.9, y: 16.6, w: 3.5, h: 7.6, z: 9 },
-      { x: 83.9, y: 17.2, w: 3.6, h: 7.8, z: 9 },
-      { x: 80.4, y: 17.8, w: 3.9, h: 8.4, z: 10 }],
-  4: [{ x: 76.6, y: 16.5, w: 3.4, h: 7.4, z: 9 },
-      { x: 82.7, y: 17.0, w: 3.5, h: 7.6, z: 9 },
-      { x: 79.5, y: 17.8, w: 3.8, h: 8.2, z: 10 },
-      { x: 86.1, y: 18.3, w: 3.9, h: 8.4, z: 10 }]
+  1: [{ x: 79.8, y: 13.8, w: 4.4, h: 9.2, z: 10 }],
+  2: [{ x: 77.6, y: 14.6, w: 4.0, h: 8.4, z: 9 },
+      { x: 84.8, y: 15.2, w: 4.2, h: 8.8, z: 10 }],
+  3: [{ x: 76.7, y: 14.4, w: 3.8, h: 8.0, z: 9 },
+      { x: 84.0, y: 15.0, w: 3.9, h: 8.2, z: 9 },
+      { x: 80.3, y: 15.6, w: 4.2, h: 8.8, z: 10 }],
+  4: [{ x: 76.4, y: 14.3, w: 3.7, h: 7.8, z: 9 },
+      { x: 82.8, y: 14.8, w: 3.8, h: 8.0, z: 9 },
+      { x: 79.4, y: 15.6, w: 4.1, h: 8.6, z: 10 },
+      { x: 86.2, y: 16.1, w: 4.2, h: 8.8, z: 10 }]
 };
 var TROPHY_BOX = TROPHY_LAYOUTS[4]; // 互換用（4個配置）
-// パーティは最前列（y78〜93、床菱形の内側）。机・椅子より手前レイヤー。
+// パーティは手前のラグ上（両脇は奥・真ん中は手前の三角配置）。
+// 足元（底辺82/86/82）は床菱形の内側で、部屋からはみ出さない。
 var PARTY_BOX = [ // キャラ手前固定・最大3体
-  { x: 29, y: 79, w: 15, h: 14, z: 20 },
-  { x: 42.5, y: 79, w: 15, h: 14, z: 21 },
-  { x: 56, y: 79, w: 15, h: 14, z: 22 }
+  { x: 30,   y: 69, w: 13, h: 13, z: 20 },
+  { x: 43.5, y: 73, w: 13, h: 13, z: 21 },
+  { x: 57,   y: 69, w: 13, h: 13, z: 22 }
 ];
 
 /* ---------- テーマ×家具データ（108点。名前はSPEC.mdどおり） ---------- */
@@ -361,7 +366,12 @@ function roomHTML(equipped, opts) {
   opts = opts || {};
   var st = load();
   var trophies = opts.trophies || st.displayedTrophyFloors;
-  var html = '<div class="nest-room" role="img" aria-label="巣の部屋">';
+  var setTheme = SLOTS.every(function (sl) {
+    return ITEM[equipped[sl]].theme === ITEM[equipped.wallpaper].theme;
+  }) && opts.mockSet !== false ? ITEM[equipped.wallpaper].theme : null;
+  var html = '<div class="nest-room' + (setTheme ? " nest-room-set" : "") +
+    '" role="img" aria-label="巣の部屋"' +
+    (setTheme && MOCK_ASPECT[setTheme] ? ' style="aspect-ratio:' + MOCK_ASPECT[setTheme] + '"' : "") + ">";
   // 壁（左面・右面で明暗差）＋床。壁紙テーマの色で描き、素材があれば差し替わる
   var wp = THEME[ITEM[equipped.wallpaper].theme], fl = THEME[ITEM[equipped.floor].theme];
   html += '<div class="nest-wall nest-wall-l" style="background:' +
@@ -386,8 +396,8 @@ function roomHTML(equipped, opts) {
     var item = ITEM[equipped[slot]], box = SLOT_BOX[slot], t = THEME[item.theme];
     html += '<div class="nest-slot nest-slot-' + slot + '" style="left:' + box.x + "%;top:" + box.y +
       "%;width:" + box.w + "%;height:" + box.h + "%;z-index:" + box.z + '">' +
-      '<img class="nest-img" src="' + esc((opts.assetBase || "") + item.img) + '" alt="" ' +
-      'onload="this.parentNode.classList.add(\'has-img\')" onerror="this.style.display=\'none\'">' +
+      '<img class="nest-img" src="' + esc((opts.assetBase || "") + item.img) + '" alt="" onload="this.nextElementSibling.style.display=\'none\'" ' +
+      'onerror="this.style.display=\'none\'">' +
       '<div class="nest-ph" style="--c:' + t.color + ";--c2:" + shade(t.color, 0.72) +
       ";--sub:" + t.sub + '"><span>' + esc(item.name) + "</span></div></div>";
   });
@@ -417,6 +427,11 @@ function roomHTML(equipped, opts) {
   });
   // 光の演出（fix5）：暖炉とランプの光だまり＋壁のグラデーション（夜のドールハウス）
   html += '<div class="nest-light"></div>';
+  // テーマ一式（fix6）：モック画像そのものを重ねる。読めなければ下の合成が見える。
+  // トロフィーはモック側の棚に描かれているテーマもあるため一式表示では重ねない
+  // （合成表示・トロフィー集では今までどおり見える）。
+  if (setTheme) html += '<img class="nest-mock-img" src="' +
+    esc(base + "nest-img/room_" + setTheme + ".webp") + '" alt="" onerror="this.remove()">';
   // パーティ（手前固定）
   (opts.party || []).slice(0, 3).forEach(function (p, i) {
     var box = PARTY_BOX[i];
@@ -479,12 +494,12 @@ function mount(el, opts) {
           (coins < item.price ? " disabled" : "") + ">" + coinHTML(item.price) + "</button>";
       return '<div class="nest-card' + (view.preview === item.id ? " trying" : "") +
         '" data-card="' + item.id + '" style="--c:' + t.color + '">' +
-        '<div class="nest-card-band">' + esc(t.name) + "</div>" +
         '<div class="nest-card-art"><img src="' + esc((opts.assetBase || "") + item.img) +
-        '" alt="" onload="this.parentNode.classList.add(\'has-img\')" onerror="this.style.display=\'none\'">' +
+        '" alt="" onload="this.nextElementSibling.style.display=\'none\'" onerror="this.style.display=\'none\'">' +
         '<div class="nest-ph" style="--c:' + t.color + ";--c2:" + shade(t.color, 0.72) +
         ";--sub:" + t.sub + '"><span>' + esc(item.name) + "</span></div></div>" +
-        '<div class="nest-card-name">' + esc(item.name) + "</div>" +
+        '<div class="nest-card-band">' + esc(item.name) + "</div>" +
+        '<div class="nest-card-theme">' + esc(t.name) + "</div>" +
         '<div class="nest-card-row">' + (owned && !placed ? '<span class="nest-badge">持ってる</span>' : "") +
         btn + "</div></div>";
     }).join("") + "</div>";
@@ -539,7 +554,7 @@ function mount(el, opts) {
 }
 
 var api = { THEMES: THEMES, THEME: THEME, ITEM: ITEM, SLOTS: SLOTS, SLOT_NAME: SLOT_NAME,
-  SLOT_BOX: SLOT_BOX, TROPHY_BOX: TROPHY_BOX, TROPHY_LAYOUTS: TROPHY_LAYOUTS, PARTY_BOX: PARTY_BOX,
+  SLOT_BOX: SLOT_BOX, TROPHY_BOX: TROPHY_BOX, TROPHY_LAYOUTS: TROPHY_LAYOUTS, PARTY_BOX: PARTY_BOX, MOCK_ASPECT: MOCK_ASPECT,
   initialState: initialState, sanitize: sanitize, mergeNest: mergeNest, coinsOf: coinsOf,
   load: load, persist: persist, onChange: onChange, maxFloor: maxFloor,
   grantBossReward: grantBossReward, grantQuestReward: grantQuestReward,

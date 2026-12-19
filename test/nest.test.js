@@ -67,17 +67,33 @@ for (let i = 0; i < 50; i++) {
   const eq = N.randomEquipped();
   N.SLOTS.forEach(s => assert.strictEqual(N.ITEM[eq[s]].slot, s));
 }
-// 座標（fix4 真アイソメ・方向統一）：接地ライン。机＝椅子、奥の家具ほど底辺が上
+// 座標（fix6 正方形・モック角度）：接地ライン。机＝椅子、奥の家具ほど底辺が上
 const base = s => N.SLOT_BOX[s].y + N.SLOT_BOX[s].h;
 assert.strictEqual(base("desk"), base("chair"));
 assert.ok(base("fireplace") < base("lamp") && base("lamp") < base("bed"));
 assert.ok(base("bed") < base("desk"));
-// 窓（左壁）と棚（右壁）は重ならない。パーティは机・椅子の底辺より下
+// 床菱形 奥(50,40)・左(5,66)・手前(50,97)・右(95,66) の内側判定
+function floorRangeAt(y) {
+  if (y <= 66) { const t = (y - 40) / 26; return [50 - 45 * t, 50 + 45 * t]; }
+  const t = (y - 66) / 31; return [5 + 45 * t, 95 - 45 * t];
+}
+function insideFloor(x, y) { const [l, r] = floorRangeAt(y); return x >= l && x <= r; }
+// 棚は右壁の内側で浮かない（右端<壁の右端95、手前に床が見える底辺）
+assert.ok(N.SLOT_BOX.shelf.x + N.SLOT_BOX.shelf.w <= 91);
+assert.ok(base("shelf") <= 62 && insideFloor(N.SLOT_BOX.shelf.x + 2, base("shelf")));
+// 机・ベッド・椅子の底辺中央が床の内側
+["desk", "bed", "chair", "lamp"].forEach(sl => {
+  const b = N.SLOT_BOX[sl];
+  assert.ok(insideFloor(b.x + b.w / 2, base(sl)), sl + " base inside floor");
+});
+// 窓（左壁）と棚（右壁）は重ならない
 assert.ok(N.SLOT_BOX.window.x + N.SLOT_BOX.window.w < N.SLOT_BOX.shelf.x);
-N.PARTY_BOX.forEach(b => assert.ok(b.y >= base("desk")));
-// fix5 配置：暖炉は奥（机に塞がれない）、家具は内側寄せ
-assert.ok(base("fireplace") <= 54 && N.SLOT_BOX.desk.y > base("fireplace"));
-assert.ok(N.SLOT_BOX.bed.x >= 10 && N.SLOT_BOX.chair.x >= 43);
+// パーティ3体の足元（底辺の左右端）が全部床菱形の内側＝はみ出さない
+N.PARTY_BOX.forEach(b => {
+  assert.ok(insideFloor(b.x + 1.5, b.y + b.h), "party left foot inside");
+  assert.ok(insideFloor(b.x + b.w - 1.5, b.y + b.h), "party right foot inside");
+  assert.ok(b.y + b.h <= 86);
+});
 // トロフィー：棚天面に直接・個数別レイアウト・素材画像（木/銀/金/宝石×2形状）
 assert.strictEqual(N.trophyImg(10), "nest-img/trophy_wood_a.webp");
 assert.strictEqual(N.trophyImg(20), "nest-img/trophy_wood_b.webp");
@@ -86,14 +102,26 @@ assert.strictEqual(N.trophyImg(200), "nest-img/trophy_gem_b.webp");
   assert.strictEqual(N.TROPHY_LAYOUTS[n].length, n);
   N.TROPHY_LAYOUTS[n].forEach(b => {
     assert.ok(b.x >= N.SLOT_BOX.shelf.x && b.x + b.w <= N.SLOT_BOX.shelf.x + N.SLOT_BOX.shelf.w);
-    assert.ok(b.y + b.h >= 23.5 && b.y + b.h <= 27, "trophy base on shelf top");
-    assert.ok(b.h <= 8.8, "trophy not oversized");
+    assert.ok(b.y + b.h >= 21.5 && b.y + b.h <= 25, "trophy base on shelf top");
+    assert.ok(b.h <= 9.2, "trophy not oversized");
   });
 });
 // 部屋HTML：壁飾り・生活小物・光・トロフィー画像が出る（棚板は出ない）
-const html = N.roomHTML(N.load().equipped, { trophies: [10, 50, 100, 200] });
+const mixed = Object.assign({}, N.load().equipped, { bed: "cafe_bed" });
+const html = N.roomHTML(mixed, { trophies: [10, 50, 100, 200] });
 ["nest-decor-frame","nest-decor-garland","nest-prop-desk","nest-prop-cushion",
  "nest-prop-floor","nest-light","trophy_wood_a.webp","trophy_gem_b.webp"]
   .forEach(c => assert.ok(html.includes(c), c));
 assert.ok(!html.includes("nest-trophy-plank"));
+assert.ok(!html.includes("nest-mock-img"), "mixed themes use composite");
+// プレースホルダは画像が読めたら隠れる（透明部から透けない）
+assert.ok(html.includes("onload=") && html.includes("nextElementSibling"));
+// テーマ一式＝モック画像まんま（読めなければ下の合成が見える）
+const whiteSet = {}; N.SLOTS.forEach(sl => whiteSet[sl] = "white_" + sl);
+const setHtml = N.roomHTML(whiteSet, { trophies: [10] });
+assert.ok(setHtml.includes("nest-mock-img") && setHtml.includes("room_white.webp"));
+const snowSet = {}; N.SLOTS.forEach(sl => snowSet[sl] = "snow_" + sl);
+assert.ok(N.roomHTML(snowSet, {}).includes("room_snow.webp"));
+assert.ok(N.roomHTML(snowSet, {}).includes("aspect-ratio:4/3"));
+assert.ok(!N.roomHTML(snowSet, { mockSet: false }).includes("nest-mock-img"));
 console.log("all nest tests passed");
