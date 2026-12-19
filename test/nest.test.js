@@ -67,7 +67,14 @@ for (let i = 0; i < 50; i++) {
   const eq = N.randomEquipped();
   N.SLOTS.forEach(s => assert.strictEqual(N.ITEM[eq[s]].slot, s));
 }
-// 座標（fix6 正方形・モック角度）：接地ライン。机＝椅子、奥の家具ほど底辺が上
+// 座標（fix7 配置統一）：全テーマ同じ座標。スロット箱の縦横比＝素材の縦横比
+// （contain で縮んで配置がずれない）。接地ライン：机＝椅子、奥の家具ほど底辺が上
+const ASPECT = { window: 240/288, fireplace: 336/324, shelf: 304/480, bed: 480/324,
+  lamp: 176/276, chair: 192/204, desk: 336/240 };
+Object.keys(ASPECT).forEach(sl => {
+  const b = N.SLOT_BOX[sl];
+  assert.ok(Math.abs(b.w / b.h - ASPECT[sl]) < 0.01, sl + " box aspect = asset aspect");
+});
 const base = s => N.SLOT_BOX[s].y + N.SLOT_BOX[s].h;
 assert.strictEqual(base("desk"), base("chair"));
 assert.ok(base("fireplace") < base("lamp") && base("lamp") < base("bed"));
@@ -102,7 +109,7 @@ assert.strictEqual(N.trophyImg(200), "nest-img/trophy_gem_b.webp");
   assert.strictEqual(N.TROPHY_LAYOUTS[n].length, n);
   N.TROPHY_LAYOUTS[n].forEach(b => {
     assert.ok(b.x >= N.SLOT_BOX.shelf.x && b.x + b.w <= N.SLOT_BOX.shelf.x + N.SLOT_BOX.shelf.w);
-    assert.ok(b.y + b.h >= 21.5 && b.y + b.h <= 25, "trophy base on shelf top");
+    assert.ok(b.y + b.h >= 28 && b.y + b.h <= 30.5, "trophy base on shelf top");
     assert.ok(b.h <= 9.2, "trophy not oversized");
   });
 });
@@ -110,7 +117,7 @@ assert.strictEqual(N.trophyImg(200), "nest-img/trophy_gem_b.webp");
 const mixed = Object.assign({}, N.load().equipped, { bed: "cafe_bed" });
 const html = N.roomHTML(mixed, { trophies: [10, 50, 100, 200] });
 ["nest-decor-frame","nest-decor-garland","nest-prop-desk","nest-prop-cushion",
- "nest-prop-floor","nest-light","trophy_wood_a.webp","trophy_gem_b.webp"]
+ "nest-prop-floor","nest-prop-bin","cafe_bin.webp","nest-light","trophy_wood_a.webp","trophy_gem_b.webp"]
   .forEach(c => assert.ok(html.includes(c), c));
 assert.ok(!html.includes("nest-trophy-plank"));
 assert.ok(!html.includes("nest-mock-img"), "mixed themes use composite");
@@ -122,6 +129,6 @@ const setHtml = N.roomHTML(whiteSet, { trophies: [10] });
 assert.ok(setHtml.includes("nest-mock-img") && setHtml.includes("room_white.webp"));
 const snowSet = {}; N.SLOTS.forEach(sl => snowSet[sl] = "snow_" + sl);
 assert.ok(N.roomHTML(snowSet, {}).includes("room_snow.webp"));
-assert.ok(N.roomHTML(snowSet, {}).includes("aspect-ratio:4/3"));
+assert.ok(!N.roomHTML(snowSet, {}).includes("aspect-ratio"), "all themes square (fix7)");
 assert.ok(!N.roomHTML(snowSet, { mockSet: false }).includes("nest-mock-img"));
 console.log("all nest tests passed");
