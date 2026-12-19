@@ -72,17 +72,18 @@ var TROPHY_BOX = TROPHY_LAYOUTS[4]; // 互換用（4個配置）
 // 3体目=椅子・肘掛け椅子・オットマン。1体だけでもベッド上で成立し、
 // 3体でも横並びにならず「部屋で暮らしてる」配置になる。
 // cx=底辺中央x% / by=底辺y% / w=幅%（奥のスポットほど小さく＝遠近）/ kind=影の種類
+// 2026-12-19 りょうさん「なおしてもらっていい？」→ 海辺・森・図書館・実験室・病院・クリスマスを Claude が座面に合わせて調整
 var PET_SPOTS = {
   cafe:      [{kind:"bed",cx:25,by:66,w:12},{kind:"rug",cx:40,by:70,w:11},{kind:"chair",cx:50,by:83,w:11}],
   snow:      [{kind:"bed",cx:32,by:61,w:11},{kind:"zabuton",cx:62,by:87,w:12},{kind:"ottoman",cx:75,by:73,w:11}],
   star:      [{kind:"bed",cx:35,by:67,w:12},{kind:"rug",cx:47,by:80,w:12},{kind:"armchair",cx:69,by:79,w:11}],
   japanese:  [{kind:"zabuton",cx:38,by:67,w:12},{kind:"zabuton",cx:44,by:85,w:13},{kind:"zabuton",cx:65,by:85,w:13}],
-  beach:     [{kind:"bed",cx:17,by:61,w:11},{kind:"rug",cx:27,by:77,w:12},{kind:"chair",cx:39,by:74,w:11}],
-  forest:    [{kind:"bed",cx:27,by:65,w:11},{kind:"rug",cx:49,by:67,w:11},{kind:"chair",cx:40,by:83,w:11}],
-  library:   [{kind:"bed",cx:32,by:65,w:11},{kind:"rug",cx:51,by:73,w:12},{kind:"armchair",cx:67,by:74,w:11}],
-  lab:       [{kind:"bed",cx:32,by:65,w:11},{kind:"rug",cx:63,by:83,w:13},{kind:"stool",cx:82,by:65,w:10}],
-  hospital:  [{kind:"bed",cx:19,by:74,w:11},{kind:"rug",cx:43,by:89,w:13},{kind:"chair",cx:31,by:67,w:10}],
-  christmas: [{kind:"bed",cx:27,by:79,w:12},{kind:"rug",cx:54,by:87,w:13},{kind:"chair",cx:44,by:67,w:10}],
+  beach:     [{kind:"bed",cx:23,by:60,w:11},{kind:"rug",cx:38,by:78,w:12},{kind:"chair",cx:52,by:76,w:10}],
+  forest:    [{kind:"bed",cx:27,by:65,w:11},{kind:"rug",cx:49,by:67,w:11},{kind:"chair",cx:50,by:73,w:10}],
+  library:   [{kind:"bed",cx:32,by:65,w:11},{kind:"rug",cx:29,by:78,w:12},{kind:"armchair",cx:67,by:74,w:11}],
+  lab:       [{kind:"bed",cx:32,by:65,w:11},{kind:"rug",cx:52,by:79,w:13},{kind:"stool",cx:58,by:57,w:9}],
+  hospital:  [{kind:"bed",cx:26,by:57,w:10},{kind:"rug",cx:52,by:76,w:13},{kind:"chair",cx:31,by:67,w:10}],
+  christmas: [{kind:"bed",cx:22,by:63,w:11},{kind:"rug",cx:50,by:80,w:13},{kind:"chair",cx:50,by:55,w:9}],
   white:     [{kind:"bed",cx:28,by:65,w:12},{kind:"rug",cx:51,by:85,w:13},{kind:"chair",cx:71,by:66,w:10}],
   nordic:    [{kind:"bed",cx:28,by:69,w:12},{kind:"rug",cx:51,by:85,w:13},{kind:"chair",cx:62,by:62,w:10}]
 };
