@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>巣（部屋）デモ — テーマ混在テスト</title>
+<link rel="stylesheet" href="nest.css">
+<style>
+  body { font-family: sans-serif; margin: 12px; background: #fff8ee; color: #3a2c14; }
+  h1 { font-size: 18px; } .row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  button.act { min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 2px solid #9a6d00;
+    background: #ffb84a; font-weight: 800; cursor: pointer; }
+  #log { font-size: 13px; white-space: pre-wrap; background: #fffdf6; border-radius: 12px; padding: 10px; }
+  @media (prefers-color-scheme: dark) { body { background: #1e1a14; color: #f3ead8; }
+    #log { background: #2a251c; } }
+</style>
+</head>
+<body>
+<h1>巣（部屋）デモ</h1>
+<p>素材画像が無くてもプレースホルダで動きます。カードをタップすると試着（保存されません）。</p>
+<div class="row">
+  <button class="act" id="rand">ランダム組み合わせ（保存しない）</button>
+  <button class="act" id="allthemes">12テーマ一式を順に表示</button>
+  <button class="act" id="coins">デモ用コイン+1000</button>
+  <button class="act" id="boss">ボス10階撃破（報酬テスト）</button>
+  <button class="act" id="reset">デモ記録リセット</button>
+</div>
+<div id="nest"></div>
+<h2>混在テスト表示</h2>
+<div id="mix"></div>
+<div id="log"></div>
+<script src="nest.js"></script>
+<script>
+(function () {
+  var log = function (m) { document.getElementById("log").textContent += m + "\n"; };
+  // デモは本番記録と混ざらないよう、単体保存のまま使う（KQGameを読まない）
+  var party = [0,1,2].map(function () { return { img: "data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cellipse%20cx%3D%2750%27%20cy%3D%2755%27%20rx%3D%2738%27%20ry%3D%2742%27%20fill%3D%27%238cdcB4%27%20stroke%3D%27%233c785a%27%20stroke-width%3D%275%27/%3E%3Ccircle%20cx%3D%2738%27%20cy%3D%2748%27%20r%3D%275%27/%3E%3Ccircle%20cx%3D%2762%27%20cy%3D%2748%27%20r%3D%275%27/%3E%3C/svg%3E" }; }); // モンスター位置確認用
+  var ui = KQNest.mount(document.getElementById("nest"), { sky: "eve", party: party });
+  var mixEl = document.getElementById("mix");
+  function showMix(eq, label) {
+    mixEl.innerHTML = "<p><b>" + label + "</b></p>" +
+      KQNest.roomHTML(eq, { trophies: [10, 50, 100, 200], sky: "night", party: party });
+  }
+  showMix(KQNest.randomEquipped(), "ランダム1");
+  document.getElementById("rand").onclick = function () {
+    showMix(KQNest.randomEquipped(), "ランダム（全スロット別テーマもあり）");
+  };
+  document.getElementById("allthemes").onclick = function () {
+    mixEl.innerHTML = KQNest.THEMES.map(function (t) {
+      var eq = {}; KQNest.SLOTS.forEach(function (s) { eq[s] = t.id + "_" + s; });
+      return "<p><b>" + t.name + "</b></p>" + KQNest.roomHTML(eq, { trophies: [10, 20, 30], party: party });
+    }).join("");
+  };
+  document.getElementById("coins").onclick = function () {
+    var r = KQNest.grantQuestReward("demo-" + Date.now(), 1000);
+    log("コイン付与: " + JSON.stringify(r) + " 残高=" + KQNest.coinsOf(KQNest.load()));
+    ui.render();
+  };
+  document.getElementById("boss").onclick = function () {
+    log("ボス報酬1回目: " + JSON.stringify(KQNest.grantBossReward(10)));
+    log("ボス報酬2回目（二重取得防止）: " + JSON.stringify(KQNest.grantBossReward(10)));
+    ui.render();
+  };
+  document.getElementById("reset").onclick = function () {
+    try { localStorage.removeItem("kq-nest-v1"); } catch (e) {}
+    KQNest._setMemState(null); ui.render(); log("リセットしました");
+  };
+})();
+</script>
+</body>
+</html>
