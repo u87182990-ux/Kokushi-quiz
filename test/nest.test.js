@@ -86,8 +86,8 @@ function floorRangeAt(y) {
 }
 function insideFloor(x, y) { const [l, r] = floorRangeAt(y); return x >= l && x <= r; }
 // 棚は右壁の内側で浮かない（右端<壁の右端95、手前に床が見える底辺）
-assert.ok(N.SLOT_BOX.shelf.x + N.SLOT_BOX.shelf.w <= 91);
-assert.ok(base("shelf") <= 62 && insideFloor(N.SLOT_BOX.shelf.x + 2, base("shelf")));
+assert.ok(N.SLOT_BOX.shelf.x + N.SLOT_BOX.shelf.w <= 92);
+assert.ok(base("shelf") <= 62.5 && insideFloor(N.SLOT_BOX.shelf.x + 2, base("shelf")));
 // 机・ベッド・椅子の底辺中央が床の内側
 ["desk", "bed", "chair", "lamp"].forEach(sl => {
   const b = N.SLOT_BOX[sl];
@@ -109,14 +109,14 @@ assert.strictEqual(N.trophyImg(200), "nest-img/trophy_gem_b.webp");
   assert.strictEqual(N.TROPHY_LAYOUTS[n].length, n);
   N.TROPHY_LAYOUTS[n].forEach(b => {
     assert.ok(b.x >= N.SLOT_BOX.shelf.x && b.x + b.w <= N.SLOT_BOX.shelf.x + N.SLOT_BOX.shelf.w);
-    assert.ok(b.y + b.h >= 28 && b.y + b.h <= 30.5, "trophy base on shelf top");
+    assert.ok(b.y + b.h >= 31 && b.y + b.h <= 32.5, "trophy base on shelf top");
     assert.ok(b.h <= 9.2, "trophy not oversized");
   });
 });
 // 部屋HTML：壁飾り・生活小物・光・トロフィー画像が出る（棚板は出ない）
 const mixed = Object.assign({}, N.load().equipped, { bed: "cafe_bed" });
 const html = N.roomHTML(mixed, { trophies: [10, 50, 100, 200] });
-["nest-decor-frame","nest-decor-garland","nest-prop-desk","nest-prop-cushion",
+["nest-decor-frame","nest-decor-garland","nest-decor-clock","nest-prop-desk","nest-prop-cushion",
  "nest-prop-floor","nest-prop-bin","cafe_bin.webp","nest-light","trophy_wood_a.webp","trophy_gem_b.webp"]
   .forEach(c => assert.ok(html.includes(c), c));
 assert.ok(!html.includes("nest-trophy-plank"));
@@ -129,6 +129,24 @@ const setHtml = N.roomHTML(whiteSet, { trophies: [10] });
 assert.ok(setHtml.includes("nest-mock-img") && setHtml.includes("room_white.webp"));
 const snowSet = {}; N.SLOTS.forEach(sl => snowSet[sl] = "snow_" + sl);
 assert.ok(N.roomHTML(snowSet, {}).includes("room_snow.webp"));
-assert.ok(!N.roomHTML(snowSet, {}).includes("aspect-ratio"), "all themes square (fix7)");
+assert.ok(N.roomHTML(snowSet, {}).includes("aspect-ratio:4/3"), "fix6 mock aspect kept");
+assert.ok(!N.roomHTML(snowSet, { trophies: [10] }).includes("nest-trophy-wood"), "set mock: no trophy overlay");
 assert.ok(!N.roomHTML(snowSet, { mockSet: false }).includes("nest-mock-img"));
 console.log("all nest tests passed");
+
+// fix8: 窓の景色は高さで変わる／一式購入でコインが減ってセットされる
+assert.strictEqual(N.skyForFloor(1), "day");
+assert.strictEqual(N.skyForFloor(50), "eve");
+assert.strictEqual(N.skyForFloor(100), "night");
+assert.strictEqual(N.skyForFloor(200), "space");
+assert.ok(N.roomHTML(mixed, { floor: 120 }).includes("nest-sky-night"));
+assert.ok(N.SLOT_BOX.fireplace.x + N.SLOT_BOX.fireplace.w < N.SLOT_BOX.shelf.x, "fireplace/shelf gap");
+N._setMemState(N.initialState());
+const setPrice = N.themeSetPrice("cafe");
+assert.ok(setPrice > 0);
+assert.strictEqual(N.buyThemeSet("cafe").reason, "short");
+N.grantQuestReward("set-test", setPrice);
+assert.ok(N.buyThemeSet("cafe").ok);
+assert.strictEqual(N.coinsOf(N.load()), 0);
+N.SLOTS.forEach(sl => assert.strictEqual(N.load().equipped[sl], "cafe_" + sl));
+assert.strictEqual(N.themeSetPrice("cafe"), 0);

@@ -23,9 +23,9 @@
 // 2026-12-19 fix6（モックまんま寄せ）：部屋は正方形で、モックと同じ角度。
 // 床は菱形：奥(50,40)・左(5,66)・手前(50,97)・右(95,66)（辺の傾き約30度）。
 // 左壁(5,66)-(50,40)-(50,4)-(5,30)・右壁(50,40)-(95,66)-(95,30)-(50,4)。
-// fix7（配置統一）：テーマ一式のモック画像 room_<theme>.webp も、下の座標で
-// 合成した図そのもの。全12テーマで暖炉・ベッド含め全家具の配置場所は同じ座標。
-// テーマが変わっても形と色だけ変わり、混ぜても一式でも配置は崩れない。
+// fix8（島田決定）：テーマ一式は fix6 のモック部屋 room_<theme>.webp を
+// まるまる使う（配置統一した合成図ではない）。家具の個別選択・混在と
+// コイン／購入は将来用に残すが、今はテーマ一式セットを優先する。
 // 方向の約束（全テーマ共通）：椅子は右上（机）を向く・背もたれ左下。
 // 棚/暖炉は右壁向き（前面の上辺が右下がり・左端キャップのみ）。
 // 窓は左壁向き（上辺が右上がり）。ベッドは頭が左上・長辺が右下がり。
@@ -37,15 +37,16 @@
 var SLOT_BOX = {
   wallpaper: { x: 0,    y: 0,    w: 100, h: 100,  z: 0 },
   floor:     { x: 0,    y: 0,    w: 100, h: 100,  z: 1 },
-  window:    { x: 11,   y: 18,   w: 20,  h: 24,   z: 2 },   // 左壁。平行四辺形（上辺は右上がり）
-  fireplace: { x: 48.5, y: 28.8, w: 23,  h: 22.2, z: 3 },   // 右壁に寄せた奥。底辺51%
-  shelf:     { x: 69,   y: 27.3, w: 22,  h: 34.7, z: 4 },   // 右壁の内側・底辺62%。上面にトロフィー
-  bed:       { x: 7,    y: 48,   w: 34,  h: 23,   z: 5 },   // 左壁沿い。底辺71%
-  lamp:      { x: 35.5, y: 44.4, w: 12.5,h: 19.6, z: 8 },   // ベッド脇・ラグの奥。底辺64%
-  chair:     { x: 41,   y: 60.1, w: 15,  h: 15.9, z: 7 },   // 右上の机を向く。底辺76%
-  desk:      { x: 55,   y: 58.9, w: 24,  h: 17.1, z: 6 }    // ラグ右手前。底辺76%・右端79
+  window:    { x: 11,   y: 17.5, w: 20,  h: 24,   z: 2 },   // 左壁。枠のみ素材＋景色レイヤー
+  fireplace: { x: 48,   y: 31,   w: 20.5,h: 19.8, z: 3 },   // 右壁奥。底辺50.8%・右端68.5（棚と3%空ける）
+  shelf:     { x: 71.5, y: 29.8, w: 20.5,h: 32.4, z: 4 },   // 右壁の内側・底辺62.2%。上面にトロフィー
+  bed:       { x: 7.5,  y: 48.5, w: 33,  h: 22.3, z: 5 },   // 左壁沿い。底辺70.8%
+  lamp:      { x: 36,   y: 45,   w: 11.5,h: 18,   z: 8 },   // ベッド脇・ラグの奥。底辺63%
+  chair:     { x: 42,   y: 60.5, w: 14.5,h: 15.4, z: 7 },   // 右上の机を向く。底辺75.9%
+  desk:      { x: 56,   y: 59.5, w: 23,  h: 16.4, z: 6 }    // ラグ右手前。底辺75.9%・炉前余白あり
 };
-// モック画像 room_<theme>.webp は全テーマ正方形1000x1000（fix7 配置統一）
+// モック部屋 room_<theme>.webp は fix6 の図そのまま（cafe/snow/japanese は4:3、他は正方形）
+var MOCK_ASPECT = { cafe: "4/3", snow: "4/3", japanese: "4/3" };
 var SLOTS = ["wallpaper", "floor", "desk", "chair", "bed", "lamp", "shelf", "window", "fireplace"];
 var SLOT_NAME = { wallpaper: "壁紙", floor: "床", desk: "机", chair: "椅子", bed: "ベッド",
                   lamp: "ランプ", shelf: "棚", window: "窓飾り", fireplace: "暖炉" };
@@ -53,16 +54,16 @@ var SLOT_NAME = { wallpaper: "壁紙", floor: "床", desk: "机", chair: "椅子
 // 一列に押し込まず、個数ごとに余白のある群れ配置（奥は小さく・手前は大きく）。
 // 素材は trophy_<material>_<a|b>.webp（木/銀/金/宝石×2形状）。番号は台座プレートに刻む。
 var TROPHY_LAYOUTS = {
-  1: [{ x: 78.8, y: 22.6,  w: 4.4, h: 6.6,  z: 10 }],
-  2: [{ x: 74.5, y: 22.6,  w: 4.0, h: 6.0,  z: 9 },
-      { x: 82.5, y: 23.1,  w: 4.2, h: 6.3,  z: 10 }],
-  3: [{ x: 72.5, y: 22.7,  w: 3.8, h: 5.7,  z: 9 },
-      { x: 83.5, y: 22.85, w: 3.9, h: 5.85, z: 9 },
-      { x: 78.0, y: 23.9,  w: 4.2, h: 6.3,  z: 10 }],
-  4: [{ x: 71.5, y: 22.75, w: 3.7, h: 5.55, z: 9 },
-      { x: 79.0, y: 22.9,  w: 3.8, h: 5.7,  z: 9 },
-      { x: 75.0, y: 23.85, w: 4.1, h: 6.15, z: 10 },
-      { x: 83.5, y: 24.0,  w: 4.2, h: 6.3,  z: 10 }]
+  1: [{ x: 79.4, y: 24.6,  w: 4.8, h: 7.2,  z: 10 }],
+  2: [{ x: 75.2, y: 24.7,  w: 4.5, h: 6.8,  z: 9 },
+      { x: 82.6, y: 25.1,  w: 4.6, h: 6.9,  z: 10 }],
+  3: [{ x: 73.4, y: 24.9,  w: 4.3, h: 6.5,  z: 9 },
+      { x: 79.0, y: 25.0,  w: 4.4, h: 6.6,  z: 9 },
+      { x: 84.6, y: 25.5,  w: 4.4, h: 6.6,  z: 10 }],
+  4: [{ x: 72.2, y: 25.0,  w: 4.2, h: 6.3,  z: 9 },
+      { x: 77.1, y: 25.2,  w: 4.3, h: 6.45, z: 9 },
+      { x: 82.0, y: 25.6,  w: 4.3, h: 6.45, z: 10 },
+      { x: 86.9, y: 25.9,  w: 4.3, h: 6.45, z: 10 }]
 };
 var TROPHY_BOX = TROPHY_LAYOUTS[4]; // 互換用（4個配置）
 // パーティは手前のラグ上（両脇は奥・真ん中は手前の三角配置）。
@@ -334,6 +335,37 @@ function equipTheme(themeId) { // テーマでそろえる：持っている分�
   if (placed) persist(st);
   return { ok: true, placed: placed, missing: missing };
 }
+function themeSetPrice(themeId) { // 一式のうち未所持分の合計（コインは消さない・将来も使う）
+  var st = load();
+  return SLOTS.reduce(function (sum, s) {
+    var id = themeId + "_" + s;
+    return sum + (st.ownedItemIds.indexOf(id) >= 0 ? 0 : ITEM[id].price);
+  }, 0);
+}
+function buyThemeSet(themeId) { // テーマ一式をまとめて買ってセット。原子的に・連打防止
+  if (busy) return { ok: false, reason: "busy" };
+  if (!THEME[themeId]) return { ok: false, reason: "unknown" };
+  var st = load();
+  var missing = SLOTS.map(function (s) { return themeId + "_" + s; })
+    .filter(function (id) { return st.ownedItemIds.indexOf(id) < 0; });
+  if (!missing.length) return equipTheme(themeId);
+  var unlock = THEME[themeId].unlock || 0;
+  if (unlock && maxFloor() < unlock) return { ok: false, reason: "locked", unlock: unlock };
+  var price = themeSetPrice(themeId);
+  if (coinsOf(st) < price) return { ok: false, reason: "short", need: price - coinsOf(st), price: price };
+  busy = true;
+  try {
+    st.txs.push({ id: txId("buy-set-" + themeId), delta: -price, at: Date.now() });
+    missing.forEach(function (id) { st.ownedItemIds.push(id); });
+    SLOTS.forEach(function (s) { st.equipped[s] = themeId + "_" + s; st.equippedAt[s] = Date.now(); });
+    persist(st);
+  } finally { busy = false; }
+  return { ok: true, placed: 9, missing: [], price: price };
+}
+function skyForFloor(floor) { // 窓の景色は塔の外。テーマではなく高さで変わる
+  floor = +floor || 1;
+  return floor >= 200 ? "space" : floor >= 100 ? "night" : floor >= 50 ? "eve" : "day";
+}
 function toggleTrophy(floor) { // 棚に飾る（最大4・重複なし・所有のみ）。5個目は拒否して理由を返す
   floor = Math.round(+floor);
   var st = load();
@@ -371,7 +403,8 @@ function roomHTML(equipped, opts) {
     return ITEM[equipped[sl]].theme === ITEM[equipped.wallpaper].theme;
   }) && opts.mockSet !== false ? ITEM[equipped.wallpaper].theme : null;
   var html = '<div class="nest-room' + (setTheme ? " nest-room-set" : "") +
-    '" role="img" aria-label="巣の部屋">';
+    '" role="img" aria-label="巣の部屋"' +
+    (setTheme && MOCK_ASPECT[setTheme] ? ' style="aspect-ratio:' + MOCK_ASPECT[setTheme] + '"' : "") + ">";
   // 壁（左面・右面で明暗差）＋床。壁紙テーマの色で描き、素材があれば差し替わる
   var wp = THEME[ITEM[equipped.wallpaper].theme], fl = THEME[ITEM[equipped.floor].theme];
   html += '<div class="nest-wall nest-wall-l" style="background:' +
@@ -384,8 +417,9 @@ function roomHTML(equipped, opts) {
   html += '<img class="nest-bg-img nest-bg-wallpaper" src="' +
     esc((opts.assetBase || "") + ITEM[equipped.wallpaper].img) +
     '" alt="" onerror="this.style.display=\'none\'">';
-  // 窓穴（左壁・全テーマ共通位置）＋塔の高さで変わる景色。壁紙の窓穴から透ける
-  var sky = opts.sky || "day";
+  // 窓の景色（fix8）：窓素材は枠・カーテンだけでガラスは透明。
+  // 景色は塔の外なのでテーマ共通、高さで day→eve→night→space に変わる。
+  var sky = opts.sky || skyForFloor(opts.floor || maxFloor());
   html += '<div class="nest-window-hole nest-sky-' + sky + '"></div>';
   // 床素材（800x600・床ポリゴンのみ。無ければCSS描画が残る）
   html += '<img class="nest-bg-img nest-bg-floor" src="' +
@@ -408,6 +442,9 @@ function roomHTML(equipped, opts) {
     '" alt="" onerror="this.remove()">';
   html += '<img class="nest-decor nest-decor-garland" src="' + esc(base + "nest-img/" + wp.id + "_garland.webp") +
     '" alt="" onerror="this.remove()">';
+  // 壁時計（fix8）：右壁上部・暖炉の上の空きを埋める（壁紙テーマ追随）
+  html += '<img class="nest-decor nest-decor-clock" src="' + esc(base + "nest-img/" + wp.id + "_clock.webp") +
+    '" alt="" onerror="this.remove()">';
   // 生活小物（fix5+fix7）：机の上の本・カップ（机テーマ）／ベッドのクッションと
   // ベッド横のゴミ箱（ベッドテーマ）／床のスリッパと本（床テーマ）。
   // 置き場所は全テーマ同じ座標の自動装飾（買えない・テーマ選択で一緒にセット）。
@@ -419,8 +456,9 @@ function roomHTML(equipped, opts) {
     '" alt="" onerror="this.remove()">';
   html += '<img class="nest-prop nest-prop-bin" src="' + esc(base + "nest-img/" + ITEM[equipped.bed].theme + "_bin.webp") +
     '" alt="" onerror="this.remove()">';
-  // トロフィー（fix5）：棚の天面に直接・小さく・群れ配置。台座プレートに階の数字。
-  var shown = trophies.slice(0, 4), layout = TROPHY_LAYOUTS[shown.length] || [];
+  // トロフィー：棚の天面に直接。ただし一式モック表示では図の中に既に
+  // トロフィーが描かれているので重ねない（まるまる使うため）。
+  var shown = setTheme ? [] : trophies.slice(0, 4), layout = TROPHY_LAYOUTS[shown.length] || [];
   shown.forEach(function (f, i) {
     var box = layout[i];
     html += '<div class="nest-trophy nest-trophy-' + trophyMaterial(f) + '" style="left:' + box.x +
@@ -430,8 +468,8 @@ function roomHTML(equipped, opts) {
   });
   // 光の演出（fix5）：暖炉とランプの光だまり＋壁のグラデーション（夜のドールハウス）
   html += '<div class="nest-light"></div>';
-  // テーマ一式（fix7 配置統一）：同じ座標で合成したモック画像を重ねる。
-  // 読めなければ下の合成が見える（配置は同一）。トロフィー・パーティはこの上。
+  // テーマ一式（fix8）：fix6 のモック部屋をまるまる重ねる。
+  // 読めなければ下の合成が見える。パーティだけこの上。
   if (setTheme) html += '<img class="nest-mock-img" src="' +
     esc(base + "nest-img/room_" + setTheme + ".webp") + '" alt="" onerror="this.remove()">';
   // パーティ（手前固定）
@@ -453,7 +491,7 @@ function coinHTML(n) {
 function mount(el, opts) {
   if (!el || typeof document === "undefined") return null;
   opts = opts || {};
-  var view = { slot: "bed", theme: "all", preview: null, confirmId: null, setMsg: null };
+  var view = { slot: "bed", theme: "all", preview: null, confirmId: null, confirmSet: null, setMsg: null };
   function equippedNow() {
     var eq = Object.assign({}, load().equipped);
     if (view.preview) eq[ITEM[view.preview].slot] = view.preview; // 試着は表示だけ
@@ -475,17 +513,24 @@ function mount(el, opts) {
     var curTheme = SLOTS.every(function (sl) {
       return ITEM[st.equipped[sl]].theme === ITEM[st.equipped.wallpaper].theme;
     }) ? ITEM[st.equipped.wallpaper].theme : null;
-    h += '<div class="nest-theme-pick"><h3>テーマを選ぶ（小物も一緒にセット）</h3><div class="nest-theme-grid">' +
+    h += '<div class="nest-theme-pick"><h3>テーマ一式を選ぶ（部屋まるごと）</h3><div class="nest-theme-grid">' +
       THEMES.map(function (t) {
         var n = SLOTS.filter(function (sl) { return st.ownedItemIds.indexOf(t.id + "_" + sl) >= 0; }).length;
+        var price = themeSetPrice(t.id);
+        var label = curTheme === t.id ? "いまの部屋"
+          : t.unlock && floor < t.unlock ? t.unlock + "階で解禁"
+          : price ? "一式 " + coinHTML(price) : "そろってる";
         return '<button type="button" class="nest-theme-btn' + (curTheme === t.id ? " on" : "") +
           '" data-set="' + t.id + '" style="--c:' + t.color + '">' +
           '<img src="' + esc((opts.assetBase || "") + "nest-img/room_" + t.id + ".webp") +
           '" alt="" onerror="this.remove()"><span>' + esc(t.name) + "</span><small>" +
-          (curTheme === t.id ? "いまの部屋" : n + "/9 持ってる") + "</small></button>";
+          label + "</small></button>";
       }).join("") + "</div>" +
       (view.setMsg ? '<p class="nest-set-msg">' + esc(view.setMsg) + "</p>" : "") + "</div>";
-    // カテゴリタブ
+    // 家具の個別選択・ショップ（コインは残す。今は一式が主、個別は下）
+    // 2026-12-19 島田さん「家具の個別選択は今後、今はテーマ一式セット」→ opts.individual のときだけ出す（Claude 統合時）
+    if (opts.individual) {
+    h += '<h3 class="nest-shop-h">家具を個別に選ぶ・買う</h3>';
     h += '<div class="nest-tabs" role="tablist">' + SLOTS.map(function (s) {
       return '<button type="button" class="nest-tab' + (view.slot === s ? " on" : "") +
         '" data-slot="' + s + '">' + SLOT_NAME[s] + "</button>";
@@ -509,7 +554,7 @@ function mount(el, opts) {
         : locked ? '<span class="nest-badge locked">' + item.unlock + "階で解禁</span>"
         : '<button type="button" class="nest-buy" data-buy="' + item.id + '"' +
           (coins < item.price ? " disabled" : "") + ">" + coinHTML(item.price) + "</button>";
-      return '<div class="nest-card' + (view.preview === item.id ? " trying" : "") +
+      return '<div class="nest-card nest-card-' + item.slot + (view.preview === item.id ? " trying" : "") +
         '" data-card="' + item.id + '" style="--c:' + t.color + '">' +
         '<div class="nest-card-art"><img src="' + esc((opts.assetBase || "") + item.img) +
         '" alt="" onload="this.nextElementSibling.style.display=\'none\'" onerror="this.style.display=\'none\'">' +
@@ -520,6 +565,7 @@ function mount(el, opts) {
         '<div class="nest-card-row">' + (owned && !placed ? '<span class="nest-badge">持ってる</span>' : "") +
         btn + "</div></div>";
     }).join("") + "</div>";
+    }
     // トロフィー集（売らない・別枠）
     h += '<div class="nest-trophies"><h3>トロフィー集（棚に4つまで飾れる）</h3>';
     if (!st.claimedBossRewardFloors.length) h += "<p>ボスをたおすと、階の数字入りトロフィーがもらえるよ。</p>";
@@ -538,6 +584,13 @@ function mount(el, opts) {
         '<div class="nest-dialog-row"><button type="button" data-confirm="yes">買う</button>' +
         '<button type="button" data-confirm="no">やめる</button></div></div></div>';
     }
+    if (view.confirmSet) {
+      var ct = THEME[view.confirmSet];
+      h += '<div class="nest-dialog-back"><div class="nest-dialog" role="dialog" aria-modal="true">' +
+        "<p>「" + esc(ct.name) + "」一式を " + coinHTML(themeSetPrice(ct.id)) + " で買ってセットする？</p>" +
+        '<div class="nest-dialog-row"><button type="button" data-confirm-set="yes">一式買う</button>' +
+        '<button type="button" data-confirm-set="no">やめる</button></div></div></div>';
+    }
     el.innerHTML = h + "</div>";
   }
   el.addEventListener("click", function (e) {
@@ -551,11 +604,20 @@ function mount(el, opts) {
       render(); return;
     }
     if (b.dataset.equip) { equip(b.dataset.equip); view.preview = null; render(); return; }
+    if (b.dataset.confirmSet) {
+      var setId = view.confirmSet; view.confirmSet = null;
+      if (b.dataset.confirmSet === "yes" && setId) {
+        var br = buyThemeSet(setId);
+        view.setMsg = br.ok ? THEME[setId].name + "一式をセットしたよ"
+          : br.reason === "short" ? "コインがあと" + br.need.toLocaleString("ja-JP") + "たりないよ"
+          : br.reason === "locked" ? br.unlock + "階で解禁だよ" : null;
+        view.preview = null;
+      }
+      render(); return;
+    }
     if (b.dataset.set) {
-      var r = equipTheme(b.dataset.set); view.preview = null;
-      view.setMsg = r.missing.length
-        ? THEME[b.dataset.set].name + "はあと" + r.missing.length + "こ持ってないよ（持ってる分だけそろえた）"
-        : null;
+      if (themeSetPrice(b.dataset.set) > 0) { view.confirmSet = b.dataset.set; render(); return; }
+      equipTheme(b.dataset.set); view.preview = null; view.setMsg = null;
       render(); return;
     }
     if (b.dataset.trophy) { toggleTrophy(+b.dataset.trophy); render(); return; }
@@ -575,7 +637,9 @@ var api = { THEMES: THEMES, THEME: THEME, ITEM: ITEM, SLOTS: SLOTS, SLOT_NAME: S
   initialState: initialState, sanitize: sanitize, mergeNest: mergeNest, coinsOf: coinsOf,
   load: load, persist: persist, onChange: onChange, maxFloor: maxFloor,
   grantBossReward: grantBossReward, grantQuestReward: grantQuestReward,
-  buy: buy, equip: equip, equipTheme: equipTheme, toggleTrophy: toggleTrophy,
+  buy: buy, equip: equip, equipTheme: equipTheme, buyThemeSet: buyThemeSet,
+  themeSetPrice: themeSetPrice, skyForFloor: skyForFloor, MOCK_ASPECT: MOCK_ASPECT,
+  toggleTrophy: toggleTrophy,
   randomEquipped: randomEquipped, trophyMaterial: trophyMaterial, trophyImg: trophyImg,
   roomHTML: roomHTML, mount: mount,
   _setMemState: function (st) { memState = st ? sanitize(st) : null; } };
