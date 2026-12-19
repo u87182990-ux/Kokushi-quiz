@@ -67,4 +67,21 @@ for (let i = 0; i < 50; i++) {
   const eq = N.randomEquipped();
   N.SLOTS.forEach(s => assert.strictEqual(N.ITEM[eq[s]].slot, s));
 }
+// 座標：家具7スロット＋トロフィー4＋パーティ3の箱同士が重ならない
+// （壁紙・床は全面レイヤーなので除外。辺で接するのは可）
+const boxes = ["window", "fireplace", "shelf", "bed", "lamp", "chair", "desk"]
+  .map(s => [s, N.SLOT_BOX[s]])
+  .concat(N.TROPHY_BOX.map((b, i) => ["trophy" + i, b]))
+  .concat(N.PARTY_BOX.map((b, i) => ["party" + i, b]));
+for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+  const [na, a] = boxes[i], [nb, b] = boxes[j];
+  const overlap = a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  assert.ok(!overlap, `box overlap: ${na} vs ${nb}`);
+}
+// トロフィーの底辺は棚上面30%・x範囲は棚の内側・窓と重ならない
+N.TROPHY_BOX.forEach(b => {
+  assert.strictEqual(b.y + b.h, 30);
+  assert.ok(b.x >= N.SLOT_BOX.shelf.x && b.x + b.w <= N.SLOT_BOX.shelf.x + N.SLOT_BOX.shelf.w);
+});
+assert.strictEqual(N.SLOT_BOX.shelf.y, 30);
 console.log("all nest tests passed");

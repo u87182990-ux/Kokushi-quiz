@@ -19,13 +19,20 @@
 .nest-wall-r { right: 0; width: 52%; clip-path: polygon(0 6%, 100% 0, 100% 88%, 0 100%); }
 .nest-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 42%;
   clip-path: polygon(0 28%, 50% 0, 100% 28%, 100% 100%, 0 100%); }
-.nest-window-hole { position: absolute; left: 68%; top: 10%; width: 20%; height: 26%; z-index: 1;
+/* 窓穴は SLOT_BOX.window（左壁 x4 y5 w18 h24）と完全一致させる */
+.nest-window-hole { position: absolute; left: 4%; top: 5%; width: 18%; height: 24%; z-index: 1;
   border-radius: 8px; box-shadow: inset 0 0 0 4px rgba(90,60,20,.55); }
 .nest-sky-day   { background: linear-gradient(#bfe6ff, #eaf7ff); }
 .nest-sky-eve   { background: linear-gradient(#ffb37a, #ffe3c2); }
 .nest-sky-night { background: linear-gradient(#1c2450, #3a4478); }
 .nest-sky-space { background: radial-gradient(circle at 70% 30%, #fff 1px, transparent 2px),
   linear-gradient(#0a0e2e, #232a5e); }
+
+/* 壁紙・床素材（部屋全体800x600。窓穴は透明で景色レイヤーが透ける） */
+.nest-bg-img { position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: fill; pointer-events: none; }
+.nest-bg-wallpaper { z-index: 0; }
+.nest-bg-floor { z-index: 1; }
 
 .nest-slot { position: absolute; display: flex; align-items: flex-end; justify-content: center; }
 .nest-slot::after { /* 接地影（全家具共通の方向・濃さ） */
@@ -116,3 +123,5 @@
   .nest-badge.placed { background: #2e5a34; }
   .nest-dialog-row button { background: #2a251c; color: #f3ead8; }
 }
+/* 素材画像が読めたらプレースホルダの箱を消す（Claude 統合時） */
+.has-img > .nest-ph { display: none; }

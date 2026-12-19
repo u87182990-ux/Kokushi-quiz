@@ -20,28 +20,34 @@
 
 /* ---------- スロット定義（座標表が正。単位は部屋ボックスに対する%） ---------- */
 // x,y = 左上 / w,h = 占有範囲 / z = 重なり順 / anchor = 接地アンカー（底辺中央が基準）
+// 2026-12-19 座標修正（Claude指摘対応）：家具7スロット＋トロフィー＋パーティの
+// 箱同士が一切重ならない配置。窓は左壁、棚＋トロフィーは右壁に分離。
+// 検証：test/nest.test.js の重なりチェック（箱の交差ゼロ）で担保する。
 var SLOT_BOX = {
   wallpaper: { x: 0,  y: 0,  w: 100, h: 100, z: 0 },
   floor:     { x: 0,  y: 0,  w: 100, h: 100, z: 1 },
-  window:    { x: 66, y: 8,  w: 24,  h: 30,  z: 2 },   // 右壁。窓穴位置は全テーマ共通
-  fireplace: { x: 40, y: 34, w: 22,  h: 30,  z: 3 },   // 中央奥
-  shelf:     { x: 74, y: 30, w: 22,  h: 38,  z: 4 },   // 右壁。上面Y=30%がトロフィー棚の基準
-  bed:       { x: 3,  y: 42, w: 34,  h: 30,  z: 5 },   // 左壁沿い（布団など低家具も同じ箱）
-  desk:      { x: 52, y: 52, w: 26,  h: 26,  z: 6 },
-  chair:     { x: 44, y: 62, w: 16,  h: 22,  z: 7 },
-  lamp:      { x: 8,  y: 58, w: 14,  h: 28,  z: 8 }    // 全テーマ床置き／スタンド型に統一
+  window:    { x: 4,  y: 5,  w: 18,  h: 24,  z: 2 },   // 左壁。窓穴位置は全テーマ共通（CSS .nest-window-hole と一致）
+  fireplace: { x: 44, y: 30, w: 22,  h: 26,  z: 3 },   // 中央奥。底辺56%で床際に接地（浮かせない）
+  shelf:     { x: 80, y: 30, w: 18,  h: 34,  z: 4 },   // 右壁。上面Y=30%がトロフィーの底辺
+  bed:       { x: 3,  y: 38, w: 30,  h: 26,  z: 5 },   // 左壁沿い（布団など低家具も同じ箱）
+  lamp:      { x: 34, y: 40, w: 9,   h: 24,  z: 8 },   // ベッド右隣。床置き／スタンド型に統一
+  chair:     { x: 45, y: 58, w: 11,  h: 16,  z: 7 },
+  desk:      { x: 58, y: 58, w: 21,  h: 20,  z: 6 }    // 右手前。棚（x80〜）とは重ならない
 };
 var SLOTS = ["wallpaper", "floor", "desk", "chair", "bed", "lamp", "shelf", "window", "fireplace"];
 var SLOT_NAME = { wallpaper: "壁紙", floor: "床", desk: "机", chair: "椅子", bed: "ベッド",
                   lamp: "ランプ", shelf: "棚", window: "窓飾り", fireplace: "暖炉" };
-// トロフィー4座標（棚上面Y=30%の上に固定。棚テーマが変わっても動かない）
+// トロフィー4座標：棚（x80〜98）の上面Y=30%に底辺を合わせる（y+h=30）。
+// 窓は左壁（x4〜22）なので窓の上に乗ることはない。
 var TROPHY_BOX = [0, 1, 2, 3].map(function (i) {
-  return { x: 75 + i * 5.4, y: 19, w: 5, h: 11, z: 9 };
+  return { x: 80.5 + i * 4.4, y: 19, w: 4.2, h: 11, z: 9 };
 });
+// パーティは最前列（y80〜98）。机（〜78）・椅子（〜74）・ベッド（〜64）・
+// ランプ（〜64）のどれとも箱が重ならない。
 var PARTY_BOX = [ // キャラ手前固定・最大3体
-  { x: 30, y: 70, w: 16, h: 26, z: 20 },
-  { x: 47, y: 73, w: 16, h: 26, z: 21 },
-  { x: 64, y: 70, w: 16, h: 26, z: 22 }
+  { x: 16, y: 80, w: 16, h: 18, z: 20 },
+  { x: 42, y: 80, w: 16, h: 18, z: 21 },
+  { x: 68, y: 80, w: 16, h: 18, z: 22 }
 ];
 
 /* ---------- テーマ×家具データ（108点。名前はSPEC.mdどおり） ---------- */
@@ -212,7 +218,7 @@ function load() {
   var S = gameState();
   if (S) {
     if (!S.nest) S.nest = sanitize(null); else S.nest = sanitize(S.nest);
-    // xsync が nest.js を読む前にまぜた分（shared/xsync.js の nestPend）をここでまぜる
+    // xsync が nest.js を読む前にまぜた分（shared/xsync.js の nestPend）をここでまぜる（Claude 統合時）
     if (Array.isArray(S.nestPend)) { S.nestPend.forEach(function (x) { S.nest = mergeNest(S.nest, x); }); delete S.nestPend; }
     return S.nest;
   }
@@ -343,16 +349,24 @@ function roomHTML(equipped, opts) {
     "repeating-linear-gradient(0deg," + shade(wp.color, 0.9) + " 0 14px," + shade(wp.color, 0.82) + " 14px 28px)" + '"></div>';
   html += '<div class="nest-floor" style="background:' +
     "repeating-linear-gradient(90deg," + shade(fl.color, 1.1) + " 0 22px," + shade(fl.color, 0.95) + " 22px 44px)" + '"></div>';
-  // 窓穴（全テーマ共通位置）＋塔の高さで変わる景色
+  // 壁紙素材（800x600・窓穴は透明に切ってある。無ければ上のCSS描画が残る）
+  html += '<img class="nest-bg-img nest-bg-wallpaper" src="' +
+    esc((opts.assetBase || "") + ITEM[equipped.wallpaper].img) +
+    '" alt="" onerror="this.style.display=\'none\'">';
+  // 窓穴（左壁・全テーマ共通位置）＋塔の高さで変わる景色。壁紙の窓穴から透ける
   var sky = opts.sky || "day";
   html += '<div class="nest-window-hole nest-sky-' + sky + '"></div>';
+  // 床素材（800x600・床ポリゴンのみ。無ければCSS描画が残る）
+  html += '<img class="nest-bg-img nest-bg-floor" src="' +
+    esc((opts.assetBase || "") + ITEM[equipped.floor].img) +
+    '" alt="" onerror="this.style.display=\'none\'">';
   // 家具スロット（奥→手前）
   ["window", "fireplace", "shelf", "bed", "desk", "chair", "lamp"].forEach(function (slot) {
     var item = ITEM[equipped[slot]], box = SLOT_BOX[slot], t = THEME[item.theme];
     html += '<div class="nest-slot nest-slot-' + slot + '" style="left:' + box.x + "%;top:" + box.y +
       "%;width:" + box.w + "%;height:" + box.h + "%;z-index:" + box.z + '">' +
       '<img class="nest-img" src="' + esc((opts.assetBase || "") + item.img) + '" alt="" ' +
-      'onerror="this.style.display=\'none\'">' +
+      'onload="this.parentNode.classList.add(\'has-img\')" onerror="this.style.display=\'none\'">' +
       '<div class="nest-ph" style="--c:' + t.color + ";--c2:" + shade(t.color, 0.72) +
       ";--sub:" + t.sub + '"><span>' + esc(item.name) + "</span></div></div>";
   });
@@ -427,7 +441,7 @@ function mount(el, opts) {
         '" data-card="' + item.id + '" style="--c:' + t.color + '">' +
         '<div class="nest-card-band">' + esc(t.name) + "</div>" +
         '<div class="nest-card-art"><img src="' + esc((opts.assetBase || "") + item.img) +
-        '" alt="" onerror="this.style.display=\'none\'">' +
+        '" alt="" onload="this.parentNode.classList.add(\'has-img\')" onerror="this.style.display=\'none\'">' +
         '<div class="nest-ph" style="--c:' + t.color + ";--c2:" + shade(t.color, 0.72) +
         ";--sub:" + t.sub + '"><span>' + esc(item.name) + "</span></div></div>" +
         '<div class="nest-card-name">' + esc(item.name) + "</div>" +
