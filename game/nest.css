@@ -1,29 +1,32 @@
 /* 巣（部屋）— nest.js 用スタイル。既存ページの色に干渉しないよう .nest- 接頭辞で閉じる */
 .nest-wrap { max-width: 560px; margin: 0 auto; font-family: inherit; }
-.nest-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 8px 0; }
-.nest-coins { font-size: 22px; font-weight: 800; }
+.nest-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0; }
+.nest-coins { font-size: 19px; font-weight: 800; }
 .nest-coin { color: #e8a812; text-shadow: 0 1px 0 #9a6d00; }
 .nest-how { font-size: 12px; opacity: .75; }
 
 /* 部屋プレビュー（上部固定で試着が見える） */
 .nest-preview { position: sticky; top: 0; z-index: 30; background: var(--nest-bg, #fff8ee);
-  padding: 6px 0; }
+  padding: 4px 0; }
+.nest-preview .nest-room { max-width: 440px; margin: 0 auto; }
 .nest-trying { text-align: center; font-size: 13px; font-weight: 700; padding: 4px; }
 
-/* アイソメトリック部屋：奥の壁2面＋床。家具は SLOT_BOX の%座標に置く */
+/* 真アイソメトリック部屋（fix3）：床は菱形、奥の壁2面。家具は SLOT_BOX の%座標に置く。
+   床菱形 奥(50,42)・左(8,63)・手前(50,94)・右(92,63)。外側は夜空でドールハウス感を出す */
 .nest-room { position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden;
-  border-radius: 16px; box-shadow: 0 6px 20px rgba(60,40,10,.25), inset 0 0 0 3px rgba(90,60,20,.35);
-  background: #f3e2c7; }
-/* 斜め部屋ジオメトリ（素材と完全一致）：奥の角(50,4)、壁の下辺＝床の上辺 */
-.nest-wall { position: absolute; top: 0; height: 100%; width: 50%; }
-.nest-wall-l { left: 0; clip-path: polygon(0 14%, 100% 4%, 100% 52%, 0 62%); }
-.nest-wall-r { left: 50%; clip-path: polygon(0 4%, 100% 14%, 100% 62%, 0 52%); }
+  border-radius: 16px; box-shadow: 0 6px 20px rgba(20,16,50,.35), inset 0 0 0 3px rgba(90,60,20,.35);
+  background: radial-gradient(circle at 78% 12%, rgba(255,255,255,.9) 1px, transparent 2px),
+    radial-gradient(circle at 16% 8%, rgba(255,255,255,.7) 1px, transparent 2px),
+    radial-gradient(circle at 90% 30%, rgba(255,255,255,.6) 1px, transparent 2px),
+    linear-gradient(180deg, #1d2347, #2c3260 70%, #1a1f3d); }
+.nest-wall { position: absolute; inset: 0; }
+.nest-wall-l { clip-path: polygon(8% 63%, 50% 42%, 50% 6%, 8% 27%); }
+.nest-wall-r { clip-path: polygon(50% 42%, 92% 63%, 92% 27%, 50% 6%); }
 .nest-floor { position: absolute; inset: 0;
-  clip-path: polygon(0 62%, 50% 52%, 100% 62%, 100% 100%, 0 100%); }
-/* 窓穴は SLOT_BOX.window（左壁 x6 y15 w18 h24）と一致。左壁の向きの平行四辺形
+  clip-path: polygon(50% 42%, 92% 63%, 50% 94%, 8% 63%); }
+/* 窓穴は SLOT_BOX.window（左壁 x15 y19 w15 h24）の内側。左壁の向きの平行四辺形
    （四角い額にしない＝シールに見せない） */
-.nest-window-hole { position: absolute; left: 9%; top: 19%; width: 11%; height: 15.5%; z-index: 1;
-  clip-path: polygon(0 10%, 100% 0, 100% 90%, 0 100%); }
+.nest-window-hole { display: none; } /* 窓素材に景色焼き込みのため景色レイヤーは出さない */
 .nest-sky-day   { background: linear-gradient(#bfe6ff, #eaf7ff); }
 .nest-sky-eve   { background: linear-gradient(#ffb37a, #ffe3c2); }
 .nest-sky-night { background: linear-gradient(#1c2450, #3a4478); }
@@ -45,9 +48,9 @@
 .nest-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
   object-position: bottom center; image-rendering: pixelated; z-index: 2; }
 .nest-slot-window .nest-img { filter: drop-shadow(-3px 4px 3px rgba(40,25,5,.35)); }
-/* トロフィー棚板：棚の上面に渡す板（右壁の傾きで右下がり） */
-.nest-trophy-plank { position: absolute; left: 78.6%; top: 28.2%; width: 19.8%; height: 7%;
-  z-index: 8; clip-path: polygon(0 10%, 100% 36%, 100% 100%, 0 58%);
+/* トロフィー棚板：棚の天面に沿う板（素材の上面の傾きで右上がり） */
+.nest-trophy-plank { position: absolute; left: 76%; top: 35.5%; width: 17.5%; height: 6%;
+  z-index: 8; clip-path: polygon(0 55%, 100% 0, 100% 45%, 0 100%);
   background: linear-gradient(180deg, #b57c3e 0 35%, #7a4e20 36% 100%);
   filter: drop-shadow(0 3px 2px rgba(40,25,5,.45)); }
 .nest-ph { position: relative; z-index: 1; width: 92%; height: 88%;
@@ -78,38 +81,38 @@
 .nest-party img { max-width: 100%; max-height: 100%; object-fit: contain; image-rendering: pixelated;
   filter: drop-shadow(0 4px 3px rgba(40,25,5,.35)); }
 
-/* タブ・チップ（タップ領域44px以上） */
-.nest-tabs, .nest-chips { display: flex; gap: 6px; overflow-x: auto; padding: 8px 2px;
+/* タブ・チップ（コンパクト化：縦を詰める） */
+.nest-tabs, .nest-chips { display: flex; gap: 5px; overflow-x: auto; padding: 4px 2px;
   -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-.nest-tab, .nest-chip, .nest-set, .nest-trophy-btn { min-height: 44px; padding: 8px 14px;
+.nest-tab, .nest-chip, .nest-set, .nest-trophy-btn { min-height: 38px; padding: 5px 11px;
   border-radius: 999px; border: 2px solid rgba(90,60,20,.35); background: #fffdf6;
-  font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; color: inherit; }
+  font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; color: inherit; }
 .nest-tab.on, .nest-chip.on { background: #ffb84a; border-color: #9a6d00; }
 .nest-chip { border-bottom: 5px solid var(--c, #ccc); }
 
 /* 商品カード */
-.nest-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.nest-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .nest-card { border-radius: 16px; overflow: hidden; background: #fffdf6; cursor: pointer;
   box-shadow: 0 3px 10px rgba(60,40,10,.18); border: 3px solid transparent; }
 .nest-card.trying { border-color: #ffb84a; }
-.nest-card-band { background: var(--c); color: #fff; font-size: 12px; font-weight: 800;
-  padding: 4px 10px; text-shadow: 0 1px 2px rgba(0,0,0,.4); }
-.nest-card-art { position: relative; aspect-ratio: 4 / 3; display: flex;
-  align-items: center; justify-content: center; padding: 8px; }
+.nest-card-band { background: var(--c); color: #fff; font-size: 11px; font-weight: 800;
+  padding: 3px 8px; text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+.nest-card-art { position: relative; aspect-ratio: 16 / 10; display: flex;
+  align-items: center; justify-content: center; padding: 4px; }
 .nest-card-art .nest-img { position: absolute; inset: 6px; width: calc(100% - 12px);
   height: calc(100% - 12px); }
 .nest-card-art .nest-ph { height: 92%; }
-.nest-card-name { font-weight: 800; padding: 2px 10px; }
-.nest-card-row { display: flex; align-items: center; gap: 8px; padding: 6px 10px 10px; }
-.nest-buy { min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 0;
-  background: #ffb84a; font-weight: 900; font-size: 15px; cursor: pointer; }
+.nest-card-name { font-weight: 800; font-size: 13px; padding: 1px 8px; }
+.nest-card-row { display: flex; align-items: center; gap: 6px; padding: 3px 8px 7px; }
+.nest-buy { min-height: 38px; padding: 5px 13px; border-radius: 999px; border: 0;
+  background: #ffb84a; font-weight: 900; font-size: 14px; cursor: pointer; }
 .nest-buy:disabled { opacity: .45; cursor: default; }
 .nest-badge { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
   background: #e8e2d2; }
 .nest-badge.placed { background: #bfe8c2; }
 .nest-badge.locked { background: #d8d8e8; }
 
-.nest-sets, .nest-trophies { margin: 16px 0; }
+.nest-sets, .nest-trophies { margin: 10px 0; }
 .nest-sets h3, .nest-trophies h3 { margin: 8px 0; font-size: 15px; }
 .nest-set { margin: 0 6px 8px 0; border-bottom: 5px solid var(--c, #ccc); }
 .nest-trophy-btn { margin: 0 6px 8px 0; }
@@ -134,25 +137,19 @@
   .nest-badge.placed { background: #2e5a34; }
   .nest-dialog-row button { background: #2a251c; color: #f3ead8; }
 }
-/* 素材画像が読めたらプレースホルダの箱を消す（Claude 統合時） */
-.has-img > .nest-ph { display: none; }
 
-/* ショップを短く（2026-12-19 りょうさん「縦に長すぎる」）：部屋プレビュー小さめ、タブ・チップ細め、カードは2列のまま絵を低く */
+/* Claude 統合時：素材画像が読めたらプレースホルダの箱を消す／カードの絵は枠の中に収める */
+.has-img > .nest-ph { display: none; }
+.nest-card-art { overflow: hidden; }
+.nest-card-art > img { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: contain; }
+/* ショップを短く（Claude、2026-12-19 りょうさん「縦に長すぎる」）：部屋プレビュー最大320px、タブ・チップ34px、カード2列で絵 2:1 */
 .nest-preview .nest-room { width: 82%; max-width: 320px; margin: 0 auto; }
 .nest-tabs, .nest-chips { gap: 4px; padding: 4px 2px; }
-.nest-tab, .nest-chip { min-height: 34px; padding: 4px 10px; font-size: 13px; border-width: 1.5px; }
-.nest-chip { border-bottom-width: 3px; }
+.nest-tab, .nest-chip { min-height: 34px; padding: 4px 10px; font-size: 13px; }
 .nest-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.nest-card { border-radius: 12px; border-width: 2px; }
 .nest-card-band { font-size: 11px; padding: 2px 8px; }
 .nest-card-art { aspect-ratio: 2 / 1; padding: 4px; }
-.nest-card-art .nest-img { inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: contain; }
 .nest-card-name { font-size: 13px; line-height: 1.3; padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nest-card-row { gap: 6px; padding: 4px 8px 8px; }
 .nest-buy { min-height: 34px; padding: 4px 12px; font-size: 13px; }
-.nest-badge { font-size: 11px; padding: 2px 8px; }
-.nest-card-art { overflow: hidden; }
-.nest-card-art > img { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: contain; }
 .nest-set, .nest-trophy-btn { min-height: 34px; padding: 4px 10px; font-size: 13px; }
-.nest-sets, .nest-trophies { display: flex; flex-wrap: wrap; gap: 6px; }
-.nest-sets h3, .nest-trophies h3, .nest-trophies p { flex-basis: 100%; margin: 12px 0 2px; font-size: 14px; }

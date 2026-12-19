@@ -67,18 +67,18 @@ for (let i = 0; i < 50; i++) {
   const eq = N.randomEquipped();
   N.SLOTS.forEach(s => assert.strictEqual(N.ITEM[eq[s]].slot, s));
 }
-// 座標（fix2）：接地ラインで揃える。ベッド＝ランプ、机＝椅子の底辺が一致
+// 座標（fix3 真アイソメ）：接地ライン。机＝椅子、奥の家具ほど底辺が上
 const base = s => N.SLOT_BOX[s].y + N.SLOT_BOX[s].h;
-assert.strictEqual(base("bed"), base("lamp"));
 assert.strictEqual(base("desk"), base("chair"));
-assert.ok(base("fireplace") < base("desk")); // 奥の家具ほど底辺が上
+assert.ok(base("fireplace") < base("lamp") && base("lamp") < base("bed"));
+assert.ok(base("bed") < base("desk"));
 // 窓（左壁）と棚（右壁）は重ならない。パーティは机・椅子の底辺より下
 assert.ok(N.SLOT_BOX.window.x + N.SLOT_BOX.window.w < N.SLOT_BOX.shelf.x);
 N.PARTY_BOX.forEach(b => assert.ok(b.y >= base("desk")));
 // トロフィーは棚板の上：底辺が右下がりの棚板上面に沿い、x範囲は棚の内側
 N.TROPHY_BOX.forEach((b, i) => {
   assert.ok(b.x >= N.SLOT_BOX.shelf.x && b.x + b.w <= N.SLOT_BOX.shelf.x + N.SLOT_BOX.shelf.w + 0.01);
-  assert.ok(Math.abs((b.y + b.h) - (28.9 + i * 0.62)) < 0.01, "trophy base on plank");
-  assert.ok(b.y + b.h > N.SLOT_BOX.shelf.y - 0.5 && b.y + b.h < N.SLOT_BOX.shelf.y + 2); // 棚上面付近
+  assert.ok(Math.abs((b.y + b.h) - (39 - i * 1.0)) < 0.01, "trophy base on shelf top");
+  assert.ok(b.y + b.h > N.SLOT_BOX.shelf.y && b.y + b.h < N.SLOT_BOX.shelf.y + 17); // 棚上面付近
 });
 console.log("all nest tests passed");
