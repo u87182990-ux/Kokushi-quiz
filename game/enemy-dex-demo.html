@@ -1,0 +1,17 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>敵図鑑デモ</title><link rel="stylesheet" href="enemy-dex.css">
+<body style="font-family:sans-serif;background:#fff8ee;padding:16px">
+<h1>敵図鑑デモ（352体）</h1><p>モンスターを押すと「どうしてこうなった？」の説明が出ます。</p>
+<div id="grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px"></div>
+<script src="enemy-dex-data.js"></script><script src="enemy-dex.js"></script>
+<script>
+var grid=document.getElementById('grid');
+KQEnemyDex.data.forEach(function(e,i){
+  var b=document.createElement('button');
+  b.setAttribute('data-enemy-id',e.id); b.setAttribute('data-defeated', i%17===16?'0':'1');
+  b.style.cssText='min-height:64px;border-radius:14px;border:1px solid #d8c49a;background:#fff;padding:8px';
+  b.textContent=(e.kind==='boss'?'👑 ':'')+e.name+'\n'+e.subject; b.style.whiteSpace='pre-line';
+  grid.appendChild(b);
+});
+KQEnemyDex.bindGrid(document);
+</script></body></html>

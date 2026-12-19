@@ -1,0 +1,17 @@
+/* 敵図鑑 詳細モーダル（ダークモード対応・タップ44px以上） */
+.kq-dex-back{position:fixed;inset:0;background:rgba(20,14,4,.55);z-index:80;display:flex;align-items:center;justify-content:center;padding:16px}
+.kq-dex-modal{background:#fff8ee;color:#3a2c18;border-radius:18px;max-width:420px;width:100%;max-height:88vh;overflow:auto;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.kq-dex-card{text-align:left;line-height:1.75}
+.kq-dex-card h3{margin:.2em 0;font-size:1.35rem}
+.kq-dex-img{display:block;width:144px;height:144px;object-fit:contain;image-rendering:pixelated;margin:0 auto 8px}
+.kq-dex-silhouette{filter:brightness(0) opacity(.55)}
+.kq-dex-title{color:#8a6d3b;font-weight:700;margin:.1em 0 .8em}
+.kq-dex-origin{background:#fdf0d5;border-radius:12px;padding:10px 12px}
+.kq-dex-weak{background:#eef6e9;border-radius:12px;padding:10px 12px}
+.kq-dex-boss{background:#c0392b;color:#fff;border-radius:999px;padding:2px 10px;font-size:.75rem;vertical-align:middle}
+.kq-dex-close{display:block;width:100%;min-height:48px;margin-top:14px;border:0;border-radius:999px;background:#2e5e4e;color:#fff;font-size:1rem;font-weight:700;cursor:pointer}
+[data-enemy-id]{cursor:pointer}
+@media (prefers-color-scheme:dark){
+  .kq-dex-modal{background:#2a2118;color:#f3e7d3}
+  .kq-dex-title{color:#d8b878}.kq-dex-origin{background:#3a2d1c}.kq-dex-weak{background:#24301f}
+}

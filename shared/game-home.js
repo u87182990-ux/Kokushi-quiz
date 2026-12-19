@@ -83,7 +83,7 @@
     if (evs.length) { var e0 = evs[evs.length - 1], em = G.monOf(st, e0[0]); ev = "🎉 " + (em ? em.name : "") + (e0[1] === 1 ? "が生まれた！" : "が" + G.STAGE[e0[1]] + "に進化した！"); }
     else if (d.b && d.b.length) ev = "ボス " + (G.bossByK(d.b[d.b.length - 1]) || {}).n + " を倒した！";
     // 進化のシルエット予告（あと何問くらいか）。タマゴは何が生まれるか分からないので「？」
-    var tz = i.nextEvo ? '<span class="tz">' + (i.teaseStage ? '<img src="' + G.charImg(m, i.teaseStage) + '" alt="">' : '<b class="q">？</b>') + "<span>" + (i.stage ? "進化" : "ふ化") + "まで<br>約" + G.qsFor(st, i.toEvo) + "問</span></span>" : '<span class="go">›</span>';
+    var tz = i.nextEvo ? '<span class="tz">' + (i.teaseStage ? '<img src="' + G.charImg(m, i.teaseStage) + '" alt="">' : '<b class="q">？</b>') + "<span>" + (i.stage ? "進化" : "ふ化") + "まで<br>あとLv" + (i.nextEvo - i.lv) + "・約" + G.qsFor(st, i.toEvo) + "問</span></span>" : '<span class="go">›</span>';
     var al = G.bossAlert(st), alH = "";
     if (al) alH = '<span class="al"><img src="' + G.img(al.boss.k) + '" alt=""><span>' + (al.left ? "あと" + al.left + "階で" : "いま") + (al.weak ? "苦手な" : "") + "<b>" + esc(al.boss.s) + "</b>のボス（" + al.floor + "階）。" +
       (al.left ? esc(al.boss.s) + "を正解すると特効がたまって、ボスのHPを先に削れる（いま " + al.chg * 5 + "%・最大50%）" : esc(al.boss.s) + "の問題でダメージ2倍") + "</span></span>";

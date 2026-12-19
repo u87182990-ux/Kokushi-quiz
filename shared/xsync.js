@@ -123,6 +123,9 @@
       r.party = (r.party || []).filter(id => ids[id]);
       if (!r.party.length && r.mons.length) r.party = [r.mons[0].id];
     }
+    // できごとログ（塔）：両方をまぜて時刻順・最大150件
+    const lg = {}; [].concat(Array.isArray(a.log) ? a.log : [], Array.isArray(b.log) ? b.log : []).forEach(e => { if (isObj(e)) lg[num(e.t) + ":" + e.k + ":" + (e.f || e.id || "")] = e; });
+    const la = Object.values(lg).sort((x, y) => num(x.t) - num(y.t)); if (la.length) r.log = la.slice(-150);
     mergeNestInto(r, a, b);
     r.at = Math.max(num(a.at), num(b.at));
     return r;
