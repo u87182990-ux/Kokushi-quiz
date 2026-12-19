@@ -196,7 +196,12 @@
     return d;
   }
   function ensureFloor(st) {
-    if (!st.hp || st.hp.length !== nEn(st.fl)) { var n = nEn(st.fl), each = floorHp(st.fl) / n; st.hp = []; for (var i = 0; i < n; i++) st.hp.push(Math.round(each)); }
+    if (!st.hp || st.hp.length !== nEn(st.fl)) {
+      var n = nEn(st.fl), each = floorHp(st.fl) / n; st.hp = [];
+      // ボス予告中にためた特効（1問5%・最大50%）で、ボスのHPを先に削っておく
+      var cg = st.chg && st.chg.f === st.fl ? Math.min(10, st.chg.n || 0) : 0; if (isBoss(st.fl)) { each *= 1 - cg * 0.05; st.chg = null; }
+      for (var i = 0; i < n; i++) st.hp.push(Math.round(each));
+    }
   }
   // ダメージを入れる。倒したら次の階へ（あまりは次の階へ持ちこす）
   function hit(st, dmg, d) {
@@ -287,6 +292,14 @@
     addExp(st, x, d);
     var dmg = atk(st) * (b / 20) * m * mul;
     if (isBoss(st.fl)) { var bs = bossOf(st.fl); if (bs.f.indexOf(field) >= 0 || bs.a.indexOf(app) >= 0) dmg *= 2; }
+    else {
+      // ボス予告（3階前から）：その科目を正解すると「特効」がたまる
+      var nb = nextBoss(st.fl), nbs = bossOf(nb);
+      if (nb - st.fl <= 3 && (nbs.f.indexOf(field) >= 0 || nbs.a.indexOf(app) >= 0)) {
+        if (!st.chg || st.chg.f !== nb) st.chg = { f: nb, n: 0 };
+        if (st.chg.n < 10) { st.chg.n++; d.chg = (d.chg || 0) + 1; }
+      }
+    }
     hit(st, dmg, d);
     timeExp(st);
     save();
@@ -344,7 +357,7 @@
     var lv = lvOf(m.exp), stg = stageOf(m), a = needExp(lv), b = needExp(lv + 1);
     var nextEvo = lv < 3 ? 3 : lv < 10 ? 10 : lv < 30 ? 30 : 0;
     return { lv: lv, stage: stg, stageName: STAGE[stg], pct: b > a ? (m.exp - a) / (b - a) : 0, toNext: b - m.exp, nextEvo: nextEvo,
-      teaseStage: stg > 0 && nextEvo && nextEvo - lv <= 2 ? (nextEvo === 30 ? branchNow(m) : nextEvo === 10 ? 2 : 1) : null,
+      teaseStage: stg > 0 && nextEvo ? (nextEvo === 30 ? branchNow(m) : nextEvo === 10 ? 2 : 1) : null, toEvo: nextEvo ? needExp(nextEvo) - m.exp : 0,
       lineName: stg === 0 ? "？？？" : LINES[m.kind].n };
   }
   function floorInfo(st) {
@@ -357,12 +370,20 @@
     a.sort(function (x, y) { return x[1] - y[1]; });
     return a.slice(0, 3).filter(function (x) { return x[1] < 0.75; }).map(function (x) { return x[0]; });
   }
+  function nextBoss(F) { return Math.ceil(F / 10) * 10; }
+  // ボス予告：3階前から（苦手な科目かどうかと、ためた特効も返す）
   function bossAlert(st) {
-    var nb = Math.ceil((st.fl + (isBoss(st.fl) ? 0 : 1)) / 10) * 10; if (isBoss(st.fl)) nb = st.fl;
+    var nb = nextBoss(st.fl);
     if (nb - st.fl > 3) return null;
     var b = bossOf(nb), w = weakFields(st), hitF = b.f.filter(function (f) { return w.indexOf(f) >= 0; });
-    return hitF.length ? { floor: nb, left: nb - st.fl, boss: b } : null;
+    return { floor: nb, left: nb - st.fl, boss: b, weak: hitF.length > 0, chg: st.chg && st.chg.f === nb ? Math.min(10, st.chg.n) : 0 };
   }
+  // あと何問くらい：最近の「1問あたりEXP」から見つもる（データが少ない間は20）
+  function perQ(st) {
+    var q = 0, x = 0; Object.keys(st.d || {}).sort().slice(-7).forEach(function (k) { var v = st.d[k]; q += v.q || 0; x += Math.max(0, (v.x || 0) - (v.tx || 0)); });
+    return q >= 10 ? Math.max(5, x / q) : 20;
+  }
+  function qsFor(st, exp) { return Math.max(1, Math.ceil(exp / perQ(st))); }
   // 一言日記（自動）
   function diary(dd) {
     if (dd.note) return dd.note;
@@ -464,12 +485,12 @@
     party: party, monOf: monOf, atk1: atk1, floorInfo: floorInfo, eggFloor: eggFloor,
     lvOf: lvOf, needExp: needExp, stageOf: stageOf, info: info, atk: atk, enemiesOf: enemiesOf, NEWS: NEWS, newUnlocked: newUnlocked, enemyLv: enemyLv, isBoss: isBoss, bossOf: bossOf,
     floorHp: floorHp, nEn: nEn, skyOf: skyOf, img: img, charImg: charImg, enName: enName, sozai: sozai, diary: diary, ymd: ymd,
-    bossAlert: bossAlert, weakFields: weakFields, esc: esc, reload: reload
+    bossAlert: bossAlert, nextBoss: nextBoss, qsFor: qsFor, weakFields: weakFields, esc: esc, reload: reload
   };
   fire();
 
   // ホーム（index.html）なら、カードと設定を出す
   if (document.getElementById("v-home")) {
-    var s = document.createElement("script"); s.src = ROOT + "shared/game-home.js?v=2"; document.head.appendChild(s);
+    var s = document.createElement("script"); s.src = ROOT + "shared/game-home.js?v=3"; document.head.appendChild(s);
   }
 })();

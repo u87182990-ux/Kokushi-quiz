@@ -23,6 +23,7 @@
     ".gm-card .l2{display:block;font-size:12px;color:var(--sub)}" +
     ".gm-card .tz{display:grid;justify-items:center;width:48px;flex:none}" +
     ".gm-card .tz img{width:40px;height:48px;object-fit:contain;filter:brightness(0);opacity:.55}" +
+    ".gm-card .tz .q{display:grid;place-items:center;width:40px;height:48px;font:700 26px/1 var(--f-disp);color:var(--sub);opacity:.55}" +
     ".gm-card .tz span{font-size:10.5px;color:var(--sub);line-height:1.2;text-align:center}" +
     ".gm-card .al{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.5}" +
     ".gm-card .al img{width:22px;height:22px;object-fit:contain;flex:none}" +
@@ -69,13 +70,15 @@
     var ms = G.party(st), m = ms[0], i = G.info(m), d = st.d[G.ymd()] || { q: 0, c: 0, x: 0, f0: st.fl, f1: st.fl, b: [], tx: 0 };
     var up = d.f1 - d.f0, t = (window.KQStats && KQStats.times) ? Math.floor((+KQStats.times()[G.ymd()] || 0) / 60) : 0;
     var line1 = d.q ? "今日 <b class=\"num\">" + up + "</b>階・<b class=\"num\">+" + d.x + "</b> EXP・いま" + st.fl + "階" : "いま" + st.fl + "階。問題を解くと育って、塔をのぼります";
-    var line2 = (t ? "今日の勉強 " + t + "分・" : "") + (i.nextEvo ? "次の進化まで あと" + (i.nextEvo - i.lv) + " Lv" : "次のLvまで " + i.toNext + " EXP");
+    var line2 = (t ? "今日の勉強 " + t + "分・" : "") + "あと約" + G.qsFor(st, i.toNext) + "問でLvアップ";
     var ev = "", evs = Array.isArray(d.evo) ? d.evo : [];
     if (evs.length) { var e0 = evs[evs.length - 1], em = G.monOf(st, e0[0]); ev = "🎉 " + (em ? em.name : "") + (e0[1] === 1 ? "が生まれた！" : "が" + G.STAGE[e0[1]] + "に進化した！"); }
     else if (d.b && d.b.length) ev = "ボス " + (G.bossByK(d.b[d.b.length - 1]) || {}).n + " を倒した！";
-    var tz = i.teaseStage ? '<span class="tz"><img src="' + G.charImg(m, i.teaseStage) + '" alt=""><span>進化まで<br>あと' + (i.nextEvo - i.lv) + " Lv</span></span>" : '<span class="go">›</span>';
+    // 進化のシルエット予告（あと何問くらいか）。タマゴは何が生まれるか分からないので「？」
+    var tz = i.nextEvo ? '<span class="tz">' + (i.teaseStage ? '<img src="' + G.charImg(m, i.teaseStage) + '" alt="">' : '<b class="q">？</b>') + "<span>" + (i.stage ? "進化" : "ふ化") + "まで<br>約" + G.qsFor(st, i.toEvo) + "問</span></span>" : '<span class="go">›</span>';
     var al = G.bossAlert(st), alH = "";
-    if (al) alH = '<span class="al"><img src="' + G.img(al.boss.k) + '" alt=""><span>もうすぐ苦手な<b>' + esc(al.boss.s) + "</b>のボス（" + al.floor + "階" + (al.left ? "・あと" + al.left + "階" : "") + "）。" + esc(al.boss.s) + "の問題でダメージ2倍</span></span>";
+    if (al) alH = '<span class="al"><img src="' + G.img(al.boss.k) + '" alt=""><span>' + (al.left ? "あと" + al.left + "階で" : "いま") + (al.weak ? "苦手な" : "") + "<b>" + esc(al.boss.s) + "</b>のボス（" + al.floor + "階）。" +
+      (al.left ? esc(al.boss.s) + "を正解すると特効がたまって、ボスのHPを先に削れる（いま " + al.chg * 5 + "%・最大50%）" : esc(al.boss.s) + "の問題でダメージ2倍") + "</span></span>";
     var sub = ms.slice(1).map(function (x) { return '<span class="pm"><img src="' + G.charImg(x) + '" alt=""><small>Lv' + G.lvOf(x.exp) + "</small></span>"; }).join("");
     var egg = st.eggs > 0 ? '<button type="button" class="btn primary eggb" data-egg>🥚 新しい卵をもらった！ タイプをえらんで割る</button>' : "";
     card.innerHTML = '<a class="t" href="game/"><img class="me" src="' + G.charImg(m) + '" alt=""><span class="bd"><span class="h"><b>' + esc(m.name) + "</b><small>" + G.STAGE[i.stage] + '</small><span class="lv">Lv ' + i.lv + '</span></span>' +
