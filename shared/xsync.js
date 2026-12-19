@@ -90,7 +90,13 @@
   const num = v => +v || 0;
   function mergeGame(a, b){
     if (!isObj(a)) return b; if (!isObj(b)) return a;
-    if (num(a.born) !== num(b.born)) return num(a.born) > num(b.born) ? a : b;
+    if (num(a.born) !== num(b.born)) {   // 卵を選び直した方を土台に。巣の家具・コイン・トロフィーは選び直しても引きつぐので、こちらも合わせる
+      const [N, Od] = num(a.born) > num(b.born) ? [a, b] : [b, a], r = JSON.parse(JSON.stringify(N));
+      const A = isObj(r.own) ? r.own : (r.own = {});
+      for (const [n, v] of Object.entries(isObj(Od.own) ? Od.own : {})) if (!(n in A) || num(v) > num(A[n])) A[n] = v;
+      ["ce", "top"].forEach(k => { if (num(Od[k]) > num(r[k])) r[k] = Od[k]; });
+      return r;
+    }
     const sum = x => (x.mons || []).reduce((p, m) => p + num(m.exp), 0);
     const [B, O] = num(a.fl) > num(b.fl) || (num(a.fl) === num(b.fl) && sum(a) >= sum(b)) ? [a, b] : [b, a];
     const r = JSON.parse(JSON.stringify(B)), who = m => (m.born || 0) + ":" + m.kind;
@@ -102,7 +108,7 @@
     });
     const mx = (k) => { const A = isObj(r[k]) ? r[k] : (r[k] = {}), Bk = isObj(O[k]) ? O[k] : {}; for (const [n, v] of Object.entries(Bk)) if (typeof v === "number" ? v > num(A[n]) : !(n in A)) A[n] = v; };
     ["z", "dec", "seen", "eggF", "own"].forEach(mx);
-    ["qc", "gr", "ce"].forEach(k => { if (num(O[k]) > num(r[k])) r[k] = O[k]; });   // クエスト達成数・苦手卒業数
+    ["qc", "gr", "ce", "top"].forEach(k => { if (num(O[k]) > num(r[k])) r[k] = O[k]; });   // クエスト達成数・苦手卒業数
     const fs = isObj(r.fs) ? r.fs : (r.fs = {});
     for (const [f, v] of Object.entries(isObj(O.fs) ? O.fs : {})) if (Array.isArray(v) && (!Array.isArray(fs[f]) || v[0] > fs[f][0])) fs[f] = v;
     const d = isObj(r.d) ? r.d : (r.d = {});

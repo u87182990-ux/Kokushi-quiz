@@ -184,7 +184,7 @@
       ["type", "kind", "name", "exp", "bp", "cp", "br"].forEach(function (k) { delete st[k]; });
     }
     // コイン（2026-12-19）：前にたおしたボス・たっせいしたクエストの分も最初に入れる
-    if (st && st.ce == null) { st.ce = 0; Object.keys(st.dec || {}).forEach(function (k) { st.ce += (k.charAt(0) === "x" ? 150 : 100) * st.dec[k]; }); st.ce += (st.qc || 0) * 10; }
+    if (st && st.ce == null) { st.ce = 0; Object.keys(st.dec || {}).forEach(function (k) { st.ce += (k.charAt(0) === "x" ? 300 : 200) * st.dec[k]; }); st.ce += (st.qc || 0) * 20; }
     return st;
   }
   function day(st, t) {
@@ -221,10 +221,10 @@
       if (st.hp.every(function (h) { return h <= 0; })) {
         if (isBoss(st.fl)) {
           var b = bossOf(st.fl); st.dec[b.k] = (st.dec[b.k] || 0) + 1; d.b.push(b.k);
-          st.ce = (st.ce || 0) + (b.k.charAt(0) === "x" ? 150 : 100); d.coin = (d.coin || 0) + (b.k.charAt(0) === "x" ? 150 : 100);
+          if (st.fl >= (st.top || 0)) { st.ce = (st.ce || 0) + (b.k.charAt(0) === "x" ? 300 : 200); d.coin = (d.coin || 0) + (b.k.charAt(0) === "x" ? 300 : 200); }   // コインはまだ行ったことのない階のボスだけ（選び直したあとの二重取りなし）
           if (eggFloor(st.fl) && !(st.eggF || {})[st.fl]) { (st.eggF = st.eggF || {})[st.fl] = 1; st.eggs = (st.eggs || 0) + 1; d.egg = (d.egg || 0) + 1; }
         }
-        st.fl++; st.hp = null; ensureFloor(st);
+        st.fl++; st.hp = null; ensureFloor(st); if (st.fl > (st.top || 0)) st.top = st.fl;
         if (d.f1 < st.fl) d.f1 = st.fl;
         if (dmg > 0) { dmg = Math.min(dmg, floorHp(st.fl) - 1); }   // 1問で何階もとばないように
       }
@@ -340,7 +340,7 @@
     else if (!d.qk || d.qk === "mock") return;
     if (d.qk !== "mock" && d.qf && field !== d.qf) return;
     d.qn = (d.qn || 0) + 1;
-    if (d.qn >= QN) { d.qd = 1; st.qc = (st.qc || 0) + 1; addExp(st, QX, d); st.ce = (st.ce || 0) + 10; d.coin = (d.coin || 0) + 10; }
+    if (d.qn >= QN) { d.qd = 1; st.qc = (st.qc || 0) + 1; addExp(st, QX, d); st.ce = (st.ce || 0) + 20; d.coin = (d.coin || 0) + 20; }
   }
 
   /* ---------- 称号（とった記録で増える。1つえらんで名前のよこに）---------- */
@@ -359,29 +359,31 @@
     { k: "f100", n: "星をつかむ者", h: "100階に着く", ok: function (s) { return s.fl >= 100; } }
   ];
   /* ---------- 巣の家具（2026-12-19 りょうさん）：コインで欲しい家具を直接買う。ガチャなし ----------
-     コイン＝ボス100（真・150）、クエスト10。残り＝ためた合計(ce) − 持っている家具の値段の合計（端末をまたいでもずれない） */
+     コイン＝ボス200（真・300）、クエスト20。残り＝ためた合計(ce) − 持っている家具の値段の合計（端末をまたいでもずれない） */
   // 値段：壁紙・床は安め、家具は中、ベッド・棚は高め（りょうさんの仕様：ボス1体で小さな飾り1つ、3〜5体で大きな家具1つ）
-  var SLOTS = [["wall", "壁紙", 60], ["floor", "床", 60], ["desk", "机", 200], ["chair", "いす", 120], ["bed", "ベッド", 400], ["lamp", "ランプ", 100], ["shelf", "棚", 350], ["win", "窓の飾り", 80], ["fire", "暖炉", 300]];
+  var SLOTS = [["wall", "壁紙", 120], ["floor", "床", 150], ["desk", "机", 350], ["chair", "いす", 300], ["bed", "ベッド", 600], ["lamp", "ランプ", 250], ["shelf", "棚", 450], ["win", "窓飾り", 200], ["fire", "暖炉", 400]];
   // [id, 名前, {m:季節の月, x:値段の倍率, f:解禁の階}]  ボスのコインは1体100で固定。上の階ほど1体に時間がかかるので、1日に入るコインは自然にへる→値段は固定でも意味が残る。
   // 上の階で解禁される高いテーマ（×1.5・×2）と、あとから足すテーマが、高層でのコインの使いみち
-  var THEMES = [["base", "いつもの", {}], ["white", "白", {}], ["nordic", "北欧風", {}], ["cafe", "カフェ風", {}], ["wa", "和風", {}], ["sea", "海辺風", {}], ["forest", "森風", {}],
-    ["lab", "実験室風", { x: 1.5, f: 30 }], ["lib", "図書館風", { x: 1.5, f: 30 }], ["hosp", "病院風", { x: 1.5, f: 50 }],
-    ["snow", "雪国風", { x: 2, f: 60 }], ["star", "星空風", { x: 2, f: 100 }], ["xmas", "クリスマス", { m: 12 }]];
+  var THEMES = [["base", "いつもの", {}], ["white", "白基調", {}], ["nordic", "北欧風", {}], ["cafe", "カフェ風", {}], ["wa", "和風", {}], ["sea", "海辺風", {}], ["forest", "森風", {}],
+    ["lab", "実験室風", { x: 1.2, f: 30 }], ["lib", "図書館風", { x: 1.2, f: 30 }], ["hosp", "病院風", { x: 1.2, f: 50 }],
+    ["snow", "雪国風", { x: 1.2, f: 60 }], ["star", "星空風", { x: 4 / 3, f: 100 }], ["xmas", "クリスマス", { m: 12 }]];
   function thOf(th) { for (var i = 0; i < THEMES.length; i++) if (THEMES[i][0] === th) return THEMES[i][2]; return {}; }
   function price(slot, th) { if (th === "base") return 0; for (var i = 0; i < SLOTS.length; i++) if (SLOTS[i][0] === slot) return Math.round(SLOTS[i][2] * (thOf(th).x || 1) / 10) * 10; return 0; }
   function unlockF(th) { return thOf(th).f || 0; }
   function owns(st, slot, th) { return th === "base" || !!(st.own || {})[slot + ":" + th]; }
-  function coins(st) { if (!st) return 0; var sp = 0; Object.keys(st.own || {}).forEach(function (k) { var a = k.split(":"); sp += price(a[0], a[1]); }); return Math.max(0, (st.ce || 0) - sp); }
-  function onSale(th) { var o = thOf(th); return (!o.m || new Date().getMonth() + 1 === o.m) && (!o.f || (S && S.fl > o.f)); }   // 季節もの：その月だけ買える（買ったらずっと使える）
+  function paid(st, k) { var v = (st.own || {})[k], a = k.split(":"); return typeof v === "number" && v > 1 && isFinite(v) ? v : price(a[0], a[1]); }   // 買った時の値段（あとで値段を変えても残りがずれない）
+  function coins(st) { if (!st) return 0; var sp = 0; Object.keys(st.own || {}).forEach(function (k) { sp += paid(st, k); }); var c = Math.floor((+st.ce || 0) - sp); return c > 0 ? c : 0; }
+  function onSale(th) { var o = thOf(th); return (!o.m || new Date().getMonth() + 1 === o.m) && (!o.f || (S && maxF(S) > o.f)); }   // 「100階をこえる」＝100階のボスをたおして101階に着いたら（いちばん上まで行った階で判定・選び直しても下がらない）
+  function maxF(st) { return Math.max(+st.fl || 1, +st.top || 1); }
   function room(st) { var r = {}; SLOTS.forEach(function (x) { var v = (st.room || {})[x[0]]; r[x[0]] = v && owns(st, x[0], v) ? v : "base"; }); return r; }
   function buy(slot, th) {
     if (!S || owns(S, slot, th) || !onSale(th) || coins(S) < price(slot, th)) return false;
-    (S.own = S.own || {})[slot + ":" + th] = 1; (S.room = S.room || {})[slot] = th; save(); return true;
+    (S.own = S.own || {})[slot + ":" + th] = price(slot, th); (S.room = S.room || {})[slot] = th; save(); return true;
   }
   // トロフィー（もらえる飾り）：ボスの階を突破するたび。部屋の棚には選んだ4つだけ（えらばなければ新しい4つ）
-  function trophies(st) { var a = []; for (var f = 10; st && f < st.fl; f += 10) a.push(f); return a; }
-  function shownTro(st) { var all = trophies(st), pick = (st.tro || []).filter(function (f) { return f < st.fl; }); return pick.length ? pick.slice(0, 4) : all.slice(-4); }
-  function toggleTro(f) { if (!S) return; var a = (S.tro || []).filter(function (x) { return x < S.fl; }), i = a.indexOf(f); if (i >= 0) a.splice(i, 1); else { if (a.length >= 4) a.shift(); a.push(f); } a.sort(function (p, q) { return p - q; }); S.tro = a; save(); }
+  function trophies(st) { var a = []; for (var f = 10; st && f < maxF(st); f += 10) a.push(f); return a; }
+  function shownTro(st) { var all = trophies(st), seen = {}, pick = (st.tro || []).filter(function (f) { f = +f; if (!(f > 0) || f % 10 || f >= maxF(st) || seen[f]) return false; return (seen[f] = 1); }); return pick.length ? pick.slice(0, 4) : all.slice(-4); }
+  function toggleTro(f) { if (!S || f % 10 || f >= maxF(S)) return; var a = shownTro(S).slice(), i = a.indexOf(f); if (i >= 0) a.splice(i, 1); else { if (a.length >= 4) a.shift(); a.push(f); } a.sort(function (p, q) { return p - q; }); S.tro = a; save(); }
   function place(slot, th) { if (!S || !owns(S, slot, th)) return false; (S.room = S.room || {})[slot] = th; save(); return true; }
 
   function badges(st) { return BADGES.map(function (b) { return { k: b.k, n: b.n, h: b.h, got: !!(st && b.ok(st)) }; }); }
@@ -483,7 +485,13 @@
   }
 
   /* ---------- 開始・リセット ---------- */
-  function start(type, name) { S = fresh(type, name); ensureFloor(S); day(S); timeExp(S); save(); }
+  function start(type, name) {
+    S = fresh(type, name);
+    // 選び直す前の巣（家具・コイン・トロフィー・いちばん上の階）はそのまま引きつぐ（りょうさん：罰なし）
+    try { var nb = JSON.parse(L.getItem(nKey()) || "null"); if (nb && typeof nb === "object") { ["own", "room", "tro"].forEach(function (k) { if (nb[k]) S[k] = nb[k]; }); S.ce = Math.max(0, +nb.ce || 0); S.top = Math.max(1, +nb.top || 1); } } catch (e) {}
+    ensureFloor(S); day(S); timeExp(S); save();
+  }
+  var nKey = function () { return "kq-game-nest-v1" + sfx(); };
   // もらった卵を割る（タイプをえらぶ）
   function hatch(type, name) { if (!S || !(S.eggs > 0)) return null; S.eggs--; var m = newMon(S, type, name); save(); return m; }
   // パーティの入れかえ（1〜3体）
@@ -512,6 +520,7 @@
       });
       saveAlbum(a);
     }
+    if (S) try { L.setItem(nKey(), JSON.stringify({ own: S.own || {}, room: S.room || {}, tro: S.tro || [], ce: S.ce || 0, top: maxF(S) })); } catch (e) {}
     try { L.removeItem(key()); } catch (e) {} S = null; fire();
   }
   // 村へ送る（2026-12-18 りょうさん）：パーティに入っていない子を思い出アルバムへ。消さない・卵でつれもどせる。
@@ -566,12 +575,12 @@
     party: party, monOf: monOf, atk1: atk1, floorInfo: floorInfo, eggFloor: eggFloor,
     lvOf: lvOf, needExp: needExp, stageOf: stageOf, info: info, atk: atk, enemiesOf: enemiesOf, NEWS: NEWS, newUnlocked: newUnlocked, enemyLv: enemyLv, isBoss: isBoss, bossOf: bossOf,
     floorHp: floorHp, nEn: nEn, skyOf: skyOf, img: img, charImg: charImg, enName: enName, sozai: sozai, diary: diary, ymd: ymd,
-    bossAlert: bossAlert, nextBoss: nextBoss, qsFor: qsFor, quest: quest, questOpts: questOpts, SLOTS: SLOTS, THEMES: THEMES, price: price, unlockF: unlockF, trophies: trophies, shownTro: shownTro, toggleTro: toggleTro, owns: owns, coins: coins, onSale: onSale, room: room, buy: buy, place: place, questPick: questPick, badges: badges, badge: badge, setBadge: setBadge, weakFields: weakFields, esc: esc, reload: reload
+    bossAlert: bossAlert, nextBoss: nextBoss, qsFor: qsFor, quest: quest, questOpts: questOpts, SLOTS: SLOTS, THEMES: THEMES, price: price, maxF: maxF, unlockF: unlockF, trophies: trophies, shownTro: shownTro, toggleTro: toggleTro, owns: owns, coins: coins, onSale: onSale, room: room, buy: buy, place: place, questPick: questPick, badges: badges, badge: badge, setBadge: setBadge, weakFields: weakFields, esc: esc, reload: reload
   };
   fire();
 
   // ホーム（index.html）なら、カードと設定を出す
   if (document.getElementById("v-home")) {
-    var s = document.createElement("script"); s.src = ROOT + "shared/game-home.js?v=3"; document.head.appendChild(s);
+    var s = document.createElement("script"); s.src = ROOT + "shared/game-home.js?v=4"; document.head.appendChild(s);
   }
 })();
