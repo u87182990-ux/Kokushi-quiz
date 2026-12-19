@@ -352,12 +352,15 @@ function equipTheme(themeId) { // テーマでそろえる：持っている分�
   if (placed) persist(st);
   return { ok: true, placed: placed, missing: missing };
 }
-function themeSetPrice(themeId) { // 一式のうち未所持分の合計（コインは消さない・将来も使う）
+// 一式の値段（2026-12-19 島田さん「一式を安くする」：ふつう約600・特別テーマ約1200＝ボス6〜12体分）。
+// 持っている家具があれば、その分だけ安くなる（未所持の数 ÷ 9）。コインは消さない・将来も使う。
+var SET_BASE = 600, SET_FIXED = { star: 1200 };
+function themeSetFull(themeId) { return SET_FIXED[themeId] || Math.round(SET_BASE * (THEME[themeId].mul || 1) / 10) * 10; }
+function themeSetPrice(themeId) {
   var st = load();
-  return SLOTS.reduce(function (sum, s) {
-    var id = themeId + "_" + s;
-    return sum + (st.ownedItemIds.indexOf(id) >= 0 ? 0 : ITEM[id].price);
-  }, 0);
+  var miss = SLOTS.filter(function (s) { return st.ownedItemIds.indexOf(themeId + "_" + s) < 0; }).length;
+  if (!miss) return 0;
+  return Math.max(10, Math.round(themeSetFull(themeId) * miss / SLOTS.length / 10) * 10);
 }
 function buyThemeSet(themeId) { // テーマ一式をまとめて買ってセット。原子的に・連打防止
   if (busy) return { ok: false, reason: "busy" };
