@@ -25,6 +25,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body)
 .bossmark{position:absolute;transform:translate(-50%,-50%);font:800 10px/1 var(--f-disp);letter-spacing:.08em;color:#fff;background:#b8233f;border:1px solid #ffd76a;border-radius:4px;padding:3px 5px}
 .nextboss{position:absolute;left:8px;top:8px;display:flex;align-items:center;gap:4px;font:700 11px/1 var(--f-disp);color:#fff;background:rgba(184,35,63,.88);border-radius:14px;padding:3px 8px 3px 3px}
 .bds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bd{display:block;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--sheet);padding:8px 10px;font:inherit;color:inherit;cursor:pointer;min-width:0}.bd b{display:block;font:700 13px/1.3 var(--f-disp)}.bd small{display:block;font-size:11px;color:var(--sub);line-height:1.35}.bd[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.bd.off{opacity:.5;cursor:default}
+.nestb{margin-top:10px}
 .bal{display:flex;gap:8px;align-items:center;margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--sheet);font-size:13px;line-height:1.45}.bal img{width:32px;height:32px;object-fit:contain;flex:none}
 .nextboss img{width:20px;height:20px;object-fit:contain;background:rgba(255,255,255,.85);border-radius:50%}
 /* 素材屋さんの敵：少し小さく白いふちで、ほかの絵となじませる */
@@ -116,6 +117,7 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
     var up = Math.max(0, (d.f1 || F) - (d.f0 || F)), h = "";
     h += '<div class="head"><span class="f">' + F + '<small>階</small></span><span class="s">今日 +' + up + "階・きのうまで " + (F - up) + "階</span>" + (fi.title ? '<span class="tt"' + (fi.aura ? ' style="border-color:' + fi.aura + '"' : "") + ">" + esc(fi.title) + "</span>" : "") + "</div>";
     h += '<div class="sky"><canvas id="cv" width="280" height="262"></canvas><div id="lb"></div></div>';
+    h += '<a class="btn nestb" href="nest.html">🏠 巣へ（飾りとなかま）</a>';
     var al = G.bossAlert(st);
     if (al && al.left) h += '<p class="bal"><img src="' + G.img(al.boss.k) + '" alt=""><span>あと' + al.left + "階で <b>" + esc(al.boss.n) + "</b>（" + esc(al.boss.s) + "）。" + esc(al.boss.s) + "を正解すると特効がたまる：いま <b>" + al.chg * 5 + "%</b> 先に削れる（最大50%）</span></p>";
 
