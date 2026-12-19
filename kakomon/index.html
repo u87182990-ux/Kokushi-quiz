@@ -133,6 +133,7 @@ select,input[type=search]{border:1px solid var(--line2);background:var(--sheet);
 .jsrc>span:not(.chip){width:100%;font-size:13px;color:var(--sub)}
 .rd-resume{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:8px 0 0;font-size:12px;color:var(--sub)}
 .rd-resume .btn{padding:4px 10px;font-size:13px}
+.qp-note{display:block;font-size:12px;color:var(--accent);font-weight:700}
 .jprog{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--sub)}
 /* 幅が狭い端末（360px など）：題名が「第78回 午前／1」「診療画像検査／学」と折れないよう、保存とタグは題名の下の1行へ。上のタブも1行に */
 @media (max-width:374px){.jhead{flex-wrap:wrap}.jsrc{flex:1 1 100%}.jsrc>span:not(.chip){word-break:keep-all}.jtools{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center;margin-left:auto}nav.tabs button{padding:6px 10px}}
@@ -539,7 +540,7 @@ function flush(){
 async function doSave(){
   if (flushing) { saveTimer = setTimeout(doSave, 1000); return; }
   flushing = true; dirty.clear(); weakDirty = false;
-  const r = await KQ.save(APP, { v: 1, at: Date.now(), rec, weak, /*srs*/rv: rv || undefined, rdp: rdPos(), mock, mockh: mockH, /*wk*/wk: window.KQWeekly ? KQWeekly.dump() : undefined, /*tag*/tag: window.KQTags ? KQTags.dump() : undefined });
+  const r = await KQ.save(APP, { v: 1, at: Date.now(), rec, weak, /*srs*/rv: rv || undefined, rdp: rdPos(), qp: qpAll(), mock, mockh: mockH, /*wk*/wk: window.KQWeekly ? KQWeekly.dump() : undefined, /*tag*/tag: window.KQTags ? KQTags.dump() : undefined });
   flushing = false;
   if (r.ok) setSync(`☁ ${KQS.nick} さんの記録として保存しました（どの端末でも続きから）`);
   else { setSync(navigator.onLine === false ? "📴 オフライン中：記録はこの端末に保存しています。つながったら自動でクラウドに送ります" : "クラウド保存に失敗しました（この端末には保存されています）" + (r.msg ? "：" + r.msg : "")); weakDirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(doSave, 15000); }
@@ -574,6 +575,7 @@ async function connectCloud(){
   /*wk*/if (window.KQWeekly) KQWeekly.merge(d.wk);
   /*tag*/if (window.KQTags) KQTags.merge(d.tag);
   if (rdMerge(d.rdp) && view === "review") render();
+  if (qpMerge(d.qp) && view === "home") render();
   /*srs*/{ const r2 = KQSrs.mergeRv(rv, d.rv); if (r2 !== rv) { rv = r2; saveRv(); } }
   if (mergeIn(d.rec, d.weak) || mch) { saveLocal(); saveWeak(); if (!(view === "mock" && mockScreen === "exam")) render(); }
   cloud = true;
@@ -713,14 +715,14 @@ function renderHome(ngIds){
   $("#stats-note").textContent = "正答率は、答えた回数ぜんぶ（のべ）で計算しています。同じ問題を2回解いたら2回と数えます。苦手リストは、復習日（あした→3日後→7日後）に正解するとステージが進み、3つ進むと卒業して減ります。";
   $("#grid-kai").innerHTML = KAIS.map(k => {
     const ids = Q.filter(q => q.kai === k).map(q => q.id), s = summary(ids);
-    return `<button class="tile" data-kai="${k}"><span class="t">第${k}回</span><span class="s num">${s.done}/${s.n}問　前回正解${s.ok}</span>${meter(s)}</button>`;
+    return `<button class="tile" data-kai="${k}"><span class="t">第${k}回</span><span class="s num">${s.done}/${s.n}問　前回正解${s.ok}</span>${qpNote("k:" + k)}${meter(s)}</button>`;
   }).join("");
   if (window.KQPlan && $("#pc-legend")) $("#pc-legend").outerHTML = KQPlan.legend();
   $("#grid-field").innerHTML = FIELDS.map(f => {
     const ids = Q.filter(q => q.field === f).map(q => q.id), s = summary(ids);
     let c = 0, w = 0; for (const id of ids) { const r = rec[id]; if (r) { c += r.c || 0; w += r.w || 0; } }
     const pc = c + w ? c / (c + w) : null, pcA = window.KQPlan && pc !== null ? KQPlan.pcAttr(pc) : "";
-    return `<button class="tile${pc !== null ? " pc-soft" : ""}" data-field="${esc(f)}" style="${pcA}"><span class="t">${esc(f)}</span><span class="s num">${pc !== null ? `正答率 <b class="pc-c" style="font-size:13px">${Math.round(pc * 100)}%</b>　` : ""}${s.done}/${s.n}問　前回正解${s.ok}</span>${meter(s)}</button>`;
+    return `<button class="tile${pc !== null ? " pc-soft" : ""}" data-field="${esc(f)}" style="${pcA}"><span class="t">${esc(f)}</span><span class="s num">${pc !== null ? `正答率 <b class="pc-c" style="font-size:13px">${Math.round(pc * 100)}%</b>　` : ""}${s.done}/${s.n}問　前回正解${s.ok}</span>${qpNote("f:" + f)}${meter(s)}</button>`;
   }).join("");
   paintMockEntry();
   $("#go-review").disabled = !ngIds.length; $("#go-review").textContent = `前回まちがえた問題を解き直す（${ngIds.length}問）`;
@@ -876,7 +878,9 @@ function startQuiz(title, ids, opts = {}){
   if (opts.unsolved) ids = ids.filter(id => !st(id));
   if (opts.shuffle) ids = shuffle(ids);
   if (!ids.length) { alertBox("出題できる問題がありません。"); return; }
-  quiz = { seq: (quiz?.seq || 0) + 1, title, ids, i: 0, picked: new Set(), done: false, results: [], weak: !!opts.weak, wk: [], today: opts.today || null };
+  // 分野・回ごと（シャッフルなし）は、前回ひらいていた問題から続ける（「初めから」でもどせる）
+  const pos = opts.pos && !opts.shuffle && !opts.unsolved ? opts.pos : null, from = pos ? qpAt(ids, pos) : 0;
+  quiz = { seq: (quiz?.seq || 0) + 1, title, ids, i: from, from, pos, picked: new Set(), done: false, results: [], weak: !!opts.weak, wk: [], today: opts.today || null };
   show("quiz");
 }
 function alertBox(msg){ setSync(msg); }
@@ -895,6 +899,7 @@ function renderQuiz(){
   const q = byId[quiz.ids[quiz.i]], need = needOf(q), done = quiz.done;
   const ok = done && quiz.results[quiz.i];
   memo.sync(quiz.seq + ":" + quiz.i);
+  qpSave();
   const choices = q.choices.map((c, i) => {
     const n = i + 1, picked = quiz.picked.has(n), isAns = q.answer.includes(n) || (q.alt || []).some(a => a.includes(n));
     const cls = done ? (isAns ? "correct" : picked ? "wrongpick" : "") : "";
@@ -909,6 +914,7 @@ function renderQuiz(){
     </div>
     <div class="jprog num"><span>${esc(quiz.title)}　${quiz.i + 1} / ${quiz.ids.length}問</span><span>${Math.round((quiz.i + (done ? 1 : 0)) / quiz.ids.length * 100)}%</span></div>
     <div class="prog"><i style="width:${(quiz.i + (done ? 1 : 0)) / quiz.ids.length * 100}%"></i></div>
+    ${quiz.from && quiz.i === quiz.from ? `<div class="rd-resume"><span>前回の続き（${quiz.from + 1}問目）から再開しています</span><button class="btn" id="q-first">初めから</button></div>` : ""}
     <div class="qtext">${fmt(q.question)}</div>
     ${need > 1 ? `<span class="howmany">※ ${need}つ選ぶ問題です</span>` : ""}
     ${imgs ? `<div class="qimg">${imgs}</div>` : ""}
@@ -980,7 +986,7 @@ function finish(){
   const wrong = quiz.ids.filter((id, i) => quiz.results[i] === false);
   $("#result").innerHTML = `
     <h2>${esc(quiz.title)} の結果</h2>
-    <p style="margin:12px 0"><span class="result-big">${ok}</span> <span class="num">/ ${quiz.ids.length}問 正解（${Math.round(ok / quiz.ids.length * 100)}%）</span>${n < quiz.ids.length ? `<br><span style="font-size:13px;color:var(--sub)">${quiz.ids.length}問中${n}問に答えたところでやめました（答えた${n}問の正答率は${n ? Math.round(ok / n * 100) : 0}%）</span>` : ""}</p>
+    ${quiz.from ? `<p style="margin:12px 0"><span class="result-big">${ok}</span> <span class="num">/ ${n}問 正解（${n ? Math.round(ok / n * 100) : 0}%）</span><br><span style="font-size:13px;color:var(--sub)">前回の続き（全${quiz.ids.length}問の${quiz.from + 1}問目）から${n}問に答えました</span></p>` : `<p style="margin:12px 0"><span class="result-big">${ok}</span> <span class="num">/ ${quiz.ids.length}問 正解（${Math.round(ok / quiz.ids.length * 100)}%）</span>${n < quiz.ids.length ? `<br><span style="font-size:13px;color:var(--sub)">${quiz.ids.length}問中${n}問に答えたところでやめました（答えた${n}問の正答率は${n ? Math.round(ok / n * 100) : 0}%）</span>` : ""}</p>`}
     ${`<p class="wk-note" style="margin:0 0 12px">苦手リストから卒業：<span class="num">${quiz.wk.filter(w => w?.out).length}</span>問　／　ステージが進んだ：<span class="num">${quiz.wk.filter(w => w?.res?.adv && !w.out).length}</span>問　／　のこりの苦手：<span class="num">${Q.filter(q => isWeak(q.id)).length}</span>問（今日の復習のこり：<span class="num">${todayRv(false).ids.length}</span>問）<br>${KQSrs.RULE}</p>`}
     <div class="row" style="margin-bottom:12px">
       ${wrong.length ? `<button class="btn primary" id="r-retry">まちがえた${wrong.length}問をもう一度</button>` : ""}
@@ -1265,8 +1271,8 @@ document.addEventListener("click", e => {
   if (t.id === "q-bm") return toggleBm(t);
   if (t.dataset.view) return show(t.dataset.view);
   const shuffleOpt = { shuffle: $("#opt-shuffle").checked, unsolved: $("#opt-unsolved").checked };
-  if (t.dataset.kai) return startQuiz(`第${t.dataset.kai}回`, Q.filter(q => String(q.kai) === t.dataset.kai).sort((a, b) => (a.session > b.session) - (a.session < b.session) || a.no - b.no).map(q => q.id), shuffleOpt);
-  if (t.dataset.field) return startQuiz(t.dataset.field, Q.filter(q => q.field === t.dataset.field).map(q => q.id), shuffleOpt);
+  if (t.dataset.kai) return startQuiz(`第${t.dataset.kai}回`, Q.filter(q => String(q.kai) === t.dataset.kai).sort((a, b) => (a.session > b.session) - (a.session < b.session) || a.no - b.no).map(q => q.id), { ...shuffleOpt, pos: "k:" + t.dataset.kai });
+  if (t.dataset.field) return startQuiz(t.dataset.field, Q.filter(q => q.field === t.dataset.field).map(q => q.id), { ...shuffleOpt, pos: "f:" + t.dataset.field });
   if (t.dataset.q) return startQuiz("1問だけ", [t.dataset.q]);
   if (t.dataset.n && quiz && !quiz.done) return pick(+t.dataset.n);
   switch (t.id) {
@@ -1288,6 +1294,7 @@ document.addEventListener("click", e => {
     case "list-start": return startQuiz("一覧から出題", filteredList().map(q => q.id));
     case "q-answer": return answer();
     case "q-next": return next();
+    case "q-first": quiz.i = quiz.from = 0; quiz.picked = new Set(); quiz.done = false; quiz.results = []; quiz.wk = []; render(); return window.scrollTo(0, 0);
     case "q-quit": return quiz.results.some(r => r !== undefined) ? finish() : show("home");
     case "r-retry": return quiz.weak ? startQuiz("苦手な問題", quiz.wrong.filter(isWeak), { shuffle: true, weak: true }) : startQuiz("まちがえた問題", quiz.wrong);
     case "r-home": return show("home");
@@ -1341,6 +1348,31 @@ function rdMerge(c){
   if (ch) try { localStorage.setItem(RDPOS, JSON.stringify(all)); } catch {}
   return ch;
 }
+// 分野・回ごとの「前回ひらいていた問題」。最後まで解いたら消す。クラウドにも入れる（at が新しいほう）
+const QPOS = LS + "-qpos";
+const qpAll = () => { try { return JSON.parse(localStorage.getItem(QPOS) || "{}") || {}; } catch { return {}; } };
+function qpAt(ids, key){
+  const p = qpAll()[key]; if (!p?.id) return 0;
+  const i = ids.indexOf(p.id);
+  return i > 0 ? i : 0;
+}
+function qpSave(){
+  if (!quiz?.pos) return;
+  const at = quiz.done ? quiz.i + 1 : quiz.i, id = at > 0 && at < quiz.ids.length ? quiz.ids[at] : null;
+  const all = qpAll(), old = all[quiz.pos];
+  if ((old?.id || null) === id) return;
+  all[quiz.pos] = id ? { id, i: at, at: Date.now() } : { at: Date.now() };
+  try { localStorage.setItem(QPOS, JSON.stringify(all)); } catch {}
+  dirty.add("qp"); flush();
+}
+function qpMerge(c){
+  if (!c || typeof c !== "object") return false;
+  const all = qpAll(); let ch = false;
+  for (const [k, v] of Object.entries(c)) if (v && (v.at || 0) > (all[k]?.at || 0)) { all[k] = v; ch = true; }
+  if (ch) try { localStorage.setItem(QPOS, JSON.stringify(all)); } catch {}
+  return ch;
+}
+const qpNote = key => { const p = qpAll()[key]; return p?.id ? `<span class="qp-note">▶ 続き ${(p.i || 0) + 1}問目から</span>` : ""; };
 function startRead(){
   const ids = readIds();
   if (!ids.length) { alertBox("読み返す苦手な問題がありません。"); return; }
@@ -1460,7 +1492,7 @@ function startFromUrl(){
   if (f && (th || pn)) return startTheme(f, th, pn);
   if (st === "random") return startQuiz("ランダム10問", shuffle(Q.map(q => q.id)).slice(0, 10));
   if (st === "unsolved") return startQuiz("まだ解いていない問題", shuffle(Q.filter(q => !rec[q.id]).map(q => q.id)).slice(0, 20));
-  if (f) return startQuiz(f, Q.filter(q => cat(q) === f).map(q => q.id));
+  if (f) return startQuiz(f, Q.filter(q => cat(q) === f).map(q => q.id), { pos: "f:" + f });
 }
 fetch("questions.json").then(r => r.ok ? r.json() : Promise.reject())
   .then(load)
