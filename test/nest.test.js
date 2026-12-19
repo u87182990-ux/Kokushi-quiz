@@ -95,11 +95,14 @@ assert.ok(base("shelf") <= 62.5 && insideFloor(N.SLOT_BOX.shelf.x + 2, base("she
 });
 // 窓（左壁）と棚（右壁）は重ならない
 assert.ok(N.SLOT_BOX.window.x + N.SLOT_BOX.window.w < N.SLOT_BOX.shelf.x);
-// パーティ3体の足元（底辺の左右端）が全部床菱形の内側＝はみ出さない
-N.PARTY_BOX.forEach(b => {
-  assert.ok(insideFloor(b.x + 1.5, b.y + b.h), "party left foot inside");
-  assert.ok(insideFloor(b.x + b.w - 1.5, b.y + b.h), "party right foot inside");
-  assert.ok(b.y + b.h <= 86);
+// パーティ（fix9 スポット制）：合成表示の既定スポットは床菱形の内側、一式は12テーマ×3スポット・部屋の中
+N.PET_SPOTS_DEFAULT.forEach(b => {
+  assert.ok(insideFloor(b.cx, b.by), "default pet spot inside floor");
+});
+N.THEMES.forEach(t => {
+  const sp = N.PET_SPOTS[t.id];
+  assert.ok(Array.isArray(sp) && sp.length === 3, t.id + " has 3 pet spots");
+  sp.forEach(b => { assert.ok(b.cx - b.w / 2 >= 0 && b.cx + b.w / 2 <= 100 && b.by > 40 && b.by <= 92, t.id + " pet spot inside room"); });
 });
 // トロフィー：棚天面に直接・個数別レイアウト・素材画像（木/銀/金/宝石×2形状）
 assert.strictEqual(N.trophyImg(10), "nest-img/trophy_wood_a.webp");
