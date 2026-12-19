@@ -590,6 +590,6 @@
     for (var f = 10; f < (+S.fl || 1); f += 10) KQNest.grantBossReward(f);
   }
   if (window.KQNest) nestReady();
-  else if (!document.querySelector('script[src*="nest.js"]')) { var ns = document.createElement("script"); ns.src = ROOT + "game/nest.js?v=4"; ns.onload = nestReady; document.head.appendChild(ns); }
+  else if (!document.querySelector('script[src*="nest.js"]')) { var ns = document.createElement("script"); ns.src = ROOT + "game/nest.js?v=5"; ns.onload = nestReady; document.head.appendChild(ns); }
   else window.addEventListener("load", nestReady);
 })();

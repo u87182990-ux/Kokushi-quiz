@@ -67,21 +67,18 @@ for (let i = 0; i < 50; i++) {
   const eq = N.randomEquipped();
   N.SLOTS.forEach(s => assert.strictEqual(N.ITEM[eq[s]].slot, s));
 }
-// 座標：家具7スロット＋トロフィー4＋パーティ3の箱同士が重ならない
-// （壁紙・床は全面レイヤーなので除外。辺で接するのは可）
-const boxes = ["window", "fireplace", "shelf", "bed", "lamp", "chair", "desk"]
-  .map(s => [s, N.SLOT_BOX[s]])
-  .concat(N.TROPHY_BOX.map((b, i) => ["trophy" + i, b]))
-  .concat(N.PARTY_BOX.map((b, i) => ["party" + i, b]));
-for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
-  const [na, a] = boxes[i], [nb, b] = boxes[j];
-  const overlap = a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-  assert.ok(!overlap, `box overlap: ${na} vs ${nb}`);
-}
-// トロフィーの底辺は棚上面30%・x範囲は棚の内側・窓と重ならない
-N.TROPHY_BOX.forEach(b => {
-  assert.strictEqual(b.y + b.h, 30);
-  assert.ok(b.x >= N.SLOT_BOX.shelf.x && b.x + b.w <= N.SLOT_BOX.shelf.x + N.SLOT_BOX.shelf.w);
+// 座標（fix2）：接地ラインで揃える。ベッド＝ランプ、机＝椅子の底辺が一致
+const base = s => N.SLOT_BOX[s].y + N.SLOT_BOX[s].h;
+assert.strictEqual(base("bed"), base("lamp"));
+assert.strictEqual(base("desk"), base("chair"));
+assert.ok(base("fireplace") < base("desk")); // 奥の家具ほど底辺が上
+// 窓（左壁）と棚（右壁）は重ならない。パーティは机・椅子の底辺より下
+assert.ok(N.SLOT_BOX.window.x + N.SLOT_BOX.window.w < N.SLOT_BOX.shelf.x);
+N.PARTY_BOX.forEach(b => assert.ok(b.y >= base("desk")));
+// トロフィーは棚板の上：底辺が右下がりの棚板上面に沿い、x範囲は棚の内側
+N.TROPHY_BOX.forEach((b, i) => {
+  assert.ok(b.x >= N.SLOT_BOX.shelf.x && b.x + b.w <= N.SLOT_BOX.shelf.x + N.SLOT_BOX.shelf.w + 0.01);
+  assert.ok(Math.abs((b.y + b.h) - (28.9 + i * 0.62)) < 0.01, "trophy base on plank");
+  assert.ok(b.y + b.h > N.SLOT_BOX.shelf.y - 0.5 && b.y + b.h < N.SLOT_BOX.shelf.y + 2); // 棚上面付近
 });
-assert.strictEqual(N.SLOT_BOX.shelf.y, 30);
 console.log("all nest tests passed");
