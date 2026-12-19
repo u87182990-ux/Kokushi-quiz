@@ -150,11 +150,17 @@
   background: radial-gradient(circle at 61% 43%, rgba(255,145,55,.38), transparent 34%),
     radial-gradient(circle at 42% 51%, rgba(255,205,120,.3), transparent 27%),
     radial-gradient(ellipse 70% 45% at 50% 18%, rgba(255,195,120,.16), transparent 70%); }
-.nest-party { position: absolute; display: flex; align-items: flex-end; justify-content: center; }
+/* fix9 スポット制：left/top は底辺中央アンカー（ベッド上・椅子・ラグに接地） */
+.nest-party { position: absolute; display: flex; align-items: flex-end; justify-content: center;
+  aspect-ratio: 1 / 1; transform: translate(-50%, -100%); pointer-events: none; }
 .nest-party::before { /* 足元の接地影（浮き・はみ出し感を消す） */
-  content: ""; position: absolute; left: 14%; right: 14%; bottom: -2%; height: 9%;
+  content: ""; position: absolute; left: 11%; right: 11%; bottom: -2%; height: 9%;
   background: radial-gradient(ellipse at center, rgba(30,16,3,.5), rgba(30,16,3,.16) 58%, transparent 74%);
   border-radius: 50%; }
+/* ベッド・椅子など家具の上は影を小さく濃く（布に沈む接触影） */
+.nest-party-bed::before, .nest-party-chair::before, .nest-party-armchair::before,
+.nest-party-stool::before, .nest-party-ottoman::before { left: 19%; right: 19%; height: 7%;
+  background: radial-gradient(ellipse at center, rgba(30,16,3,.55), rgba(30,16,3,.2) 58%, transparent 74%); }
 .nest-party img { max-width: 100%; max-height: 100%; object-fit: contain; image-rendering: pixelated;
   filter: drop-shadow(0 4px 3px rgba(40,25,5,.35)); }
 

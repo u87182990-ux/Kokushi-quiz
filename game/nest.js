@@ -66,13 +66,29 @@ var TROPHY_LAYOUTS = {
       { x: 86.9, y: 25.9,  w: 4.3, h: 6.45, z: 10 }]
 };
 var TROPHY_BOX = TROPHY_LAYOUTS[4]; // 互換用（4個配置）
-// パーティは手前のラグ上（両脇は奥・真ん中は手前の三角配置）。
-// 足元（底辺82/86/82）は床菱形の内側で、部屋からはみ出さない。
-var PARTY_BOX = [ // キャラ手前固定・最大3体
-  { x: 30,   y: 69, w: 13, h: 13, z: 20 },
-  { x: 43.5, y: 73, w: 13, h: 13, z: 21 },
-  { x: 57,   y: 69, w: 13, h: 13, z: 22 }
-];
+// パーティ配置（fix9・島田相談「ベッドの上にちょこんといるとか配置こだわって」）：
+// 手前ラグ上の横並び固定をやめ、家具に接地するスポット制にする。
+// 順番の約束：1体目=ベッド（和風は奥座布団）にちょこん／2体目=ラグ・手前座布団／
+// 3体目=椅子・肘掛け椅子・オットマン。1体だけでもベッド上で成立し、
+// 3体でも横並びにならず「部屋で暮らしてる」配置になる。
+// cx=底辺中央x% / by=底辺y% / w=幅%（奥のスポットほど小さく＝遠近）/ kind=影の種類
+var PET_SPOTS = {
+  cafe:      [{kind:"bed",cx:25,by:66,w:12},{kind:"rug",cx:40,by:70,w:11},{kind:"chair",cx:50,by:83,w:11}],
+  snow:      [{kind:"bed",cx:32,by:61,w:11},{kind:"zabuton",cx:62,by:87,w:12},{kind:"ottoman",cx:75,by:73,w:11}],
+  star:      [{kind:"bed",cx:35,by:67,w:12},{kind:"rug",cx:47,by:80,w:12},{kind:"armchair",cx:69,by:79,w:11}],
+  japanese:  [{kind:"zabuton",cx:38,by:67,w:12},{kind:"zabuton",cx:44,by:85,w:13},{kind:"zabuton",cx:65,by:85,w:13}],
+  beach:     [{kind:"bed",cx:17,by:61,w:11},{kind:"rug",cx:27,by:77,w:12},{kind:"chair",cx:39,by:74,w:11}],
+  forest:    [{kind:"bed",cx:27,by:65,w:11},{kind:"rug",cx:49,by:67,w:11},{kind:"chair",cx:40,by:83,w:11}],
+  library:   [{kind:"bed",cx:32,by:65,w:11},{kind:"rug",cx:51,by:73,w:12},{kind:"armchair",cx:67,by:74,w:11}],
+  lab:       [{kind:"bed",cx:32,by:65,w:11},{kind:"rug",cx:63,by:83,w:13},{kind:"stool",cx:82,by:65,w:10}],
+  hospital:  [{kind:"bed",cx:19,by:74,w:11},{kind:"rug",cx:43,by:89,w:13},{kind:"chair",cx:31,by:67,w:10}],
+  christmas: [{kind:"bed",cx:27,by:79,w:12},{kind:"rug",cx:54,by:87,w:13},{kind:"chair",cx:44,by:67,w:10}],
+  white:     [{kind:"bed",cx:28,by:65,w:12},{kind:"rug",cx:51,by:85,w:13},{kind:"chair",cx:71,by:66,w:10}],
+  nordic:    [{kind:"bed",cx:28,by:69,w:12},{kind:"rug",cx:51,by:85,w:13},{kind:"chair",cx:62,by:62,w:10}]
+};
+// 合成表示（家具混在・将来の個別選択）用：SLOT_BOX のベッド/椅子座標に合わせた既定スポット
+var PET_SPOTS_DEFAULT = [{kind:"bed",cx:24,by:63,w:11},{kind:"rug",cx:47,by:86,w:13},{kind:"chair",cx:49,by:71,w:10}];
+var PARTY_BOX = PET_SPOTS_DEFAULT; // 互換用
 
 /* ---------- テーマ×家具データ（108点。名前はSPEC.mdどおり） ---------- */
 // price帯: 壁紙・床100-200 / 窓飾り・ランプ200-300 / 机・椅子300-400 / ベッド・棚400-800 / 暖炉300-500
@@ -472,11 +488,15 @@ function roomHTML(equipped, opts) {
   // 読めなければ下の合成が見える。パーティだけこの上。
   if (setTheme) html += '<img class="nest-mock-img" src="' +
     esc(base + "nest-img/room_" + setTheme + ".webp") + '" alt="" onerror="this.remove()">';
-  // パーティ（手前固定）
+  // パーティ（fix9 スポット制）：一式表示はテーマ別スポット、合成表示は既定スポット。
+  // p.stage（0=卵/1/2/3=最終）があれば大きさに反映（卵は小さくちょこん）。
+  var spots = (setTheme && PET_SPOTS[setTheme]) || PET_SPOTS_DEFAULT;
   (opts.party || []).slice(0, 3).forEach(function (p, i) {
-    var box = PARTY_BOX[i];
-    html += '<div class="nest-party" style="left:' + box.x + "%;top:" + box.y + "%;width:" + box.w +
-      "%;height:" + box.h + "%;z-index:" + box.z + '">' +
+    var sp = spots[i];
+    var scale = p && p.scale ? p.scale
+      : (p && typeof p.stage === "number" ? [0.72, 0.88, 1, 1.08][Math.min(3, Math.max(0, p.stage))] : 1);
+    html += '<div class="nest-party nest-party-' + sp.kind + '" style="left:' + sp.cx + "%;top:" + sp.by +
+      "%;width:" + (sp.w * scale) + "%;z-index:" + (12 + Math.round(sp.by / 10)) + '">' +
       (p && p.img ? '<img src="' + esc(p.img) + '" alt="" onerror="this.style.display=\'none\'">' : "") + "</div>";
   });
   return html + "</div>";
@@ -633,7 +653,7 @@ function mount(el, opts) {
 }
 
 var api = { THEMES: THEMES, THEME: THEME, ITEM: ITEM, SLOTS: SLOTS, SLOT_NAME: SLOT_NAME,
-  SLOT_BOX: SLOT_BOX, TROPHY_BOX: TROPHY_BOX, TROPHY_LAYOUTS: TROPHY_LAYOUTS, PARTY_BOX: PARTY_BOX,
+  SLOT_BOX: SLOT_BOX, TROPHY_BOX: TROPHY_BOX, TROPHY_LAYOUTS: TROPHY_LAYOUTS, PARTY_BOX: PARTY_BOX, PET_SPOTS: PET_SPOTS, PET_SPOTS_DEFAULT: PET_SPOTS_DEFAULT,
   initialState: initialState, sanitize: sanitize, mergeNest: mergeNest, coinsOf: coinsOf,
   load: load, persist: persist, onChange: onChange, maxFloor: maxFloor,
   grantBossReward: grantBossReward, grantQuestReward: grantQuestReward,
