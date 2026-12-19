@@ -29,6 +29,8 @@ h3{font:700 16px/1.3 var(--f-disp);margin:20px 0 8px}h3 small{font-size:12px;col
 .tabs{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0 8px}.tabs button{border:1px solid var(--line);background:var(--sheet);color:var(--sub);border-radius:14px;padding:6px 10px;font:700 12.5px/1 var(--f-disp);cursor:pointer}.tabs button[aria-pressed="true"]{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
 button.it{text-align:left;font:inherit;color:inherit;cursor:pointer}.it.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .tros{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}.tro{border:1px solid var(--line);border-radius:14px;background:var(--sheet);padding:6px 4px;font:inherit;color:inherit;cursor:pointer;text-align:center}.tro b{display:block;font:700 16px/1.1 var(--f-disp);color:var(--m2)}.tro small{display:block;font-size:10.5px;color:var(--sub)}.tro::before{content:"";display:block;width:14px;height:10px;margin:0 auto 2px;background:var(--m);border-radius:0 0 7px 7px}.tro[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.chips{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px;scrollbar-width:none}.chips button{flex:none;border:1px solid var(--line);background:var(--paper);color:var(--sub);border-radius:14px;padding:4px 10px;font:700 12px/1.4 var(--f-disp);cursor:pointer}.chips button[aria-pressed="true"]{color:var(--ink);border-color:var(--accent)}
+.shop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.card{position:relative;display:block;border:1px solid var(--line);border-radius:14px;background:var(--sheet);padding:6px;font:inherit;color:inherit;text-align:center;cursor:pointer;min-width:0}.card img{display:block;width:100%;height:64px;object-fit:contain;image-rendering:pixelated;background:var(--paper);border-radius:10px}.card b{display:block;font:700 12px/1.3 var(--f-disp);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.card small{display:block;font-size:10.5px;color:var(--sub);min-height:14px}.card .pr{display:inline-block;margin-top:2px;font:700 12px/1 var(--f-disp);color:#c9962e}.card .pr::after{content:" コイン";font-size:10px;color:var(--sub)}.card.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.card.off{opacity:.5;cursor:default}
 .note{font-size:12.5px;color:var(--sub);margin:8px 0 0}
 </style>
 
@@ -42,7 +44,7 @@ button.it{text-align:left;font:inherit;color:inherit;cursor:pointer}.it.on{borde
    ボスの像は棚に、称号の旗は壁に。思い出アルバムの子が日によって遊びに来る。動きなし（1回かくだけ） */
 (function () {
   var G = window.KQGame, W = document.getElementById("w"), esc = G.esc;
-  var RW = 192, RH = 132, OX = 10, OY = 26, CW = 212, CH = 168, tab = "wall", prev = null;   // 部屋（192×132）のまわりにドールハウスのわく・屋根・土台
+  var RW = 192, RH = 132, OX = 10, OY = 26, CW = 212, CH = 168, tab = "wall", thF = "", prev = null;   // 部屋（192×132）のまわりにドールハウスのわく・屋根・土台
   // テーマの色：壁(地,もよう) 床(地,線) 木 布 アクセント、壁と床のもよう
   var TH = {
     base:   { w: ["#2b2350", "#382e68"], f: ["#7a5434", "#5e3f25"], wd: "#a0663a", cl: "#4f7fd8", ac: "#ffcf4a", wp: "stone", fp: "board" },
@@ -55,6 +57,8 @@ button.it{text-align:left;font:inherit;color:inherit;cursor:pointer}.it.on{borde
     forest: { w: ["#2f5a3a", "#3f7a4a"], f: ["#6b4a2e", "#4f8a3a"], wd: "#8a5a34", cl: "#7cbf5a", ac: "#ffcf4a", wp: "leaf", fp: "moss" },
     lib:    { w: ["#5a2e2a", "#6e3a34"], f: ["#7a5434", "#5e3f25"], wd: "#4a2e1a", cl: "#2f5a3a", ac: "#c9962e", wp: "paper", fp: "herring" },
     hosp:   { w: ["#f4f8fb", "#dfe8ef"], f: ["#cfe3dc", "#b5d0c6"], wd: "#e3eaef", cl: "#8fd3c9", ac: "#d23c3c", wp: "tile", fp: "tile" },
+    white:  { w: ["#f6f4ef", "#ebe6dc"], f: ["#e6c693", "#d2ad78"], wd: "#e8d2a8", cl: "#f2e4b0", ac: "#fff3d6", wp: "plain", fp: "board" },
+    nordic: { w: ["#d7dbdf", "#c9ced3"], f: ["#dcbf92", "#c7a676"], wd: "#d6b68a", cl: "#9fb8b0", ac: "#ffe0a8", wp: "plain", fp: "board" },
     xmas:   { w: ["#1f4a32", "#2d6044"], f: ["#7a3a2a", "#5e2a1e"], wd: "#a0663a", cl: "#c0392b", ac: "#ffcf4a", wp: "stripe", fp: "board" }
   };
   var tn = function (k) { return (G.THEMES.filter(function (t) { return t[0] === k; })[0] || [k, k])[1]; };
@@ -78,11 +82,15 @@ button.it{text-align:left;font:inherit;color:inherit;cursor:pointer}.it.on{borde
       var pr = G.price(prev.slot, prev.th), can = G.onSale(prev.th) && coin >= pr, sl = G.SLOTS.filter(function (x) { return x[0] === prev.slot; })[0][1];
       h += '<div class="pv"><span>ためし置き：<b>' + tn(prev.th) + "の" + sl + "</b>（" + pr + 'コイン）</span><span class="pvb"><button class="btn primary" type="button" data-buy' + (can ? "" : " disabled") + ">" + (can ? "買って置く" : G.onSale(prev.th) ? "あと" + (pr - coin) + "コイン" : "まだ買えない") + '</button><button class="btn" type="button" data-cancel>もどす</button></span></div>';
     }
-    h += '<div class="tabs">' + G.SLOTS.map(function (x) { return '<button type="button" data-tab="' + x[0] + '" aria-pressed="' + (tab === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>";
-    h += '<div class="its">' + G.THEMES.map(function (t) {
-      var k = t[0], own = G.owns(st, tab, k), on = G.room(st)[tab] === k, sale = G.onSale(k);
-      if (!own && !sale) return '<div class="it off"><b>' + t[1] + "</b><small>" + (t[2].m ? t[2].m + "月に買える（買えばずっと使える）" : t[2].f + "階をこえると買える（" + G.price(tab, k) + "コイン）") + "</small></div>";
-      return '<button type="button" class="it' + (on ? " on" : "") + '" data-th="' + k + '"><b>' + t[1] + "</b><small>" + (on ? "置いている" : own ? "持っている・タップで置く" : G.price(tab, k) + "コイン・タップでためし置き") + "</small></button>";
+    h += "<h3>ショップ <small>カテゴリかテーマをえらぶ・タップでためし置き</small></h3>";
+    h += '<div class="tabs">' + G.SLOTS.map(function (x) { return '<button type="button" data-tab="' + x[0] + '" aria-pressed="' + (!thF && tab === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>";
+    h += '<div class="chips"><button type="button" data-thf="" aria-pressed="' + !thF + '">すべてのテーマ</button>' + G.THEMES.filter(function (t) { return t[0] !== "base"; }).map(function (t) { return '<button type="button" data-thf="' + t[0] + '" aria-pressed="' + (thF === t[0]) + '">' + t[1] + "</button>"; }).join("") + "</div>";
+    var items = thF ? G.SLOTS.map(function (x) { return [x[0], thF]; }) : G.THEMES.map(function (t) { return [tab, t[0]]; });
+    h += '<div class="shop">' + items.map(function (it) {
+      var sl = it[0], k = it[1], t = G.THEMES.filter(function (q) { return q[0] === k; })[0], own = G.owns(st, sl, k), on = G.room(st)[sl] === k, sale = G.onSale(k), sn = G.SLOTS.filter(function (q) { return q[0] === sl; })[0][1];
+      var img = '<img src="' + thumb(st, sl, k) + '" alt="">', nm = "<b>" + t[1] + (thF ? "の" + sn : "") + "</b>";
+      if (!own && !sale) return '<div class="card off">' + img + nm + "<small>" + (t[2].m ? t[2].m + "月に買える" : t[2].f + "階をこえると") + "</small><span class=\"pr\">" + G.price(sl, k) + "</span></div>";
+      return '<button type="button" class="card' + (on ? " on" : "") + '" data-sl="' + sl + '" data-th="' + k + '">' + img + nm + "<small>" + (on ? "置いている" : own ? "持ってる" : "") + "</small>" + (own ? "" : '<span class="pr">' + G.price(sl, k) + "</span>") + "</button>";
     }).join("") + "</div>";
     // テーマでそろえる
     var sets = G.THEMES.filter(function (t) { return t[0] !== "base"; }).map(function (t) { var n = G.SLOTS.filter(function (x) { return G.owns(st, x[0], t[0]); }).length; return [t, n]; }).filter(function (x) { return x[1]; });
@@ -96,8 +104,20 @@ button.it{text-align:left;font:inherit;color:inherit;cursor:pointer}.it.on{borde
     draw(st, rm, bossK, got, vs, cp);
   }
 
-  function draw(st, rm, bossK, got, vs, cp) {
-    var c = document.getElementById("rc"), x = c.getContext("2d"), o = document.getElementById("ro");
+  function sh0(c, k) { var n = parseInt(c.slice(1), 16), f = function (v) { return Math.max(0, Math.min(255, Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)))); }; return "#" + ((1 << 24) + (f(n >> 16) << 16) + (f(n >> 8 & 255) << 8) + f(n & 255)).toString(16).slice(1); }
+  // 商品カードの絵：その家具を置いた部屋をかいて、スロットのところだけ切りぬく
+  var CROP = { wall: [0, 0, 192, 86], floor: [0, 88, 192, 44], bed: [0, 74, 60, 44], desk: [144, 58, 48, 58], chair: [126, 80, 26, 38], lamp: [168, 58, 24, 26], shelf: [4, 28, 120, 24], win: [124, 2, 62, 50], fire: [62, 54, 64, 40] };
+  var off = null;
+  function thumb(st, slot, th) {
+    if (!off) { off = document.createElement("canvas"); off.width = CW; off.height = CH; }
+    var rm = G.room(st), cr = CROP[slot]; rm[slot] = th;
+    draw(st, rm, [], [], null, "", off);
+    var t = document.createElement("canvas"); t.width = cr[2]; t.height = cr[3];
+    t.getContext("2d").drawImage(off, cr[0] + OX, cr[1] + OY, cr[2], cr[3], 0, 0, cr[2], cr[3]);
+    return t.toDataURL();
+  }
+  function draw(st, rm, bossK, got, vs, cp, cv) {
+    var c = cv || document.getElementById("rc"), x = c.getContext("2d"), o = cv ? null : document.getElementById("ro");
     var R = function (a, b, w, hh, col) { x.fillStyle = col; x.fillRect(a | 0, b | 0, w | 0, hh | 0); };
     var px = function (v) { return ((v + OX) / CW * 100) + "%"; }, py = function (v) { return ((v + OY) / CH * 100) + "%"; };
     var T = function (sl) { return TH[rm[sl]] || TH.base; };
@@ -116,6 +136,7 @@ button.it{text-align:left;font:inherit;color:inherit;cursor:pointer}.it.on{borde
     // 壁
     var tw = T("wall"), a = tw.w[0], b = tw.w[1]; R(0, 0, RW, 92, a);
     if (tw.wp === "stone") for (var r = 0; r < 92; r += 6) { var off = (r / 6) % 2 ? 0 : 8; for (var k = off; k < RW; k += 16) R(k, r, 1, 5, b); R(0, r + 5, RW, 1, "#231c44"); }
+    if (tw.wp === "plain") { R(0, 70, RW, 1, b); R(0, 71, RW, 15, sh0(a, -.03)); }   // シンプル：こしかべだけ
     if (tw.wp === "stripe") for (var k1 = 0; k1 < RW; k1 += 12) R(k1, 0, 5, 92, b);
     if (tw.wp === "shoji") { for (var k2 = 0; k2 < RW; k2 += 16) R(k2, 0, 1, 92, b); for (var r2 = 0; r2 < 92; r2 += 14) R(0, r2, RW, 1, b); }
     if (tw.wp === "tile") { for (var k3 = 0; k3 < RW; k3 += 12) R(k3, 0, 1, 92, b); for (var r3 = 0; r3 < 92; r3 += 12) R(0, r3, RW, 1, b); }
@@ -244,6 +265,7 @@ button.it{text-align:left;font:inherit;color:inherit;cursor:pointer}.it.on{borde
       x.fillStyle = gr; x.fillRect(g[0] - g[2], g[1] - g[2], g[2] * 2, g[2] * 2);
     });
     x.restore();
+    if (!o) return;
     o.innerHTML = "";
     var add = function (src, cxx, by, w, cls) { var im = document.createElement("img"); im.src = src; im.alt = ""; im.style.left = px(cxx); im.style.top = py(by); im.style.width = (w / CW * 100) + "%"; if (cls) im.className = cls; o.appendChild(im); };
     bossK.slice(0, 12).forEach(function (bb, i) { add(G.img(bb.k), i < 6 ? 18 + i * 15 : 74 + (i - 6) * 8, i < 6 ? 46 : 59, i < 6 ? 14 : 8, "bs"); });
@@ -253,8 +275,9 @@ button.it{text-align:left;font:inherit;color:inherit;cursor:pointer}.it.on{borde
 
   W.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b || b.disabled) return; var st = G.state;
-    if (b.dataset.tab) { tab = b.dataset.tab; prev = null; paint(); return; }
-    if (b.dataset.th) { var k = b.dataset.th; if (G.owns(st, tab, k)) { G.place(tab, k); prev = null; } else prev = { slot: tab, th: k }; paint(); return; }
+    if (b.dataset.tab) { tab = b.dataset.tab; thF = ""; prev = null; paint(); return; }
+    if (b.hasAttribute("data-thf")) { thF = b.dataset.thf; prev = null; paint(); return; }
+    if (b.dataset.th) { var k = b.dataset.th, sl0 = b.dataset.sl || tab; if (G.owns(st, sl0, k)) { G.place(sl0, k); prev = null; } else prev = { slot: sl0, th: k }; paint(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     if (b.hasAttribute("data-buy") && prev) {   // まちがえて買わないよう、もう1回たしかめる
       var pv = prev, sl = G.SLOTS.filter(function (x) { return x[0] === pv.slot; })[0][1], pr = G.price(pv.slot, pv.th);
       var doBuy = function () { if (G.buy(pv.slot, pv.th) && window.KQGameHome) KQGameHome.toast(tn(pv.th) + "の" + sl + "を置きました"); prev = null; paint(); };
