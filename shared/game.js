@@ -130,6 +130,8 @@
   var floorHp = function (F) { return 50 * Math.pow(1.06, F) * (isBoss(F) ? 5 : 1) * (F <= 10 ? 1 : F <= 30 ? 1.7 : 2.3); };
   // 卵がもらえるボスの階：10・30、そのあと50・70・90…
   var eggFloor = function (F) { return F === 10 || F === 30 || (F >= 50 && (F - 50) % 20 === 0); };
+  // 次にもらえる卵の階（まだもらっていないもの）
+  function nextEgg(st) { var f = 10, g = st.eggF || {}; while (!eggFloor(f) || g[f]) f += 10; return f; }
   var enemyLv = function (F) { return Math.ceil(F * 0.45) + (isBoss(F) ? 3 : 0); };
   var SZN = 200;   // 素材屋さんの敵の数（game/sozai.json）
   // モケモさん（Mokemo Factory）の48pxの敵110体。二次配布NGなので1枚の画像 game/mk.webp（11列×10行）にまとめて置き、ページで切り分ける
@@ -154,7 +156,7 @@
     }
     return out;
   }
-  function skyOf(F) { return F < 30 ? "day" : F < 60 ? "eve" : F < 100 ? "night" : "space"; }
+  function skyOf(F) { return F < 50 ? "day" : F < 100 ? "eve" : F < 200 ? "night" : "space"; }   // 昼→50階で夕方→100階で夜空→200階で宇宙（りょうさん 2026-12-19）
 
   /* ---------- 状態 ---------- */
   var S = null;
@@ -168,6 +170,7 @@
     var m = { id: id, type: type, kind: kind, name: name || "わたしの子", exp: 0, bp: 0, cp: 0, br: 0, born: Date.now() };
     st.mons.push(m);
     if (st.party.length < 3) st.party.push(id);
+    logEv(st, { k: "eg", id: id, kd: kind, ty: type, nm: m.name });
     return m;
   }
   function fresh(type, name) {
@@ -183,6 +186,8 @@
       st.party = [1]; st.nid = 1; st.eggs = 0; st.v = 2;
       ["type", "kind", "name", "exp", "bp", "cp", "br"].forEach(function (k) { delete st[k]; });
     }
+    // コイン（2026-12-19）：前にたおしたボス・たっせいしたクエストの分も最初に入れる
+    if (st && st.ce == null) { st.ce = 0; Object.keys(st.dec || {}).forEach(function (k) { st.ce += (k.charAt(0) === "x" ? 300 : 200) * st.dec[k]; }); st.ce += (st.qc || 0) * 20; }
     return st;
   }
   function day(st, t) {
@@ -195,8 +200,16 @@
     }
     return d;
   }
+  // できごとログ（塔を開いたときに「何をたおした・孵化した」を画像つきで見せる。新しい順に最大150件、りょうさん 2026-12-19）
+  var LOGN = 150;
+  function logEv(st, o) { o.t = Date.now(); var a = st.log = Array.isArray(st.log) ? st.log : []; a.push(o); if (a.length > LOGN) a.splice(0, a.length - LOGN); }
   function ensureFloor(st) {
-    if (!st.hp || st.hp.length !== nEn(st.fl)) { var n = nEn(st.fl), each = floorHp(st.fl) / n; st.hp = []; for (var i = 0; i < n; i++) st.hp.push(Math.round(each)); }
+    if (!st.hp || st.hp.length !== nEn(st.fl)) {
+      var n = nEn(st.fl), each = floorHp(st.fl) / n; st.hp = [];
+      // ボス予告中にためた特効（1問5%・最大50%）で、ボスのHPを先に削っておく
+      var cg = st.chg && st.chg.f === st.fl ? Math.min(10, st.chg.n || 0) : 0; if (isBoss(st.fl)) { each *= 1 - cg * 0.05; st.chg = null; }
+      for (var i = 0; i < n; i++) st.hp.push(Math.round(each));
+    }
   }
   // ダメージを入れる。倒したら次の階へ（あまりは次の階へ持ちこす）
   function hit(st, dmg, d) {
@@ -209,14 +222,18 @@
       st.hp[i] = Math.round(st.hp[i] * 10) / 10;
       if (st.hp[i] <= 0) {
         var ens = enemiesOf(st.fl), k = ens[i];
-        if (k) { if (!st.z[k]) d.nw.push(k); st.z[k] = (st.z[k] || 0) + 1; }
+        if (k) { if (!st.z[k]) { d.nw.push(k); (d._nw = d._nw || []).push(k); } st.z[k] = (st.z[k] || 0) + 1; }
       }
       if (st.hp.every(function (h) { return h <= 0; })) {
+        var nwk = d._nw || []; delete d._nw;
         if (isBoss(st.fl)) {
-          var b = bossOf(st.fl); st.dec[b.k] = (st.dec[b.k] || 0) + 1; d.b.push(b.k);
-          if (eggFloor(st.fl) && !(st.eggF || {})[st.fl]) { (st.eggF = st.eggF || {})[st.fl] = 1; st.eggs = (st.eggs || 0) + 1; d.egg = (d.egg || 0) + 1; }
-        }
-        st.fl++; st.hp = null; ensureFloor(st);
+          var b = bossOf(st.fl), first = !st.dec[b.k], ev = { k: "bs", f: st.fl, e: b.k }; st.dec[b.k] = (st.dec[b.k] || 0) + 1; d.b.push(b.k);
+          if (first) ev.n = 1;
+          if (window.KQNest) { var rw = KQNest.grantBossReward(st.fl); if (rw && rw.ok) { d.coin = (d.coin || 0) + rw.amount; ev.c = rw.amount; } }   // 巣のコイン（game/nest.js、同じ階は1回だけ）
+          if (eggFloor(st.fl) && !(st.eggF || {})[st.fl]) { (st.eggF = st.eggF || {})[st.fl] = 1; st.eggs = (st.eggs || 0) + 1; d.egg = (d.egg || 0) + 1; ev.g = 1; }
+          logEv(st, ev);
+        } else logEv(st, { k: "fl", f: st.fl, e: enemiesOf(st.fl).slice(), n: nwk });
+        st.fl++; st.hp = null; ensureFloor(st); if (st.fl > (st.top || 0)) st.top = st.fl;
         if (d.f1 < st.fl) d.f1 = st.fl;
         if (dmg > 0) { dmg = Math.min(dmg, floorHp(st.fl) - 1); }   // 1問で何階もとばないように
       }
@@ -234,7 +251,7 @@
       var lv = lvOf(m.exp);
       if (lv0 < 30 && lv >= 30 && !m.br) m.br = branchNow(m);
       var s1 = stageOf(m);
-      if (s1 !== s0) { if (!Array.isArray(d.evo)) d.evo = []; d.evo.push([m.id, s1]); }
+      if (s1 !== s0) { if (!Array.isArray(d.evo)) d.evo = []; d.evo.push([m.id, s1]); logEv(st, { k: s0 === 0 ? "ht" : "ev", id: m.id, kd: m.kind, ty: m.type, nm: m.name, s: s1 }); }
     });
     d.x += x; d.lv1 = lvOf(ms[0].exp);
   }
@@ -262,6 +279,7 @@
     var app = o.app || "", qk = app + ":" + o.id, field = o.field || APP_FIELD[app] || "";
     var rate = app === "kakomon" && RATES ? (RATES[o.id] != null ? +RATES[o.id] : null) : (o.rate != null ? o.rate : null);
     d.q++;
+    questStep(st, d, o, field);
     if (field) { var fsv = st.fs[field] || (st.fs[field] = [0, 0]); fsv[0]++; if (o.ok) fsv[1]++; }
     var last = st.seen[qk];
     st.seen[qk] = now;
@@ -287,12 +305,99 @@
     addExp(st, x, d);
     var dmg = atk(st) * (b / 20) * m * mul;
     if (isBoss(st.fl)) { var bs = bossOf(st.fl); if (bs.f.indexOf(field) >= 0 || bs.a.indexOf(app) >= 0) dmg *= 2; }
+    else {
+      // ボス予告（3階前から）：その科目を正解すると「特効」がたまる
+      var nb = nextBoss(st.fl), nbs = bossOf(nb);
+      if (nb - st.fl <= 3 && (nbs.f.indexOf(field) >= 0 || nbs.a.indexOf(app) >= 0)) {
+        if (!st.chg || st.chg.f !== nb) st.chg = { f: nb, n: 0 };
+        if (st.chg.n < 10) { st.chg.n++; d.chg = (d.chg || 0) + 1; }
+      }
+    }
     hit(st, dmg, d);
     timeExp(st);
     save();
   }
   // 苦手リストを卒業したら大きなボーナス
-  function grad() { if (!S) return; var d = day(S); addExp(S, 50, d); save(); }
+  function grad() { if (!S) return; var d = day(S); S.gr = (S.gr || 0) + 1; addExp(S, 50, d); save(); }
+
+  /* ---------- 日替わりクエスト（2026-12-19 りょうさん Phase1）----------
+     苦手 / ランダム / 得意 から1つえらんで10問。未達成でも何もなし。模試を解いた日は模試がクエスト。
+     記録はその日の d に（qk=種類, qf=分野, qn=解いた数, qd=達成） */
+  var QN = 10, QX = 40;
+  function fieldRates(st, min) {
+    return Object.keys(st.fs || {}).filter(function (f) { return st.fs[f][0] >= min; }).map(function (f) { return [f, st.fs[f][1] / st.fs[f][0]]; }).sort(function (a, b) { return a[1] - b[1]; });
+  }
+  function questOpts(st) {
+    var r = fieldRates(st, 5), o = [];
+    o.push({ k: "weak", n: "苦手", f: r.length ? r[0][0] : "", sub: r.length ? r[0][0] : "苦手リストから" });
+    o.push({ k: "rand", n: "ランダム", f: "", sub: "過去問から" });
+    if (r.length >= 2 && r[r.length - 1][1] >= 0.6) o.push({ k: "good", n: "得意", f: r[r.length - 1][0], sub: r[r.length - 1][0] });
+    return o;
+  }
+  function questHref(k, f) {
+    return ROOT + "kakomon/?" + (f ? "field=" + encodeURIComponent(f) + "&n=" + QN : k === "weak" ? "start=weak" : "start=random");
+  }
+  function quest(st) { var d = st && st.d[ymd()]; return d && d.qk ? { k: d.qk, f: d.qf || "", n: Math.min(QN, d.qn || 0), N: QN, done: !!d.qd, x: QX, href: questHref(d.qk, d.qf) } : null; }
+  function questPick(k) {
+    if (!S) return null; var d = day(S); if (d.qk) return questHref(d.qk, d.qf);
+    var o = questOpts(S).filter(function (x) { return x.k === k; })[0]; if (!o) return null;
+    d.qk = k; d.qf = o.f; d.qn = 0; save(); return questHref(k, o.f);
+  }
+  function questStep(st, d, o, field) {
+    if (d.qd) return;
+    if (o.mock) { if (!d.qk || d.qk !== "mock") { d.qk = "mock"; d.qf = ""; d.qn = 0; } }
+    else if (!d.qk || d.qk === "mock") return;
+    if (d.qk !== "mock" && d.qf && field !== d.qf) return;
+    d.qn = (d.qn || 0) + 1;
+    if (d.qn >= QN) { d.qd = 1; st.qc = (st.qc || 0) + 1; addExp(st, QX, d); if (window.KQNest) { var rq = KQNest.grantQuestReward(ymd() + "-" + d.qk, 10); if (rq && rq.ok) d.coin = (d.coin || 0) + rq.amount; } }
+  }
+
+  /* ---------- 称号（とった記録で増える。1つえらんで名前のよこに）---------- */
+  var BADGES = [
+    { k: "q1", n: "はじめの一歩", h: "日替わりクエストを1回たっせい", ok: function (s) { return (s.qc || 0) >= 1; } },
+    { k: "q7", n: "七日の旅人", h: "クエストを7回たっせい", ok: function (s) { return (s.qc || 0) >= 7; } },
+    { k: "q30", n: "クエストの達人", h: "クエストを30回たっせい", ok: function (s) { return (s.qc || 0) >= 30; } },
+    { k: "b1", n: "ボスをこえし者", h: "はじめてボスをたおす", ok: function (s) { return Object.keys(s.dec || {}).length >= 1; } },
+    { k: "b6", n: "六つの試練", h: "6種類のボスをぜんぶたおす", ok: function (s) { return BOSS.every(function (b) { return (s.dec || {})[b.k]; }); } },
+    { k: "z30", n: "モンスター博士", h: "敵図鑑を30種類うめる", ok: function (s) { return Object.keys(s.z || {}).length >= 30; } },
+    { k: "z100", n: "図鑑マスター", h: "敵図鑑を100種類うめる", ok: function (s) { return Object.keys(s.z || {}).length >= 100; } },
+    { k: "g1", n: "苦手に勝った", h: "苦手リストから1問卒業", ok: function (s) { return (s.gr || 0) >= 1; } },
+    { k: "g30", n: "克服の名人", h: "苦手リストから30問卒業", ok: function (s) { return (s.gr || 0) >= 30; } },
+    { k: "m3", n: "なかまと共に", h: "なかまが3体そろう", ok: function (s) { return (s.mons || []).length >= 3; } },
+    { k: "f50", n: "雲の上の学徒", h: "50階に着く", ok: function (s) { return s.fl >= 50; } },
+    { k: "f100", n: "星をつかむ者", h: "100階に着く", ok: function (s) { return s.fl >= 100; } }
+  ];
+  /* ---------- 巣の家具（2026-12-19 りょうさん）：コインで欲しい家具を直接買う。ガチャなし ----------
+     コイン＝ボス200（真・300）、クエスト20。残り＝ためた合計(ce) − 持っている家具の値段の合計（端末をまたいでもずれない） */
+  // 値段：壁紙・床は安め、家具は中、ベッド・棚は高め（りょうさんの仕様：ボス1体で小さな飾り1つ、3〜5体で大きな家具1つ）
+  var SLOTS = [["wall", "壁紙", 120], ["floor", "床", 150], ["desk", "机", 350], ["chair", "いす", 300], ["bed", "ベッド", 600], ["lamp", "ランプ", 250], ["shelf", "棚", 450], ["win", "窓飾り", 200], ["fire", "暖炉", 400]];
+  // [id, 名前, {m:季節の月, x:値段の倍率, f:解禁の階}]  ボスのコインは1体100で固定。上の階ほど1体に時間がかかるので、1日に入るコインは自然にへる→値段は固定でも意味が残る。
+  // 上の階で解禁される高いテーマ（×1.5・×2）と、あとから足すテーマが、高層でのコインの使いみち
+  var THEMES = [["base", "いつもの", {}], ["white", "白基調", {}], ["nordic", "北欧風", {}], ["cafe", "カフェ風", {}], ["wa", "和風", {}], ["sea", "海辺風", {}], ["forest", "森風", {}],
+    ["lab", "実験室風", { x: 1.2, f: 30 }], ["lib", "図書館風", { x: 1.2, f: 30 }], ["hosp", "病院風", { x: 1.2, f: 50 }],
+    ["snow", "雪国風", { x: 1.2, f: 60 }], ["star", "星空風", { x: 4 / 3, f: 100 }], ["xmas", "クリスマス", { m: 12 }]];
+  function thOf(th) { for (var i = 0; i < THEMES.length; i++) if (THEMES[i][0] === th) return THEMES[i][2]; return {}; }
+  function price(slot, th) { if (th === "base") return 0; for (var i = 0; i < SLOTS.length; i++) if (SLOTS[i][0] === slot) return Math.round(SLOTS[i][2] * (thOf(th).x || 1) / 10) * 10; return 0; }
+  function unlockF(th) { return thOf(th).f || 0; }
+  function owns(st, slot, th) { return th === "base" || !!(st.own || {})[slot + ":" + th]; }
+  function paid(st, k) { var v = (st.own || {})[k], a = k.split(":"); return typeof v === "number" && v > 1 && isFinite(v) ? v : price(a[0], a[1]); }   // 買った時の値段（あとで値段を変えても残りがずれない）
+  function coins(st) { if (!st) return 0; var sp = 0; Object.keys(st.own || {}).forEach(function (k) { sp += paid(st, k); }); var c = Math.floor((+st.ce || 0) - sp); return c > 0 ? c : 0; }
+  function onSale(th) { var o = thOf(th); return (!o.m || new Date().getMonth() + 1 === o.m) && (!o.f || (S && maxF(S) > o.f)); }   // 「100階をこえる」＝100階のボスをたおして101階に着いたら（いちばん上まで行った階で判定・選び直しても下がらない）
+  function maxF(st) { return Math.max(+st.fl || 1, +st.top || 1); }
+  function room(st) { var r = {}; SLOTS.forEach(function (x) { var v = (st.room || {})[x[0]]; r[x[0]] = v && owns(st, x[0], v) ? v : "base"; }); return r; }
+  function buy(slot, th) {
+    if (!S || owns(S, slot, th) || !onSale(th) || coins(S) < price(slot, th)) return false;
+    (S.own = S.own || {})[slot + ":" + th] = price(slot, th); (S.room = S.room || {})[slot] = th; save(); return true;
+  }
+  // トロフィー（もらえる飾り）：ボスの階を突破するたび。部屋の棚には選んだ4つだけ（えらばなければ新しい4つ）
+  function trophies(st) { var a = []; for (var f = 10; st && f < maxF(st); f += 10) a.push(f); return a; }
+  function shownTro(st) { var all = trophies(st), seen = {}, pick = (st.tro || []).filter(function (f) { f = +f; if (!(f > 0) || f % 10 || f >= maxF(st) || seen[f]) return false; return (seen[f] = 1); }); return pick.length ? pick.slice(0, 4) : all.slice(-4); }
+  function toggleTro(f) { if (!S || f % 10 || f >= maxF(S)) return; var a = shownTro(S).slice(), i = a.indexOf(f); if (i >= 0) a.splice(i, 1); else { if (a.length >= 4) a.shift(); a.push(f); } a.sort(function (p, q) { return p - q; }); S.tro = a; save(); }
+  function place(slot, th) { if (!S || !owns(S, slot, th)) return false; (S.room = S.room || {})[slot] = th; save(); return true; }
+
+  function badges(st) { return BADGES.map(function (b) { return { k: b.k, n: b.n, h: b.h, got: !!(st && b.ok(st)) }; }); }
+  function badge(st) { if (!st || !st.ttl) return ""; var b = BADGES.filter(function (x) { return x.k === st.ttl; })[0]; return b && b.ok(st) ? b.n : ""; }
+  function setBadge(k) { if (!S) return; S.ttl = k || ""; save(); }
   // 勉強時間 1分＝1EXP（1日300まで）
   function timeExp(st) {
     try {
@@ -335,7 +440,7 @@
   function enName(k) {
     if (EN[k]) return EN[k][0];
     var bb = bossByK(k); if (bb) return bb.n;
-    if (k.charAt(0) === "m") return "ドット魔物 No." + (+k.slice(1) + 1);
+    if (k.charAt(0) === "m") { var dx = window.KQEnemyDex && KQEnemyDex.lookup("mokemo-" + pad3(+k.slice(1) + 1)); return dx && dx.source === "mokemo" ? dx.name : "ドット魔物 No." + (+k.slice(1) + 1); }   // 名前は Muse の図鑑（game/enemy-dex-data.js）
     var s = SZ && SZ[+k.slice(1)]; return s ? s.n : "？？？";
   }
   // タマゴの間はタイプの卵の絵（系統は割れるまでひみつ）
@@ -344,7 +449,7 @@
     var lv = lvOf(m.exp), stg = stageOf(m), a = needExp(lv), b = needExp(lv + 1);
     var nextEvo = lv < 3 ? 3 : lv < 10 ? 10 : lv < 30 ? 30 : 0;
     return { lv: lv, stage: stg, stageName: STAGE[stg], pct: b > a ? (m.exp - a) / (b - a) : 0, toNext: b - m.exp, nextEvo: nextEvo,
-      teaseStage: stg > 0 && nextEvo && nextEvo - lv <= 2 ? (nextEvo === 30 ? branchNow(m) : nextEvo === 10 ? 2 : 1) : null,
+      teaseStage: stg > 0 && nextEvo ? (nextEvo === 30 ? branchNow(m) : nextEvo === 10 ? 2 : 1) : null, toEvo: nextEvo ? needExp(nextEvo) - m.exp : 0,
       lineName: stg === 0 ? "？？？" : LINES[m.kind].n };
   }
   function floorInfo(st) {
@@ -357,12 +462,20 @@
     a.sort(function (x, y) { return x[1] - y[1]; });
     return a.slice(0, 3).filter(function (x) { return x[1] < 0.75; }).map(function (x) { return x[0]; });
   }
+  function nextBoss(F) { return Math.ceil(F / 10) * 10; }
+  // ボス予告：3階前から（苦手な科目かどうかと、ためた特効も返す）
   function bossAlert(st) {
-    var nb = Math.ceil((st.fl + (isBoss(st.fl) ? 0 : 1)) / 10) * 10; if (isBoss(st.fl)) nb = st.fl;
+    var nb = nextBoss(st.fl);
     if (nb - st.fl > 3) return null;
     var b = bossOf(nb), w = weakFields(st), hitF = b.f.filter(function (f) { return w.indexOf(f) >= 0; });
-    return hitF.length ? { floor: nb, left: nb - st.fl, boss: b } : null;
+    return { floor: nb, left: nb - st.fl, boss: b, weak: hitF.length > 0, chg: st.chg && st.chg.f === nb ? Math.min(10, st.chg.n) : 0 };
   }
+  // あと何問くらい：最近の「1問あたりEXP」から見つもる（データが少ない間は20）
+  function perQ(st) {
+    var q = 0, x = 0; Object.keys(st.d || {}).sort().slice(-7).forEach(function (k) { var v = st.d[k]; q += v.q || 0; x += Math.max(0, (v.x || 0) - (v.tx || 0)); });
+    return q >= 10 ? Math.max(5, x / q) : 20;
+  }
+  function qsFor(st, exp) { return Math.max(1, Math.ceil(exp / perQ(st))); }
   // 一言日記（自動）
   function diary(dd) {
     if (dd.note) return dd.note;
@@ -381,7 +494,13 @@
   }
 
   /* ---------- 開始・リセット ---------- */
-  function start(type, name) { S = fresh(type, name); ensureFloor(S); day(S); timeExp(S); save(); }
+  function start(type, name) {
+    S = fresh(type, name);
+    // 選び直す前の巣（家具・コイン・トロフィー・いちばん上の階）はそのまま引きつぐ（りょうさん：罰なし）
+    try { var nb = JSON.parse(L.getItem(nKey()) || "null"); if (nb && typeof nb === "object") { if (nb.nest && typeof nb.nest === "object") S.nest = nb.nest; S.top = Math.max(1, +nb.top || 1); } } catch (e) {}
+    ensureFloor(S); day(S); timeExp(S); save();
+  }
+  var nKey = function () { return "kq-game-nest-v1" + sfx(); };
   // もらった卵を割る（タイプをえらぶ）
   function hatch(type, name) { if (!S || !(S.eggs > 0)) return null; S.eggs--; var m = newMon(S, type, name); save(); return m; }
   // パーティの入れかえ（1〜3体）
@@ -410,6 +529,7 @@
       });
       saveAlbum(a);
     }
+    if (S) try { L.setItem(nKey(), JSON.stringify({ nest: S.nest || null, top: maxF(S) })); } catch (e) {}
     try { L.removeItem(key()); } catch (e) {} S = null; fire();
   }
   // 村へ送る（2026-12-18 りょうさん）：パーティに入っていない子を思い出アルバムへ。消さない・卵でつれもどせる。
@@ -463,13 +583,22 @@
     get state() { return S; }, album: album, baks: baks, toCode: toCode, fromCode: fromCode, fromBak: fromBak, bringBack: bringBack, sendOff: sendOff, answer: answer, grad: grad, start: start, hatch: hatch, setParty: setParty, reset: reset, setName: setName, setNote: setNote,
     party: party, monOf: monOf, atk1: atk1, floorInfo: floorInfo, eggFloor: eggFloor,
     lvOf: lvOf, needExp: needExp, stageOf: stageOf, info: info, atk: atk, enemiesOf: enemiesOf, NEWS: NEWS, newUnlocked: newUnlocked, enemyLv: enemyLv, isBoss: isBoss, bossOf: bossOf,
-    floorHp: floorHp, nEn: nEn, skyOf: skyOf, img: img, charImg: charImg, enName: enName, sozai: sozai, diary: diary, ymd: ymd,
-    bossAlert: bossAlert, weakFields: weakFields, esc: esc, reload: reload
+    floorHp: floorHp, nEn: nEn, nextEgg: nextEgg, eggFloor: eggFloor, skyOf: skyOf, img: img, charImg: charImg, enName: enName, sozai: sozai, diary: diary, ymd: ymd,
+    bossAlert: bossAlert, nextBoss: nextBoss, qsFor: qsFor, quest: quest, questOpts: questOpts, SLOTS: SLOTS, THEMES: THEMES, price: price, maxF: maxF, unlockF: unlockF, trophies: trophies, shownTro: shownTro, toggleTro: toggleTro, owns: owns, coins: coins, onSale: onSale, room: room, buy: buy, place: place, questPick: questPick, badges: badges, badge: badge, setBadge: setBadge, weakFields: weakFields, esc: esc, reload: reload
   };
   fire();
 
   // ホーム（index.html）なら、カードと設定を出す
   if (document.getElementById("v-home")) {
-    var s = document.createElement("script"); s.src = ROOT + "shared/game-home.js?v=2"; document.head.appendChild(s);
+    var s = document.createElement("script"); s.src = ROOT + "shared/game-home.js?v=5"; document.head.appendChild(s);
   }
+  // 巣（game/nest.js・Muse作）：ゲームをオンにした人のページだけで読む。報酬と2台のマージ（xsync）に使う
+  function nestReady() {
+    if (!window.KQNest || !S) return;
+    // 前にたおしたボスの分（コインとトロフィー）を1回だけ入れる。同じ階は二重にならない
+    for (var f = 10; f < (+S.fl || 1); f += 10) KQNest.grantBossReward(f);
+  }
+  if (window.KQNest) nestReady();
+  else if (!document.querySelector('script[src*="nest.js"]')) { var ns = document.createElement("script"); ns.src = ROOT + "game/nest.js?v=19"; ns.onload = nestReady; document.head.appendChild(ns); }
+  else window.addEventListener("load", nestReady);
 })();
