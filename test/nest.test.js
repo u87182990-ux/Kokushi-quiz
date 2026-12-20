@@ -133,7 +133,13 @@ assert.ok(setHtml.includes("nest-mock-img") && setHtml.includes("room_white.webp
 const snowSet = {}; N.SLOTS.forEach(sl => snowSet[sl] = "snow_" + sl);
 assert.ok(N.roomHTML(snowSet, {}).includes("room_snow.webp"));
 assert.ok(N.roomHTML(snowSet, {}).includes("aspect-ratio:4/3"), "fix6 mock aspect kept");
-assert.ok(!N.roomHTML(snowSet, { trophies: [10] }).includes("nest-trophy-wood"), "set mock: no trophy overlay");
+// 一式の絵はトロフィーなし版。たおした階の分だけ棚に置く（最初は何もなし）
+assert.ok(!N.roomHTML(snowSet, { claimed: [] }).includes("nest-mock-trophy"), "set mock: no trophy before boss");
+assert.strictEqual((N.roomHTML(snowSet, { claimed: [10, 20] }).match(/nest-mock-trophy/g) || []).length, 2);
+const many = N.roomHTML(whiteSet, { claimed: [10, 20, 30, 40, 50, 100, 200] });
+assert.strictEqual((many.match(/nest-mock-trophy/g) || []).length, 4, "max 4 on shelf");
+assert.ok(many.includes("trophy_gem_") && many.includes("trophy_gold_") && !many.includes("\"10階トロフィー"), "highest 4 shown");
+assert.ok(!many.includes("nest-mock-ghost"));
 assert.ok(!N.roomHTML(snowSet, { mockSet: false }).includes("nest-mock-img"));
 console.log("all nest tests passed");
 
