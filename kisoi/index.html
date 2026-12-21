@@ -77,6 +77,33 @@ summary{cursor:pointer;font-weight:700}
 .foot{font-size:.75rem;color:var(--muted)}
 .row2{display:flex;flex-wrap:wrap;gap:8px}
 </style>
+<link rel="stylesheet" href="../shared/ui.css?v=1800230000"><style>
+/* 2026-12-22 全体刷新（第2弾）：色は5系統・角丸14/8/999・余白4/8/16/24・押せる所44px */
+:root{--lv1:#1d6fd8;--lv2:#a15c00;--lv3:#18222f;--hard:#a15c00;--easy:#1d6fd8}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--lv1:#7fb2ff;--lv2:#f0b35a;--lv3:#e7eef2;--hard:#f0b35a;--easy:#7fb2ff}}
+:root[data-theme="dark"]{--lv1:#7fb2ff;--lv2:#f0b35a;--lv3:#e7eef2;--hard:#f0b35a;--easy:#7fb2ff}
+html body .wrap{gap:16px}
+html body .top{gap:8px 16px}
+html body .queue div{border-radius:var(--u-r-card);padding:8px 16px}
+html body .queue span,html body .keys,html body .legend,html body .foot,html body .g small{font-size:12px}
+html body .seg{gap:8px}
+html body label.tg{gap:8px;min-height:44px}
+html body label.tg input{width:20px;height:20px;margin:0}
+html body .card{padding:24px 16px 16px;gap:16px;border-top-width:4px}
+html body .meta{gap:8px}
+html body .tag{border-radius:var(--u-r-part);padding:4px 8px;background:var(--u-soft);border:0;color:var(--u-muted)}
+html body .tag.lv{background:var(--lvc);color:var(--card)}
+html body .btn,html body .g{border-radius:var(--u-r-part);min-height:44px}
+html body .g{padding:8px 4px}
+html body details{border-radius:var(--u-r-card);padding:8px 16px}
+html body .bars{margin-top:8px}
+html body .track{height:8px;border-radius:999px}
+html body .legend{gap:16px;margin-top:8px}
+html body .legend i{border-radius:999px}
+html body .mine{border-radius:var(--u-r-part);padding:8px 10px}
+html body .back{padding-top:16px}
+html body .wrap>a[href="../"]{display:inline-flex;align-items:center;min-height:44px}
+</style>
 <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0f1b2d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="国試ドリル"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../shared/update.js" defer></script></head><body>
 
 <div class="wrap" style="padding-bottom:0;margin-bottom:-14px"><a href="../" style="font-size:.85rem;color:var(--muted);text-decoration:none">← トップへ</a></div>

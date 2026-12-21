@@ -1,27 +1,31 @@
 // 勉強の段取りの共通部品（トップと過去問ページで同じ計算をする）
-// ・KQPlan.pcAttr(割合)  … 正答率の色（赤→黄→緑）。<b class="pc-c" style="${KQPlan.pcAttr(p)}"> のように使う
+// ・KQPlan.pcAttr(割合)  … 正答率の色（青1色の濃淡。2026-12-22〜）。<b class="pc-c" style="${KQPlan.pcAttr(p)}"> のように使う
 // ・KQPlan.stats(items, rec) … 分野ごと・テーマごとの成績
 // ・KQPlan.recommend(st)    … いちばん苦手なテーマ（なければ分野）
 // ・KQPlan.today(...)       … 「今日やること」の中身（復習 → 弱点分野 → 新しい問題）
 // items は [{id, f:分野, t:テーマ}]。過去問ページは questions.json から、トップは kakomon/plan.json から作る
 (() => {
   /* ---------- 正答率の色 ---------- */
-  // 40%以下＝赤、60%（合格ライン）＝黄、80%以上＝緑。そのあいだはなめらかに変わる
-  const hue = p => Math.round(Math.max(0, Math.min(1, (p - 0.4) / 0.4)) * 120);
-  const pcAttr = p => (p == null || isNaN(p)) ? "" : `--pc-h:${hue(p)}`;
+  // 2026-12-22 デザイン刷新（島田さん承認）：赤・緑は正誤だけなので、正答率は「青1色の濃い・薄い＋数字」。
+  // 40%以下＝いちばん薄い、60%（合格ライン）＝中くらい、80%以上＝いちばん濃い。そのあいだはなめらかに変わる
+  const lev = p => Math.round(Math.max(0, Math.min(1, (p - 0.4) / 0.4)) * 100) / 100;
+  const pcAttr = p => (p == null || isNaN(p)) ? "" : `--pc-t:${lev(p)}`;
   const css = `
-  .pc-c{color:hsl(var(--pc-h,210) 78% 36%)!important}
-  .pc-bg{background:hsl(var(--pc-h,210) 70% 47%)!important}
-  .pc-soft{background:hsl(var(--pc-h,210) 85% 94%)!important}
-  .pc-legend{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--sub)}
-  .pc-legend i{display:inline-block;width:34px;height:7px;border-radius:4px;background:linear-gradient(90deg,hsl(0 70% 47%),hsl(60 70% 47%),hsl(120 70% 47%))}
-  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pc-c{color:hsl(var(--pc-h,210) 75% 64%)!important}
-    :root:not([data-theme="light"]) .pc-soft{background:hsl(var(--pc-h,210) 45% 17%)!important}}
-  :root[data-theme="dark"] .pc-c{color:hsl(var(--pc-h,210) 75% 64%)!important}
-  :root[data-theme="dark"] .pc-soft{background:hsl(var(--pc-h,210) 45% 17%)!important}`;
+  .pc-c{color:hsl(214 calc(35% + var(--pc-t,.6) * 50%) calc(58% - var(--pc-t,.6) * 26%))!important}
+  .pc-bg{background:hsl(214 72% calc(80% - var(--pc-t,.6) * 38%))!important}
+  .pc-soft{background:hsl(214 80% calc(97% - var(--pc-t,.6) * 9%))!important}
+  .pc-legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--sub)}
+  .pc-legend i{display:inline-flex;gap:2px}
+  .pc-legend i b{display:inline-block;width:12px;height:8px;border-radius:2px}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pc-c{color:hsl(214 calc(25% + var(--pc-t,.6) * 70%) calc(52% + var(--pc-t,.6) * 20%))!important}
+    :root:not([data-theme="light"]) .pc-bg{background:hsl(214 70% calc(30% + var(--pc-t,.6) * 34%))!important}
+    :root:not([data-theme="light"]) .pc-soft{background:hsl(214 45% calc(13% + var(--pc-t,.6) * 9%))!important}}
+  :root[data-theme="dark"] .pc-c{color:hsl(214 calc(25% + var(--pc-t,.6) * 70%) calc(52% + var(--pc-t,.6) * 20%))!important}
+  :root[data-theme="dark"] .pc-bg{background:hsl(214 70% calc(30% + var(--pc-t,.6) * 34%))!important}
+  :root[data-theme="dark"] .pc-soft{background:hsl(214 45% calc(13% + var(--pc-t,.6) * 9%))!important}`;
   function addCss(){ if (document.getElementById("kq-plan-css")) return; const s = document.createElement("style"); s.id = "kq-plan-css"; s.textContent = css; document.head.appendChild(s); }
   if (document.head) addCss(); else document.addEventListener("DOMContentLoaded", addCss);
-  const legend = () => `<span class="pc-legend">正答率の色：<span>赤＝苦手</span><i></i><span>緑＝得意</span>（赤→オレンジ→黄→緑となめらかに変わります。黄色が合格ラインの60%）</span>`;
+  const legend = () => `<span class="pc-legend">正答率の色：<span>淡い＝苦手</span><i>${[0, .25, .5, .75, 1].map(t => `<b class="pc-bg" style="--pc-t:${t}"></b>`).join("")}</i><span>あざやか＝得意</span>（青1色の濃さと数字で見ます。真ん中が合格ラインの60%）</span>`;
 
   /* ---------- 日付で決まる並べかえ（同じ日なら同じ順番） ---------- */
   function seeded(seed){ let h = 2166136261; for (const c of String(seed)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 1e6) / 1e6; }; }
@@ -103,5 +107,5 @@
     return { weak: weakIds, field, fieldName, fieldPct, fresh, cards, ids: [...weakIds, ...field, ...fresh] };
   }
 
-  window.KQPlan = { hue, pcAttr, legend, stats, weakFields, recommend, pickFrom, today, shuffle, todayKey, MIN_ATT };
+  window.KQPlan = { hue: lev, pcAttr, legend, stats, weakFields, recommend, pickFrom, today, shuffle, todayKey, MIN_ATT };
 })();
