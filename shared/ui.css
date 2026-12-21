@@ -178,3 +178,15 @@ html body .qimg{padding:16px}
 html body .opt-row label.opt,html body label.opt{gap:8px}
 html body .pc-legend{gap:8px;font-size:12px}
 html body .exp .keypt{background:var(--u-accent-soft);border-radius:var(--u-r-part);padding:8px 10px}
+/* 過去問型の外側の余白（18・14・12・6px → 16・8px） */
+html body section.view{margin-top:16px}
+html body .prog{margin:8px 0 16px}
+html body .jprog+.prog{margin-top:4px}
+html body .choices{margin-top:16px}
+html body .choice{gap:8px}
+html body .qfoot{margin-top:16px}
+html body .filters{margin-bottom:16px}
+html body .exp-h{margin-bottom:8px}
+html body .item{gap:4px 16px;padding:8px}
+html body .verdict{padding:16px}
+html body p.wk-note{margin-top:16px}
