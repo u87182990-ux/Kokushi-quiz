@@ -108,7 +108,12 @@ var MOCK_TROPHY = {
 // ポーズ絵がある子（POSE_HAVE）だけ、ベッド/ラグ/いすで座り絵を使い、さらに棚・窓・机・トロフィーにも行ける。
 // 絵がない子は今まで通り立ち絵で PET_SPOTS。ベッド/ラグ/いすの座標は PET_SPOTS のまま。
 // 追加スポット [cx, by, w]%（Claude が透過絵を部屋絵に重ねて合わせた）。v＝その部屋で使う変種ポーズ。
-var POSE_HAVE = { wpe1: 1 };
+// 2026-12-22 Muse：全14系統×形態1〜5（卵は立ち絵のまま）。ポーズ絵はオフライン一覧に入れず、巣を開いたときに読む。
+// 読めないとき（オフラインで未保存など）は立ち絵にもどす。
+var POSE_HAVE = {};
+"fck fdr fhh fmk fpg rab gbs ggk glz gtu wam wcr wpe wtu".split(" ").forEach(function (l) {
+  for (var g = 1; g <= 5; g++) POSE_HAVE[l + g] = 1;
+});
 var POSE_SPOTS = {
   white: {shelf:[59,44,9], desk:[84,64,10], v:{chair: "chair-office"}},
   cafe: {desk:[74,74,10], trophy:[66,58,9]},
@@ -587,7 +592,8 @@ function roomHTML(equipped, opts) {
     if (pl.pose) { img = base + "img/pose/" + pl.key + "_" + pl.pose + ".webp"; w = sp.w * 1.1 * scale; cls += " nest-pose nest-pose-" + pl.pose; }
     html += '<div class="nest-party nest-party-' + cls + '" style="left:' + sp.cx + "%;top:" + sp.by +
       "%;width:" + w + "%;z-index:" + (12 + Math.round(sp.by / 10)) + '">' +
-      (img ? '<img src="' + esc(img) + '" alt="" onerror="this.style.display=\'none\'">' : "") + "</div>";
+      (img ? '<img src="' + esc(img) + '" alt=""' + (pl.pose && p.img ? ' data-fb="' + esc(p.img) + '"' : "") +
+        ' onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.removeAttribute(\'data-fb\')}else this.style.display=\'none\'">' : "") + "</div>";
   });
   return html + "</div>";
 }
