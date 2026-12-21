@@ -96,6 +96,8 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
 .gr{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;background:var(--sheet);padding:4px 10px;font-size:13px}
 .gr img{width:36px;height:40px;object-fit:contain;flex:none}.gr small{color:var(--sub);font-size:12px}.gr .ev{margin-left:auto;font:700 13px/1.2 var(--f-disp);text-align:right}
 .gr{flex-wrap:wrap}.gr .tb{flex:1 0 100%;height:6px;border-radius:3px;background:var(--ok);overflow:hidden;margin:2px 0 0}.gr .tb i{display:block;height:100%;background:var(--accent)}.gr .tbl{flex:1 0 100%;font-size:11px;margin-bottom:2px}
+.ret{margin:0 0 10px;padding:10px 16px;border-radius:14px;background:var(--sheet);border:1px solid var(--accent)}
+.ret p{margin:0}.ret .rh{font-size:14px}.ret .rf{font:700 20px/1.4 var(--f-disp)}.ret .rs{font-size:12px;color:var(--sub);margin-top:4px}
 .bq{margin:4px 0 0;font-size:13px;text-align:center}
 .eggnext{display:flex;align-items:center;gap:8px;font-size:13px;margin:8px 0 0;border:1px dashed var(--line);border-radius:14px;padding:6px 10px}
 .eggnext img{width:32px;height:32px;object-fit:contain;flex:none}.eggnext small{display:block;color:var(--sub);font-size:11px}
@@ -128,6 +130,27 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
   var md = function (k) { var a = k.split("-"); return +a[1] + "/" + +a[2]; };
   var logAll = false, LSK = "kq-game-logseen", seen0 = 0;
   try { seen0 = +localStorage.getItem(LSK) || 0; } catch (e) {}
+  // 帰還サマリー：前に塔を開いたときの控え（端末ごと）。塔を開いたときだけ出す（解く画面には何も出さない）
+  var RSK = "kq-game-ret", ret0 = null, retShown = false, retHtml = null;
+  try { ret0 = JSON.parse(localStorage.getItem(RSK) || "null"); } catch (e) {}
+  function qTotal(st) { return Object.keys(st.d || {}).reduce(function (a, k) { return a + (st.d[k].q || 0); }, 0); }
+  function retCard(st) {
+    var LG = st.log || [], nv = LG.filter(function (e) { return ret0 && e.t > ret0.t; });
+    var dq = Math.max(0, qTotal(st) - (ret0.q || 0)), df = st.fl - (ret0.fl || st.fl);
+    if (!dq && !df && !nv.length) return "";
+    var coin = nv.reduce(function (a, e) { return a + (e.c || 0); }, 0), bs = nv.filter(function (e) { return e.k === "bs"; }).length;
+    var grow = nv.filter(function (e) { return e.k === "ht" || e.k === "ev"; }).map(function (e) { return esc(e.nm || "") + (e.k === "ht" ? "が孵化" : "が進化"); });
+    var egg = nv.filter(function (e) { return e.g || e.k === "eg"; }).length;
+    var pt = G.party(st), sp = ["ベッドでひと休み", "ラグでごろごろ", "いすでうとうと"];
+    var nest = pt.length ? pt.slice(0, 3).map(function (m, i) { return esc(m.name) + "は" + sp[i]; }).join("、") + "していたよ" : "";
+    var bits = [];
+    if (coin) bits.push("コイン +" + coin); if (bs) bits.push("ボス " + bs + "体"); if (egg) bits.push("卵 +" + egg);
+    return '<div class="ret"><p class="rh">おかえり！' + (dq ? " <b>" + dq + "問</b>ぶん進んだよ" : "") + "</p>" +
+      (df ? '<p class="rf">塔 ' + ret0.fl + "階 → <b>" + st.fl + "階</b></p>" : "") +
+      (bits.length ? '<p class="rs">' + bits.join("・") + "</p>" : "") +
+      (grow.length ? '<p class="rs">' + grow.join("、") + "した！</p>" : "") +
+      (nest ? '<p class="rs">留守のあいだ、' + nest + "</p>" : "") + "</div>";
+  }
   // 図鑑の説明（Muse作 game/enemy-dex*.js）の ID に合わせる
   var BOSS_ID = ["boss-gear-king", "boss-magnet-dragon", "boss-crown-slime", "boss-ct-serpent", "boss-reaper", "boss-radiation-demon"];
   function dexId(k) {
@@ -162,6 +185,8 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
     var F = st.fl, d = st.d[G.ymd()] || { f0: F, f1: F }, fi = G.floorInfo(st), ens = G.enemiesOf(F), boss = G.isBoss(F);
     var up = Math.max(0, (d.f1 || F) - (d.f0 || F)), h = "";
     h += '<div class="head"><span class="f">' + F + '<small>階</small></span><span class="s">今日 +' + up + "階・きのうまで " + (F - up) + "階</span>" + (fi.title ? '<span class="tt"' + (fi.aura ? ' style="border-color:' + fi.aura + '"' : "") + ">" + esc(fi.title) + "</span>" : "") + "</div>";
+    if (retHtml === null) retHtml = ret0 && ret0.t ? retCard(st) : "";
+    h += retHtml;
     h += '<div class="sky"><canvas id="cv" width="280" height="262"></canvas><div id="lb"></div></div>';
     h += '<a class="btn nestb" href="nest.html">🏠 巣へ（飾りとなかま）</a>';
     var al = G.bossAlert(st);
@@ -215,6 +240,7 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
       if (LG.length > shown.length) h += '<button type="button" class="lgmore" data-lgall="1">もっと見る（全' + LG.length + "件）</button>";
       try { localStorage.setItem(LSK, String(LG[0].t)); } catch (e) {}
     }
+    if (!retShown) { retShown = true; try { localStorage.setItem(RSK, JSON.stringify({ t: Date.now(), q: qTotal(st), fl: st.fl })); } catch (e) {} }
 
     // これからの階
     h += "<h3>これからの階の敵</h3><div class=\"list\">";
