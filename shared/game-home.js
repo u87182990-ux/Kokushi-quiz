@@ -28,6 +28,7 @@
     ".gm-card .al{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.5}" +
     ".gm-card .qs{display:block;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;color:inherit;text-decoration:none}" +
     ".gm-card .qs.qg{display:flex;align-items:center;justify-content:space-between}.gm-card .qh small{color:var(--sub)}" +
+    ".gm-card .qz{display:flex;gap:8px;margin-top:8px}.gm-card .qz button{flex:1;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:14px;padding:4px;font:inherit;font-size:13px;cursor:pointer}.gm-card .qz button.on{border-color:var(--accent);color:var(--accent);font-weight:700}" +
     ".gm-card .qb{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:8px}" +
     ".gm-card .qb button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:14px;padding:8px 4px;font:inherit;cursor:pointer;min-width:0}" +
     ".gm-card .qb b{display:block;font-size:13px}.gm-card .qb small{display:block;font-size:10.5px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
@@ -63,6 +64,7 @@
 
   /* ---------- カード ---------- */
   var card = null;
+  function qSize() { var n = 10; try { n = +localStorage.getItem("kq-game-qsize") || 10; } catch (e) {} return G.QSIZES.indexOf(n) >= 0 ? n : 10; }
   function paint() {
     var st = G.state, w = $("#gm-on");
     if (!st) { if (card) { card.remove(); card = null; } if (w) w.hidden = !!box; return; }
@@ -72,7 +74,8 @@
       card = document.createElement("div"); card.className = "blk panel gm-card"; card.setAttribute("data-blk", "game"); today.after(card);
       card.addEventListener("click", function (e) {
         if (e.target.closest("[data-egg]")) { e.preventDefault(); pick({ hatch: true }); return; }
-        var q = e.target.closest("[data-qk]"); if (q) { e.preventDefault(); var h = G.questPick(q.getAttribute("data-qk")); if (h) location.href = h; }
+        var z = e.target.closest("[data-qn]"); if (z) { e.preventDefault(); try { localStorage.setItem("kq-game-qsize", z.getAttribute("data-qn")); } catch (x) {} paint(); return; }
+        var q = e.target.closest("[data-qk]"); if (q) { e.preventDefault(); var h = G.questPick(q.getAttribute("data-qk"), qSize()); if (h) location.href = h; }
       });
     }
     var ms = G.party(st), m = ms[0], i = G.info(m), d = st.d[G.ymd()] || { q: 0, c: 0, x: 0, f0: st.fl, f1: st.fl, b: [], tx: 0 };
@@ -90,10 +93,11 @@
     var sub = ms.slice(1).map(function (x) { return '<span class="pm"><img src="' + G.charImg(x) + '" alt=""><small>Lv' + G.lvOf(x.exp) + "</small></span>"; }).join("");
     // 日替わりクエスト
     var qs = G.quest(st), qH = "";
-    if (!qs) qH = '<div class="qs"><span class="qh">今日のクエスト <small>えらんで10問・できなくても大丈夫</small></span><span class="qb">' +
+    if (!qs) qH = '<div class="qs"><span class="qh">今日の小さな目標 <small>数と種類を自分で選ぶ・できなくても次の日に続きから</small></span><span class="qz">' +
+      G.QSIZES.map(function (n) { return '<button type="button" data-qn="' + n + '"' + (n === qSize() ? ' class="on"' : "") + ">" + n + "問</button>"; }).join("") + '</span><span class="qb">' +
       G.questOpts(st).map(function (o) { return '<button type="button" data-qk="' + o.k + '"><b>' + o.n + "</b><small>" + esc(o.sub) + "</small></button>"; }).join("") + "</span></div>";
     else if (qs.done) qH = '<div class="qs"><span class="qh">✓ 今日のクエスト達成！ <small>+' + qs.x + " EXP" + (qs.k === "mock" ? "（模試）" : "") + "</small></span></div>";
-    else qH = '<a class="qs qg" href="' + qs.href + '"><span class="qh">今日のクエスト：' + (qs.k === "mock" ? "模試" : { weak: "苦手", rand: "ランダム", good: "得意" }[qs.k]) + (qs.f ? "（" + esc(qs.f) + "）" : "") + ' <b class="num">' + qs.n + "</b>/" + qs.N + '</span><span class="go">›</span></a>';
+    else qH = '<a class="qs qg" href="' + qs.href + '"><span class="qh">今日のクエスト：' + (qs.k === "mock" ? "模試" : { weak: "苦手", rand: "ランダム", good: "得意" }[qs.k] || "") + (qs.f ? "（" + esc(qs.f) + "）" : "") + ' <b class="num">' + qs.n + "</b>/" + qs.N + '</span><span class="go">›</span></a>';
     var egg = st.eggs > 0 ? '<button type="button" class="btn primary eggb" data-egg>🥚 新しい卵をもらった！ タイプをえらんで割る</button>' : "";
     card.innerHTML = '<a class="t" href="game/"><img class="me" src="' + G.charImg(m) + '" alt=""><span class="bd"><span class="h"><b>' + esc(m.name) + "</b><small>" + (G.badge(st) ? esc(G.badge(st)) : G.STAGE[i.stage]) + '</small><span class="lv">Lv ' + i.lv + '</span></span>' +
       '<span class="bar"><i style="width:' + Math.round(i.pct * 100) + '%"></i></span><span class="l1">' + line1 + '</span><span class="l2">' + (ev ? "<b>" + esc(ev) + "</b> " : "") + line2 + "</span>" + (sub ? '<span class="pt">' + sub + "</span>" : "") + "</span>" + tz + "</a>" + alH + qH + egg;
