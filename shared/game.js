@@ -214,6 +214,7 @@
   // ダメージを入れる。倒したら次の階へ（あまりは次の階へ持ちこす）
   function hit(st, dmg, d) {
     ensureFloor(st);
+    d.dm = Math.round(((d.dm || 0) + dmg) * 10) / 10;   // その日に入れたダメージ（「ボスまであと約○問」の見つもり用）
     var guard = 0;
     while (dmg > 0 && guard++ < 50) {
       var i = st.hp.findIndex(function (h) { return h > 0; });
@@ -449,6 +450,7 @@
     var lv = lvOf(m.exp), stg = stageOf(m), a = needExp(lv), b = needExp(lv + 1);
     var nextEvo = lv < 3 ? 3 : lv < 10 ? 10 : lv < 30 ? 30 : 0;
     return { lv: lv, stage: stg, stageName: STAGE[stg], pct: b > a ? (m.exp - a) / (b - a) : 0, toNext: b - m.exp, nextEvo: nextEvo,
+      tb: stg > 0 && lv < 30 && !m.br && (m.bp || 0) + (m.cp || 0) > 0 ? Math.round(100 * (m.bp || 0) / ((m.bp || 0) + (m.cp || 0))) : null, tbType: branchNow(m),
       teaseStage: stg > 0 && nextEvo ? (nextEvo === 30 ? branchNow(m) : nextEvo === 10 ? 2 : 1) : null, toEvo: nextEvo ? needExp(nextEvo) - m.exp : 0,
       lineName: stg === 0 ? "？？？" : LINES[m.kind].n };
   }
@@ -468,7 +470,23 @@
     var nb = nextBoss(st.fl);
     if (nb - st.fl > 3) return null;
     var b = bossOf(nb), w = weakFields(st), hitF = b.f.filter(function (f) { return w.indexOf(f) >= 0; });
-    return { floor: nb, left: nb - st.fl, boss: b, weak: hitF.length > 0, chg: st.chg && st.chg.f === nb ? Math.min(10, st.chg.n) : 0 };
+    var chg = st.chg && st.chg.f === nb ? Math.min(10, st.chg.n) : 0;
+    return { floor: nb, left: nb - st.fl, boss: b, weak: hitF.length > 0, chg: chg, qs: bossQs(st, chg) };
+  }
+  // 1問あたりのダメージ（直近7日。少ない間は今の攻撃力から）
+  function dpq(st) {
+    var q = 0, x = 0; Object.keys(st.d || {}).sort().slice(-7).forEach(function (k) { var v = st.d[k]; if (v.dm != null) { q += v.q || 0; x += v.dm; } });
+    return q >= 10 && x > 0 ? x / q : Math.max(1, atk(st) * 0.8);
+  }
+  // 次のボスをたおすまで あと約何問（いまの階の残り＋間の階＋ボス。ためた特効の分はボスから引く）
+  function bossQs(st, chg) {
+    ensureFloor(st);
+    var F = st.fl, nb = nextBoss(F), left = st.hp.reduce(function (a, h) { return a + Math.max(0, h); }, 0);
+    for (var f = F + 1; f <= nb; f++) left += floorHp(f) * (f === nb ? 1 - (chg || 0) * 0.05 : 1);
+    var per = dpq(st), all = Math.max(1, Math.ceil(left / per));
+    // ボスの分だけ、ボスの科目なら2倍
+    var bossPart = F === nb ? left : floorHp(nb) * (1 - (chg || 0) * 0.05);
+    return { all: all, subj: Math.max(1, Math.ceil((left - bossPart / 2) / per)) };
   }
   // あと何問くらい：最近の「1問あたりEXP」から見つもる（データが少ない間は20）
   function perQ(st) {
@@ -584,7 +602,7 @@
     party: party, monOf: monOf, atk1: atk1, floorInfo: floorInfo, eggFloor: eggFloor,
     lvOf: lvOf, needExp: needExp, stageOf: stageOf, info: info, atk: atk, enemiesOf: enemiesOf, NEWS: NEWS, newUnlocked: newUnlocked, enemyLv: enemyLv, isBoss: isBoss, bossOf: bossOf,
     floorHp: floorHp, nEn: nEn, nextEgg: nextEgg, eggFloor: eggFloor, skyOf: skyOf, img: img, charImg: charImg, enName: enName, sozai: sozai, diary: diary, ymd: ymd,
-    bossAlert: bossAlert, nextBoss: nextBoss, qsFor: qsFor, quest: quest, questOpts: questOpts, SLOTS: SLOTS, THEMES: THEMES, price: price, maxF: maxF, unlockF: unlockF, trophies: trophies, shownTro: shownTro, toggleTro: toggleTro, owns: owns, coins: coins, onSale: onSale, room: room, buy: buy, place: place, questPick: questPick, badges: badges, badge: badge, setBadge: setBadge, weakFields: weakFields, esc: esc, reload: reload
+    bossAlert: bossAlert, bossQs: bossQs, nextBoss: nextBoss, qsFor: qsFor, quest: quest, questOpts: questOpts, SLOTS: SLOTS, THEMES: THEMES, price: price, maxF: maxF, unlockF: unlockF, trophies: trophies, shownTro: shownTro, toggleTro: toggleTro, owns: owns, coins: coins, onSale: onSale, room: room, buy: buy, place: place, questPick: questPick, badges: badges, badge: badge, setBadge: setBadge, weakFields: weakFields, esc: esc, reload: reload
   };
   fire();
 
