@@ -104,6 +104,26 @@ var MOCK_TROPHY = {
   christmas: [[76,25.7,4.4], [81.5,28.1,4.4], [87,30.5,4.4], [92.5,32.9,4.4]],
   nordic: [[79.5,28,3.2], [83,29.3,3.2], [86.5,30.6,3.2], [89.5,31.8,3]]
 };
+// ペットのポーズ（Muse パイロット 2026-12-21：wpe1×9ポーズ、透過240×240・接地点は下端中央）。
+// ポーズ絵がある子（POSE_HAVE）だけ、ベッド/ラグ/いすで座り絵を使い、さらに棚・窓・机・トロフィーにも行ける。
+// 絵がない子は今まで通り立ち絵で PET_SPOTS。ベッド/ラグ/いすの座標は PET_SPOTS のまま。
+// 追加スポット [cx, by, w]%（Claude が透過絵を部屋絵に重ねて合わせた）。v＝その部屋で使う変種ポーズ。
+var POSE_HAVE = { wpe1: 1 };
+var POSE_SPOTS = {
+  white: {shelf:[59,44,9], desk:[84,64,10], v:{chair: "chair-office"}},
+  cafe: {desk:[74,74,10], trophy:[66,58,9]},
+  forest: {shelf:[57,31,8], window:[38,52,9], desk:[77,78,10], trophy:[64,52,8]},
+  beach: {desk:[74,79,10], trophy:[73,58,10]},
+  library: {desk:[52,80,10], trophy:[70,52,8], v:{chair: "chair-office"}},
+  japanese: {window:[28,72,10], desk:[56,76,11], trophy:[70,60,9], v:{rug: "floor-sit", chair: "floor-sit"}},
+  nordic: {shelf:[78,35,7], desk:[75,62,9], v:{chair: "chair-office"}},
+  snow: {desk:[37,77,11], trophy:[66,64,10], v:{rug: "floor-sit", chair: "floor-sit"}},
+  lab: {shelf:[86,50,8], desk:[71,64,10], trophy:[80,70,9]},
+  hospital: {shelf:[66,46,8], desk:[58,58,10], trophy:[73,62,10]},
+  star: {window:[78,60,10], desk:[57,57,9], trophy:[50,50,8], v:{chair: "chair-office"}},
+  christmas: {shelf:[72,47,8], desk:[42,55,10], trophy:[80,74,10], v:{chair: "chair-office"}}
+};
+var POSE_PICK = {}; // 1回の訪問中は場所を固定（テーマ＋並び → 選んだ場所）
 // 合成表示（家具混在・将来の個別選択）用：SLOT_BOX のベッド/椅子座標に合わせた既定スポット
 var PET_SPOTS_DEFAULT = [{kind:"bed",cx:24,by:63,w:11},{kind:"rug",cx:47,by:86,w:13},{kind:"chair",cx:49,by:71,w:10}];
 var PARTY_BOX = PET_SPOTS_DEFAULT; // 互換用
@@ -429,6 +449,40 @@ function shade(hex, f) { // f<1で暗く、>1で明るく
   return "rgb(" + (r | 0) + "," + (g | 0) + "," + (b | 0) + ")";
 }
 // 部屋HTML。equippedOverride＝試着プレビュー（保存しない）。party=[{img}] 最大3
+// パーティの置き場所を決める。ポーズ絵のない子・卵は自分の番号の PET_SPOTS（今まで通り）。
+// ポーズ絵のある子は「自分の番号の場所」か「あいている追加スポット」から1つ（同じ場所に2体はなし・窓は1体だけ・
+// トロフィーの前は棚にトロフィーがあるときだけ）。訪問中は POSE_PICK で固定。pick を渡すとその名前を優先（撮影用）。
+function poseKey(p) {
+  if (!p) return "";
+  if (p.key) return p.key;
+  var m = /([a-z]+\d)\.webp/.exec(p.img || "");
+  return m ? m[1] : "";
+}
+function petPlaces(theme, party, hasTrophy, pick) {
+  var base = (theme && PET_SPOTS[theme]) || PET_SPOTS_DEFAULT, ex = (theme && POSE_SPOTS[theme]) || null;
+  var BASE_POSE = ["bed", "rug", "chair"], v = (ex && ex.v) || {};
+  var keys = party.map(function (p) { var k = poseKey(p); return ex && p && p.stage !== 0 && POSE_HAVE[k] ? k : ""; });
+  var memo = theme + "|" + keys.join(",") + "|" + (hasTrophy ? 1 : 0) + "|" + (pick || []).join(",");
+  if (!POSE_PICK[memo]) {
+    var taken = {}, out = [];
+    party.forEach(function (p, i) {
+      var b = base[i], k = keys[i];
+      if (!k) { out.push({ s: b }); return; }
+      var bp = BASE_POSE[i] === "bed" ? "bed" : v[BASE_POSE[i]] || BASE_POSE[i];
+      var cand = [{ s: b, pose: bp, key: k, id: BASE_POSE[i] }];
+      ["shelf", "window", "desk", "trophy"].forEach(function (n) {
+        if (!ex[n] || taken[n] || (n === "trophy" && !hasTrophy)) return;
+        cand.push({ s: { kind: n, cx: ex[n][0], by: ex[n][1], w: ex[n][2] }, pose: n, key: k, id: n });
+      });
+      var want = pick && pick[i], c = null;
+      cand.forEach(function (x) { if (x.id === want) c = x; });
+      if (!c) c = cand[Math.floor(Math.random() * cand.length)];
+      taken[c.id] = 1; out.push(c);
+    });
+    POSE_PICK[memo] = out;
+  }
+  return POSE_PICK[memo];
+}
 function roomHTML(equipped, opts) {
   opts = opts || {};
   var st = load();
@@ -523,13 +577,17 @@ function roomHTML(equipped, opts) {
   // パーティ（fix9 スポット制）：一式表示はテーマ別スポット、合成表示は既定スポット。
   // p.stage（0=卵/1/2/3=最終）があれば大きさに反映（卵は小さくちょこん）。
   var spots = (setTheme && PET_SPOTS[setTheme]) || PET_SPOTS_DEFAULT;
-  (opts.party || []).slice(0, 3).forEach(function (p, i) {
-    var sp = spots[i];
+  var party = (opts.party || []).slice(0, 3);
+  var place = petPlaces(setTheme, party, setTheme && tf ? tf.length > 0 : false, opts.posePick);
+  party.forEach(function (p, i) {
+    var pl = place[i], sp = pl.s;
     var scale = p && p.scale ? p.scale
       : (p && typeof p.stage === "number" ? [0.72, 0.88, 1, 1.08][Math.min(3, Math.max(0, p.stage))] : 1);
-    html += '<div class="nest-party nest-party-' + sp.kind + '" style="left:' + sp.cx + "%;top:" + sp.by +
-      "%;width:" + (sp.w * scale) + "%;z-index:" + (12 + Math.round(sp.by / 10)) + '">' +
-      (p && p.img ? '<img src="' + esc(p.img) + '" alt="" onerror="this.style.display=\'none\'">' : "") + "</div>";
+    var img = p && p.img, w = sp.w * scale, cls = sp.kind;
+    if (pl.pose) { img = base + "img/pose/" + pl.key + "_" + pl.pose + ".webp"; w = sp.w * 1.1 * scale; cls += " nest-pose nest-pose-" + pl.pose; }
+    html += '<div class="nest-party nest-party-' + cls + '" style="left:' + sp.cx + "%;top:" + sp.by +
+      "%;width:" + w + "%;z-index:" + (12 + Math.round(sp.by / 10)) + '">' +
+      (img ? '<img src="' + esc(img) + '" alt="" onerror="this.style.display=\'none\'">' : "") + "</div>";
   });
   return html + "</div>";
 }
@@ -685,7 +743,7 @@ function mount(el, opts) {
 }
 
 var api = { THEMES: THEMES, THEME: THEME, ITEM: ITEM, SLOTS: SLOTS, SLOT_NAME: SLOT_NAME,
-  SLOT_BOX: SLOT_BOX, TROPHY_BOX: TROPHY_BOX, TROPHY_LAYOUTS: TROPHY_LAYOUTS, PARTY_BOX: PARTY_BOX, PET_SPOTS: PET_SPOTS, PET_SPOTS_DEFAULT: PET_SPOTS_DEFAULT,
+  SLOT_BOX: SLOT_BOX, TROPHY_BOX: TROPHY_BOX, TROPHY_LAYOUTS: TROPHY_LAYOUTS, PARTY_BOX: PARTY_BOX, PET_SPOTS: PET_SPOTS, POSE_SPOTS: POSE_SPOTS, POSE_HAVE: POSE_HAVE, petPlaces: petPlaces, PET_SPOTS_DEFAULT: PET_SPOTS_DEFAULT,
   initialState: initialState, sanitize: sanitize, mergeNest: mergeNest, coinsOf: coinsOf,
   load: load, persist: persist, onChange: onChange, maxFloor: maxFloor,
   grantBossReward: grantBossReward, grantQuestReward: grantQuestReward,

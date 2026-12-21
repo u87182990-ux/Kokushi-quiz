@@ -67,9 +67,24 @@
   var BASIC = ["基礎医学大要", "放射線物理学", "放射化学", "放射線生物学", "放射線計測学", "医用工学", "医用画像情報学", "画像工学"];
   /* ---------- ゾーンと休憩所（2026-12-21 改善案 Phase1） ----------
      10階ごとにゾーン（名前は仮。背景の絵は Muse から届いたら差しかえ）。5・15・25…階をこえると休憩所の3択が1つたまる（3つまで保留OK） */
-  var ZONES = ["草原", "森", "洞くつ", "雪山", "砂の遺跡", "夕やけの谷", "霧の湿原", "星の湖", "天空の島", "月の神殿", "宇宙"];
-  var zoneOf = function (F) { return Math.min(ZONES.length - 1, Math.floor((Math.max(1, F) - 1) / 10)); };
-  var CHARMS = ["基礎医学大要", "放射線生物学", "放射線物理学", "放射化学", "医用工学", "放射線計測学", "画像工学", "医用画像情報学", "診療画像検査学", "核医学検査技術学", "放射線治療技術学", "放射線安全管理学"];
+  // Muse の背景10枚（game/img/zone/z0〜z9.webp、2026-12-21）。100階からは周回（2周目…）
+  var ZONES = ["草原", "森", "水晶洞窟", "海辺", "夕焼け丘", "雪山", "火山", "雲の上", "星空", "頂上の城"];
+  var zoneOf = function (F) { return Math.floor((Math.max(1, F) - 1) / 10) % ZONES.length; };
+  var lapOf = function (F) { return Math.floor((Math.max(1, F) - 1) / (ZONES.length * 10)) + 1; };
+  // お守り12種（Muse の絵 game/img/charm/<id>.webp）。科目のお守りは f の科目が苦手な順に、あとは汎用。効果は Phase2（いまは集めるだけ）
+  var CHARMS = [
+    { id: "keisoku", n: "計測", f: ["放射線計測学"] },
+    { id: "physics", n: "物理", f: ["放射線物理学", "放射化学", "放射線生物学"] },
+    { id: "mri", n: "MRI", f: ["診療画像検査学"] },
+    { id: "image", n: "画像情報", f: ["医用画像情報学", "画像工学", "医用工学"] },
+    { id: "nuclear", n: "核医学", f: ["核医学検査技術学"] },
+    { id: "safety", n: "安全管理", f: ["放射線安全管理学", "医療安全学"] },
+    { id: "clinical", n: "臨床", f: ["放射線治療技術学", "基礎医学大要"] },
+    { id: "heal", n: "回復", f: [] }, { id: "exp", n: "経験値", f: [] }, { id: "coin", n: "コイン", f: [] },
+    { id: "focus", n: "集中", f: [] }, { id: "rest", n: "休憩", f: [] }
+  ];
+  var charmById = function (id) { return CHARMS.filter(function (c) { return c.id === id; })[0] || null; };
+  var charmImg = function (id) { return ROOT + "game/img/charm/" + id + ".webp"; };
   var isRest = function (F) { return F % 5 === 0 && F % 10 !== 0; };
   var REST_COIN = 50, REST_MAX = 3;
   var APP_KIND = { kisod: "b", chiryod: "c", houka: "b", keisoku: "b", yamauchi: "b", shinohara: "b", sugiura: "b", shoken: "b", mri: "c", "ikou-bunya": "b", yosou79: "x" };
@@ -194,6 +209,7 @@
       ["type", "kind", "name", "exp", "bp", "cp", "br"].forEach(function (k) { delete st[k]; });
     }
     // コイン（2026-12-19）：前にたおしたボス・たっせいしたクエストの分も最初に入れる
+    if (st && st.ch) Object.keys(st.ch).forEach(function (k) { if (charmById(k)) return; var c = CHARMS.filter(function (x) { return x.f.indexOf(k) >= 0; })[0]; if (c && !st.ch[c.id]) st.ch[c.id] = st.ch[k]; delete st.ch[k]; });   // 12/21 朝の版は科目名で持っていた
     if (st && st.tq == null) { st.tq = 0; st.td = 0; Object.keys(st.d || {}).forEach(function (k) { var q = +(st.d[k].q) || 0; st.tq += q; if (q) st.td++; }); }   // 累計の問題数・学習日（2026-12-21）
     if (st && st.ce == null) { st.ce = 0; Object.keys(st.dec || {}).forEach(function (k) { st.ce += (k.charAt(0) === "x" ? 300 : 200) * st.dec[k]; }); st.ce += (st.qc || 0) * 20; }
     return st;
@@ -382,13 +398,13 @@
   // 休憩所：c=コイン50 / m=お守り（科目ごと12種・いまは見た目と図鑑だけ）/ v=次のゾーンの景色（景色図鑑）
   function charmFor(st) {
     var have = st.ch || {}, w = weakFields(st).concat(fieldRates(st, 1).map(function (x) { return x[0]; }));
-    var f = w.filter(function (x) { return CHARMS.indexOf(x) >= 0 && !have[x]; })[0];
-    return f || CHARMS.filter(function (x) { return !have[x]; })[0] || null;
+    for (var i = 0; i < w.length; i++) { var c = CHARMS.filter(function (x) { return x.f.indexOf(w[i]) >= 0 && !have[x.id]; })[0]; if (c) return c; }
+    return CHARMS.filter(function (x) { return !have[x.id]; })[0] || null;
   }
   function restOpts(st, F) {
-    var z = zoneOf(F) + 1, o = [{ k: "c", n: "コイン", sub: "+" + REST_COIN + "（巣で使える）" }];
-    var cf = charmFor(st); o.push(cf ? { k: "m", n: "お守り", sub: cf + "のお守り（図鑑に1つ）", f: cf } : { k: "c2", n: "コイン", sub: "お守りはぜんぶそろった：+" + REST_COIN });
-    o.push(z < ZONES.length && !(st.vw || {})[z] ? { k: "v", n: "景色", sub: "次のゾーン「" + ZONES[z] + "」をのぞく（景色図鑑に1枚）", z: z } : { k: "c3", n: "コイン", sub: "景色はもう見た：+" + REST_COIN });
+    var z = (zoneOf(F) + 1) % ZONES.length, o = [{ k: "c", n: "コイン", sub: "+" + REST_COIN + "（巣で使える）", img: charmImg("coin") }];
+    var cf = charmFor(st); o.push(cf ? { k: "m", n: "お守り", sub: cf.n + "のお守り（図鑑に1つ）", f: cf.id, img: charmImg(cf.id) } : { k: "c2", n: "コイン", sub: "お守りはぜんぶそろった：+" + REST_COIN });
+    o.push(!(st.vw || {})[z] ? { k: "v", n: "景色", sub: "次のゾーン「" + ZONES[z] + "」をのぞく（景色図鑑に1枚）", z: z, img: ROOT + "game/img/zone/z" + z + ".webp" } : { k: "c3", n: "コイン", sub: "景色はもう見た：+" + REST_COIN });
     return o;
   }
   function restPick(st, F, k) {
@@ -653,7 +669,7 @@
     party: party, monOf: monOf, atk1: atk1, floorInfo: floorInfo, eggFloor: eggFloor,
     lvOf: lvOf, needExp: needExp, stageOf: stageOf, info: info, atk: atk, enemiesOf: enemiesOf, NEWS: NEWS, newUnlocked: newUnlocked, enemyLv: enemyLv, isBoss: isBoss, bossOf: bossOf,
     floorHp: floorHp, nEn: nEn, nextEgg: nextEgg, eggFloor: eggFloor, skyOf: skyOf, img: img, charImg: charImg, enName: enName, sozai: sozai, diary: diary, ymd: ymd,
-    bossAlert: bossAlert, bossQs: bossQs, nextBoss: nextBoss, qsFor: qsFor, quest: quest, questOpts: questOpts, SLOTS: SLOTS, THEMES: THEMES, price: price, maxF: maxF, unlockF: unlockF, trophies: trophies, shownTro: shownTro, toggleTro: toggleTro, owns: owns, coins: coins, onSale: onSale, room: room, buy: buy, place: place, questPick: questPick, QSIZES: QSIZES, ZONES: ZONES, zoneOf: zoneOf, CHARMS: CHARMS, isRest: isRest, restOpts: restOpts, restPick: function (F, k) { return restPick(S, F, k); }, badges: badges, badge: badge, setBadge: setBadge, weakFields: weakFields, esc: esc, reload: reload
+    bossAlert: bossAlert, bossQs: bossQs, nextBoss: nextBoss, qsFor: qsFor, quest: quest, questOpts: questOpts, SLOTS: SLOTS, THEMES: THEMES, price: price, maxF: maxF, unlockF: unlockF, trophies: trophies, shownTro: shownTro, toggleTro: toggleTro, owns: owns, coins: coins, onSale: onSale, room: room, buy: buy, place: place, questPick: questPick, QSIZES: QSIZES, ZONES: ZONES, zoneOf: zoneOf, lapOf: lapOf, CHARMS: CHARMS, charmById: charmById, charmImg: charmImg, isRest: isRest, restOpts: restOpts, restPick: function (F, k) { return restPick(S, F, k); }, badges: badges, badge: badge, setBadge: setBadge, weakFields: weakFields, esc: esc, reload: reload
   };
   fire();
 

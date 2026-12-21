@@ -250,3 +250,6 @@
 /* 一式の絵のトロフィー：たおした階の分だけ絵の上に置く（Claude 統合） */
 .nest-mock-trophy { z-index: 10; }
 .nest-mock-trophy::before { display: none; }
+/* ペットのポーズ絵（透過・影なしで届く）：足元の影は CSS の ::before、絵の影は弱め */
+.nest-pose img { filter: drop-shadow(0 2px 2px rgba(40,25,5,.28)); }
+.nest-party-window::before, .nest-party-shelf::before, .nest-party-desk::before, .nest-party-trophy::before { left: 20%; right: 20%; height: 6%; }
