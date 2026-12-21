@@ -1368,6 +1368,7 @@ body{letter-spacing:.01em}
     const l = lookGet(), home = $("#v-home");
     applySkin(l.theme); if (window.KQTab) KQTab.skin();
     for (const k of l.order) { const b = home.querySelector(`.blk[data-blk="${k}"]`); if (b) { home.appendChild(b); b.hidden = l.hide.includes(k); } }
+    { const g = $("#gm-on"); if (g) home.appendChild(g); }   // ゲームの入口はいつもホームのいちばん下（並べかえのあと上に来ていた）
     if (window.KQShima) requestAnimationFrame(KQShima.paint);   // 雪とシマエナガのときだけ、カードの端にシマエナガ
     if (window.KQBan) requestAnimationFrame(KQBan.paint);   // B案のときだけ、むらさきのキャラ
   }
