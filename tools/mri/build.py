@@ -5,6 +5,10 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.pat
 sys.path.insert(0, HERE)
 from qlib import Q
 import q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, qc, qi, qi2, qm  # noqa: F401（add() で Q に入る）
+# 「💡 こう解く」の手順＝おれならこう考える（気づく→思い出す→切る→答え）。語呂・ひっかけは q*.py の tip をそのまま使う
+import kangae1, kangae2, kangae3, kangae4, kangae5
+import figs
+KANGAE = {**kangae1.K, **kangae2.K, **kangae3.K, **kangae4.K, **kangae5.K}
 
 ORDER = ["原理・緩和", "TR・TE・コントラスト", "パルス系列", "空間エンコード・k空間", "SNR・撮像パラメータ", "高速撮像",
          "脂肪抑制", "アーチファクト", "装置・コイル・品質管理", "安全・SAR・造影剤", "拡散・灌流・機能", "MRA・血流",
@@ -30,6 +34,7 @@ for q in Q:
     random.Random(q["id"]).shuffle(idx)
     opts = [o[i] for i in idx]; xs = [q["x"][i] for i in idx]; a = sorted(idx.index(i) for i in range(na))
     e = f'<p><b>ポイント：</b>{q["p"]}</p>'
+    if q["id"] in figs.QFIG: e += figs.fig(figs.QFIG[q["id"]])
     if q["steps"]:
         e += '<h4>計算の流れ</h4><ol class="steps">' + "".join(f"<li>{s}</li>" for s in q["steps"]) + "</ol>"
     if q["easy"]:
@@ -45,7 +50,9 @@ for q in Q:
          "q": text, "o": opts, "a": a, "e": e}
     if q["svg"]: d["svg"] = q["svg"]
     out.append(d)
-    if q["tip"]: tips[q["id"]] = q["tip"]
+    tp = dict(q["tip"] or {})
+    if q["id"] in KANGAE: tp["s"] = KANGAE[q["id"]]
+    if tp: tips[q["id"]] = tp
 
 # ---- 過去問（MRI） ----
 KQ = json.load(open(os.path.join(ROOT, "kakomon/questions.json"), encoding="utf-8"))["questions"]
