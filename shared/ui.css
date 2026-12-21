@@ -129,3 +129,52 @@ html body .crowd-src,html body small,html body th{font-size:max(12px,.85em)}
 html body .kk b,html body p.kk b{color:var(--u-ink)}
 html body .kiso h4,html body .kiso b,html body .kiso sup,html body .kiso sub{color:var(--u-accent)}
 html body .tag.lv{background:var(--u-warn-soft);color:var(--u-warn)}
+
+/* ===== 第2弾（2026-12-22）：余白を4・8・16・24に、効いていなかった色の直し ===== */
+/* クラスが2つ重なる元のルールに負けていたので、同じ形で書き直す */
+html body .exp .kk b,html body .exp p.kk b{color:var(--u-ink)}
+html body .tag.kk{color:var(--u-muted);border-color:var(--u-line);background:none}
+html body .kiso .k-body h4,html body .kiso .k-body b{color:var(--u-accent)}
+html body .kiso .k-body h4{margin:8px 0 0}
+html body .kiso .k-body{padding:0 16px 16px;gap:8px}
+html body .kiso details.k>summary{padding:8px 16px}
+html body sub,html body sup{font-size:max(12px,.7em)}
+/* 問題タグ：「完璧」は緑ではなく強調色（赤・緑は正誤だけ） */
+html body .tg-b.tg1[aria-pressed="true"]{border-color:var(--u-accent);color:var(--u-accent);background:var(--u-accent-soft)}
+html body .tg-s.tg1 i{color:var(--u-accent)} html body .tg-s.tg2 i{color:var(--u-warn)}
+html body .tg-grid td button.tg1{background:var(--u-accent)} html body .tg-grid td button.tg2{background:var(--u-warn)}
+html body .tg-b{padding:4px 16px}
+/* 先生ドリル型の余白 */
+html body .tag{padding:4px 8px;line-height:1.2}
+html body .opt{padding:10px 16px}
+html body .kqm-bar{gap:8px}
+html body .kqm-toggle{padding:8px 16px}
+html body .foot{margin-top:16px}
+html body .exp h4{margin:8px 0 4px}
+html body .tf{padding:4px 8px}
+html body figcaption{margin-top:8px}
+/* 過去問型の余白 */
+html body header.top{padding:16px 24px}
+html body #acct{padding:4px 16px}
+html body #sample-note{padding:16px}
+html body .view>h2,html body section>h2{margin-block:16px 8px}
+html body .stat{padding:8px 16px}
+html body button.tile{padding:16px}
+html body .filters{gap:16px}
+html body #f-q{min-height:44px;padding:8px 16px}
+html body .row{gap:8px}
+html body button.item{padding:8px 16px}
+html body .choice{padding:10px 16px}
+html body .bubble{padding:4px}
+html body .memo-bar{gap:8px}
+html body #memo-toggle{padding:8px 16px}
+html body #badge-review{padding:4px 8px}
+html body:has(header.top) .exp{padding:16px;margin-top:16px;border-top:0}
+html body .exp-h{gap:8px}
+html body .qhead{gap:8px}
+html body .verdict{padding:16px}
+html body .wk-note,html body p.wk-note{margin-top:16px}
+html body .qimg{padding:16px}
+html body .opt-row label.opt,html body label.opt{gap:8px}
+html body .pc-legend{gap:8px;font-size:12px}
+html body .exp .keypt{background:var(--u-accent-soft);border-radius:var(--u-r-part);padding:8px 10px}

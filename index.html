@@ -74,7 +74,7 @@ h1,h2,h3{font-family:var(--f-disp);margin:0;line-height:1.35}
   border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;text-align:center;
   font-family:var(--f-disp);font-weight:700;font-size:16px;color:var(--accent)}
 .topbar .logo{display:inline-flex;align-items:center;gap:8px}
-.topbar .logo i{width:20px;height:20px;border-radius:6px;background:var(--box);display:inline-grid;place-items:center}
+.topbar .logo i{width:20px;height:20px;border-radius:8px;background:var(--box);display:inline-grid;place-items:center}
 .topbar .logo i[hidden]{display:none}
 .topbar .logo i::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--glow);box-shadow:0 0 8px var(--glow)}
 
@@ -344,7 +344,7 @@ body{letter-spacing:.01em}
 .hero-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:16px 0 0;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .hero-nums div+div{border-left:1px solid var(--line)}
 .hero-nums b{font-size:34px;letter-spacing:-.02em}
-.hero-nums span{font-size:11px;letter-spacing:.04em;margin-top:4px}
+.hero-nums span{font-size:12px;letter-spacing:.04em;margin-top:4px}
 .hero-note{font-size:11px;margin-top:8px}
 /* カード：角丸14px・余白16px */
 .panel,.reco,.mode,.big-card,.tiles,.cal,.cat,.bm{border-radius:var(--r-card)}
@@ -408,11 +408,11 @@ body{letter-spacing:.01em}
 .look-pick button small{font-size:12px;color:var(--sub);line-height:1.5}
 .look-pick button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
 .blk-list{display:grid;gap:8px;margin:0 0 10px;padding:0;list-style:none}
-.blk-list li{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line2);border-radius:14px;background:var(--sheet)}
+.blk-list li{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--sheet)}
 .blk-list li.off{opacity:.55}
 .blk-list label{display:flex;align-items:center;gap:8px;margin:0;flex:1;font-size:14px;color:var(--ink);font-weight:700;cursor:pointer}
 .blk-list input{width:20px;height:20px;margin:0;flex:none}
-.blk-list button{border:1px solid var(--line2);background:var(--paper);color:var(--ink);width:36px;height:36px;border-radius:14px;font:inherit;font-size:16px;cursor:pointer}
+.blk-list button{border:1px solid var(--line2);background:var(--paper);color:var(--ink);width:44px;height:44px;border-radius:8px;font:inherit;font-size:16px;cursor:pointer}
 .blk-list button:disabled{opacity:.3;cursor:default}
 .blk[hidden]{display:none!important}
 .modes[hidden]{display:none!important}
@@ -435,7 +435,7 @@ body{letter-spacing:.01em}
 .simple .hero-nums{justify-content:space-around;gap:10px;margin:0;padding:10px 8px;background:var(--sheet);border:1px solid var(--line);border-radius:14px}
 .simple .hero-nums b{font-size:22px;font-weight:700}
 .simple .hero-nums b.warm{color:var(--accent)}
-.simple .hero-nums span{font-size:11.5px}
+.simple .hero-nums span{font-size:12px}
 .simple .exam-top b{font-size:26px;font-weight:700}
 .simple .sec{margin:16px 0 8px;font-size:14px;color:var(--sub)}
 .simple .sec::before,.simple .panel h2::before{display:none}
@@ -461,6 +461,42 @@ body{letter-spacing:.01em}
 #mode-login,#mode-new{min-height:44px;box-shadow:none!important}
 html:not([data-skin]) .tile{border-radius:14px}
 small{font-size:max(12px,.85em)}
+/* 2026-12-22 第2弾：演習モード・追加ドリルは「リスト」（絵文字アイコンなし・1行＝1つ・右に件数バッジと ›） */
+html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) .modes{grid-template-columns:1fr;gap:0;background:var(--sheet);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) .mode,html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) .mode.wide{grid-column:auto;min-height:56px;grid-template-columns:1fr auto auto;justify-items:start;align-items:center;align-content:center;text-align:left;gap:0 8px;padding:10px 16px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) .mode:last-child{border-bottom:0}
+html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) .mode:active{transform:none;background:var(--accent-soft)}
+html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) .mode .ic{display:none}
+html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) .mode b{grid-column:1;margin:0;font-size:16px;line-height:1.4}
+html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) .mode>span:not(.fusen):not(.num){grid-column:1;font-size:13px;line-height:1.5}
+html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) .mode>.num{grid-column:2;grid-row:1/3;font-size:13px;font-weight:700;color:var(--sub);white-space:nowrap}
+html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) .mode::after,html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) .mode.wide::after{content:"›";grid-row:1/3;grid-column:3;align-self:center;font-size:22px;line-height:1;color:var(--sub)}
+html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) .mode .fusen{position:static;grid-column:2;grid-row:1/3;transform:none;background:var(--warm);color:#fff;border-radius:999px;font:700 12px/1 var(--f-body);padding:4px 8px}
+html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) .mode i.new{font-size:12px;border-radius:999px;padding:4px 8px}
+html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) #extra-list.modes,html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) #d-extra.modes{margin-top:8px}
+/* 2026-12-22 第2弾：影・18pxの角丸・小さすぎる字をなくす */
+.todo{box-shadow:none}
+.big-card,.tiles,.cal{border-radius:14px}
+.tiles{padding:8px;gap:8px} .tile{border-radius:8px;padding:16px 8px} .tile .ic{display:none}
+.hero-note,.fld-note,.cal-foot,.cal-mon,.rc-grid>span,.chip i,.tm-bars em,.tm-bars small,.gm-on small{font-size:12px}
+.cal-days{font-size:12px}
+.gm-on .btn{border-radius:8px;padding:8px 16px}
+.mode i.new,.pk i.new{font-size:12px;border-radius:999px}
+.btn{padding:8px 16px;min-height:44px;border-radius:8px}
+.mini{min-height:44px;padding:4px 16px;font-size:13px}
+.empty{padding:24px 16px} .empty b{margin-bottom:8px}
+.tabs{padding:4px;margin-bottom:16px} .tabs button{min-height:44px} .tabs button[aria-pressed="true"]{box-shadow:none;outline:1px solid var(--line)}
+.cat{padding:16px}
+.cat-top>span:first-child:not(.pc){display:none}
+html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) .menu .ic{display:none} html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) .menu>a,html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) .menu>div{grid-template-columns:1fr auto;min-height:56px} html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) .menu>a>b,html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) .menu>a>small,html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) .menu>div>b,html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) .menu>div>small{grid-column:1} html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) .menu>a::after{grid-column:2} html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) .menu .sc{grid-column:2} html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) .menu>a:has(.sc){grid-template-columns:1fr auto auto;column-gap:8px} html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) .menu>a:has(.sc)::after{grid-column:3}
+.panel.fold>h2{min-height:44px;margin-block:-8px}
+.cat-sub{font-size:13px} .cat-row{margin-top:16px} .mini{border-radius:8px}
+.big-card{padding:24px 16px} .big-card .pct{margin:4px 0 8px}
+.cal{padding:16px} .cal-grid{gap:4px 8px} .cells{gap:4px} .cells button{border-radius:2px} .cal-foot .lg{gap:4px}
+.meter{margin-top:16px}
+#v-stats .note{margin-top:16px!important}
+.exam-row label,.exam-row{gap:8px 16px}
+.today-prog{gap:8px} .reco{margin-top:8px} .reco-more{gap:8px;margin-top:8px;padding-top:8px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f1b2d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="国試ドリル"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><script src="shared/update.js" defer></script><script src="shared/notice.js?v=1795700000" defer></script>
 </head>
@@ -482,7 +518,7 @@ small{font-size:max(12px,.85em)}
       <p>診療放射線技師国家試験の過去問と、よく出るポイントの対策問題</p>
       <div class="hero-nums">
         <div><b class="num" id="h-total">2,669</b><span>全問題数</span></div>
-        <div><b class="num warm" id="h-streak">0</b><span>🔥 連続日数</span></div>
+        <div><b class="num warm" id="h-streak">0</b><span>連続日数</span></div>
         <div><b class="num" id="h-today">0</b><span>今日の回答（のべ）</span></div>
       </div>
       <p class="hero-note">全問題数＝過去問2,399問＋対策問題集270問（追加ドリルは別）</p>
@@ -567,7 +603,7 @@ small{font-size:max(12px,.85em)}
     </div>
     </div>
     <!-- 育成＋塔ゲームの入口（押した人だけ shared/game.js を読む。2026-12-18） -->
-    <div class="gm-on" id="gm-on" hidden><button class="btn" type="button" id="gm-on-b">🥚 育成と塔ゲームをためす</button><small>解いた問題でキャラが育ちます（押した人だけに出ます）</small></div>
+    <div class="gm-on" id="gm-on" hidden><button class="btn" type="button" id="gm-on-b">育成と塔ゲームをためす</button><small>解いた問題でキャラが育ちます（押した人だけに出ます）</small></div>
     <script>(function(){var w=document.getElementById("gm-on");try{w.hidden=localStorage.getItem("kq-game-on")==="1";}catch(e){}
       document.getElementById("gm-on-b").addEventListener("click",function(){try{localStorage.setItem("kq-game-on","1");sessionStorage.setItem("kq-game-pick","1");}catch(e){}w.hidden=true;
         if(window.KQGame&&window.KQGameHome){KQGameHome.pick();return;}var s=document.createElement("script");s.src="shared/game.js?v=10";document.head.appendChild(s);});})();</script>
@@ -1377,6 +1413,7 @@ small{font-size:max(12px,.85em)}
     const l = lookGet(), home = $("#v-home");
     applySkin(l.theme); if (window.KQTab) KQTab.skin();
     for (const k of l.order) { const b = home.querySelector(`.blk[data-blk="${k}"]`); if (b) { home.appendChild(b); b.hidden = l.hide.includes(k); } }
+    { const g = $("#gm-on"); if (g) home.appendChild(g); }   // ゲームの入口はいつもホームのいちばん下（並べかえのあと上に来ていた）
     if (window.KQShima) requestAnimationFrame(KQShima.paint);   // 雪とシマエナガのときだけ、カードの端にシマエナガ
     if (window.KQBan) requestAnimationFrame(KQBan.paint);   // B案のときだけ、むらさきのキャラ
   }
@@ -1432,7 +1469,7 @@ small{font-size:max(12px,.85em)}
     $("#extra-list").hidden = !list.length;
     $("#extra-note").textContent = list.length ? "自分で選んだドリルです。「えらぶ」で入れかえられます。" : "科目ごとのドリルです。「えらぶ」で、使いたいものだけ自分のメニューに出せます。";
     const subs = [...new Set(EXTRA.map(x => x.subj))];
-    $("#extra-pick-body").innerHTML = `<p class="note">いろんな科目から選べます。チェックしたものが上のメニューに出ます。<b>チェックはその場で保存</b>されるので、「とじる」・Esc・まわりをタップ、どれで閉じても同じです。</p>` + subs.map(s => `<h3 class="subj">${esc(s)}</h3>` + EXTRA.filter(x => x.subj === s).map(x => `<label class="pk"><input type="checkbox" autocomplete="off" value="${x.id}"${on.includes(x.id) ? " checked" : ""}><span><b>${esc(x.name)}${newTag(x.id)}</b><small>${esc(x.sub)}</small></span></label>`).join("")).join("");
+    $("#extra-pick-body").innerHTML = `<p class="note">いろんな科目から選べます。チェックしたものが上のメニューに出ます。<b>チェックはその場で保存</b>されるので、「とじる」・Esc・まわりをタップ、どれで閉じても同じです。</p>` + subs.map(s => `<h3 class="subj">${esc(s)}</h3>` + EXTRA.filter(x => x.subj === s).map(x => `<label class="pk"><input type="checkbox" autocomplete="off" value="${x.id}"${on.includes(x.id) || newIds().includes(x.id) ? " checked" : ""}><span><b>${esc(x.name)}${newTag(x.id)}</b><small>${esc(x.sub)}</small></span></label>`).join("")).join("");
   }
   $("#extra-pick").addEventListener("change", () => pickSave());
   const pickSave = () => { exSet([...$("#extra-pick").querySelectorAll("input:checked")].map(i => i.value)); paintExtra(); };
