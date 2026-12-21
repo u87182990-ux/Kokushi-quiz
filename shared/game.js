@@ -302,7 +302,7 @@
     st.seen[qk] = now;
     if (!o.ok) {
       st.combo = 0;
-      addExp(st, 2, d);                    // 解説を読んだら少し
+      addExp(st, Math.max(3, Math.round(baseExp(rate) / 2)), d);   // まちがえてもその問題の基本EXPの半分（平均で約8、島田さん 2026-12-21）。コンボはつかない
       hit(st, atk(st) * 0.2, d);           // 小ダメージ
       save(); return;
     }
