@@ -1,0 +1,679 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MRIの原理を隅々まで</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0f1b2d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="国試ドリル"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../shared/update.js" defer></script>
+<link rel="stylesheet" href="page.css?v=1800330000">
+<script>try{const t=localStorage.getItem("kq-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+</head><body><div class="wrap">
+<a class="top" href="./">← MRIドリルへ</a><a class="top" href="../">トップへ</a>
+<h1>📖 MRIの原理を隅々まで</h1>
+<p class="lead">用語集ではなく「なぜそうなるか」を、磁石の中で陽子が回るところから、TR・TE、k空間、SNR、SAR、脂肪抑制、アーチファクト、拡散・MRA、臨床と最近の技術まで、順番に説明します。上から読めば1本の話になるように並べました。各章の「ドリルで確かめる」から、その分野の問題に飛べます。数字は1.5 Tの目安です（装置や文献で少し違います）。</p>
+
+<nav class="sheet" aria-label="もくじ"><h2>もくじ</h2><ol class="toc">
+<li><a href="#flow">全体の流れ（5ステップ）</a></li>
+<li><a href="#larmor">陽子と歳差運動・ラーモアの式</a></li>
+<li><a href="#magnet">正味の磁化と静磁場</a></li>
+<li><a href="#rf">RFパルス・フリップ角・信号の受信</a></li>
+<li><a href="#relax">T1・T2・T2*の緩和</a></li>
+<li><a href="#trte">TRとTEでコントラストを作る</a></li>
+<li><a href="#ir">IR法（STIR・FLAIR）とnull point</a></li>
+<li><a href="#contrast">造影剤のしくみ</a></li>
+<li><a href="#encode">位置を決める（スライス・周波数・位相）</a></li>
+<li><a href="#kspace">k空間</a></li>
+<li><a href="#time">撮像時間の式</a></li>
+<li><a href="#snr">SNR（SN比）とCNR・測り方</a></li>
+<li><a href="#sar">SAR・dB/dt・騒音</a></li>
+<li><a href="#seq-se">SE法</a> ・ <a href="#seq-fse">高速SE法</a></li>
+<li><a href="#seq-gre">GRE法・SSFP・エルンスト角</a></li>
+<li><a href="#seq-epi">EPI</a></li>
+<li><a href="#fast">高速化（パラレル・ハーフフーリエ）</a></li>
+<li><a href="#cs">圧縮センシング・AI再構成</a></li>
+<li><a href="#fat">化学シフトと脂肪抑制</a></li>
+<li><a href="#artifact">アーチファクト総まとめ</a></li>
+<li><a href="#hw">装置（磁石・傾斜磁場・シールド）</a></li>
+<li><a href="#coil">RFコイル</a></li>
+<li><a href="#qc">品質管理とファントム</a></li>
+<li><a href="#safety">安全（吸引・発熱・デバイス・クエンチ）</a></li>
+<li><a href="#dwi">拡散強調像・ADC・DTI</a></li>
+<li><a href="#dwibs">DWIBS（全身拡散）とPET/CT</a></li>
+<li><a href="#perf">灌流（DSC・DCE・ASL）</a></li>
+<li><a href="#mrs">MRS（スペクトロスコピー）</a></li>
+<li><a href="#swi">SWI・BOLD・fMRI</a></li>
+<li><a href="#mra">MRA（TOF・PC・非造影）</a></li>
+<li><a href="#signal">信号の読み方（出血・T1高信号ほか）</a></li>
+<li><a href="#region">部位別の撮像ポイント</a></li>
+<li><a href="#multinuc">多核MRI（²³Na・³¹P・¹⁹F）</a></li>
+<li><a href="#cest">CEST・APT・MT</a></li>
+<li><a href="#breast">乳腺MRI</a></li>
+<li><a href="#trend">いまの臨床のはやり</a></li>
+</ol></nav>
+
+<section class="sheet" id="flow"><h2><span class="no">0</span>全体の流れ（5ステップ）</h2>
+<ol>
+<li><b>強い磁石に入れる</b>（静磁場 B₀）→ 体の中の水素の陽子が、ほんの少しだけ磁石の向きにそろう（正味の磁化 M₀）。</li>
+<li><b>電波（RFパルス）を当てる</b>→ ラーモア周波数の電波だけが効いて、磁化が倒れる（共鳴）。</li>
+<li><b>電波を止める</b>→ 倒れた磁化が回りながら元にもどる（緩和）。回る横向きの磁化がコイルに電気を起こす＝<b>MR信号</b>。</li>
+<li><b>傾斜磁場で場所ごとに周波数と位相を変える</b>→ 信号に「どこから来たか」の情報がのる（k空間にたまる）。</li>
+<li><b>フーリエ変換</b>で k空間 → 画像。</li>
+</ol>
+<p class="easy">MRIは「体の水素を磁石でそろえ、電波で倒し、もどるときに出る電波を聞いて、その出方の違い（T1・T2・水の量）を白黒にする」検査です。X線を使わないので被ばくはありませんが、強い磁石・電波・大きな音のための安全管理が必要です。</p>
+</section>
+
+<section class="sheet" id="larmor"><h2><span class="no">1</span>陽子と歳差運動・ラーモアの式</h2>
+<p>水素の原子核（陽子1個）は小さな磁石の性質（核スピン）を持っています。静磁場の中に置くと、コマが傾いて首ふりをするように、磁場の向きを軸にくるくる回ります。これが<b>歳差運動</b>で、その回る速さが<b>ラーモア周波数</b>です。</p>
+<div class="fm">f₀ ＝ γ × B₀　（γ：磁気回転比、¹H は 42.58 MHz/T）</div>
+<div class="scroll"><table><thead><tr><th>核</th><th>γ（MHz/T）</th><th>1.5 T での周波数</th><th>3.0 T での周波数</th><th>メモ</th></tr></thead><tbody>
+<tr><th>¹H</th><td>42.58</td><td>63.9 MHz</td><td>127.7 MHz</td><td>γ・存在量ともに最大 → ふつうのMRIはこれ</td></tr>
+<tr><th>¹⁹F</th><td>40.05</td><td>60.1 MHz</td><td>120.2 MHz</td><td>¹Hに近い。体内にほぼない → 標識・造影の研究に</td></tr>
+<tr><th>³¹P</th><td>17.24</td><td>25.9 MHz</td><td>51.7 MHz</td><td>ATP・PCr などエネルギー代謝のMRS</td></tr>
+<tr><th>²³Na</th><td>11.26</td><td>16.9 MHz</td><td>33.8 MHz</td><td>細胞の生きのよさ（Naポンプ）</td></tr>
+<tr><th>¹³C</th><td>10.71</td><td>16.1 MHz</td><td>32.1 MHz</td><td>天然存在比 約1.1%と少ない</td></tr>
+</tbody></table></div>
+<p>周波数を決めるのは <b>γ（核の種類）と B₀ だけ</b>。フリップ角・TR・T1などは周波数を変えません。</p>
+<div class="trap">「1.5 T → 63.9 MHz、3 T → 127.7 MHz」。3 T の値を 64×2 と覚えておけば迷いません。「磁場が2倍なら周波数も2倍（比例）」で、2乗ではありません（2乗になるのは SAR）。</div>
+<p class="kk">関連：第71回 午後20（化学シフトの Hz 計算）など</p>
+<a class="drill" href="./?grp=原理・緩和">→ ドリルで確かめる（原理・緩和）</a>
+</section>
+
+<section class="sheet" id="magnet"><h2><span class="no">2</span>正味の磁化と静磁場</h2>
+<p>陽子は「磁場と同じ向き（エネルギーが低い）」と「逆向き（高い）」に分かれますが、その差は 1.5 T でも<b>100万個に数個</b>ほど。このわずかな差の合計が<b>正味の磁化 M₀</b>で、MRIの信号のもとです。</p>
+<div class="fm">M₀ ∝ ρ（プロトン密度） × γ² × B₀ ／ T（温度）</div>
+<ul>
+<li>B₀ を上げる → M₀ が増える → <b>SNR が上がる（ほぼ比例）</b>。これが 3 T 装置を使う一番の理由。</li>
+<li>温度が高いと熱でそろいにくい → M₀ は小さくなる。</li>
+<li>γ² に比例するので、γ が小さい ²³Na や ³¹P はもともと信号が非常に弱い。</li>
+</ul>
+<h3>静磁場を作る磁石の種類</h3>
+<div class="scroll"><table><thead><tr><th>種類</th><th>磁場の強さ</th><th>よいところ</th><th>弱いところ</th></tr></thead><tbody>
+<tr><th>超電導</th><td>1.5〜3 T（研究で7 T）</td><td>強くて均一、安定</td><td>液体ヘリウムで約 −269 ℃ に冷やす。<b>クエンチ</b>の危険。電源を切っても磁場は残る（常に磁場あり）</td></tr>
+<tr><th>永久磁石</th><td>〜0.4 T 前後</td><td>維持費が安い・漏れ磁場が少ない・オープン型にしやすい</td><td>重い。温度で磁場がゆれる。<b>消せない</b></td></tr>
+<tr><th>常電導</th><td>低磁場</td><td>電源を切れば磁場が消える</td><td>大電力・発熱。いまはほぼ使われない</td></tr>
+</tbody></table></div>
+<p>磁場の<b>均一性</b>は ppm（100万分の1）で表し、患者を入れたあと<b>シミング</b>（補正コイルで不均一を打ち消す）で整えます。均一でないと脂肪抑制のムラ・EPIのゆがみ・T2*の短縮が起こります。</p>
+<a class="drill" href="./?grp=装置・コイル・品質管理">→ ドリルで確かめる（装置）</a>
+</section>
+
+<section class="sheet" id="rf"><h2><span class="no">3</span>RFパルス・フリップ角・信号の受信</h2>
+<p>ラーモア周波数と同じ周波数の電波（RF磁場 B₁）を当てると、磁化はその電波と<b>共鳴</b>してエネルギーをもらい、倒れていきます。どれだけ倒すかが<b>フリップ角</b>です。</p>
+<div class="fm">θ ＝ γ × B₁ × τ　（B₁：RFの強さ、τ：当てる時間）</div>
+<ul>
+<li>90°パルス：縦磁化をすべて横に倒す → 信号が最大。</li>
+<li>180°パルス：上下を逆にする（IR）／横の向きを裏返す（SE の再収束）。</li>
+<li>小さいフリップ角（10〜30°）：GRE で短い TR を使うとき。</li>
+</ul>
+<p><b>信号を受けるしくみは電磁誘導</b>（ファラデーの法則）。横に倒れた磁化（Mxy）がラーモア周波数で回ると、コイルを通る磁束が変わって電圧が出ます。だから<b>信号になるのは横磁化だけ</b>で、縦磁化（Mz）はそのままでは見えません。RFを切った直後に出る、だんだん小さくなる信号を <b>FID</b>（自由誘導減衰）といいます。</p>
+<div class="easy">ブランコ（陽子）を、ちょうどブランコのゆれと同じリズム（ラーモア周波数）で押すと大きくゆれます。リズムがちがうと押しても効きません。これが「共鳴」です。</div>
+<div class="trap">「同じ角度なら SAR も同じ」ではありません。短い時間で同じ角度にするには B₁ を強くする必要があり、SAR は B₁² に比例するので増えます（B₁ 2倍・τ 1/2 → 角度は同じ、SAR は 2倍）。</div>
+</section>
+
+<section class="sheet" id="relax"><h2><span class="no">4</span>T1・T2・T2*の緩和</h2>
+<p>RFを切ると、倒れた磁化は2つの方法で元にもどります。</p>
+<figure><svg class="fig" viewBox="0 0 640 230" role="img" aria-label="T1回復曲線とT2減衰曲線">
+<g transform="translate(40,20)"><line class="ax" x1="0" y1="170" x2="260" y2="170"/><line class="ax" x1="0" y1="0" x2="0" y2="170"/>
+<line class="dash" x1="0" y1="20" x2="260" y2="20"/><text x="-30" y="24" class="m">M₀</text>
+<line class="dash" x1="0" y1="75" x2="60" y2="75"/><line class="dash" x1="60" y1="75" x2="60" y2="170"/><text x="62" y="186" class="r">T1</text><text x="-34" y="79" class="m">63%</text>
+<path class="l1" d="M0,170 C20,130 40,100 60,75 C100,40 160,25 260,21"/>
+<text x="110" y="60" class="r">縦磁化 Mz が戻る（T1）</text><text x="200" y="200" class="m">時間 →</text></g>
+<g transform="translate(360,20)"><line class="ax" x1="0" y1="170" x2="260" y2="170"/><line class="ax" x1="0" y1="0" x2="0" y2="170"/>
+<path class="l2" d="M0,20 C30,80 50,112 70,125 C120,155 180,166 260,169"/>
+<path class="l4" d="M0,20 C12,90 25,135 40,150 C70,166 120,169 260,170"/>
+<line class="dash" x1="0" y1="125" x2="70" y2="125"/><line class="dash" x1="70" y1="125" x2="70" y2="170"/><text x="66" y="186" class="b">T2</text><text x="-34" y="129" class="m">37%</text>
+<text x="80" y="90" class="b">横磁化 Mxy が消える（T2）</text><text x="34" y="150" class="m" style="fill:var(--amber)">T2*（もっと速い）</text></g>
+</svg><figcaption>左：T1回復（63%まで戻る時間がT1）　右：T2減衰（37%まで減る時間がT2）。T2*は磁場の不均一でさらに速く消える。</figcaption></figure>
+<div class="scroll"><table><thead><tr><th></th><th>T1（縦緩和）</th><th>T2（横緩和）</th><th>T2*</th></tr></thead><tbody>
+<tr><th>何が</th><td>縦磁化 Mz が元に戻る</td><td>横磁化 Mxy が消える</td><td>横磁化が消える（不均一こみ）</td></tr>
+<tr><th>定義</th><td><b>63%</b>回復する時間</td><td><b>37%</b>に減る時間</td><td>同じく37%</td></tr>
+<tr><th>しくみ</th><td>スピン–<b>格子</b>緩和（まわりへエネルギーを渡す）</td><td>スピン–<b>スピン</b>緩和（陽子どうしでリズムがずれる）</td><td>T2＋磁場の不均一・磁化率</td></tr>
+<tr><th>式</th><td>Mz ＝ M₀(1 − e^(−t/T1))</td><td>Mxy ＝ M₀ e^(−t/T2)</td><td>1/T2* ＝ 1/T2 ＋ γΔB₀/2</td></tr>
+<tr><th>磁場を上げると</th><td>長くなる</td><td>ほぼ変わらない</td><td>短くなる</td></tr>
+<tr><th>180°パルスで</th><td>—</td><td>—</td><td>不均一分は<b>戻せる</b>（→ SEはT2）</td></tr>
+</tbody></table></div>
+<p>生体では必ず <b>T1 ≧ T2 ≧ T2*</b>。純水は T1・T2 とも長く（数秒）、大きな分子や固い組織ほど T2 が短くなります。</p>
+<h3>組織ごとの目安（1.5 T）</h3>
+<div class="scroll"><table><thead><tr><th>組織</th><th>T1（ms）</th><th>T2（ms）</th><th>T1WI</th><th>T2WI</th></tr></thead><tbody>
+<tr><th>脂肪</th><td>約 250</td><td>約 80</td><td>高</td><td>高（FSEで特に）</td></tr>
+<tr><th>白質</th><td>約 600〜800</td><td>約 80</td><td>灰白質より高</td><td>灰白質より低</td></tr>
+<tr><th>灰白質</th><td>約 900〜1,000</td><td>約 100</td><td>中間</td><td>中間</td></tr>
+<tr><th>筋肉</th><td>約 870</td><td>約 45</td><td>中間</td><td>低め</td></tr>
+<tr><th>肝臓</th><td>約 500</td><td>約 40</td><td>やや高</td><td>低め（脾より低）</td></tr>
+<tr><th>脳脊髄液</th><td>約 3,000〜4,000</td><td>約 2,000</td><td>低</td><td>高</td></tr>
+</tbody></table></div>
+<div class="easy">T1は「倒れたコマが起き上がるまでの時間」、T2は「みんなの首ふりのリズムがバラバラになって、横向きの合計が消えるまでの時間」。T1が短いもの（脂肪）はすぐ起き上がるので、次に倒したときも大きな信号が出る＝T1WIで白い。</div>
+<a class="drill" href="./?grp=原理・緩和">→ ドリルで確かめる</a>
+</section>
+
+<section class="sheet" id="trte"><h2><span class="no">5</span>TRとTEでコントラストを作る</h2>
+<p><b>TR</b>（繰り返し時間）＝次の励起までの時間＝<b>T1の差</b>をどれだけ出すか。<b>TE</b>（エコー時間）＝倒してから信号を読むまでの時間＝<b>T2の差</b>をどれだけ出すか。SE法の信号は次の式で表せます。</p>
+<div class="fm">S ∝ ρ × (1 − e^(−TR/T1)) × e^(−TE/T2)</div>
+<figure><svg class="fig" viewBox="0 0 640 220" role="img" aria-label="TRとTEで信号差ができる図">
+<g transform="translate(40,20)"><line class="ax" x1="0" y1="160" x2="250" y2="160"/><line class="ax" x1="0" y1="0" x2="0" y2="160"/>
+<path class="l1" d="M0,160 C15,90 40,50 80,35 C140,22 200,20 250,20"/><path class="l2" d="M0,160 C40,130 90,95 140,72 C180,57 220,48 250,43"/>
+<line class="dash" x1="60" y1="0" x2="60" y2="160"/><text x="40" y="176" class="r">短いTR</text><line class="dash" x1="230" y1="0" x2="230" y2="160"/><text x="205" y="176" class="m">長いTR</text>
+<text x="90" y="30" class="r">T1短い（脂肪）</text><text x="140" y="110" class="b">T1長い（水）</text><text x="70" y="200" class="m">短いTRで差が最大 → T1強調</text></g>
+<g transform="translate(360,20)"><line class="ax" x1="0" y1="160" x2="250" y2="160"/><line class="ax" x1="0" y1="0" x2="0" y2="160"/>
+<path class="l1" d="M0,20 C30,70 60,110 100,135 C150,152 200,157 250,158"/><path class="l2" d="M0,30 C60,45 120,62 180,78 C210,85 230,90 250,94"/>
+<line class="dash" x1="15" y1="0" x2="15" y2="160"/><text x="0" y="176" class="m">短TE</text><line class="dash" x1="140" y1="0" x2="140" y2="160"/><text x="120" y="176" class="b">長いTE</text>
+<text x="40" y="128" class="r">T2短い</text><text x="150" y="60" class="b">T2長い（水）</text><text x="60" y="200" class="m">長いTEで差が開く → T2強調</text></g>
+</svg><figcaption>左：縦磁化の回復（TRで読む）　右：横磁化の減衰（TEで読む）</figcaption></figure>
+<div class="scroll"><table><thead><tr><th>画像</th><th>TR</th><th>TE</th><th>何の差を見る</th><th>水（CSF）</th><th>SE法の目安（1.5 T）</th></tr></thead><tbody>
+<tr><th>T1強調</th><td>短い</td><td>短い</td><td>T1の差</td><td>黒</td><td>TR 400〜600 / TE 10〜15 ms</td></tr>
+<tr><th>T2強調</th><td>長い</td><td>長い</td><td>T2の差</td><td>白</td><td>TR 3,000〜5,000 / TE 80〜120 ms</td></tr>
+<tr><th>プロトン密度強調</th><td>長い</td><td>短い</td><td>水素の量</td><td>やや白</td><td>TR 2,000〜3,000 / TE 10〜20 ms</td></tr>
+<tr><th>FLAIR</th><td>とても長い</td><td>長い</td><td>T2の差（水だけ消す）</td><td>黒</td><td>TR 約 10,000 / TE 約 100〜150 / TI 約 2,000〜2,500 ms</td></tr>
+</tbody></table></div>
+<p>「長いTR・短いTE」で T1 と T2 の影響をどちらも消すと、残るのは<b>プロトン密度</b>。「短いTR・長いTE」は両方の影響がぶつかって、ふつうは使いません（第78回 午前4 の誤りの選択肢にも出ました）。</p>
+<details class="ex"><summary>例題：TR＝T1、TE＝T2 のとき、信号は M₀ の何%？</summary>
+(1 − e⁻¹) × e⁻¹ ＝ 0.632 × 0.368 ≒ <b>0.23（約23%）</b>。式の形を覚えておけば計算問題にも対応できます。</details>
+<div class="trap">TR を長くすると「T1の影響が減る＝T1強調ではなくなる」。T1強調を強くするには TR を<b>短く</b>します。また TR を長くすると信号（SNR）は上がるけれど撮像時間は延びます。</div>
+<a class="drill" href="./?grp=TR・TE・コントラスト">→ ドリルで確かめる（TR・TE）</a>
+</section>
+
+<section class="sheet" id="ir"><h2><span class="no">6</span>IR法（STIR・FLAIR）とnull point</h2>
+<p>IR（反転回復）法は、最初に<b>180°パルス</b>で縦磁化を下向きに反転し、TI（反転時間）待ってから読み出します。T1 によって戻り方が違うので、ある組織の縦磁化が<b>ちょうど 0</b> を通るとき（null point）に読み出せば、その組織の信号だけを消せます。</p>
+<div class="fm">Mz(TI) ＝ M₀(1 − 2e^(−TI/T1))　→　Mz＝0 になる TI ＝ T1 × ln2 ≒ <b>0.69 × T1</b>（TR が十分長いとき）</div>
+<figure><svg class="fig" viewBox="0 0 640 220" role="img" aria-label="反転回復の曲線とnull point">
+<g transform="translate(50,10)"><line class="ax" x1="0" y1="100" x2="540" y2="100"/><line class="ax" x1="0" y1="10" x2="0" y2="190"/>
+<text x="-40" y="24" class="m">＋M₀</text><text x="-40" y="190" class="m">−M₀</text>
+<path class="l1" d="M0,190 C20,130 40,100 60,80 C100,45 160,28 260,22 C380,18 460,18 540,18"/>
+<path class="l2" d="M0,190 C80,170 160,145 240,120 C300,102 340,95 380,86 C440,72 500,62 540,57"/>
+<circle class="dotr" cx="45" cy="100" r="4"/><text x="20" y="120" class="r">脂肪の0点（TI≒150〜170ms@1.5T）＝STIR</text>
+<circle class="dot" cx="300" cy="100" r="4"/><text x="250" y="90" class="b">水（CSF）の0点（TI≒2,000〜2,500ms）＝FLAIR</text>
+<text x="470" y="125" class="m">時間 TI →</text></g>
+</svg><figcaption>赤：脂肪（T1短い）は早く0を通る。青：水（T1長い）は遅い。</figcaption></figure>
+<div class="scroll"><table><thead><tr><th>名前</th><th>消すもの</th><th>TI（1.5 T）</th><th>特徴</th></tr></thead><tbody>
+<tr><th>STIR</th><td>脂肪</td><td>約 150〜170 ms</td><td>T1の差で消す → <b>磁場の不均一に強い</b>・低磁場でも使える。ただし T1 が脂肪と同じくらい短いもの（造影されたGd、出血のメトヘモグロビン、粘液など）も一緒に消える → <b>造影後には使わない</b>。SNRは低め。</td></tr>
+<tr><th>FLAIR</th><td>水（自由水）</td><td>約 2,000〜2,500 ms</td><td>脳室・脳溝の水を黒くして、脳表・脳室周囲の病変（梗塞・脱髄・くも膜下出血）を見やすくする。</td></tr>
+<tr><th>DIR</th><td>2つ（例：水と白質）</td><td>2回反転</td><td>皮質病変（多発性硬化症）を見やすく。</td></tr>
+<tr><th>Black blood</th><td>血液</td><td>二重反転</td><td>心臓や血管壁の観察。</td></tr>
+</tbody></table></div>
+<div class="trap">STIR は「化学シフト（周波数の差）を使う脂肪抑制」ではありません。T1 の差を使います。「周波数選択の脂肪抑制として誤っているのは STIR」は定番（第74回 午後15）。</div>
+<p class="kk">3 T では T1 が延びるので、STIR・FLAIR の TI も長めに設定します。</p>
+</section>
+
+<section class="sheet" id="contrast"><h2><span class="no">7</span>造影剤のしくみ</h2>
+<p>MRIの造影剤は、自分が写るのではなく、<b>まわりの水の陽子の緩和時間を短くする</b>ことで画像を変えます（X線の造影剤とちがうところ）。</p>
+<div class="scroll"><table><thead><tr><th>種類</th><th>主な効果</th><th>どう写る</th><th>使いどころ・注意</th></tr></thead><tbody>
+<tr><th>細胞外液性 Gd 造影剤</th><td>T1短縮（少量）</td><td>T1WIで<b>白く</b></td><td>静注、<b>腎臓から尿へ</b>排泄。血液脳関門が壊れた所・血流の多い腫瘍が染まる。<b>環状型（マクロ環）は線状型より安定</b>で、脳への Gd 沈着・NSF が少ない。</td></tr>
+<tr><th>Gd-EOB-DTPA（肝細胞特異性）</th><td>T1短縮</td><td>肝細胞相（約20分後）で正常肝が白い</td><td>正常肝細胞に取り込まれ、約半分は<b>胆汁へ</b>排泄。肝細胞のない腫瘍（転移・多くの肝細胞癌）は黒く抜ける。</td></tr>
+<tr><th>超常磁性酸化鉄（SPIO）</th><td>T2（T2*）短縮</td><td>正常肝が<b>黒く</b>なる</td><td>肝臓の Kupffer 細胞に取り込まれる。</td></tr>
+<tr><th>経口消化管造影剤（陰性）</th><td>T2短縮</td><td>腸管の水を黒く</td><td>MRCP で胃・腸の水を消し、胆管・膵管を見やすくする。</td></tr>
+</tbody></table></div>
+<p><b>NSF（腎性全身性線維症）</b>：重い腎機能障害（eGFR が低い）の人に Gd を使うと起こりうる重い病気。透析・eGFR 30 未満では原則として使わない、使うなら環状型を最小量で。</p>
+<p><b>Gd の沈着</b>：くり返し投与で、<b>造影前の T1 強調像で歯状核・淡蒼球が白く</b>なることがある（骨にもたまる）。<b>腎機能が正常でも</b>起こり、<b>線状型 ＞ 大環状型</b>。臨床的な害ははっきりしないが「必要なときに必要最小量」。NSF（重い腎障害・線維化）と混同しない。</p>
+<div class="trap">Gd は少量では T1 短縮が主ですが、<b>濃度が高いと T2* 短縮が勝って黒く</b>なります（ダイナミックの初回循環・DSC 灌流で利用）。</div>
+<a class="drill" href="./?grp=安全・SAR・造影剤">→ ドリルで確かめる（安全・造影剤）</a>
+</section>
+
+<section class="sheet" id="encode"><h2><span class="no">8</span>位置を決める（スライス・周波数・位相）</h2>
+<p>MRIは「どこから来た信号か」を、<b>傾斜磁場</b>（場所によって少しずつ強さが変わる磁場）で周波数と位相に書きこんで見分けます。</p>
+<div class="scroll"><table><thead><tr><th>方向</th><th>いつかける</th><th>何を変える</th><th>覚えるポイント</th></tr></thead><tbody>
+<tr><th>スライス選択（Gs）</th><td>RFパルスと同時</td><td>その厚みだけ共鳴させる</td><td>スライス厚 Δz ＝ <b>RFの帯域幅 ÷ (γ × G)</b>。帯域を狭く or 傾斜を強く → 薄く。</td></tr>
+<tr><th>位相エンコード（Gp）</th><td>励起と読み出しの間</td><td>場所ごとに位相をずらす</td><td>1回のTRで<b>1行</b>しか取れない → 位相数が撮像時間を決める。<b>動き・折り返しのアーチファクトはこの方向</b>。</td></tr>
+<tr><th>周波数エンコード（Gr、読み出し）</th><td>信号を読む間</td><td>場所ごとに周波数をずらす</td><td>1回で1行ぶん全部読める → 周波数数を増やしても時間はほぼ増えない。<b>化学シフト（第1種）はこの方向</b>。</td></tr>
+</tbody></table></div>
+<details class="ex"><summary>例題（第78回 午前2 の型）：最小バンド幅 426 Hz、傾斜磁場 20 mT/m、1.5 T の最小スライス厚は？</summary>
+γG ＝ 42.58 MHz/T × 0.020 T/m ＝ 851,600 Hz/m ＝ <b>851.6 Hz/mm</b>。Δz ＝ 426 ÷ 851.6 ≒ <b>0.5 mm</b>。<br>コツ：「Hz/m → Hz/mm は 1000 で割る」。静磁場の強さ（1.5 T）は計算に使わないひっかけです。</details>
+<a class="drill" href="./?grp=空間エンコード・k空間">→ ドリルで確かめる（空間エンコード・k空間）</a>
+</section>
+
+<section class="sheet" id="kspace"><h2><span class="no">9</span>k空間</h2>
+<p>集めた生データを並べる場所が<b>k空間</b>（空間周波数の空間）。横が周波数方向、縦が位相方向で、1行ずつ埋めていきます。中身は実数と虚数がセットの<b>複素数</b>で、2次元フーリエ変換すると画像になります。</p>
+<figure><svg class="fig" viewBox="0 0 640 210" role="img" aria-label="k空間の中心と周辺">
+<g transform="translate(40,10)"><rect class="bx" x="0" y="0" width="180" height="180"/><rect class="bxr" x="60" y="60" width="60" height="60"/>
+<text x="68" y="95" class="r">中心</text><text x="8" y="20" class="m">周辺</text><line class="ax" x1="0" y1="90" x2="180" y2="90"/><line class="ax" x1="90" y1="0" x2="90" y2="180"/>
+<text x="185" y="94" class="m">kx</text><text x="94" y="-2" class="m">ky</text></g>
+<g transform="translate(270,30)"><text x="0" y="10" class="r">中心＝低い空間周波数</text><text x="0" y="30">→ 全体の明るさ・<b>コントラスト</b>・SNR</text>
+<text x="0" y="62" class="b">周辺＝高い空間周波数</text><text x="0" y="82">→ 輪郭・細かい所＝<b>空間分解能</b></text>
+<text x="0" y="114">k空間の1点 ≠ 画像の1点（全体に効く）</text><text x="0" y="134">中心の点を消す → 画像全体の明るさが変わる</text>
+<text x="0" y="154">周辺を捨てる → ぼける・トランケーション</text></g>
+</svg></figure>
+<ul>
+<li><b>FOV ＝ 1 / Δk</b>（k空間の行の間隔が細かいほど FOV が広い）。行の間隔を広げる（間引く）と FOV が狭くなり<b>折り返し</b>が出る → パラレルイメージングの原理。</li>
+<li><b>画素の大きさ ＝ 1 / (k空間の端から端の幅)</b>。外側まで取るほど細かい。</li>
+<li><b>共役対称性</b>：k空間はほぼ点対称 → 半分＋少しだけ取って残りを計算する<b>ハーフフーリエ</b>（時間短縮、SNR は下がる）。</li>
+<li>埋め方：直線（カーテシアン）／放射状（ラジアル）／らせん（スパイラル）／回転する短冊（PROPELLER・BLADE＝動きに強い）。中心を最初に取る<b>セントリック</b>は造影MRAで大切。</li>
+<li><b>ゼロフィリング</b>：取っていない周辺を 0 で埋めて画素数を増やす（見た目が細かくなるだけで、本当の分解能は上がらない）。</li>
+</ul>
+<div class="trap">「k空間にはフーリエ変換した後の画像が入る」は誤り。入っているのは変換<b>前</b>の生データ（第78回 午前1）。また k空間の中心はコントラスト、周辺は分解能。逆に覚えないように。</div>
+</section>
+
+<section class="sheet" id="time"><h2><span class="no">10</span>撮像時間の式</h2>
+<div class="fm">2D：撮像時間 ＝ TR × 位相エンコード数 × 加算回数（NEX） ÷ ETL ÷ パラレル倍速 R</div>
+<div class="fm">3D：さらに × スライス方向のエンコード数</div>
+<ul>
+<li><b>短くなる</b>：TR↓、位相数↓、加算回数↓、ETL（エコートレイン数）↑、パラレルの倍速↑、ハーフフーリエ。</li>
+<li><b>変わらない</b>：周波数エンコード数（1回で1行全部読むので）、TE（TRの中に収まる範囲）、FOV（そのものは時間に入らない）。</li>
+<li>2D の多スライスは、1つの TR の待ち時間に別のスライスを撮る（インターリーブ）ので、スライス数が増えても TR の中に収まれば時間は同じ。収まらないと TR を延ばすか2回に分ける。</li>
+</ul>
+<details class="ex"><summary>例題（第70回 午前15 の型）：TR 4,000 ms、位相 256、加算 2、ETL 16、パラレル 2 倍のときは？</summary>
+4 s × 256 × 2 ÷ 16 ÷ 2 ＝ <b>64 s</b>。（数字はこのページ用。式の順番さえ守れば必ず解けます）</details>
+<a class="drill" href="./?grp=高速撮像">→ ドリルで確かめる（高速撮像）</a>
+</section>
+
+<section class="sheet" id="snr"><h2><span class="no">11</span>SNR（SN比）とCNR・測り方</h2>
+<p>SNR は「信号の大きさ ÷ ノイズの大きさ」。MRIは信号がもともと小さいので、SNR・分解能・時間の3つのバランスが撮像条件の考え方の中心です。</p>
+<div class="fm">SNR ∝ B₀ × ボクセル体積 × √(位相数 × 加算回数 × 3Dのスライス数) ÷ √(受信バンド幅) × コイル感度 ／ (g√R)</div>
+<div class="scroll"><table><thead><tr><th>大きくすると</th><th>SNR</th><th>撮像時間</th><th>空間分解能</th><th>ひとこと</th></tr></thead><tbody>
+<tr><th>静磁場 B₀</th><td>↑（ほぼ比例）</td><td>—</td><td>—</td><td>SAR・化学シフト・磁化率も↑</td></tr>
+<tr><th>加算回数 NEX</th><td>↑（√倍）</td><td>↑（比例）</td><td>—</td><td>4倍にして SNR 2倍</td></tr>
+<tr><th>スライス厚</th><td>↑（比例）</td><td>—</td><td>↓（部分容積↑）</td><td>ボクセルが大きくなる</td></tr>
+<tr><th>FOV（マトリクス同じ）</th><td>↑（2乗で効く）</td><td>—</td><td>↓</td><td>FOV 2倍 → 面積4倍</td></tr>
+<tr><th>マトリクス（FOV同じ）</th><td>↓</td><td>位相数なら↑</td><td>↑</td><td>ボクセル↓だが集める回数↑</td></tr>
+<tr><th>受信バンド幅</th><td>↓（1/√）</td><td>TEを短くできる</td><td>—</td><td>化学シフト・磁化率のずれは↓</td></tr>
+<tr><th>TR</th><td>↑</td><td>↑</td><td>—</td><td>T1強調は弱まる</td></tr>
+<tr><th>TE</th><td>↓</td><td>—</td><td>—</td><td>T2で減った後を読むので</td></tr>
+<tr><th>パラレルの倍速 R</th><td>↓（1/(g√R)）</td><td>↓</td><td>—</td><td>g因子はコイルの配置で決まる</td></tr>
+<tr><th>コイルを体に近づける・小さく</th><td>↑</td><td>—</td><td>—</td><td>表面コイルは浅い所だけ高感度</td></tr>
+</tbody></table></div>
+<details class="ex"><summary>例題：スライス厚 2倍・位相エンコード数 1/2（FOV同じ）にすると SNR は？</summary>
+スライス厚 2倍 → ×2。位相方向の画素は2倍に大きくなる → ×2。集める回数は半分 → ×1/√2。合計 2 × 2 ÷ √2 ＝ <b>2√2 ≒ 2.8倍</b>。<br>※「位相数だけ半分・FOVも半分（画素の大きさ同じ）」なら ×1/√2 だけ。どちらの条件か問題文をよく読む。</details>
+<h3>CNR（コントラスト対雑音比）</h3>
+<p>CNR ＝ (組織Aの信号 − 組織Bの信号) ÷ ノイズ。病変が見えるかどうかは SNR ではなく CNR で決まります。造影剤・脂肪抑制・TR/TE の選び方で CNR を上げます。</p>
+<h3>SNR の測り方</h3>
+<ul>
+<li><b>差分法（同じ条件で2回撮って引き算）</b>：信号 ＝ 1枚目の ROI 平均、ノイズ ＝ 差分画像の標準偏差 ÷ √2。パラレルイメージングでも使える基本の方法（NEMA の方法）。</li>
+<li><b>2領域法（空気の背景のSD）</b>：ノイズを背景から測る。背景のノイズは<b>レイリー分布</b>になるので補正（×0.66 で割るなど）が必要。パラレルイメージングや多チャンネルコイルでは場所でノイズが違うので<b>使えない</b>。</li>
+</ul>
+<div class="trap">「受信バンド幅を広げると SNR が上がる」は誤り。広げるとノイズを多く拾うので下がります（第74回 午前24・第75回 午前15）。ただしバンド幅を広げると化学シフト・磁化率アーチファクトは小さくなる（トレードオフ）。</div>
+<a class="drill" href="./?grp=SNR・撮像パラメータ">→ ドリルで確かめる（SNR）</a>
+</section>
+
+<section class="sheet" id="sar"><h2><span class="no">12</span>SAR・dB/dt・騒音</h2>
+<p><b>SAR</b>（比吸収率）は、RFのエネルギーが体に吸収されて熱になる量（W/kg）。電子レンジと同じで、体温が上がるのが問題です。</p>
+<div class="fm">SAR ∝ B₀² × (フリップ角)² × 1秒あたりのRFパルス数（デューティ） × 体の大きさ・電気伝導率</div>
+<ul>
+<li><b>B₀ の2乗</b>：1.5 T → 3 T で約 <b>4倍</b>。</li>
+<li><b>フリップ角の2乗</b>：180°パルスは 90°の4倍。180°を何十発も打つ<b>高速SE</b>・ETL が長い・TR が短い・スライス数が多いと増える。</li>
+<li>体が大きいほど、電気を通しやすい組織ほど吸収が増える。</li>
+<li>関係しないもの：TE、FOV、位相エンコード傾斜磁場、受信コイル。</li>
+</ul>
+<h3>上限（IEC 60601-2-33 の考え方）</h3>
+<div class="scroll"><table><thead><tr><th></th><th>通常操作モード</th><th>第一次水準管理操作モード</th></tr></thead><tbody>
+<tr><th>全身 SAR</th><td>2 W/kg</td><td>4 W/kg</td></tr>
+<tr><th>頭部 SAR</th><td>3.2 W/kg</td><td>3.2 W/kg</td></tr>
+<tr><th>身体部分 SAR</th><td>2〜10 W/kg（照射部分の割合で変わる）</td><td>4〜10 W/kg</td></tr>
+<tr><th>静磁場</th><td>3 T 以下</td><td>4 T 以下</td></tr>
+<tr><th>医師の管理</th><td>不要</td><td>医学的な監視のもとで</td></tr>
+</tbody></table></div>
+<p class="kk">SAR はふつう6分間の平均で管理します。第二次水準管理操作モードは研究用（倫理審査が必要）。</p>
+<h3>B1+rms（植込み機器の条件で大事）</h3>
+<p><b>B1+rms</b> は RF 送信磁場 B₁⁺ の実効値（2乗平均の平方根）を10秒ごとに平均したもの（単位 μT）。SAR は「体重から推定した体全体の平均」なのに対し、B1+rms は<b>RF 磁場そのもの</b>なので、ペースメーカなど条件付き機器の発熱の条件は B1+rms で書かれることが多い。<b>SAR が上限内でも B1+rms が機器の条件をこえれば撮れない</b>。</p>
+<div class="fm">B1+rms ∝ B₁ × √(デューティ)　　SAR ∝ B₁² × デューティ<br>同じパルス長でフリップ角 2 倍 → B1+rms 2 倍・SAR 4 倍／TR を半分 → B1+rms √2 倍・SAR 2 倍</div>
+<h3>SARを下げる方法</h3>
+<p>フリップ角を下げる（FSEの再収束パルスを 180°未満に＝可変フリップ角）／ETLを短く・TRを長く／スライス数を減らす／パラレルイメージングでパルス数を減らす／低SARモードのRFパルス波形／3 T でなく 1.5 T で撮る／体温が上がりにくい服装・送風・ループを作らない。</p>
+<h3>dB/dt（傾斜磁場の時間変化）</h3>
+<p>傾斜磁場を速く切り替えると、体に電流が流れて<b>末梢神経刺激</b>（ピクピクする感じ）が起こります。EPI・拡散強調など速い切り替えで起きやすい。SAR（熱）とは別の安全項目です。</p>
+<h3>騒音</h3>
+<p>傾斜磁場コイルに流れる電流が強い磁場の中で<b>ローレンツ力</b>を受けて振動 → 大きな音。高磁場・EPI ほど大きい。99 dB(A) をこえるときは耳栓などの聴覚保護が必要。</p>
+<div class="trap">「SAR は静磁場に比例」は誤り（2乗）。比例するのは周波数・化学シフト（Hz）・SNR。また「同じスライス数なら SE より高速SEのほうが SAR が低い」も誤り（180°パルスが多い高速SEのほうが高い）。</div>
+<a class="drill" href="./?grp=安全・SAR・造影剤">→ ドリルで確かめる</a>
+</section>
+
+<section class="sheet" id="seq-se"><h2><span class="no">13</span>SE法（スピンエコー）</h2>
+<figure><svg class="fig" viewBox="0 0 640 200" role="img" aria-label="SE法のパルスシーケンス図">
+<g transform="translate(70,10)"><text x="-62" y="30">RF</text><text x="-62" y="75">Gs</text><text x="-62" y="115">Gp</text><text x="-62" y="155">Gr</text><text x="-62" y="188">信号</text>
+<line class="ax" x1="0" y1="30" x2="540" y2="30"/><line class="ax" x1="0" y1="75" x2="540" y2="75"/><line class="ax" x1="0" y1="115" x2="540" y2="115"/><line class="ax" x1="0" y1="155" x2="540" y2="155"/><line class="ax" x1="0" y1="185" x2="540" y2="185"/>
+<path class="l1" d="M30,30 Q45,0 60,30"/><text x="28" y="12" class="r">90°</text><path class="l1" d="M220,30 Q240,-5 260,30"/><text x="220" y="10" class="r">180°</text>
+<rect class="fillr" x="28" y="62" width="34" height="13"/><rect class="fillr" x="218" y="62" width="44" height="13"/>
+<rect class="fillb" x="90" y="100" width="40" height="15"/><line class="ax" x1="90" y1="105" x2="130" y2="105"/><line class="ax" x1="90" y1="110" x2="130" y2="110"/><text x="134" y="104" class="m">1行ごとに強さを変える</text>
+<rect class="fillb" x="90" y="142" width="40" height="13"/><rect class="fillb" x="370" y="142" width="120" height="13"/>
+<path class="l3" d="M380,185 C400,185 410,165 430,160 C450,165 460,185 480,185"/><text x="408" y="150" class="o">エコー</text>
+<line class="dash" x1="45" y1="0" x2="45" y2="195"/><line class="dash" x1="240" y1="0" x2="240" y2="195"/><line class="dash" x1="430" y1="0" x2="430" y2="195"/>
+<text x="120" y="197" class="m">TE/2</text><text x="315" y="197" class="m">TE/2</text></g>
+</svg><figcaption>90°で倒す → TE/2 後に 180°で裏返す → さらに TE/2 後にエコー。Gs＝スライス、Gp＝位相、Gr＝周波数（読み出し）</figcaption></figure>
+<p>180°パルスで、磁場の不均一によってばらけた位相を<b>もう一度そろえる</b>（再収束）ので、信号は T2* ではなく<b>T2</b>で減衰します。そのため磁化率アーチファクトに強く、T2強調像の基本です。弱点は時間がかかること（1 TR で1行）。</p>
+<p class="easy">運動会で、走る速さがちがう子を一斉にスタートさせて（90°）、途中で「回れ右」（180°）させると、速い子ほど遠くまで行っているので、ちょうど同じ時間でみんなスタート地点にそろって戻ってくる。これがスピン<b>エコー</b>。</p>
+<p class="kk">第78回 午後1：図の①（スライス選択と同時のRF）に関係する機器は「送信コイル」。RFパルスを出すのは送信コイル、信号を受けるのは受信コイル。</p>
+</section>
+
+<section class="sheet" id="seq-fse"><h2><span class="no">14</span>高速SE法（FSE・TSE・RARE）</h2>
+<p>1回の 90°のあとに 180°パルスを何回も打って、<b>エコーをたくさん（ETL 個）</b>出し、それぞれ別の位相エンコードで k空間の別の行を埋めます。撮像時間は <b>1/ETL</b>。</p>
+<ul>
+<li><b>実効TE</b>：k空間の<b>中心</b>を埋めたエコーの TE。コントラストはこれで決まる。</li>
+<li><b>エコー間隔（ESP）</b>：エコーとエコーの間。短いほどぼけが少ない。</li>
+<li>ETL を長くすると：時間↓、SAR↑、ぼけ（後半のエコーは T2 で弱い → 高い空間周波数が弱くなる）↑、スライス数が減る。</li>
+<li>FSE の特徴：<b>脂肪が SE より白い</b>（J-カップリングがこわれる）、<b>MT効果</b>で実質の信号が少し下がる、磁化率に強い、SARが高い。</li>
+<li>ETL を極端に長くして1回で撮るのが <b>シングルショットFSE（SSFSE・HASTE）</b>＋ハーフフーリエ → MRCP・胎児・腹部の息止め。</li>
+</ul>
+<div class="trap">「ETL を大きくすると TE が短くなる」「ETL を大きくするとスライス枚数が増える」は誤り。ETL は時間を短くするだけで、TE は実効TEで決まる。1 TR に入るエコーが増えるのでスライス数はむしろ減る。</div>
+</section>
+
+<section class="sheet" id="seq-gre"><h2><span class="no">15</span>GRE法・SSFP・エルンスト角</h2>
+<p>180°パルスの代わりに、<b>読み出し傾斜磁場の向きを逆転</b>させてエコーを作ります。小さいフリップ角＋短いTRで速い。180°パルスがないので不均一を戻せず、信号は<b>T2*</b>で減衰 → 磁化率・金属に弱いけれど、出血（ヘモジデリン）を見つけるのには強い。</p>
+<h3>エルンスト角（いちばん信号が出るフリップ角）</h3>
+<div class="fm">cos θ<sub>E</sub> ＝ e^(−TR/T1)</div>
+<p>TR が T1 に比べて短いほどエルンスト角は小さい。TR が長いと 90°に近づく。決めるのは<b>TR と T1</b>（模試で出た所）。</p>
+<h3>GRE の種類</h3>
+<div class="scroll"><table><thead><tr><th>種類</th><th>残った横磁化</th><th>コントラスト</th><th>例・名前</th></tr></thead><tbody>
+<tr><th>スポイルド GRE</th><td>壊す（スポイラー）</td><td>T1強調</td><td>FLASH・SPGR・T1-FFE。3D の造影ダイナミック（VIBE・LAVA など）</td></tr>
+<tr><th>SSFP（定常状態・コヒーレント）</th><td>残して使う</td><td>T2/T1 に近い</td><td>FISP・GRASS・FFE</td></tr>
+<tr><th>バランス SSFP</th><td>全部の傾斜磁場を打ち消し、完全に残す</td><td><b>T2/T1</b>（水・血液が白い）</td><td>TrueFISP・FIESTA・balanced FFE・True SSFP。心臓シネ・非造影MRA・胎児。<b>バンディング</b>（帯状アーチファクト）に注意</td></tr>
+<tr><th>CE-FAST / PSIF</th><td>次の励起の前のエコーを読む</td><td>T2強調寄り</td><td>PSIF・SSFP-echo</td></tr>
+</tbody></table></div>
+<p>GRE では TE を選ぶと、水と脂肪の位相が<b>そろう（in-phase）／逆になる（opposed-phase）</b>。1.5 T で opposed 約 2.3 ms・in 約 4.6 ms、3 T ではその半分（約 1.15・2.3 ms）。脂肪肝・副腎腺腫の診断に使い、境界に黒い線（第2種化学シフト、India ink）が出ます。</p>
+<a class="drill" href="./?grp=パルス系列">→ ドリルで確かめる（パルス系列）</a>
+</section>
+
+<section class="sheet" id="seq-epi"><h2><span class="no">16</span>EPI（エコープラナー）</h2>
+<p>1回の励起のあと、読み出し傾斜磁場を<b>＋−＋−と高速で振って</b>エコーを連続で出し、k空間を一筆書きのようにジグザグに全部（または大部分）埋める方法。1枚 0.1 秒以下。拡散強調・fMRI・灌流（DSC）に必須。</p>
+<ul>
+<li>T2* の影響が強い → 磁化率に弱い（副鼻腔・頭蓋底でゆがむ・抜ける）。</li>
+<li>位相方向のバンド幅がとても狭い → <b>位相方向にゆがみ・化学シフト</b>が大きい → 脂肪抑制が必須。</li>
+<li><b>N/2 ゴースト</b>：行ごとに読む向きが逆なので、少しずれると FOV の半分ずれた位置に像の幽霊が出る。</li>
+<li>対策：パラレルイメージング（エコートレインを短く）、マルチショット・RESOLVE、シミング、3 T より 1.5 T。</li>
+</ul>
+</section>
+
+<section class="sheet" id="fast"><h2><span class="no">17</span>高速化（パラレル・ハーフフーリエほか）</h2>
+<h3>パラレルイメージング</h3>
+<p>たくさんの受信コイル（フェーズドアレイ）が「それぞれ違う場所を強く感じる」ことを使って、k空間の行を<b>間引いて</b>撮り（R 倍速）、出てくる折り返しをコイルの感度の違いで元にもどします。</p>
+<div class="scroll"><table><thead><tr><th></th><th>SENSE型（画像空間で展開）</th><th>GRAPPA型（k空間で補う）</th></tr></thead><tbody>
+<tr><th>しくみ</th><td>折り返った画像を、事前に撮った<b>コイル感度マップ</b>で展開</td><td>中心付近を全部取った「ACS 行」から、抜けた行を計算で埋める</td></tr>
+<tr><th>名前の例</th><td>SENSE（Philips）、ASSET（GE）、<b>SPEEDER（Canon）</b>、mSENSE</td><td>GRAPPA（Siemens）、ARC（GE）</td></tr>
+<tr><th>弱点</th><td>感度マップの撮影がずれる（動く）と失敗、FOVが体より小さいと展開できない</td><td>計算が重い</td></tr>
+</tbody></table></div>
+<div class="fm">SNR<sub>パラレル</sub> ＝ SNR<sub>ふつう</sub> ÷ (g × √R)　（g：g因子≧1、コイルの配置で決まる）</div>
+<p class="easy">クラス全員の声を聞く時間がないとき、教室のあちこちにマイク（コイル）を置いておけば、半分の人の声だけ聞いても、マイクごとの聞こえ方のちがいから誰がどこで話したか計算できる、というイメージ。</p>
+<h3>そのほか</h3>
+<ul>
+<li><b>ハーフフーリエ</b>（位相方向）・<b>パーシャルエコー</b>（周波数方向）：k空間の対称性を使って半分＋少しだけ取る。</li>
+<li><b>キーホール・ビューシェアリング</b>：ダイナミックで中心（コントラスト）だけ毎回取り、周辺は使い回す。</li>
+<li><b>圧縮センシング</b>：ランダムに間引いて、反復計算で復元（次の章）。</li>
+<li>同時多スライス（SMS・マルチバンド）：複数スライスを同時に励起して分ける → 拡散・fMRI の時間短縮。</li>
+</ul>
+</section>
+
+<section class="sheet" id="cs"><h2><span class="no">18</span>圧縮センシング（CS）・AI再構成 <span class="pill hot">委員の研究</span></h2>
+<p>ふつうはデータを半分にすると折り返しが出ます。圧縮センシングは、次の<b>3つの条件</b>をそろえて、間引いたデータから画像を復元します。</p>
+<ol>
+<li><b>スパース性</b>：画像は、ウェーブレット変換や差分（全変動 TV）をとると、ほとんどの値が 0 に近く「少しの大事な値」で表せる（JPEG が小さくできるのと同じ理由）。</li>
+<li><b>インコヒーレント（ランダム）な間引き</b>：規則的に間引くと折り返しが「はっきりした幽霊」になるが、<b>ランダム</b>に間引くと「ノイズのような弱いにじみ」に分散する。中心は密に、周辺はまばらに取る（可変密度）。</li>
+<li><b>非線形の反復再構成</b>：「取ったデータとは合う」かつ「スパース（L1ノルムが小さい）」画像を、何回も計算をくり返して探す。<br><span class="fm" style="display:block">min ‖F<sub>u</sub>x − y‖₂² ＋ λ‖Ψx‖₁</span>（F<sub>u</sub>：間引いたフーリエ変換、y：取ったデータ、Ψ：ウェーブレットなど、λ：正則化の強さ）</li>
+</ol>
+<ul>
+<li>λ が大きすぎると<b>のっぺり・塗り絵のような絵</b>（細かい構造が消える）、小さすぎるとノイズが残る。</li>
+<li>パラレルイメージングと<b>組み合わせられる</b>（Compressed SENSE、Compressed SPEEDER など）。</li>
+<li>向いている：3D・ダイナミック・MRCP・MRA・心臓シネなどデータが多く、冗長なもの。</li>
+<li>CT の逐次近似再構成（少ない投影から復元）と同じ考え方。少数投影 CT でも研究されている。</li>
+</ul>
+<h3>AI（深層学習）再構成 <span class="pill hot">はやり</span></h3>
+<p>学習済みのニューラルネットワークで<b>ノイズを取る・ぼけを戻す・間引いたデータを復元</b>する。SNR が上がるぶん、加算回数を減らしたり分解能を上げたりして時間を短縮できる。注意点：学習にない病変や構造を消したり、ないものを作ったりする（<b>ハルシネーション</b>）可能性、ノイズの性質が変わるので<b>差分法以外のSNR測定は使いにくい</b>。また<b>学習とちがう装置・撮像条件・病気では性能が落ちる</b>（ドメインシフト）ので、自施設のデータ・ファントム・従来法との見比べで確かめてから使う。</p>
+<div class="trap">CS で大切なのは「ランダムに間引く」こと。「等間隔に間引く」のはパラレルイメージング。CS は「線形のフーリエ変換1回」ではなく「非線形の反復計算」。</div>
+<a class="drill" href="./?grp=委員：橋本先生（圧縮センシング・再構成）">→ ドリルで確かめる（圧縮センシング）</a>　<a class="drill" href="iin.html#cs">→ 委員の研究ページ</a>
+<!--fig:cs_sampling--><figure class="xf"><svg class="zx" viewBox="0 0 340 190" role="img" aria-label="k空間の間引き方：全部・等間隔・可変密度ランダム"><rect class="zx-ax" x="10" y="30" width="96" height="120"/><line class="zx-l" x1="14" y1="32.5" x2="102" y2="32.5"/><line class="zx-l" x1="14" y1="37.5" x2="102" y2="37.5"/><line class="zx-l" x1="14" y1="42.5" x2="102" y2="42.5"/><line class="zx-l" x1="14" y1="47.5" x2="102" y2="47.5"/><line class="zx-l" x1="14" y1="52.5" x2="102" y2="52.5"/><line class="zx-l" x1="14" y1="57.5" x2="102" y2="57.5"/><line class="zx-l" x1="14" y1="62.5" x2="102" y2="62.5"/><line class="zx-l" x1="14" y1="67.5" x2="102" y2="67.5"/><line class="zx-l" x1="14" y1="72.5" x2="102" y2="72.5"/><line class="zx-l" x1="14" y1="77.5" x2="102" y2="77.5"/><line class="zx-l" x1="14" y1="82.5" x2="102" y2="82.5"/><line class="zx-l" x1="14" y1="87.5" x2="102" y2="87.5"/><line class="zx-l" x1="14" y1="92.5" x2="102" y2="92.5"/><line class="zx-l" x1="14" y1="97.5" x2="102" y2="97.5"/><line class="zx-l" x1="14" y1="102.5" x2="102" y2="102.5"/><line class="zx-l" x1="14" y1="107.5" x2="102" y2="107.5"/><line class="zx-l" x1="14" y1="112.5" x2="102" y2="112.5"/><line class="zx-l" x1="14" y1="117.5" x2="102" y2="117.5"/><line class="zx-l" x1="14" y1="122.5" x2="102" y2="122.5"/><line class="zx-l" x1="14" y1="127.5" x2="102" y2="127.5"/><line class="zx-l" x1="14" y1="132.5" x2="102" y2="132.5"/><line class="zx-l" x1="14" y1="137.5" x2="102" y2="137.5"/><line class="zx-l" x1="14" y1="142.5" x2="102" y2="142.5"/><line class="zx-l" x1="14" y1="147.5" x2="102" y2="147.5"/><rect class="zx-ax" x="122" y="30" width="96" height="120"/><line class="zx-l" x1="126" y1="32.5" x2="214" y2="32.5"/><line class="zx-l" x1="126" y1="42.5" x2="214" y2="42.5"/><line class="zx-l" x1="126" y1="52.5" x2="214" y2="52.5"/><line class="zx-l" x1="126" y1="62.5" x2="214" y2="62.5"/><line class="zx-l" x1="126" y1="72.5" x2="214" y2="72.5"/><line class="zx-l" x1="126" y1="82.5" x2="214" y2="82.5"/><line class="zx-l" x1="126" y1="92.5" x2="214" y2="92.5"/><line class="zx-l" x1="126" y1="102.5" x2="214" y2="102.5"/><line class="zx-l" x1="126" y1="112.5" x2="214" y2="112.5"/><line class="zx-l" x1="126" y1="122.5" x2="214" y2="122.5"/><line class="zx-l" x1="126" y1="132.5" x2="214" y2="132.5"/><line class="zx-l" x1="126" y1="142.5" x2="214" y2="142.5"/><rect class="zx-ax" x="234" y="30" width="96" height="120"/><line class="zx-b" x1="238" y1="47.5" x2="326" y2="47.5"/><line class="zx-b" x1="238" y1="62.5" x2="326" y2="62.5"/><line class="zx-b" x1="238" y1="72.5" x2="326" y2="72.5"/><line class="zx-b" x1="238" y1="77.5" x2="326" y2="77.5"/><line class="zx-b" x1="238" y1="82.5" x2="326" y2="82.5"/><line class="zx-b" x1="238" y1="87.5" x2="326" y2="87.5"/><line class="zx-b" x1="238" y1="92.5" x2="326" y2="92.5"/><line class="zx-b" x1="238" y1="97.5" x2="326" y2="97.5"/><line class="zx-b" x1="238" y1="102.5" x2="326" y2="102.5"/><line class="zx-b" x1="238" y1="107.5" x2="326" y2="107.5"/><line class="zx-b" x1="238" y1="112.5" x2="326" y2="112.5"/><line class="zx-b" x1="238" y1="117.5" x2="326" y2="117.5"/><line class="zx-b" x1="238" y1="132.5" x2="326" y2="132.5"/><text class="zx-t" x="58" y="20" text-anchor="middle">全部集める</text><text class="zx-t" x="170" y="20" text-anchor="middle">等間隔（パラレル）</text><text class="zx-t" x="282" y="20" text-anchor="middle">ランダム（CS）</text><text class="zx-s" x="58" y="168" text-anchor="middle">時間 1</text><text class="zx-s" x="170" y="168" text-anchor="middle">→ くっきり折り返し</text><text class="zx-s" x="282" y="168" text-anchor="middle">→ ノイズ状でうすい</text><text class="zx-s" x="282" y="183" text-anchor="middle">中心は密・外はまばら</text></svg><figcaption>k 空間の間引き方のちがい。CS は中心を密に、外をランダムに。</figcaption></figure><!--/fig--><!--fig:cs_result--><figure class="xf"><svg class="zx" viewBox="0 0 340 150" role="img" aria-label="CSの再構成：間引きの量と画像"><rect class="zx-bx" x="8" y="20" width="96" height="70" rx="8"/><rect class="zx-bx" x="122" y="20" width="96" height="70" rx="8"/><rect class="zx-bx" x="236" y="20" width="96" height="70" rx="8"/><line class="zx-l" x1="20" y1="35" x2="20" y2="75"/><line class="zx-l" x1="32" y1="35" x2="32" y2="75"/><line class="zx-l" x1="44" y1="35" x2="44" y2="75"/><line class="zx-l" x1="56" y1="35" x2="56" y2="75"/><line class="zx-l" x1="68" y1="35" x2="68" y2="75"/><line class="zx-l" x1="80" y1="35" x2="80" y2="75"/><line class="zx-l" x1="92" y1="35" x2="92" y2="75"/><line class="zx-l" x1="134" y1="35" x2="134" y2="75"/><line class="zx-l" x1="158" y1="35" x2="158" y2="75"/><line class="zx-l" x1="182" y1="35" x2="182" y2="75"/><line class="zx-l" x1="206" y1="35" x2="206" y2="75"/><rect class="zx-hl" x="246" y="32" width="76" height="46" rx="6"/><text class="zx-t" x="56" y="14" text-anchor="middle">ちょうどよい</text><text class="zx-t" x="170" y="14" text-anchor="middle">少し多め</text><text class="zx-t" x="284" y="14" text-anchor="middle">間引きすぎ</text><text class="zx-s" x="56" y="108" text-anchor="middle">細い線も残る</text><text class="zx-s" x="170" y="108" text-anchor="middle">細い線から消える</text><text class="zx-s" x="284" y="108" text-anchor="middle">のっぺり・絵画調</text><text class="zx-s" x="170" y="140" text-anchor="middle">CS は「まばら」を優先 → 弱い細い構造がノイズあつかいで消える</text></svg><figcaption>CS で間引きすぎると、細い構造から消えて「のっぺり」する。</figcaption></figure><!--/fig--><!--fig:dlr--><figure class="xf"><svg class="zx" viewBox="0 0 340 170" role="img" aria-label="深層学習再構成の流れと注意点"><rect class="zx-bx" x="8" y="30" width="92" height="56" rx="8"/><rect class="zx-bx" x="124" y="30" width="92" height="56" rx="8"/><rect class="zx-bx" x="240" y="30" width="92" height="56" rx="8"/><text class="zx-t" x="54" y="54" text-anchor="middle">速く撮る</text><text class="zx-s" x="54" y="72" text-anchor="middle">ノイズ多い</text><text class="zx-t" x="170" y="54" text-anchor="middle">学習済み AI</text><text class="zx-s" x="170" y="72" text-anchor="middle">ノイズを減らす</text><text class="zx-t" x="286" y="54" text-anchor="middle">きれいな画像</text><text class="zx-s" x="286" y="72" text-anchor="middle">SNR↑・細かく</text><path class="zx-l" d="M102 58h18M114 53l6 5-6 5M218 58h18M230 53l6 5-6 5"/><text class="zx-t" x="8" y="18">被ばくはない → 浮いた画質は時間短縮か分解能へ</text><rect class="zx-hl" x="8" y="104" width="324" height="56" rx="8"/><text class="zx-r" x="18" y="124">⚠ 注意</text><text class="zx-s" x="64" y="124">小さい病変が消える・ないものが作られることがある</text><text class="zx-s" x="64" y="146">→ 小病変の症例で、従来の画像と見比べて確かめる</text></svg><figcaption>DLR の流れ。浮いた画質は時間短縮か分解能に回す。小病変は必ず見比べる。</figcaption></figure><!--/fig--></section>
+
+<section class="sheet" id="fat"><h2><span class="no">19</span>化学シフトと脂肪抑制</h2>
+<p>同じ水素でも、まわりの電子の影響で受ける磁場がほんの少しちがい、<b>脂肪（メチレン）の水素は水より 3.5 ppm 低い周波数</b>で回ります。これが<b>化学シフト</b>です。</p>
+<div class="fm">周波数差［Hz］＝ ラーモア周波数 × 3.5×10⁻⁶　→　1.5 T：約 224 Hz、3 T：約 447 Hz</div>
+<details class="ex"><summary>例題（模試の型）：1.5 T、受信バンド幅 32 kHz、周波数マトリクス 256、FOV 256 mm での化学シフトのずれは？</summary>
+1画素あたりの帯域 ＝ 32,000 ÷ 256 ＝ 125 Hz/画素。ずれ ＝ 224 ÷ 125 ≒ 1.79 画素 × 1 mm/画素 ≒ <b>約 1.8 mm</b>。<br>※「バンド幅 ±16 kHz」と書かれたら全体は 32 kHz。模試の 1.75 mm も同じ流れ（224 Hz を 1画素あたり Hz で割って、画素の大きさを掛ける）。</details>
+<h3>脂肪抑制の比較</h3>
+<div class="scroll"><table><thead><tr><th>方法</th><th>使う差</th><th>しくみ</th><th>よい所</th><th>弱い所</th></tr></thead><tbody>
+<tr><th>CHESS（周波数選択）</th><td>周波数</td><td>脂肪の周波数だけ 90°倒して、スポイラーで消してから撮る</td><td>SNR が高い・造影後OK</td><td><b>不均一に弱い</b>（首・肩・FOVの端でムラ）、低磁場では差が小さく難しい</td></tr>
+<tr><th>SPIR</th><td>周波数＋T1</td><td>脂肪だけ 90°より大きく倒し、脂肪の0点で撮る</td><td>CHESSより安定</td><td>不均一に弱い</td></tr>
+<tr><th>SPAIR</th><td>周波数＋T1</td><td>脂肪だけ<b>断熱パルス</b>で 180°反転</td><td>B₁ の不均一に強い（3 T・乳腺・腹部）</td><td>B₀ の不均一には弱い・時間がかかる</td></tr>
+<tr><th>STIR</th><td>T1</td><td>全体を反転、脂肪の0点で撮る</td><td><b>不均一に強い</b>・低磁場OK・広い範囲</td><td>SNR 低め・<b>造影後は不可</b>（T1の短いものも消える）</td></tr>
+<tr><th>Dixon</th><td>位相</td><td>in-phase と opposed-phase を撮り、足し算・引き算で水と脂肪を分ける</td><td>不均一に強め・<b>1回で水・脂肪・in・opの4画像</b>・造影後OK・脂肪量の定量</td><td>水と脂肪の入れ替わり（swap）が起きることがある</td></tr>
+<tr><th>水選択励起（二項パルス）</th><td>周波数（位相の回り方）</td><td>水だけを倒す（脂肪は倒さない）</td><td>短時間・SAR 低め・3D GRE（関節軟骨）と相性よい</td><td>不均一に弱い</td></tr>
+</tbody></table></div>
+<h3>Dixon の計算</h3>
+<div class="fm">in-phase：S<sub>in</sub> ＝ W ＋ F　　opposed-phase：S<sub>op</sub> ＝ W − F<br>水画像 W ＝ (S<sub>in</sub> ＋ S<sub>op</sub>) ÷ 2　　脂肪画像 F ＝ (S<sub>in</sub> − S<sub>op</sub>) ÷ 2　（スライドの「Sin − Sop ＝ 2Mf」）</div>
+<p>脂肪率（fat fraction）＝ F ÷ (W ＋ F)。何点もTEを変えて撮り、T2* も補正するのが <b>PDFF</b>（脂肪肝の定量）。</p>
+<h3>水選択励起（二項パルス・パスカルの三角形）</h3>
+<p>90°を一度に打つかわりに、比が <b>1:1（45°−45°）、1:2:1（22.5°−45°−22.5°）、1:3:3:1（11.25°−33.75°−33.75°−11.25°）</b>のように分けて打ちます。パルスの間隔を「水と脂肪の位相が 180°ずれる時間」（1.5 T で約 2.2 ms）にすると、水はそのたび同じ方向に倒されて合計 90°、脂肪は向きが逆になって打ち消され<b>倒れない</b>。分ける数を増やすほど、周波数の選び方がシャープになり、不均一にも少し強くなります。</p>
+<div class="easy">水と脂肪がいっしょに階段を上るとき、脂肪だけ1段ごとに回れ右させられるので、上がっては下がりで結局スタート地点にいる。水だけが 90°の踊り場までたどりつく。</div>
+<div class="trap">脂肪抑制の画像は「何で消したか」で答えが変わります。<b>T1の差＝STIR、位相の差＝Dixon、周波数の差＝CHESS・SPIR・SPAIR・水選択励起</b>。「MT パルスで脂肪が消える」は誤り（MTは脂肪にはほぼ効かない）。</div>
+<a class="drill" href="./?grp=脂肪抑制">→ ドリルで確かめる（脂肪抑制）</a>
+</section>
+
+<section class="sheet" id="artifact"><h2><span class="no">20</span>アーチファクト総まとめ</h2>
+<p>まず「<b>どの方向に出るか</b>」で半分は解けます。<b>動き・血流・折り返しは位相方向</b>、<b>化学シフト（第1種）は周波数方向</b>。</p>
+<div class="scroll"><table><thead><tr><th>名前</th><th>原因</th><th>方向・見え方</th><th>減らす方法</th></tr></thead><tbody>
+<tr><th>モーション（体動・呼吸・拍動）</th><td>撮像中の動きで位相がずれる</td><td><b>位相方向</b>にゴースト</td><td>呼吸同期・ナビゲータ・息止め・心電図同期・<b>位相方向の入れ替え</b>・プレサチュレーション（空間飽和パルス）・PROPELLER・高速化・鎮静</td></tr>
+<tr><th>血流（拍動）</th><td>流れによる位相ずれ</td><td>位相方向に血管の像が並ぶ</td><td>流れの上流にサチュレーションパルス・GMN（流れ補正）・位相方向の入れ替え</td></tr>
+<tr><th>折り返し（エイリアシング）</th><td>FOV より外の体が FOV 内にかぶる</td><td><b>位相方向</b>の反対側に出る</td><td>FOV を広げる・<b>位相方向オーバーサンプリング（no phase wrap）</b>・位相方向を短い方向に・外を飽和。周波数方向は自動のオーバーサンプリングでほぼ出ない</td></tr>
+<tr><th>化学シフト（第1種）</th><td>脂肪と水の周波数の差でずれる</td><td><b>周波数方向</b>に、片側が白く反対側が黒く</td><td>受信バンド幅を<b>広げる</b>・脂肪抑制・低磁場。（加算回数・マトリクスでは減らない）</td></tr>
+<tr><th>化学シフト（第2種）・India ink</th><td>同じボクセルに水と脂肪 → opposed-phase で打ち消し</td><td>臓器のふちに黒い線（全方向）</td><td>in-phase の TE にする</td></tr>
+<tr><th>磁化率</th><td>空気・骨・金属・出血との磁化率差で局所の不均一</td><td>ゆがみ・信号の抜け・ふちの白い線</td><td><b>SE（FSE）にする</b>・TE を短く・バンド幅を広く・ボクセルを小さく（スライス薄く）・低磁場・金属用シーケンス（SEMAC・MAVRIC）・EPI ならパラレル</td></tr>
+<tr><th>トランケーション（ギブス）</th><td>急な境目をデータ（マトリクス）が足りずに表せない</td><td>境目に平行なしま（脊髄の中の線・半月板の偽の断裂）</td><td><b>マトリクスを増やす</b>・FOV を小さく（画素を小さく）・フィルタ</td></tr>
+<tr><th>クロストーク</th><td>となりのスライスのRFが重なる</td><td>スライス全体の信号低下・コントラスト変化</td><td>スライス間隔（ギャップ）を空ける・インターリーブ</td></tr>
+<tr><th>ジッパー（RFノイズ）</th><td>外からの電波・扉が開いている・機器の持ちこみ</td><td>位相方向に線（周波数方向の1点）</td><td>扉を閉める・電子機器を持ちこまない・RFシールドの点検</td></tr>
+<tr><th>渦電流</th><td>MPG など強い傾斜磁場を速く切りかえると装置の金属に電流が流れ、余分な磁場ができる</td><td>拡散強調で<b>MPG の向きごとに</b>ずれ・拡大・ななめのゆがみ</td><td>プリエンファシス・シールド型傾斜磁場コイル・2回再収束の拡散シーケンス・撮像後の位置合わせ</td></tr>
+<tr><th>N/2 ゴースト</th><td>EPI の行ごとの読み方向の逆転のずれ</td><td>FOV の半分ずれた幽霊</td><td>位相補正・シミング</td></tr>
+<tr><th>マジックアングル</th><td>腱・靭帯のコラーゲンが静磁場と<b>約 55°</b>（54.7°）</td><td>短い TE で腱が白く（偽の病変）</td><td>TE を長くする（T2WI で確認）・肢位を変える</td></tr>
+<tr><th>パーシャルボリューム（部分容積）</th><td>1つのボクセルに違う組織が混じる</td><td>小さいもの・境目がぼける</td><td>スライスを薄く・画素を小さく</td></tr>
+<tr><th>バンディング</th><td>バランスSSFP で不均一な場所</td><td>黒い帯</td><td>シミング・TR を短く・位相を変えて重ねる</td></tr>
+<tr><th>誘電効果（B₁ 不均一）</th><td>3 T で RF の波長が体の大きさに近い</td><td>腹部の中央が暗い・ムラ（腹水・妊婦で強い）</td><td>誘電パッド・並列送信（pTx、マルチトランスミット）で各チャンネルの振幅・位相を調整する RF シミング（局所 SAR の監視が必要）</td></tr>
+</tbody></table></div>
+<div class="trap">「加算回数を増やせば何でも減る」わけではありません。加算は<b>ランダムなノイズ・動きのゴースト</b>を平均で少し減らすだけ。化学シフト・折り返し・トランケーションは加算では減りません。</div>
+<a class="drill" href="./?grp=アーチファクト">→ ドリルで確かめる（アーチファクト）</a>
+<!--fig:motion_when--><figure class="xf"><svg class="zx" viewBox="0 0 340 120" role="img" aria-label="動き対策の4段がまえ"><rect class="zx-bx" x="8" y="30" width="75" height="56" rx="8"/><rect class="zx-bx" x="91" y="30" width="75" height="56" rx="8"/><rect class="zx-bx" x="174" y="30" width="75" height="56" rx="8"/><rect class="zx-bx" x="257" y="30" width="75" height="56" rx="8"/><text class="zx-t" x="45" y="52" text-anchor="middle">撮る前</text><text class="zx-s" x="45" y="72" text-anchor="middle">固定・説明</text><text class="zx-t" x="128" y="52" text-anchor="middle">撮る間</text><text class="zx-s" x="128" y="72" text-anchor="middle">同期・ナビ</text><text class="zx-t" x="211" y="52" text-anchor="middle">集め方</text><text class="zx-s" x="211" y="72" text-anchor="middle">PROPELLER</text><text class="zx-t" x="294" y="52" text-anchor="middle">撮った後</text><text class="zx-s" x="294" y="72" text-anchor="middle">計算で補正</text><rect class="zx-hl" x="257" y="26" width="75" height="64" rx="8"/><text class="zx-t" x="8" y="18">いつ・どこで直すか</text><text class="zx-s" x="8" y="108">反復型の動き補正（＋DLR）は「撮った後」。集め方はそのまま。</text></svg><figcaption>動き対策を「いつ直すか」で 4 つに分ける。</figcaption></figure><!--/fig--></section>
+
+<section class="sheet" id="hw"><h2><span class="no">21</span>装置（磁石・傾斜磁場・シールド）</h2>
+<div class="scroll"><table><thead><tr><th>部品</th><th>はたらき</th><th>国試ポイント</th></tr></thead><tbody>
+<tr><th>静磁場磁石</th><td>B₀ を作る</td><td>超電導は液体ヘリウムで冷却・電源を切っても磁場は残る。<b>クエンチ</b>＝超電導がこわれヘリウムが一気に気化（約 700 倍の体積の気体）→ 排気管で外へ。室内に出ると<b>酸素欠乏・凍傷</b>、白い霧。</td></tr>
+<tr><th>シムコイル</th><td>磁場の不均一を補正</td><td>パッシブ（鉄片）とアクティブ（電流）。</td></tr>
+<tr><th>傾斜磁場コイル</th><td>x・y・z の3方向に磁場の傾きを作る</td><td>強さ（mT/m）と<b>スルーレート</b>（T/m/s）が性能。騒音・dB/dt の原因。</td></tr>
+<tr><th>RF 送信系・送信コイル</th><td>RF パルスを出す</td><td>多くは本体の中の全身用（ボディ）コイル。</td></tr>
+<tr><th>RF 受信コイル</th><td>信号を受ける</td><td>次の章。</td></tr>
+<tr><th>電磁（RF）シールド</th><td>部屋を銅などで囲み、外の電波を入れない・中の電波を出さない</td><td>ジッパーアーチファクトの防止。扉を閉めないと効かない。</td></tr>
+<tr><th>磁気シールド</th><td>漏れ磁場を小さくする</td><td>アクティブシールド（逆向きのコイル）とパッシブ（鉄）。<b>0.5 mT（5 ガウス）ライン</b>の外までペースメーカなどの人が近づける範囲。</td></tr>
+</tbody></table></div>
+<p class="kk">第77回 午後1：照明は蛍光灯ではなく（ノイズ・故障の原因）、白熱灯・LED など対応のものを使う。永久磁石型はクエンチしない（強制的に磁場を消せない）。</p>
+</section>
+
+<section class="sheet" id="coil"><h2><span class="no">22</span>RFコイル</h2>
+<div class="scroll"><table><thead><tr><th>種類</th><th>特徴</th></tr></thead><tbody>
+<tr><th>ボリュームコイル（バードケージなど）</th><td>中が均一に感じる。送受信両用にできる（頭部・膝）。<b>バードケージ</b>は鳥かご形。</td></tr>
+<tr><th>表面コイル</th><td>近くだけ高感度。感度が届く深さは<b>だいたい半径くらい</b>。</td></tr>
+<tr><th>フェーズドアレイ</th><td>表面コイルをたくさん並べ、それぞれ別に受信して合成 → 広い範囲で高 SNR。パラレルイメージングに必須。</td></tr>
+<tr><th>QD（直交）コイル</th><td>90°ずらした2つのコイルで回転する磁化を両方で受ける → リニアに比べ<b>信号は 2 倍</b>（ノイズは √2 倍なので <b>SNR は √2 倍</b>）。送信では電力が半分ですむ。第78回 午後2 の正解は「信号が2倍」。</td></tr>
+<tr><th>ソレノイドコイル</th><td>巻いたばね形。B₀ と<b>直交</b>するように置く必要がある → 縦型（垂直磁場）の永久磁石装置で使う。</td></tr>
+<tr><th>サドル（鞍形）コイル</th><td>水平磁場（トンネル型）でも使える形。</td></tr>
+</tbody></table></div>
+<p class="kk">模試：送受信を1つで行うのは「QD・ボリュームコイル」の組み合わせ。第78回 午後2 もコイルの形と磁場の向きの組み合わせ。</p>
+</section>
+
+<section class="sheet" id="qc"><h2><span class="no">23</span>品質管理とファントム <span class="pill hot">委員の研究</span></h2>
+<div class="scroll"><table><thead><tr><th>項目</th><th>何を見る</th><th>どう測る（考え方）</th></tr></thead><tbody>
+<tr><th>SNR</th><td>信号と雑音の比</td><td>均一なファントムを同条件で2回撮って差分（差分法）など</td></tr>
+<tr><th>均一性</th><td>画像の明るさのムラ</td><td>均一ファントムで ROI の最大・最小から計算</td></tr>
+<tr><th>スライス厚</th><td>設定どおりの厚さか</td><td><b>傾けた板（くさび・ランプ）</b>の写る幅から計算。2枚を向き合わせた<b>対向くさび</b>で傾きの誤差を打ち消す（模試の答え）</td></tr>
+<tr><th>幾何学的ひずみ</th><td>形・長さが正しいか</td><td>格子の間隔を測る（xy 面などで点検）</td></tr>
+<tr><th>空間分解能</th><td>細かい所の見分け</td><td>細い棒・穴の列</td></tr>
+<tr><th>中心周波数・送信ゲイン</th><td>毎日の安定性</td><td>始業点検で記録</td></tr>
+</tbody></table></div>
+<p><b>標準化ファントム</b>：T1・T2 が決まった材料（塩化ニッケル・塩化マンガン・寒天・PVP など）を並べ、施設・装置が違っても T1・T2・ADC・FA が同じ値になるか比べる。多施設研究や定量MRI（ADC・T1マップ）の信頼性に必要。ADC のファントムは温度で値が変わる（水の ADC は 0 ℃ で一定にする氷水ファントムが使われる）。</p>
+<a class="drill" href="./?grp=装置・コイル・品質管理">→ ドリルで確かめる（装置・QC）</a>
+</section>
+
+<section class="sheet" id="safety"><h2><span class="no">24</span>安全（吸引・発熱・デバイス・クエンチ）</h2>
+<div class="scroll"><table><thead><tr><th>危険</th><th>原因</th><th>対策</th></tr></thead><tbody>
+<tr><th>吸引・発射体（ミサイル）事故</th><td>静磁場が鉄（強磁性体）を引っぱる。磁場の<b>勾配</b>が大きい入口付近で最も強い</td><td>ゾーン管理・問診・金属探知・MR対応の酸素ボンベ／ストレッチャー／車いす。事故時は人の救出優先（クエンチの判断）</td></tr>
+<tr><th>RF による発熱・やけど</th><td>SAR・<b>導体のループ</b>（手を組む、太ももどうしの接触、ケーブルのループ）・金属・入れ墨・貼り薬（金属入り）</td><td>手を組ませない・皮膚どうしにパッド・ケーブルを体から離しループを作らない・湿布やカイロを外す・汗を拭く</td></tr>
+<tr><th>体内デバイス</th><td>ペースメーカ・ICD・人工内耳・神経刺激装置など</td><td>「<b>条件付きMRI対応</b>」は決められた条件（磁場強度・SAR・モード設定・部位）を守れば撮れる。<b>モード切り替え・循環器の担当者の立ち会い</b>・確認書類。非対応は原則禁忌</td></tr>
+<tr><th>末梢神経刺激</th><td>dB/dt</td><td>モード管理</td></tr>
+<tr><th>騒音</th><td>傾斜磁場コイルの振動（ローレンツ力）</td><td>耳栓・ヘッドホン</td></tr>
+<tr><th>クエンチ・酸素欠乏</th><td>ヘリウムの気化</td><td>酸素濃度計・排気管・緊急排気。室内に霧が出たら患者をすぐ外へ、扉が開かないときは<b>窓ガラスを割って</b>圧を逃がす（第78回 午後3）</td></tr>
+<tr><th>造影剤</th><td>アレルギー・NSF</td><td>腎機能（eGFR）の確認・環状型・最小量</td></tr>
+</tbody></table></div>
+<p><b>妊婦</b>：有益性が上回るときに撮れる（特に妊娠初期は慎重に）。Gd 造影剤は胎盤を通るので原則使わない。</p>
+<div class="trap">膝の検査で「両手を腹部で組ませる」「ケーブルを長いまま輪にして置く」「太ももを直接くっつける」は NG。正しいのは「膝以外の湿布も外す」などループ・発熱を作らないこと（第71回 午後19）。</div>
+<a class="drill" href="./?grp=安全・SAR・造影剤">→ ドリルで確かめる（安全）</a>
+</section>
+
+<section class="sheet" id="dwi"><h2><span class="no">25</span>拡散強調像・ADC・DTI</h2>
+<p>水分子は熱でたえず不規則に動いています（<b>ブラウン運動＝拡散</b>）。強い傾斜磁場（<b>MPG</b>：motion probing gradient）を、180°パルスをはさんで同じ向きに2回かけると、</p>
+<ul><li>動かない水：1回目のずれが2回目でちょうど戻る → 信号が<b>残る（白い）</b></li>
+<li>よく動く水：戻りきらずにばらける → 信号が<b>下がる（黒い）</b></li></ul>
+<p>つまり拡散強調像では<b>動きにくい水ほど白い</b>。急性期脳梗塞（細胞がふくれる<b>細胞性浮腫</b>で水が動きにくい）は、発症から早い時間（1時間以内でも）高信号になります。T2強調像・FLAIR で見えてくるのは数時間後から。</p>
+<div class="fm">b ＝ γ² G² δ² (Δ − δ/3)　（G：MPGの強さ、δ：かける時間、Δ：2つのMPGの間隔）</div>
+<ul>
+<li>b値が大きいほど拡散が強く強調される（1.5 T の頭部で b＝1,000 s/mm² が基本）。b を上げる＝MPG を強く・長く・間隔を広く。TR やフリップ角では変わらない。</li>
+<li>信号：S ＝ S₀ × e^(−b × ADC)。2つ以上の b 値から <b>ADC</b>（見かけの拡散係数）を計算 → ADCマップ（動きにくい所が<b>黒い</b>）。「真の」拡散係数ではなく、毛細血管の流れなども混じるので「見かけの」。</li>
+<li><b>T2 shine-through</b>：拡散強調像は T2 の影響も受ける（TE が長い）ので、T2 が長いだけで白く見えることがある → ADC マップで確認（本当の拡散低下なら ADC も低い）。</li>
+<li>撮像は<b>EPI＋脂肪抑制</b>がふつう。MPG を3方向（以上）にかけて平均（トレース像）。1方向だけだと、走行に沿った白質線維（脳梁など）で信号が変わる（異方性）。</li>
+</ul>
+<h3>DTI（拡散テンソル）</h3>
+<p>MPG を<b>6方向以上</b>にかけて、水がどの向きに動きやすいか（テンソル）を求めます。白質の神経線維に沿って動きやすい（異方性）。</p>
+<ul>
+<li><b>FA</b>（異方性比率）：0（どの向きも同じ）〜1（一方向だけ）。白質（特に脳梁）で高く、CSF で 0 に近い。神経線維が傷むと下がる。</li>
+<li><b>MD</b>（平均拡散）：ADC の平均。</li>
+<li><b>トラクトグラフィー</b>：線維の向きをつないで神経路（錐体路など）を描く → 脳腫瘍の手術・<b>ガンマナイフ</b>の計画。線維が交差する所は苦手。</li>
+</ul>
+<p class="kk">さらに進んだもの：IVIM（低い b で血流成分を分ける）、拡散尖度（DKI）、拡散時間を変える方法（オシレーティングMPG）。</p>
+<a class="drill" href="./?grp=拡散・灌流・機能">→ ドリルで確かめる（拡散・灌流・機能）</a>
+</section>
+
+<section class="sheet" id="dwibs"><h2><span class="no">26</span>DWIBS（全身拡散）とPET/CT</h2>
+<p>DWIBS（背景信号抑制・全身拡散強調画像）は、<b>自由呼吸</b>のまま、<b>STIR で脂肪を消した EPI の拡散強調</b>を何度も加算して全身を撮り、<b>MIP ＋白黒反転</b>で PET のように見せる方法です。がんの転移（骨・リンパ節）や治療効果の評価に使います。</p>
+<div class="scroll"><table><thead><tr><th></th><th>DWIBS</th><th>FDG-PET/CT</th></tr></thead><tbody>
+<tr><th>何を見る</th><td>水の動きにくさ（細胞の密度）</td><td>ブドウ糖の取りこみ（代謝）</td></tr>
+<tr><th>被ばく</th><td><b>なし</b></td><td>あり（薬＋CT）</td></tr>
+<tr><th>薬・注射</th><td>不要</td><td>¹⁸F-FDG の注射</td></tr>
+<tr><th>食事・血糖</th><td>影響しない</td><td>絶食が必要・高血糖で写りが悪い</td></tr>
+<tr><th>脳・心臓</th><td>背景が少ない</td><td>もともと FDG が集まり見にくい</td></tr>
+<tr><th>弱いところ</th><td>正常でも白い所（リンパ節・脾臓・若い人の骨髄・精巣・腸）、肺・動く所・ゆがみ、撮像時間が長め</td><td>炎症にも集まる、小さい病変、被ばく</td></tr>
+<tr><th>得意</th><td>骨転移（前立腺がん・骨髄腫）、くり返しの経過観察、子ども・妊婦</td><td>全身の病期診断、悪性度の目安（SUV）</td></tr>
+</tbody></table></div>
+<p>STIR を使う理由：広い範囲を撮るので磁場が不均一になりやすく、周波数選択の脂肪抑制ではムラが出るため。<b>STIR は不均一に強い</b>（脂肪抑制の章）。</p>
+<div class="trap">DWIBS は「呼吸を止めて撮る」「造影剤を使う」のではありません。<b>自由呼吸・造影剤なし</b>がポイント。白黒反転した MIP 像は見た目が PET に似ていても、見ているものはちがいます。</div>
+</section>
+
+<section class="sheet" id="perf"><h2><span class="no">27</span>灌流（DSC・DCE・ASL）</h2>
+<div class="scroll"><table><thead><tr><th>方法</th><th>造影剤</th><th>しくみ</th><th>わかること</th></tr></thead><tbody>
+<tr><th>DSC（ダイナミック磁化率コントラスト）</th><td>Gd を急速注入</td><td>初回通過で <b>T2* が短縮</b> → EPI で信号が<b>下がる</b>のを追う</td><td>CBV・CBF・MTT・TTP。脳腫瘍の悪性度、脳梗塞のペナンブラ</td></tr>
+<tr><th>DCE（ダイナミック造影）</th><td>Gd</td><td><b>T1 短縮</b>で信号が上がるのを追う</td><td>血管の透過性（Ktrans）。乳腺・前立腺・腫瘍</td></tr>
+<tr><th>ASL（動脈スピンラベリング）</th><td><b>不要</b></td><td>首の動脈の血液の磁化を反転して「印」をつけ、ラベルあり−なしの差を見る</td><td>CBF。くり返し撮れる・腎機能が悪くてもOK。SNR が低い、到達の遅れに弱い</td></tr>
+</tbody></table></div>
+<p class="kk">第74回 午前20：灌流情報が得られるのは ASL と DSC。DTI・MRS・VBM は灌流ではない。</p>
+</section>
+
+<section class="sheet" id="mrs"><h2><span class="no">28</span>MRS（スペクトロスコピー）</h2>
+<p>画像ではなく、化学シフトのちがいを横軸（ppm）に並べた<b>スペクトル</b>で、体の中の代謝物の量を調べます（生体内の代謝情報が取れる唯一の方法として出る）。水の大きな信号は抑制してから測ります。</p>
+<div class="scroll"><table><thead><tr><th>代謝物</th><th>位置（ppm）</th><th>意味</th></tr></thead><tbody>
+<tr><th>NAA（N-アセチルアスパラギン酸）</th><td>2.0</td><td>神経細胞のしるし。正常脳でいちばん高いピーク。神経が減ると下がる</td></tr>
+<tr><th>Cr（クレアチン）</th><td>3.0</td><td>エネルギー代謝。比較的一定なので基準（NAA/Cr など）</td></tr>
+<tr><th>Cho（コリン）</th><td>3.2</td><td>細胞膜の合成・分解。<b>腫瘍で上がる</b></td></tr>
+<tr><th>mI（ミオイノシトール）</th><td>3.5</td><td>グリア細胞。アルツハイマー病で上がる</td></tr>
+<tr><th>Lac（乳酸）</th><td>1.3（二重線）</td><td>酸素不足・嫌気性代謝。新生児の低酸素性虚血・腫瘍の壊死。<b>TE 135〜144 ms で下向き</b>に反転して見分けられる</td></tr>
+<tr><th>Lip（脂質）</th><td>0.9・1.3</td><td>壊死・転移</td></tr>
+<tr><th>水</th><td>4.7</td><td>抑制する</td></tr>
+</tbody></table></div>
+<p class="easy">MRS は、体の中の物質ごとの「声の高さ（周波数）」のちがいを、音楽のスペクトルのように並べてみる検査。どの高さの声が大きいかで、何がどれだけあるかがわかる。</p>
+<p class="kk">¹H のほか、³¹P-MRS（ATP・PCr・無機リン → エネルギー状態・pH）もある（多核の章）。BNCT ではホウ素薬の集まり方を調べる研究にも使われる。</p>
+</section>
+
+<section class="sheet" id="swi"><h2><span class="no">29</span>SWI・BOLD・fMRI</h2>
+<h3>SWI（磁化率強調画像）</h3>
+<p>長い TE の高分解能 3D GRE で、<b>強度画像に位相画像のマスクをかけて</b>磁化率の差を強調します。静脈（デオキシヘモグロビン）・微小出血（ヘモジデリン）・鉄・石灰化が黒く見える。位相の向き（常磁性か反磁性か）で<b>出血と石灰化を見分けられる</b>。さらに磁化率の値を計算するのが <b>QSM</b>（鉄・出血は＋、石灰化は−）。QSM は<b>相対値</b>で、頭の外の空気などがつくる<b>背景磁場の除き方</b>と、0 とみなす<b>参照領域</b>（CSF・白質など）の選び方で値が変わる。</p>
+<h3>BOLD と fMRI</h3>
+<ul>
+<li>デオキシヘモグロビンは<b>常磁性</b>（T2* を短くする）、オキシヘモグロビンは反磁性。</li>
+<li>脳が働く → その場所の血流が、使う酸素以上に増える → デオキシヘモグロビンの<b>割合が減る</b> → T2* が延びて信号がわずか（数%）に<b>上がる</b>。これが BOLD 効果。</li>
+<li>撮像は T2* に敏感な <b>GRE-EPI</b>。造影剤は使わない。課題（指を動かすなど）と休みをくり返し、<b>統計解析</b>（SPM など）で活動した所を色で示す。MIP は使わない。</li>
+<li>何も課題をしないときのゆらぎを見る <b>安静時 fMRI</b>（脳のネットワーク）も研究でさかん。</li>
+</ul>
+<div class="trap">「fMRI で光刺激を使って運動野を描出」「FSE で撮る」「最大値投影で処理」は誤り。運動野は指の運動課題、撮像は EPI、処理は統計解析。</div>
+</section>
+
+<section class="sheet" id="mra"><h2><span class="no">30</span>MRA（TOF・PC・非造影）</h2>
+<div class="scroll"><table><thead><tr><th>方法</th><th>しくみ</th><th>ポイント</th></tr></thead><tbody>
+<tr><th>TOF（time of flight）</th><td>短い TR の GRE で撮像範囲の組織を飽和させ（信号を弱め）、<b>外から新しく流れこむ血液</b>だけを白く写す（インフロー効果）</td><td>スライスは<b>血流に垂直</b>に。範囲内を長く平行に流れる血管は飽和して見えにくい。<b>MTC</b>（MTパルス）で脳実質の信号を下げて血管を目立たせる、<b>TONE</b>（傾斜したフリップ角）で奥の飽和を減らす、上の<b>プレサチュレーション</b>で静脈を消す。<b>乱流・渦流</b>で信号が落ち、狭窄を大きく見せる。T1 の短いもの（亜急性期の血腫・脂肪）も白く写る</td></tr>
+<tr><th>PC（位相コントラスト）</th><td>双極（バイポーラ）傾斜磁場で、動く陽子に<b>速度に比例した位相</b>をつける</td><td><b>流速・流量・方向</b>が測れる（定量）。<b>VENC</b>（測れる最大速度）より速いと<b>折り返し</b>（向きが逆に見える）。背景の静止組織は消える。4D フロー</td></tr>
+<tr><th>造影 MRA（CE-MRA）</th><td>Gd の T1 短縮で血液を白く。3D の速いスポイルド GRE</td><td>タイミングが命（テストボーラス・透視トリガー）。k空間の<b>中心</b>を造影剤のピークで取る（セントリック）。乱流に強い</td></tr>
+<tr><th>非造影（FSE 系）</th><td>心電図同期 3D FSE で、収縮期（動脈が速く流れて黒い）と拡張期（白い）の<b>差分</b></td><td>下肢の動脈（FBI など）。腎機能が悪くても撮れる</td></tr>
+<tr><th>非造影（bSSFP＋IR）</th><td>反転パルスで背景を消し、ラベルした血液が流れこむのを待つ（Time-SLIP など）</td><td>腎動脈・門脈・頭頸部</td></tr>
+</tbody></table></div>
+<p class="kk">第68回 午前16 など：「TOF は流速を定量できる」「TOF は撮影断面と平行の血流がよく写る」は誤り。定量できるのは PC。</p>
+<a class="drill" href="./?grp=MRA・血流">→ ドリルで確かめる（MRA）</a>
+<!--fig:timeslip--><figure class="xf"><svg class="zx" viewBox="0 0 340 170" role="img" aria-label="Time-SLIP：反転パルスで印をつけて待つ"><path class="zx-l" d="M20 120 C90 120 120 60 200 60 S300 40 330 40"/><path class="zx-l" d="M20 136 C90 136 120 76 200 76 S300 56 330 56"/><rect class="zx-hl" x="40" y="96" width="70" height="56" rx="6"/><text class="zx-t" x="75" y="166" text-anchor="middle">① ここに印（反転）</text><path class="zx-b" d="M120 104 C150 90 170 78 196 72" /><path class="zx-b" d="M190 66l8 5-9 3"/><text class="zx-t" x="230" y="104">② BBTI だけ待つ</text><text class="zx-s" x="230" y="122">待つほど遠くまで流れる</text><text class="zx-t" x="20" y="20">③ 流れこんだ血液だけが白く見える（造影剤なし）</text><text class="zx-s" x="20" y="38">静止している組織は背景として消す</text></svg><figcaption>Time-SLIP（非造影 MRA）の 3 ステップ。</figcaption></figure><!--/fig--></section>
+
+<section class="sheet" id="signal"><h2><span class="no">31</span>信号の読み方（出血・T1高信号ほか）</h2>
+<h3>脳出血の時期と信号（1.5 T の目安）</h3>
+<div class="scroll"><table><thead><tr><th>時期</th><th>ヘモグロビン</th><th>T1WI</th><th>T2WI</th></tr></thead><tbody>
+<tr><th>超急性期（〜24時間）</th><td>オキシヘモグロビン</td><td>等〜低</td><td>高</td></tr>
+<tr><th>急性期（1〜3日）</th><td>デオキシヘモグロビン</td><td>等〜低</td><td><b>低</b></td></tr>
+<tr><th>亜急性期 前半（3〜7日）</th><td>赤血球<b>内</b>メトヘモグロビン</td><td><b>高</b></td><td><b>低</b></td></tr>
+<tr><th>亜急性期 後半（1〜2週〜）</th><td>赤血球<b>外</b>メトヘモグロビン</td><td><b>高</b></td><td><b>高</b></td></tr>
+<tr><th>慢性期</th><td>ヘモジデリン（ふち）</td><td>低</td><td>低（T2*・SWI で特に黒い）</td></tr>
+</tbody></table></div>
+<p>語呂：「<b>おでめめへ</b>」＝オキシ→デオキシ→メト（内）→メト（外）→ヘモジデリン。T1 が白くなるのは「メ」の2つ、T2 が白いのは「お」と2つ目の「め」。</p>
+<h3>T1強調像で白い（高信号）もの</h3>
+<p>脂肪／亜急性期の血液（メトヘモグロビン）／Gd 造影剤／たんぱく質の多い液（粘液・嚢胞の一部）／メラニン（悪性黒色腫）／マンガン（中心静脈栄養・肝不全で淡蒼球）／<b>下垂体後葉</b>（正常のブライトスポット）／一部の石灰化／遅い流れ・TOF での血流。模試では「T1 高信号＝骨髄（脂肪髄）」。</p>
+<h3>T2強調像で黒い（低信号）もの</h3>
+<p>ヘモジデリン・デオキシヘモグロビン・細胞内メトヘモグロビン／石灰化・皮質骨／空気／速い血流（フローボイド）／線維化・腱・靭帯／鉄沈着（鉄過剰の肝臓・脾臓）。</p>
+<h3>ほかの定番</h3>
+<ul>
+<li>急性期脳梗塞：DWI 高・ADC 低、数時間後から T2・FLAIR 高。撮影順は <b>DWI → MRA → FLAIR → T2* → T2 → T1</b>（急ぐものから、第77回 午後2）。</li>
+<li>FLAIR で高信号：脳表の病変・くも膜下出血・脳室周囲の病変。CSF（側脳室・シルビウス裂）は黒。</li>
+<li>脂肪髄（大人）・赤色髄（子ども）：成長とともに脂肪髄に変わり T1 で白くなる。</li>
+</ul>
+<a class="drill" href="./?grp=臨床：信号と部位別">→ ドリルで確かめる（臨床）</a>
+</section>
+
+<section class="sheet" id="region"><h2><span class="no">32</span>部位別の撮像ポイント</h2>
+<div class="scroll"><table><thead><tr><th>部位</th><th>おもな撮像</th><th>ポイント</th></tr></thead><tbody>
+<tr><th>脳</th><td>DWI・FLAIR・T2・T1・T2*/SWI・MRA</td><td>横断の基準線は AC-PC 線など。微小出血は T2*・SWI。脳槽（MR cisternography）は heavily T2 の 3D</td></tr>
+<tr><th>脊椎</th><td>T2・T1 矢状断＋横断</td><td>腹側の動き（呼吸・嚥下・心臓）は<b>プレサチュレーション</b>。位相方向を頭尾に入れ替える。脊髄内のトランケーションに注意</td></tr>
+<tr><th>MRCP</th><td>heavily T2（長い TE）の SSFSE・3D FSE</td><td>水（胆汁・膵液）だけ白い。<b>MIP</b> で表示。陰性の経口造影剤で胃腸の水を消す。結石は黒く抜ける。適応は胆道・膵管の病気（肝血管腫は適応外）</td></tr>
+<tr><th>肝臓</th><td>T1 in/op・T2・DWI・ダイナミック（EOB）</td><td>動脈相（20〜40秒）・門脈相・平衡相・肝細胞相（20分）。opposed で信号が下がる＝脂肪</td></tr>
+<tr><th>腎臓・膵臓</th><td>ダイナミック</td><td>動脈相で腎皮質＞髄質（皮髄相）。膵癌は乏血性で黒く抜ける</td></tr>
+<tr><th>骨盤（女性）</th><td>T2 矢状断</td><td>子宮の層構造（内膜・接合帯・筋層）。蠕動を抑えるため鎮痙剤を使うことがある</td></tr>
+<tr><th>前立腺</th><td>T2・DWI・（DCE）</td><td>PI-RADS：辺縁域は DWI、移行域は T2 が主役</td></tr>
+<tr><th>心臓</th><td>シネ（bSSFP）・遅延造影（LGE）・T2（浮腫）・T1マッピング</td><td>LGE は正常心筋の信号が 0 になる TI（TI スカウト）で、梗塞・線維化が白い。心電図同期・息止め。拡散強調は心筋評価の定番ではない</td></tr>
+<tr><th>関節（膝・肩）</th><td>プロトン密度（脂肪抑制）・T2*</td><td>半月板・靭帯・軟骨。<b>マジックアングル</b>（約55°）に注意</td></tr>
+<tr><th>乳腺</th><td>腹臥位・乳房専用コイル・ダイナミック</td><td>次の「乳腺MRI」の章</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sheet" id="multinuc"><h2><span class="no">33</span>多核MRI（²³Na・³¹P・¹⁹F） <span class="pill hot">委員の研究</span></h2>
+<ul>
+<li><b>²³Na</b>：細胞の外にナトリウムが多く、中は少ない（Na⁺/K⁺ポンプ）。細胞が弱る・死ぬと中の Na が増える → 脳梗塞・腫瘍・軟骨の評価。信号はとても弱く（¹H の数千〜数万分の1）、T2 が非常に短いので<b>超短 TE</b> が必要。</li>
+<li><b>³¹P</b>：ATP（3本のピーク）・PCr・無機リン → エネルギー状態。PCr と無機リンのピークの距離から<b>細胞内 pH</b> がわかる。</li>
+<li><b>¹⁹F</b>：体内にほとんどない → 背景ゼロで、取りこませた薬（フッ素入りの薬・細胞の標識）だけが写る。</li>
+<li>どれも専用の周波数（γ がちがう）の<b>送受信コイル</b>と装置の対応が必要。磁場が高いほど有利（3 T・7 T）。</li>
+</ul>
+</section>
+
+<section class="sheet" id="cest"><h2><span class="no">34</span>CEST・APT・MT <span class="pill hot">委員の研究</span></h2>
+<p><b>MT（磁化移動）</b>：たんぱく質などに結合して動きにくい水（T2 がとても短く、ふつうの画像では見えない）を、少しずらした周波数の RF で飽和させると、その飽和が自由な水に<b>移って</b>信号が下がる。脳実質・筋肉は下がる、<b>脂肪・血液・CSF はほとんど下がらない</b>（模試：MT がないもの＝CSF）。TOF-MRA で脳実質を消すのに使う。</p>
+<p><b>CEST（化学交換飽和移動）</b>：特定の分子の水素（アミド −NH、アミン、水酸基）を、その分子だけの周波数で飽和させると、水素が水と<b>入れ替わる（化学交換）</b>ことで水の信号が下がる。たくさんの周波数で測った曲線（Z スペクトル）を左右で比べる（MTR 非対称性）。</p>
+<p><b>APT</b>（アミドプロトン移動）：アミドの +3.5 ppm を使う CEST。<b>移動性の高いたんぱく質・ペプチドの量</b>と<b>pH</b> を反映 → 脳腫瘍の悪性度（高いほど APT 高い）、再発か放射線壊死かの区別、脳梗塞の酸性化（pH 低下で APT 低下）。造影剤不要。</p>
+<p>評価には MTR asymmetry（水をはさんだ ＋3.5 ppm と −3.5 ppm の差）をよく使います。MT 効果や直接飽和はおおむね左右対称なので差で消えますが、<b>−3.5 ppm 側には NOE（脂肪族プロトンの核オーバーハウザー効果）がまざる</b>ので、純粋な APT ではなく「APT 強調」と考えます。</p>
+<div class="easy">ふつうでは見えない少しの分子に、「目印の色（飽和）」をぬると、その色が水に次々とうつって水がうすくなる。水のうすさから、見えない分子の多さがわかる、というしくみ。</div>
+<!--fig:mtr--><figure class="xf"><svg class="zx" viewBox="0 0 340 180" role="img" aria-label="Zスペクトルと MTR asymmetry"><path class="zx-ax" d="M20 150h300M170 150V20"/><text class="zx-s" x="320" y="166" text-anchor="end">飽和する周波数（ppm）</text><text class="zx-s" x="170" y="166" text-anchor="middle">0（水）</text><text class="zx-s" x="95" y="166" text-anchor="middle">+3.5</text><text class="zx-s" x="245" y="166" text-anchor="middle">−3.5</text><path class="zx-l" d="M20 30 C110 32 140 60 160 140 C165 150 175 150 180 140 C200 60 230 34 320 30"/><path class="zx-b" d="M70 34 C85 34 90 52 95 52 C100 52 105 38 120 36"/><line class="zx-dash" x1="95" y1="20" x2="95" y2="150"/><line class="zx-dash" x1="245" y1="20" x2="245" y2="150"/><text class="zx-t" x="20" y="14">左右の差 ≒ アミドの化学交換（APT 強調）</text><text class="zx-s" x="330" y="14" text-anchor="end">−側には NOE もまざる</text></svg><figcaption>Z スペクトルと MTR asymmetry。−3.5 ppm 側には NOE も入るので「APT 強調」と考える。</figcaption></figure><!--/fig--></section>
+
+<section class="sheet" id="breast"><h2><span class="no">35</span>乳腺MRI <span class="pill hot">委員の研究</span></h2>
+<ul>
+<li><b>腹臥位</b>で乳房専用コイルに乳房をたらして撮る（呼吸の動きを減らす）。位相方向は心臓の拍動が乳房にかぶらない向き（ふつう左右）に。</li>
+<li>造影ダイナミック：1〜2分で最初のピークを見て（early phase）、その後の変化（delayed phase）で曲線を3つに分ける。<b>washout（いったん上がって下がる）</b>は悪性を疑う、<b>持続上昇</b>は良性が多い、<b>plateau</b> は中間。</li>
+<li><b>ultrafast DCE</b>（はやり）：造影の最初の 1 分ほどを数秒ごとに撮り、立ち上がりの速さ（最大傾き・到達時間）で良悪を見分ける。CS・ビューシェアリングで実現。</li>
+<li><b>BPE</b>（背景乳腺の造影）：月経周期で変わる → <b>月経周期の第2週ごろ（7〜14日目、資料によって5〜12日目）</b>に撮るのが望ましい。</li>
+<li>腫瘤（mass）と<b>非腫瘤性病変（NME）</b>：NME は分布（区域性・線状など）と内部の造影パターンで評価。乳管内の癌に多い。</li>
+<li>DWI（ADC が低いと悪性寄り）、<b>簡易（abbreviated）MRI</b>（短時間で検診向け）、BI-RADS で報告。シリコン（インプラント）は専用のシリコン強調像。</li>
+</ul>
+<a class="drill" href="./?grp=委員長：久保田先生（乳腺MRI）">→ ドリルで確かめる（乳腺MRI）</a>
+<!--fig:kinetic--><figure class="xf"><svg class="zx" viewBox="0 0 340 180" role="img" aria-label="乳腺ダイナミックの時間信号曲線3型"><path class="zx-ax" d="M36 150h290M36 150V20"/><text class="zx-s" x="320" y="166" text-anchor="end">時間（分）</text><text class="zx-s" x="40" y="16">信号</text><line class="zx-dash" x1="110" y1="20" x2="110" y2="150"/><text class="zx-s" x="110" y="166" text-anchor="middle">約2分</text><path class="zx-l" d="M36 140 C70 120 90 90 110 80 S250 50 320 36"/><text class="zx-s" x="300" y="30" text-anchor="end">上がり続ける＝良性の傾向</text><path class="zx-b" d="M36 140 C60 80 80 60 110 56 S250 58 320 58"/><text class="zx-s" x="300" y="74" text-anchor="end">平ら</text><path class="zx-r" d="M36 140 C50 70 70 44 110 40 S250 80 320 100"/><text class="zx-s" x="300" y="116" text-anchor="end">洗い出し＝悪性の傾向</text><text class="zx-s" x="40" y="176">どれも傾向（例外あり）。形・内部構造とあわせて判断</text></svg><figcaption>乳腺ダイナミックの 3 つの曲線の形（傾向。例外あり）。</figcaption></figure><!--/fig--></section>
+
+<section class="sheet" id="trend"><h2><span class="no">36</span>いまの臨床のはやり</h2>
+<div class="scroll"><table><thead><tr><th>話題</th><th>ひとこと</th><th>国試で聞かれそうな角度</th></tr></thead><tbody>
+<tr><th>AI（深層学習）再構成</th><td>ノイズ除去・高分解能化で時間短縮</td><td>何が改善して何に注意（ハルシネーション・SNR の測り方）</td></tr>
+<tr><th>圧縮センシング</th><td>ランダム間引き＋反復再構成</td><td>3条件（スパース・インコヒーレント・非線形再構成）</td></tr>
+<tr><th>MR フィンガープリンティング（MRF）</th><td>フリップ角・TR をわざと変えて組織ごとの「指紋」を作り、辞書と照合して T1・T2 などを同時定量</td><td>辞書照合のしくみ、B₁ のずれで値がかたよる</td></tr>
+<tr><th>同時多スライス（SMS）</th><td>複数スライスを同時に励起</td><td>拡散・fMRI の時間短縮</td></tr>
+<tr><th>Synthetic MRI・定量マップ</th><td>1回の撮像で T1・T2・PD を測り、好きなコントラストを後から作る</td><td>定量値の再現性（ファントム）</td></tr>
+<tr><th>抗アミロイド抗体薬と ARIA</th><td>アルツハイマー病の新薬（レカネマブなど）の副作用</td><td>ARIA-E（浮腫：FLAIR）と ARIA-H（微小出血・脳表ヘモジデリン：T2*・SWI）。投与前と定期の MRI が必要</td></tr>
+<tr><th>条件付きMRI対応デバイス</th><td>ペースメーカ・ICD・人工内耳など</td><td>条件（磁場・SAR・モード）と手順（モード切替・立ち会い）。「制限なく撮れる」は誤り</td></tr>
+<tr><th>Gd の使い方</th><td>環状型・最小量・脳沈着への配慮</td><td>NSF と eGFR、線状型より環状型が安定</td></tr>
+<tr><th>MR-Linac・MR シミュレーション</th><td>MRI で見ながら放射線治療</td><td>MR だけで計画（電子密度は合成CTで補う）、ゆがみの管理</td></tr>
+<tr><th>低磁場（0.55 T など）・ヘリウムの少ない装置</th><td>金属に強い・安い・肺</td><td>SNR は下がるが磁化率・SAR は有利</td></tr>
+<tr><th>PET/MRI</th><td>同時撮像</td><td>減弱補正は MR から推定（CT がない）、専用の QC</td></tr>
+<tr><th>全身 DWI（DWIBS）・前立腺 MRI</th><td>被ばくなしの全身評価・PI-RADS</td><td>STIR＋EPI、自由呼吸</td></tr>
+</tbody></table></div>
+<a class="drill" href="./?grp=臨床のはやり">→ ドリルで確かめる（臨床のはやり）</a>
+</section>
+<p class="note" style="font-size:.85rem;color:var(--muted)">このページは国家試験の勉強用のまとめです。数値は代表的な目安で、装置・施設・文献によって少し違うことがあります。</p>
+<a class="back" href="#top" onclick="window.scrollTo({top:0});return false">↑ もくじ</a>
+</div></body></html>
