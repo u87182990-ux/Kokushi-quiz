@@ -85,6 +85,51 @@
       if (y < 80 || atEnd || d < -24) { fShow(); fy = y; }
       else if (d > 24) { de0.classList.add("kq-fab-away"); fy = y; }
     }, { passive: true });
+
+    // 止まっているときでも、ボタンの真下に「前へ」「次へ」などの押せる物が来たら隠す（2026-12-21 MRIドリルで「← 前へ」に重なった）
+    fst.textContent += "html.kq-fab-cover .kqc-fab,html.kq-fab-cover .kqt-mini{opacity:0;visibility:hidden;pointer-events:none}";
+    var TAP = "button,a[href],input,select,textarea,summary,label,[role=button],[onclick]";
+    var fixedUp = function (el) {
+      for (var i = 0; el && el !== document.body && i < 8; i++, el = el.parentElement) {
+        if (getComputedStyle(el).position === "fixed") return true;
+      }
+      return false;
+    };
+    // 下の押せる物の4割以上をふさぐときだけ（横に長い選択肢の端にかかるくらいは、そのまま出しておく）
+    var under = function (x, y, f) {
+      var a = document.elementsFromPoint ? document.elementsFromPoint(x, y) : [];
+      for (var i = 0; i < a.length; i++) {
+        var el = a[i];
+        if (el === de0 || el === document.body) return false;
+        if (el.closest(".kqc-fab,.kqt-mini")) continue;
+        var t = el.closest(TAP);
+        if (!t || fixedUp(t)) continue;
+        var r = t.getBoundingClientRect();
+        var ov = Math.max(0, Math.min(r.right, f.right) - Math.max(r.left, f.left)) * Math.max(0, Math.min(r.bottom, f.bottom) - Math.max(r.top, f.top));
+        return ov >= r.width * r.height * 0.4;
+      }
+      return false;
+    };
+    var fCheck = function () {
+      fRaf = 0;
+      if (de0.classList.contains("kqc-open")) { de0.classList.remove("kq-fab-cover"); return; }
+      var fabs = document.querySelectorAll(".kqc-fab,.kqt-mini"), hit = false;
+      for (var i = 0; i < fabs.length && !hit; i++) {
+        var r = fabs[i].getBoundingClientRect();
+        if (!r.width || !r.height) continue;
+        var ys = [r.top + 4, r.top + r.height / 2, r.bottom - 4], xs = [r.left + 4, r.left + r.width / 2, r.right - 4];
+        for (var j = 0; j < 3 && !hit; j++) for (var k = 0; k < 3 && !hit; k++) hit = under(xs[k], ys[j], r);
+      }
+      de0.classList.toggle("kq-fab-cover", hit);
+    };
+    var fRaf = 0, fSoon = function () { if (!fRaf) fRaf = requestAnimationFrame(fCheck); };
+    window.addEventListener("scroll", fSoon, { passive: true });
+    window.addEventListener("resize", fSoon);
+    document.addEventListener("click", function () { setTimeout(fSoon, 80); setTimeout(fSoon, 450); }, true);
+    var fMo = 0;
+    new MutationObserver(function () { clearTimeout(fMo); fMo = setTimeout(fSoon, 120); })
+      .observe(de0, { childList: true, subtree: true });
+    setTimeout(fSoon, 800);
   } catch (_) {}
 
   if (!window.fetch || !window.performance || !performance.getEntriesByType) return;
