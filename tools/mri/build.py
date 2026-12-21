@@ -4,13 +4,15 @@ import json, os, random, re, sys, html
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 from qlib import Q
-import q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, qi, qm  # noqa: F401（add() で Q に入る）
+import q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, qi, qi2, qm  # noqa: F401（add() で Q に入る）
 
 ORDER = ["原理・緩和", "TR・TE・コントラスト", "パルス系列", "空間エンコード・k空間", "SNR・撮像パラメータ", "高速撮像",
          "脂肪抑制", "アーチファクト", "装置・コイル・品質管理", "安全・SAR・造影剤", "拡散・灌流・機能", "MRA・血流",
          "臨床：信号と部位別", "臨床のはやり", "模試の復習",
-         "委員の研究：圧縮センシング・再構成", "委員の研究：標準化・ファントム・DTI", "委員の研究：拡散・CEST・多核",
-         "委員の研究：乳腺MRI", "委員の研究：神経・頭頸部", "委員の研究：小児・新生児・温度", "委員の研究：DTI・fMRI・PET/MRI",
+         "委員長：久保田先生（乳腺MRI）", "副委員長：赤羽先生（AI再構成・動き補正）",
+         "委員：橋本先生（圧縮センシング・再構成）", "委員：山本憲先生（CS臨床・超高磁場・グリンパ）",
+         "委員：佐藤英介先生（標準化・ファントム・DTI）", "委員：吉浦先生（拡散・CEST・多核）", "委員：鹿戸先生（神経・頭頸部）",
+         "委員：丹羽先生（小児・新生児・温度）", "委員：高津先生（筋肉の拡散・T2）", "委員：多湖・白川・高橋康幸・児玉先生（DTI・fMRI・PET/MRI）",
          "画像・解剖（過去問）"]
 
 def each(opts, x, ans):

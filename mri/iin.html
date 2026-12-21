@@ -3,23 +3,27 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
 <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0f1b2d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="国試ドリル"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../shared/update.js" defer></script>
-<link rel="stylesheet" href="page.css?v=1800300000">
+<link rel="stylesheet" href="page.css?v=1800310000">
 <script>try{const t=localStorage.getItem("kq-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head><body><div class="wrap">
 <a class="top" href="./">← MRIドリルへ</a><a class="top" href="genri.html">📖 原理ページ</a>
 <h1>🎓 試験委員の研究から読むMRI</h1>
-<p class="lead">第79回の試験委員名簿（厚生労働省、令和8年9月1日）にのっている先生のうち、研究が MRI にかかわる先生を、公開されている研究者情報（KAKEN・大学の研究者ページ・論文）で調べました。<b>だれがどの問題を作るかは公表されていない</b>ので、これは「研究が MRI の先生が作るなら、ここを深く聞くかも」という<b>予想</b>です。出題を約束するものではありません。ただ、どれも MRI の大事なテーマなので、読んでおいて損はありません。</p>
+<p class="lead">第79回の試験委員名簿（厚生労働省、令和8年9月1日）にのっている<b>36名</b>（委員長1名・副委員長2名・委員33名）を全員調べ、そのうち、研究が MRI にかかわる先生を、公開されている研究者情報（KAKEN・大学の研究者ページ・論文）で調べました。<b>だれがどの問題を作るかは公表されていない</b>ので、これは「研究が MRI の先生が作るなら、ここを深く聞くかも」という<b>予想</b>です。出題を約束するものではありません。ただ、どれも MRI の大事なテーマなので、読んでおいて損はありません。</p>
 
 <nav class="sheet" aria-label="もくじ"><h2>もくじ</h2><ol class="toc">
 <li><a href="#how">この予想のしかた</a></li>
+<li><a href="#roster">名簿の36名と、MRIとのかかわり</a></li>
+<li><a href="#akahane">副委員長 赤羽先生：AI再構成・動き補正</a></li>
 <li><a href="#cs">圧縮センシング（いちばん熱いテーマ）</a></li>
+<li><a href="#yamamoto">山本憲先生：CSの臨床・超高磁場・グリンパティック</a></li>
 <li><a href="#std">MRIの標準化・ファントム・DTI</a></li>
 <li><a href="#neuro">拡散・CEST/APT・多核MRI</a></li>
 <li><a href="#breast">乳腺MRI</a></li>
 <li><a href="#head">神経・頭頸部（髄液漏・黒血法・真珠腫）</a></li>
 <li><a href="#child">新生児の脳・MRで温度をはかる</a></li>
+<li><a href="#takatsu">高津先生：筋肉の拡散・T2・荷重MRI</a></li>
 <li><a href="#func">DTIと治療計画・fMRI・PET/MRI・認知症</a></li>
-<li><a href="#near">少し関係する先生（AI再構成・MR治療・PET）</a></li>
+<li><a href="#near">少し関係する先生・確かめられなかった先生</a></li>
 <li><a href="#list">先生ごとの一覧表</a></li>
 </ol></nav>
 
@@ -28,12 +32,36 @@
 <li>名簿から、所属と専門（技師養成校・放射線科医・医学物理など）を確認。</li>
 <li>KAKEN（科研費）や大学の研究者ページで、<b>研究テーマ・論文名</b>を調べる。</li>
 <li>MRI にかかわるものを拾い、国試の出題基準のどこにつながるかを考える。</li>
-<li>「教科書には1行だけ・過去問にはほぼない・でも研究者なら必ず聞きたくなる所」を問題にした（ドリルの「委員の研究：〜」7テーマ、44問）。</li>
+<li>「教科書には1行だけ・過去問にはほぼない・でも研究者なら必ず聞きたくなる所」を問題にした（ドリルの「委員長／副委員長／委員：〜先生」10テーマ、60問）。</li>
 </ol>
 <p class="easy">先生は自分の研究分野だと「ここを分かっていてほしい」というポイントがはっきりしています。模試で「過去問にない角度」の問題が出たのも、そういう所からかもしれません。</p>
 </section>
 
-<section class="sheet" id="cs"><h2><span class="no">1</span>圧縮センシング（いちばん熱いテーマ）<span class="pill hot">橋本 雄幸 先生</span></h2>
+<section class="sheet" id="roster"><h2><span class="no">1</span>名簿の36名と、MRIとのかかわり</h2>
+<p>名簿（令和8年9月1日）は <b>委員長1名（久保田 一徳）・副委員長2名（赤羽 正章、三輪 建太）・委員33名</b>、あわせて <b>36名</b>です（名簿の画像で1人ずつ数えて確認）。公開されている研究者情報（KAKEN・J-GLOBAL・researchmap・大学のページ）で、全員を調べました。</p>
+<div class="scroll"><table><thead><tr><th>MRIとのかかわり</th><th>先生（五十音順）</th></tr></thead><tbody>
+<tr><th>MRIが研究の中心・大きい</th><td>久保田 一徳（委員長・乳腺）、赤羽 正章（副委員長・AI再構成と動き補正）、鹿戸 将史、児玉 直樹、佐藤 英介、高津 安男、丹羽 徹、橋本 雄幸、山本 憲、吉浦 敬</td></tr>
+<tr><th>MRIもかかわる</th><td>白川 崇子（fMRI＋NIRS）、高橋 康幸（PET/MRI の QC）、多湖 正夫（ガンマナイフ＋DTI）、千田 浩一（被ばくが中心。MRI での運動負荷・3T 高速撮像の研究課題もあり）</td></tr>
+<tr><th>少し関係（AI・PET・治療計画）</th><td>三輪 建太（副委員長・PET/SPECT の定量と AI）、木暮 陽介（CT と AI）、山本 由佳（脳腫瘍の PET）、南本 亮吾（PET/CT）、齋藤 アンネ優子（放射線治療。キーワードに MRI）、髙橋 健夫（放射線治療。造影 MRI での腫瘍範囲の論文あり）、橘 昌幸（CBCT の画質・治療計画）</td></tr>
+<tr><th>MRI 以外が中心</th><td>石川 浩志（治療）、小縣 裕二（X 線・CT 被ばく）、加藤 弘樹（核医学）、小林 正尚（CT 線量）、関本 道治（マンモの線量）、谷川 琢海（医療情報・医療資源）、富永 正英（モンテカルロ・マンモ）、藤淵 俊王（放射線防護）、松本 真之介（計測・防護）</td></tr>
+<tr><th>公開情報で確かめられなかった</th><td>井原 完有、金澤 勉、佐藤 葉子、眞正 浄光、富田 哲也、三宅 博之（同じ名前の別の人の情報しか見つからない、または研究内容の記載がない）</td></tr>
+</tbody></table></div>
+<p class="kk">※ 富田 哲也 先生：前の版で「MR リニアックとつながるかも」と書きましたが、<b>裏づけが取れなかったので取り下げました</b>（同じ名前の方がほかにもいる可能性があります）。チノの指摘では IGRT・CBCT の線量の方向とのことですが、こちらでも<b>未確認</b>です。MRI のテーマではないので、このドリルには問題を入れていません。</p>
+</section>
+
+<section class="sheet" id="akahane"><h2><span class="no">2</span>AI再構成・動き補正<span class="pill hot">副委員長 赤羽 正章 先生</span></h2>
+<p><b>先生</b>：<b>副委員長</b>の赤羽 正章 先生（国際医療福祉大学 医学部 放射線医学 教授、画像診断・IVR）。最近の論文に、<b>脳 MRI で深層学習再構成（DLR）と反復型の動き補正を組み合わせる研究</b>（脳 FLAIR、2024）、<b>超解像 DLR で 3D 脳 MRI の脳神経と血管の接触を見る研究</b>（2024）、<b>超解像 DLR で MR ミエログラフィの腰部脊柱管狭窄を評価する研究</b>（2025）があります。古くは脳の定量的プロトン MRS の研究課題もあります。</p>
+<ul>
+<li><b>MRI の DLR</b>：ノイズを減らして SNR を上げ、その分を<b>時間短縮・薄いスライス・高い分解能</b>に使う。CT の DLR（低線量化）と目的がちがう。</li>
+<li><b>超解像 DLR</b>：小さいマトリクスで速く撮って、学習で細かい画像を推定。<b>ゼロフィリング（ただの補間）とはちがう</b>。学習にない構造が消える・作られる（ハルシネーション）おそれ。</li>
+<li><b>動き補正</b>：頭が平行移動すると k 空間には<b>位相の傾き</b>がかかり、回転すると k 空間も回る。行ごとに動きがちがうと位相方向のゴースト。集めたデータから動きを推定して戻すのが反復型の補正。体動対策は「固定 → 同期 → 集め方（PROPELLER）→ 計算で補正」。</li>
+<li><b>MR ミエログラフィ</b>：heavy T2・長い TE で CSF だけ白く（MRCP の仲間）。造影剤なし。</li>
+<li><b>非造影 MRA（Time-SLIP）</b>：チノの指摘で「赤羽先生の重要テーマ」とされていますが、<b>こちらでは論文が見つからず未確認</b>です。国試の MRA の範囲なので、問題には入れています（反転パルスで印をつけて待つ・BBTI）。</li>
+</ul>
+<a class="drill" href="./?grp=副委員長：赤羽先生（AI再構成・動き補正）">→ ドリル「副委員長：赤羽先生（AI再構成・動き補正）」</a>
+</section>
+
+<section class="sheet" id="cs"><h2><span class="no">3</span>圧縮センシング（いちばん熱いテーマ）<span class="pill hot">橋本 雄幸 先生</span></h2>
 <p><b>先生</b>：橋本 雄幸 先生（杏林大学 保健学部）。篠原 廣行 先生と、<b>圧縮センシングと動き補正による MRI の逐次近似再構成</b>、<b>3次元計測による MRI の動き補正</b>、<b>MRI による ¹⁹F-FDG の画像化</b>などを研究。「圧縮センシングによる少数投影からの画像再構成」（CT・SPECT の少ないデータからの再構成）の共著もあります。画像再構成（FBP・逐次近似・TV やウェーブレット）の専門家です。</p>
 <h3>そもそも何がすごいのか</h3>
 <p>MRIは k空間を1行ずつ埋めるので時間がかかります。ふつうは「データを半分にしたら折り返しが出てダメ」です。圧縮センシング（CS）は、<b>決められた条件を満たせば、データを大きく減らしても元の画像を復元できる</b>という理論で、検査時間を大きく短くできます（2017年ごろから各メーカーが製品化）。</p>
@@ -68,10 +96,25 @@
 <h3>¹⁹F-MRI</h3>
 <p>体にフッ素はほとんどないので、<b>背景が 0</b>。フッ素を含む薬（¹⁹F-FDG など）を入れれば、それだけが写ります。¹⁹F の γ は ¹H に近い（40.05 MHz/T）ので、¹H の装置に専用コイルをつけて撮れるのも特徴。</p>
 <div class="trap">「CS は等間隔に間引く」「CS は線形のフーリエ変換1回で復元」「CS はコイルが1つでは使えない」はどれも誤り。等間隔はパラレル、CS は非線形の反復、CS は単一コイルでも成り立つ（パラレルと組み合わせるとさらに速い）。</div>
-<a class="drill" href="./?grp=委員の研究：圧縮センシング・再構成">→ ドリル「委員の研究：圧縮センシング・再構成」</a>　<a class="drill" href="genri.html#cs">→ 原理ページ</a>
+<a class="drill" href="./?grp=委員：橋本先生（圧縮センシング・再構成）">→ ドリル「委員：橋本先生（圧縮センシング・再構成）」</a>　<a class="drill" href="genri.html#cs">→ 原理ページ</a>
 </section>
 
-<section class="sheet" id="std"><h2><span class="no">2</span>MRIの標準化・ファントム・DTI<span class="pill hot">佐藤 英介 先生</span></h2>
+<section class="sheet" id="yamamoto"><h2><span class="no">4</span>CSの臨床・超高磁場・グリンパティック<span class="pill hot">山本 憲 先生</span></h2>
+<p><b>先生</b>：山本 憲 先生（順天堂大学 健康データサイエンス学部 教授、医学部 准教授を兼任。もと京都大学、神経放射線）。<b>圧縮センシングの臨床応用</b>（頭部 MRA・MRCP・乳腺ダイナミックなどへの応用の総説、神経放射線領域の CS-MRI）、<b>超高磁場 MRI での DTI・磁化率・髄鞘イメージング</b>、<b>グリアとグリンパティック系の超高磁場 MRI 研究</b>（科研費）、DLR を使った薄いスライスの肩関節 MRI などを研究。日本磁気共鳴医学会・日本神経放射線学会の代議員。</p>
+<h3>橋本先生とのすみ分け</h3>
+<p>同じ「圧縮センシング」でも、<b>橋本先生＝再構成の理論（L1・TV・ウェーブレット・反復計算・動き補正）</b>、<b>山本憲先生＝臨床での使い方（どの撮像に向くか、上げすぎると何が起こるか）</b>と分けてドリルに入れました。</p>
+<ul>
+<li><b>CS の向き・不向き</b>：3D・ダイナミック・背景が黒い（MRA・MRCP）ものほど大きく間引ける。上げすぎると細い血管・弱い構造が消える。</li>
+<li><b>超高磁場（7 T）</b>：SNR・磁化率効果・化学シフト（Hz）が上がる → SWI・位相画像で細い静脈や鉄がよく見える。SAR は大きく増え、B₁ が不均一に。</li>
+<li><b>SWI と QSM</b>：SWI は黒く強調、QSM は磁化率の値（常磁性＝鉄・デオキシHb は＋、反磁性＝石灰化・ミエリンは−）で出血と石灰化を区別。</li>
+<li><b>髄鞘イメージング</b>：T2 の短い「髄鞘のあいだの水」の割合（MWF）。</li>
+<li><b>グリンパティック系</b>：血管のまわりの隙間（血管周囲腔）を流れる液で脳の老廃物を流すしくみ（研究段階）。MRI では <b>DTI-ALPS</b> などで評価。</li>
+<li><b>MRI の安全</b>：チノの指摘ではテーマの1つですが、こちらでは山本憲先生の安全の論文は確かめられませんでした（安全は「安全・SAR・造影剤」分野で十分カバーしています）。</li>
+</ul>
+<a class="drill" href="./?grp=委員：山本憲先生（CS臨床・超高磁場・グリンパ）">→ ドリル「委員：山本憲先生（CS臨床・超高磁場・グリンパ）」</a>
+</section>
+
+<section class="sheet" id="std"><h2><span class="no">5</span>MRIの標準化・ファントム・DTI<span class="pill hot">佐藤 英介 先生</span></h2>
 <p><b>先生</b>：佐藤 英介 先生（順天堂大学 保健医療学部）。<b>T1・T2 値をまねた模擬ファントム</b>による MRI の標準化、多施設の画像評価、<b>DTI・FA 値の標準化</b>、<b>化学シフトアーチファクトの解説</b>、fMRI の課題、BNCT（ホウ素中性子捕捉療法）の MRS、ADC 評価用ファントムなど。</p>
 <h3>出そうなポイント</h3>
 <ul>
@@ -82,10 +125,10 @@
 <li><b>FA</b>：MPG の方向数・b 値・SNR・ボクセルの大きさで値が変わる → 施設間で比べるには条件をそろえる。SNR が低いと FA は<b>高めに</b>出る（ノイズのせいで方向の偏りがあるように見える）。</li>
 <li><b>化学シフト</b>：ずれの量 ＝ 周波数差 ÷ 1画素あたりの帯域。第1種（周波数方向のずれ）と第2種（opposed-phase の黒い縁）のちがい。</li>
 </ul>
-<a class="drill" href="./?grp=委員の研究：標準化・ファントム・DTI">→ ドリル「委員の研究：標準化・ファントム・DTI」</a>
+<a class="drill" href="./?grp=委員：佐藤英介先生（標準化・ファントム・DTI）">→ ドリル「委員：佐藤英介先生（標準化・ファントム・DTI）」</a>
 </section>
 
-<section class="sheet" id="neuro"><h2><span class="no">3</span>拡散・CEST/APT・多核MRI<span class="pill hot">吉浦 敬 先生</span></h2>
+<section class="sheet" id="neuro"><h2><span class="no">6</span>拡散・CEST/APT・多核MRI<span class="pill hot">吉浦 敬 先生</span></h2>
 <p><b>先生</b>：吉浦 敬 先生（鹿児島大学 医学部・放射線科、神経放射線）。<b>拡散 MRI（拡散時間を変える方法）</b>、<b>CEST・APT イメージング（pH）</b>、<b>²³Na-MRI</b>、<b>³¹P-MRS</b>、脳腫瘍の多くの方法を組み合わせた MRI（multiparametric）、認知症など。</p>
 <ul>
 <li><b>拡散時間</b>：MPG の間隔 Δ を変えると、水が「壁（細胞膜）」にぶつかる回数が変わり、ADC が変わる → 細胞の大きさ・密度がわかる。オシレーティング MPG で短い拡散時間を作る。</li>
@@ -94,11 +137,11 @@
 <li><b>³¹P-MRS</b>：ATP・PCr・無機リン、無機リンと PCr の距離から細胞内 pH。</li>
 <li><b>脳腫瘍の multiparametric</b>：DWI（細胞密度）＋灌流（DSC の rCBV＝血管の多さ）＋MRS（Cho↑・NAA↓）＋APT。</li>
 </ul>
-<a class="drill" href="./?grp=委員の研究：拡散・CEST・多核">→ ドリル「委員の研究：拡散・CEST・多核」</a>　<a class="drill" href="genri.html#cest">→ 原理ページ（CEST）</a>
+<a class="drill" href="./?grp=委員：吉浦先生（拡散・CEST・多核）">→ ドリル「委員：吉浦先生（拡散・CEST・多核）」</a>　<a class="drill" href="genri.html#cest">→ 原理ページ（CEST）</a>
 </section>
 
-<section class="sheet" id="breast"><h2><span class="no">4</span>乳腺MRI<span class="pill hot">久保田 一徳 先生</span></h2>
-<p><b>先生</b>：久保田 一徳 先生（獨協医科大学 埼玉医療センター 放射線科）。乳腺 MRI：<b>超高速ダイナミック（ultrafast DCE）</b>、<b>非腫瘤性増強（NME）</b>、<b>背景乳腺増強（BPE）</b>、拡散強調、Synthetic MRI、MR エラストグラフィなど。</p>
+<section class="sheet" id="breast"><h2><span class="no">7</span>乳腺MRI<span class="pill hot">委員長 久保田 一徳 先生</span></h2>
+<p><b>先生</b>：<b>委員長</b>の久保田 一徳 先生（獨協医科大学 埼玉医療センター 放射線科）。乳腺 MRI：<b>超高速ダイナミック（ultrafast DCE）</b>、<b>非腫瘤性増強（NME）</b>、<b>背景乳腺増強（BPE）</b>、拡散強調、Synthetic MRI、MR エラストグラフィなど。</p>
 <ul>
 <li><b>撮り方</b>：腹臥位・乳房専用コイル・両側・造影ダイナミック。位相方向は心臓の拍動のゴーストが乳房にかからない向き。</li>
 <li><b>カーブの3型</b>：持続上昇（良性が多い）／プラトー／<b>ウォッシュアウト（悪性を疑う）</b>（第78回 午後7）。</li>
@@ -108,10 +151,10 @@
 <li><b>MR エラストグラフィ（MRE）</b>：体の外から振動を与え、波の伝わり方を位相で画像化 → <b>硬さ</b>（肝線維化で実用化）。</li>
 <li><b>Synthetic MRI</b>：1回の撮像で T1・T2・PD のマップを作り、好きなコントラストを後から作る。</li>
 </ul>
-<a class="drill" href="./?grp=委員の研究：乳腺MRI">→ ドリル「委員の研究：乳腺MRI」</a>
+<a class="drill" href="./?grp=委員長：久保田先生（乳腺MRI）">→ ドリル「委員長：久保田先生（乳腺MRI）」</a>
 </section>
 
-<section class="sheet" id="head"><h2><span class="no">5</span>神経・頭頸部（髄液漏・黒血法・真珠腫）<span class="pill hot">鹿戸 将史 先生</span></h2>
+<section class="sheet" id="head"><h2><span class="no">8</span>神経・頭頸部（髄液漏・黒血法・真珠腫）<span class="pill hot">鹿戸 将史 先生</span></h2>
 <p><b>先生</b>：鹿戸 将史 先生（山形大学 放射線診断、神経）。<b>脊髄の髄液漏出</b>のサイン、<b>脳表ヘモジデリン沈着症</b>、<b>TSE-MSDE</b>（血管の信号を消す方法）で脳神経や腫瘍を見る、灌流・拡散でのグリオーマの鑑別、<b>真珠腫の拡散強調</b>など。</p>
 <ul>
 <li><b>髄液漏出（脳脊髄液減少症など）</b>：脂肪抑制 T2 で硬膜の外に水がたまる。硬膜の袋が浮いて見える（floating dural sac sign）など。heavily T2 の 3D（MR ミエログラフィ）。</li>
@@ -120,10 +163,10 @@
 <li><b>真珠腫</b>：拡散強調で白い。EPI は側頭骨（空気と骨）でゆがむので、<b>非 EPI（FSE 系）の拡散強調</b>を使う。</li>
 <li><b>グリオーマの鑑別</b>：DSC の rCBV（高いほど悪性度が高い）、ADC（低いほど細胞が多い）、ASL。</li>
 </ul>
-<a class="drill" href="./?grp=委員の研究：神経・頭頸部">→ ドリル「委員の研究：神経・頭頸部」</a>
+<a class="drill" href="./?grp=委員：鹿戸先生（神経・頭頸部）">→ ドリル「委員：鹿戸先生（神経・頭頸部）」</a>
 </section>
 
-<section class="sheet" id="child"><h2><span class="no">6</span>新生児の脳・MRで温度をはかる<span class="pill hot">丹羽 徹 先生</span></h2>
+<section class="sheet" id="child"><h2><span class="no">9</span>新生児の脳・MRで温度をはかる<span class="pill hot">丹羽 徹 先生</span></h2>
 <p><b>先生</b>：丹羽 徹 先生（東海大学 医学部・放射線科）。<b>新生児の低酸素性虚血性脳症（HIE）</b>の拡散強調・MRS、<b>MRI を使った温熱療法</b>（MR で温度を見ながら温める）など。</p>
 <ul>
 <li><b>新生児の脳</b>：水が多く、ミエリン（髄鞘）が未熟 → 大人と<b>T1・T2 のコントラストが逆</b>になりやすい（白質が T1 で黒・T2 で白）。髄鞘化が進むと大人の見え方に近づく。T1・T2 が長いので TR・TE を長めに。</li>
@@ -131,36 +174,51 @@
 <li><b>安全</b>：新生児は体温調節が弱い → SAR・保温・騒音（耳）・鎮静・モニタ。MR 対応の保育器。</li>
 <li><b>MR 温度計測（PRF 法）</b>：水のプロトンの共鳴周波数は温度で少しずれる（約 −0.01 ppm/℃）→ GRE の<b>位相の変化</b>から温度変化を計算。脂肪にはこの性質がないので使えない。集束超音波治療（FUS）・温熱療法で使う。</li>
 </ul>
-<a class="drill" href="./?grp=委員の研究：小児・新生児・温度">→ ドリル「委員の研究：小児・新生児・温度」</a>
+<a class="drill" href="./?grp=委員：丹羽先生（小児・新生児・温度）">→ ドリル「委員：丹羽先生（小児・新生児・温度）」</a>
 </section>
 
-<section class="sheet" id="func"><h2><span class="no">7</span>DTIと治療計画・fMRI・PET/MRI・認知症<span class="pill hot">多湖・白川・高橋・児玉 先生</span></h2>
+<section class="sheet" id="takatsu"><h2><span class="no">10</span>筋肉の拡散・T2・荷重MRI<span class="pill hot">高津 安男 先生</span></h2>
+<p><b>先生</b>：高津 安男 先生（藤田医科大学 医療科学部 教授）。キーワードは <b>FA・ADC・T2 値・筋肉・MRI</b>、研究課題に<b>体重負荷 MRI によるサルコペニア評価</b>（2023〜2027）。前の版では見落としていた、MRI が中心の先生です。</p>
+<ul>
+<li><b>筋肉の DTI</b>：筋線維の向きに水が動きやすい（異方性）→ 線維の向きを描ける。筋肉は T2 が短く（約 40〜50 ms）SNR が苦しい。</li>
+<li><b>筋肉の T2</b>：運動のあと・浮腫・炎症で水が増えて延長。鉄・線維化では短縮。</li>
+<li><b>サルコペニア</b>：筋肉の量（断面積・体積）と<b>脂肪浸潤（Dixon で脂肪率）</b>。</li>
+<li><b>荷重（体重負荷）MRI</b>：立ったとき・体重をかけたときの関節・脊柱管・筋肉の形の変化を見る。</li>
+</ul>
+<a class="drill" href="./?grp=委員：高津先生（筋肉の拡散・T2）">→ ドリル「委員：高津先生（筋肉の拡散・T2）」</a>
+</section>
+
+<section class="sheet" id="func"><h2><span class="no">11</span>DTIと治療計画・fMRI・PET/MRI・認知症<span class="pill hot">多湖・白川・高橋・児玉 先生</span></h2>
 <ul>
 <li><b>多湖 正夫 先生</b>（帝京大学 溝口病院・放射線治療）：<b>ガンマナイフの計画に DTI トラクトグラフィー</b>（錐体路・視放線）を入れて、大事な神経に線量が当たらないようにする。<b>2D の MR DSA</b>（時間分解の造影 MRA）で脳動静脈奇形（AVM）を見る。→ DTI（FA・6方向以上・トラクトグラフィーの弱点）、時間分解 MRA、MR の<b>ゆがみ</b>（治療計画では幾何学的ひずみの管理が大切）。</li>
 <li><b>白川 崇子 先生</b>（東京都立大学）：<b>NIRS と fMRI</b> を組み合わせた脳血流の研究。→ BOLD のしくみ（デオキシヘモグロビン・T2*・EPI・統計解析）、NIRS は近赤外光でオキシ・デオキシヘモグロビンの変化を見る（頭の表面だけ・持ち運べる）。</li>
 <li><b>高橋 康幸 先生</b>（弘前大学）：<b>PET/MRI 装置専用の精度管理ファントム・安全性試験</b>のガイドライン。→ PET/MRI では CT がないので<b>減弱補正を MR 画像から推定</b>（骨・空気の区別が苦手）、MR 対応の検出器（光電子増倍管ではなく<b>半導体（SiPM・APD）</b>、磁場に強い）、両方の安全（磁場・RF＋被ばく）。</li>
 <li><b>児玉 直樹 先生</b>（新潟医療福祉大学）：<b>MRI のテクスチャ解析で軽度認知障害（MCI）</b>を見つける、脳萎縮の CAD。→ 3D T1 強調（MPRAGE など）、VBM・VSRAD（海馬・海馬傍回の萎縮の数値化）、テクスチャ解析（画素の並び方の特徴量）、ARIA（抗アミロイド薬）。</li>
 </ul>
-<a class="drill" href="./?grp=委員の研究：DTI・fMRI・PET/MRI">→ ドリル「委員の研究：DTI・fMRI・PET/MRI」</a>
+<a class="drill" href="./?grp=委員：多湖・白川・高橋康幸・児玉先生（DTI・fMRI・PET/MRI）">→ ドリル「委員：多湖・白川・高橋康幸・児玉先生（DTI・fMRI・PET/MRI）」</a>
 </section>
 
-<section class="sheet" id="near"><h2><span class="no">8</span>少し関係する先生（AI再構成・MR治療・PET）</h2>
-<p>研究の中心は MRI ではないけれど、MRI の問題につながりそうな所です。</p>
+<section class="sheet" id="near"><h2><span class="no">12</span>少し関係する先生・確かめられなかった先生</h2>
 <ul>
-<li><b>木暮 陽介 先生</b>（順天堂医院 放射線部）・<b>三輪 建太 先生</b>（福島県立医大）：CT・核医学の<b>AI（深層学習）を使った画像処理・再構成</b>。→ MRI でも AI 再構成（ノイズ除去・高分解能化・時間短縮）が広がっている。注意点（学習にない構造・ハルシネーション、SNR の測り方）が共通。</li>
-<li><b>富田 哲也 先生</b>（筑波大学附属病院・医学物理士）：放射線治療。→ <b>MR リニアック</b>（MRI で見ながら照射）、MR のみの治療計画（電子密度は合成 CT で補う）、MR の幾何学的ひずみ。</li>
-<li><b>山本 由佳 先生</b>（香川大学）：脳腫瘍のアミノ酸 PET など。→ 脳腫瘍の評価で MRI（造影・灌流・APT）との組み合わせ、PET/MRI。</li>
+<li><b>三輪 建太 先生（副委員長）</b>：PET・SPECT の定量と AI を使った画像処理・再構成。→ MRI では「AI 再構成の考え方・注意点」が共通。PET/MRI の定量にもつながる。MRI そのものの研究は確認できず。</li>
+<li><b>木暮 陽介 先生</b>（順天堂医院 放射線部）：CT と AI。→ AI 再構成の考え方は MRI でも同じ（赤羽先生の章）。</li>
+<li><b>山本 由佳 先生</b>（香川大学）：脳腫瘍の PET。→ 脳腫瘍の評価で MRI（造影・灌流・APT）と組み合わせる、PET/MRI。</li>
+<li><b>南本 亮吾 先生</b>（PET/CT の融合画像）、<b>齋藤 アンネ優子 先生</b>・<b>髙橋 健夫 先生</b>・<b>橘 昌幸 先生</b>（放射線治療。治療計画に MRI を使う話はつながる）、<b>千田 浩一 先生</b>（被ばくが中心。MRI での運動負荷の研究課題もあり）。</li>
+<li><b>富田 哲也 先生</b>：<b>未確認</b>。前の版の「MR リニアック」は根拠がないので取り下げました。</li>
 </ul>
-<p class="kk">このあたりは「臨床のはやり」テーマにまとめて入れています。</p>
+<p class="kk">MR リニアック・MR だけの治療計画は、先生とは関係なく「臨床のはやり」として入れています。</p>
 <a class="drill" href="./?grp=臨床のはやり">→ ドリル「臨床のはやり」</a>
 </section>
 
-<section class="sheet" id="list"><h2><span class="no">9</span>先生ごとの一覧表</h2>
+<section class="sheet" id="list"><h2><span class="no">13</span>先生ごとの一覧表</h2>
 <div class="scroll"><table><thead><tr><th>先生</th><th>研究（公開情報から）</th><th>MRIで出そうな所</th></tr></thead><tbody>
+<tr><th>久保田 一徳（委員長）</th><td>乳腺の ultrafast DCE、NME、BPE、DWI、Synthetic MRI、MRE</td><td>乳腺の撮り方・カーブ・BPE と月経周期・MRE</td></tr>
+<tr><th>赤羽 正章（副委員長）</th><td>DLR＋反復型動き補正（脳）、超解像 DLR（脳神経・MR ミエログラフィ）、MRS（以前）。Time-SLIP は未確認</td><td>DLR の目的と注意、超解像とゼロフィリング、動きと k 空間、MR ハイドログラフィ</td></tr>
+<tr><th>山本 憲</th><td>CS の臨床応用、超高磁場 DTI・磁化率・髄鞘、グリンパティック系、DLR 肩</td><td>CS の向き不向き、7 T の特徴、QSM、MWF、DTI-ALPS</td></tr>
+<tr><th>高津 安男</th><td>筋肉の FA・ADC・T2、体重負荷 MRI でサルコペニア</td><td>筋肉の DTI、T2 延長、Dixon 脂肪率、荷重 MRI</td></tr>
 <tr><th>橋本 雄幸</th><td>圧縮センシング・動き補正の逐次近似再構成、¹⁹F-MRI</td><td>CS の3条件、L1・TV・ウェーブレット、動き、¹⁹F</td></tr>
 <tr><th>佐藤 英介</th><td>T1/T2 模擬ファントム、DTI・FA 標準化、化学シフト、ADC ファントム、MRS</td><td>QC・SNR 測定、FA、化学シフト計算、ADC</td></tr>
 <tr><th>吉浦 敬</th><td>拡散時間、CEST/APT、²³Na、³¹P-MRS、脳腫瘍・認知症</td><td>APT の意味、多核、MRS、multiparametric</td></tr>
-<tr><th>久保田 一徳</th><td>乳腺の ultrafast DCE、NME、BPE、DWI、Synthetic MRI、MRE</td><td>乳腺の撮り方・カーブ・BPE と月経周期・MRE</td></tr>
 <tr><th>鹿戸 将史</th><td>髄液漏、脳表ヘモジデリン、MSDE、グリオーマ、真珠腫 DWI</td><td>黒血法、T2*/SWI、非 EPI DWI、灌流</td></tr>
 <tr><th>丹羽 徹</th><td>新生児 HIE の DWI・MRS、MR 温熱療法</td><td>新生児のコントラスト、乳酸、PRF 法</td></tr>
 <tr><th>多湖 正夫</th><td>ガンマナイフ＋DTI、MR DSA</td><td>トラクトグラフィー、時間分解 MRA、ゆがみ</td></tr>
