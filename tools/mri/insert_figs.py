@@ -9,8 +9,8 @@ CAP = {"cs_sampling": "k 空間の間引き方のちがい。CS は中心を密�
        "motion_phase": "動きはどう k 空間に出るか（平行移動＝位相の傾き）。",
        "motion_when": "動き対策を「いつ直すか」で 4 つに分ける。",
        "timeslip": "Time-SLIP（非造影 MRA）の 3 ステップ。",
-       "kinetic": "乳腺ダイナミックの 3 つの曲線の形。",
-       "mtr": "Z スペクトルと MTR asymmetry（APT）。",
+       "kinetic": "乳腺ダイナミックの 3 つの曲線の形（傾向。例外あり）。",
+       "mtr": "Z スペクトルと MTR asymmetry。−3.5 ppm 側には NOE も入るので「APT 強調」と考える。",
        "alps": "DTI-ALPS：線維と直交する左右方向の拡散を見る。",
        "muscle": "筋肉の拡散は線維にそって長い（異方性）。"}
 PLAN = {"mri/iin.html": {"akahane": ["dlr", "motion_phase", "motion_when", "timeslip"], "cs": ["cs_sampling", "cs_result"],

@@ -83,10 +83,10 @@ F["timeslip"] = svg(340, 170, "Time-SLIP：反転パルスで印をつけて待�
 F["kinetic"] = svg(340, 180, "乳腺ダイナミックの時間信号曲線3型",
     '<path class="zx-ax" d="M36 150h290M36 150V20"/><text class="zx-s" x="320" y="166" text-anchor="end">時間（分）</text><text class="zx-s" x="40" y="16">信号</text>'
     + '<line class="zx-dash" x1="110" y1="20" x2="110" y2="150"/><text class="zx-s" x="110" y="166" text-anchor="middle">約2分</text>'
-    + '<path class="zx-l" d="M36 140 C70 120 90 90 110 80 S250 50 320 36"/><text class="zx-s" x="300" y="30" text-anchor="end">上がり続ける＝良性寄り</text>'
+    + '<path class="zx-l" d="M36 140 C70 120 90 90 110 80 S250 50 320 36"/><text class="zx-s" x="300" y="30" text-anchor="end">上がり続ける＝良性の傾向</text>'
     + '<path class="zx-b" d="M36 140 C60 80 80 60 110 56 S250 58 320 58"/><text class="zx-s" x="300" y="74" text-anchor="end">平ら</text>'
-    + '<path class="zx-r" d="M36 140 C50 70 70 44 110 40 S250 80 320 100"/><text class="zx-s" x="300" y="116" text-anchor="end">洗い出し＝悪性を疑う</text>'
-    + '<text class="zx-s" x="40" y="176">ultrafast は最初の数十秒の「立ち上がりの速さ」を見る</text>')
+    + '<path class="zx-r" d="M36 140 C50 70 70 44 110 40 S250 80 320 100"/><text class="zx-s" x="300" y="116" text-anchor="end">洗い出し＝悪性の傾向</text>'
+    + '<text class="zx-s" x="40" y="176">どれも傾向（例外あり）。形・内部構造とあわせて判断</text>')
 
 F["mtr"] = svg(340, 180, "Zスペクトルと MTR asymmetry",
     '<path class="zx-ax" d="M20 150h300M170 150V20"/><text class="zx-s" x="320" y="166" text-anchor="end">飽和する周波数（ppm）</text>'
@@ -94,7 +94,8 @@ F["mtr"] = svg(340, 180, "Zスペクトルと MTR asymmetry",
     + '<path class="zx-l" d="M20 30 C110 32 140 60 160 140 C165 150 175 150 180 140 C200 60 230 34 320 30"/>'
     + '<path class="zx-b" d="M70 34 C85 34 90 52 95 52 C100 52 105 38 120 36"/>'
     + '<line class="zx-dash" x1="95" y1="20" x2="95" y2="150"/><line class="zx-dash" x1="245" y1="20" x2="245" y2="150"/>'
-    + '<text class="zx-t" x="20" y="16">左右の差＝アミドの化学交換の分（APT）</text>')
+    + '<text class="zx-t" x="20" y="14">左右の差 ≒ アミドの化学交換（APT 強調）</text>'
+    + '<text class="zx-s" x="330" y="14" text-anchor="end">−側には NOE もまざる</text>')
 
 F["alps"] = svg(340, 180, "DTI-ALPS：血管周囲腔に沿った拡散",
     '<rect class="zx-bx" x="20" y="36" width="300" height="114" rx="10"/>'

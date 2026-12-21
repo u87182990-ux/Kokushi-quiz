@@ -52,6 +52,9 @@ figure.qsvg{background:var(--sheet);--card:var(--sheet);margin-bottom:8px}figure
 .seg button:disabled{opacity:.4;cursor:default}
 .seg button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 @media (max-width:359px){.sgw{grid-template-columns:1fr;gap:4px}}
+.now{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--rule);border-radius:14px;background:var(--chip);font-size:.8rem;color:var(--muted)}
+.now b{color:var(--ink)}
+.nclr{font:inherit;font-size:.8rem;min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:999px;background:var(--sheet);color:var(--ink);cursor:pointer}
 
 /* 解説の図（tools/mri/figs.py） */
 .xf{margin:8px 0;padding:8px;border:1px solid var(--rule);border-radius:14px;background:var(--sheet);overflow-x:auto}.xf figcaption{font-size:.75rem;color:var(--muted);margin-top:4px}svg.zx{display:block;width:100%;max-width:520px;height:auto;margin:0 auto}svg.zx .zx-ax{stroke:var(--muted);stroke-width:1;fill:none}svg.zx .zx-l{stroke:var(--ink);stroke-width:2;fill:none}svg.zx .zx-b{stroke:var(--focus);stroke-width:2.2;fill:none}svg.zx .zx-dl{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 3;fill:none}svg.zx .zx-dash{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4;fill:none}svg.zx path.zx-r{stroke:var(--red);stroke-width:2.2;fill:none}svg.zx text.zx-r{fill:var(--red);font:700 12px var(--f-body,sans-serif)}svg.zx .zx-t{fill:var(--ink);font:700 12px var(--f-body,sans-serif)}svg.zx .zx-s{fill:var(--muted);font:11px var(--f-body,sans-serif)}svg.zx .zx-bx{fill:var(--chip);stroke:var(--rule);stroke-width:1}svg.zx .zx-hl{fill:var(--focus);fill-opacity:.16;stroke:var(--focus);stroke-width:1}
@@ -204,11 +207,12 @@ svg .field{fill:var(--dose);fill-opacity:.18;stroke:var(--dose);stroke-width:1.2
   </section>
 
   <section class="panel" aria-label="出題の設定">
-        <div class="gsel"><span class="lbl">分野</span><div id="grpRow"></div><p class="lg">バーの長さ＝解いた割合　／　％＝正答率</p></div>
+        <div class="gsel"><span class="lbl">分野</span><div id="grpRow"></div><p class="lg">バーの長さ＝解いた割合（解いた数÷問題数）　／　正答率＝正解÷解いた数</p></div>
     <div class="flt"><span class="lbl">しぼりこみ</span>
       <div class="sgw"><span class="sgl">種類</span><div id="srcRow" class="seg" role="group" aria-label="種類"></div></div>
       <div class="sgw"><span class="sgl">難しさ</span><div id="lvRow" class="seg" role="group" aria-label="難しさ"></div></div>
-      <div class="sgw"><span class="sgl">形式</span><div id="typRow" class="seg" role="group" aria-label="形式"></div></div></div>
+      <div class="sgw"><span class="sgl">形式</span><div id="typRow" class="seg" role="group" aria-label="形式"></div></div>
+      <div class="now" id="nowRow" aria-live="polite"></div></div>
     <div class="row"><span class="lbl">項目</span><select id="catSel" aria-label="項目"></select></div>
     <div class="row"><span class="lbl">順番</span>
       <button class="chip" id="shuffleBtn" aria-pressed="false">シャッフル</button>
@@ -245,11 +249,12 @@ let order = [];
 
 const $ = id=>document.getElementById(id);
 const memo = KQMemo.mount($("card"));
+const list0=inG=>Q.filter(q=>inG(q)&&(st.src==="all"||q.src===st.src)&&(st.typ==="all"||q.typ===st.typ)&&(st.lv==="all"||(st.lv==="3"?q.lv===3:q.lv<3)));
 function seg(row,items,key){
   row.innerHTML="";
   items.forEach(([val,label,n])=>{
     const b=document.createElement("button");b.setAttribute("aria-pressed",String(st[key]===val));
-    b.innerHTML=`<span class="a">${label}</span><span class="c">${n}問</span>`;b.setAttribute("aria-label",label+" "+n+"問");
+    b.innerHTML=`<span class="a">${label}</span><span class="c">${st[key]===val?"✓ ":""}${n}問</span>`;b.setAttribute("aria-label",label+" "+n+"問");
     if(!n&&st[key]!==val)b.disabled=true;
     b.onclick=()=>{st[key]=val;st.pos=0;build()};row.appendChild(b);
   });
@@ -271,15 +276,15 @@ function gstat(qs){const n=qs.length;let d=0,ok=0;qs.forEach(q=>{const r=res[q.i
 function grpUI(){
   const row=$("grpRow");
   const all=gstat(Q);
-  let h=`<button class="gall" data-g="all" aria-pressed="${st.grp==="all"}"><span>すべての分野</span><span class="n">${all.d}/${all.n}問</span></button>`;
+  let h=`<button class="gall" data-g="all" aria-pressed="${st.grp==="all"}"><span>すべての分野</span><span class="n">解いた ${all.d}/${all.n}</span></button>`;
   SECS.forEach(([t,gs],k)=>{
     if(!gs.length)return;
     const qs=Q.filter(q=>gs.includes(q.grp)),a=gstat(qs),op=st.open===k,has=gs.includes(st.grp);
-    h+=`<div class="gsec"><button class="sh${has?" has":""}" data-s="${k}" aria-expanded="${op}"><span class="t">${t}</span>${has&&!op?`<span class="cur">選択中</span>`:""}<span class="s">${gs.length}分野・<b>${a.d}</b>/${a.n}問</span><span class="pm" aria-hidden="true">${op?"−":"＋"}</span></button>`;
+    h+=`<div class="gsec"><button class="sh${has?" has":""}" data-s="${k}" aria-expanded="${op}"><span class="t">${t}</span>${has&&!op?`<span class="cur">選択中</span>`:""}<span class="s">${gs.length}分野・解いた <b>${a.d}</b>/${a.n}</span><span class="pm" aria-hidden="true">${op?"−":"＋"}</span></button>`;
     if(op){h+=`<div class="g2">`;gs.forEach(g=>{
       const m=g.replace(/^(委員長|副委員長|委員)：/,"").match(/^(.*?)(?:（(.*)）)?$/),nm=m[1],sb=m[2]||"";
       const b=gstat(Q.filter(q=>q.grp===g)),w=b.n?Math.round(b.d/b.n*100):0,done=b.n&&b.d===b.n;
-      h+=`<button class="cd" data-g="${esc(g)}" aria-pressed="${st.grp===g}" aria-label="${esc(g)}、${b.n}問中${b.d}問解いた${b.d?"、正答率"+Math.round(b.ok/b.d*100)+"%":""}${done?"、完了":""}"><span class="nm">${esc(nm)}</span>${sb?`<span class="sb">${esc(sb)}</span>`:""}<span class="m"><span>${done?`<span class="ok">✓ 完了</span> `:""}<b>${b.d}</b>/${b.n}問</span><span>${b.d?`正答 <b>${Math.round(b.ok/b.d*100)}%</b>`:"未着手"}</span></span><span class="bar"><i style="width:${w}%"></i></span></button>`});
+      h+=`<button class="cd" data-g="${esc(g)}" aria-pressed="${st.grp===g}" aria-label="${esc(g)}、${b.n}問中${b.d}問解いた${b.d?"、正答率"+Math.round(b.ok/b.d*100)+"%":""}${done?"、完了":""}"><span class="nm">${esc(nm)}</span>${sb?`<span class="sb">${esc(sb)}</span>`:""}<span class="m"><span>${done?`<span class="ok">✓ 完了</span>`:`解いた <b>${b.d}</b>/${b.n}`}</span><span>正答率 <b>${b.d?Math.round(b.ok/b.d*100)+"%":"–"}</b></span></span><span class="bar"><i style="width:${w}%"></i></span></button>`});
       h+=`</div>`}
     h+=`</div>`});
   row.innerHTML=h;
@@ -292,6 +297,10 @@ function build(){
   const nG=Q.filter(inG).length;
   seg($("srcRow"),[["all","すべて",nG],...["オリジナル","模試","過去問"].map(s=>[s,s,Q.filter(q=>inG(q)&&q.src===s).length])],"src");
   seg($("lvRow"),[["all","すべて",nG],["3","★★★だけ",Q.filter(q=>inG(q)&&q.lv===3).length],["12","★〜★★",Q.filter(q=>inG(q)&&q.lv<3).length]],"lv");
+  {const L={src:{"オリジナル":"オリジナル","模試":"模試","過去問":"過去問"},lv:{"3":"★★★だけ","12":"★〜★★"},typ:{"知識":"知識","計算":"計算"}};
+   const on=[st.grp!=="all"?st.grp.replace(/^(委員長|副委員長|委員)：/,""):null,...["src","lv","typ"].filter(k=>st[k]!=="all").map(k=>L[k][st[k]])].filter(Boolean);
+   $("nowRow").innerHTML=on.length?`<span>いまの条件：<b>${on.map(esc).join("・")}</b>（${list0(inG).length}問）</span><button class="nclr" id="nClr">しぼりこみを外す</button>`:`<span>いまの条件：<b>すべての問題</b></span>`;
+   if(on.length)$("nClr").onclick=()=>{st.src="all";st.lv="all";st.typ="all";st.pos=0;build()};}
   seg($("typRow"),[["all","すべて",nG],...["知識","計算"].map(s=>[s,s,Q.filter(q=>inG(q)&&q.typ===s).length])],"typ");
   const cats=[...new Set(Q.filter(q=>st.grp==="all"||q.grp===st.grp).map(q=>q.cat))];
   if(st.cat!=="all"&&!cats.includes(st.cat)) st.cat="all";
