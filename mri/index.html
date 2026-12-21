@@ -37,6 +37,20 @@ figure.qsvg{background:var(--sheet);--card:var(--sheet);margin-bottom:8px}figure
 @media (prefers-reduced-motion:reduce){.g2{animation:none}}
 @media (max-width:359px){.g2{grid-template-columns:1fr}.cd{min-height:72px}}
 .empty .btn{margin-top:8px}
+
+/* しぼりこみ（横1列のセグメント） */
+.flt{display:flex;flex-direction:column;gap:8px}
+.sgw{display:grid;grid-template-columns:3.5em 1fr;gap:8px;align-items:center}
+.sgl{font-size:.75rem;color:var(--muted)}
+.seg{display:flex;border:1px solid var(--rule);border-radius:14px;overflow:hidden;background:var(--sheet)}
+.seg button{font:inherit;flex:1 1 0;min-width:0;min-height:44px;padding:4px;border:0;border-left:1px solid var(--rule);background:none;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25}
+.seg button:first-child{border-left:0}
+.seg button .a{font-size:.8rem;font-weight:700;white-space:nowrap}
+.seg button .c{font-size:.68rem;color:var(--muted);font-family:var(--f-num)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--sheet)}
+.seg button[aria-pressed="true"] .c{color:var(--sheet);opacity:.8}
+.seg button:disabled{opacity:.4;cursor:default}
+.seg button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 </style><script src="../shared/config.js?v=1795000000"></script><script src="../shared/account.js?v=1798300000"></script><script src="../shared/xsync.js?v=1799700000"></script><script src="../shared/quiz-skin.js?v=1798700000"></script>
 <script src="../shared/stats.js?v=1799100000"></script>
 <title>MRI完全対策ドリル</title>
@@ -82,12 +96,12 @@ header p{margin:4px 0 0;color:var(--muted);font-size:.85rem}
 .tag{border:1px solid var(--rule);border-radius:4px;padding:0 8px;color:var(--muted)}
 .tag.k{border-color:var(--red);color:var(--red)}
 .q{font-weight:700;font-size:1.02rem;margin:0}
-select{font:inherit;font-size:.85rem;padding:4px 8px;border-radius:8px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);max-width:100%}
+select{min-height:44px;font:inherit;font-size:.85rem;padding:4px 8px;border-radius:14px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);max-width:100%}
 select:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-figure{margin:0;background:#fff;border:1px solid var(--rule);border-radius:8px;padding:8px;overflow-x:auto}
+figure{margin:0;background:#fff;border:1px solid var(--rule);border-radius:14px;padding:8px;overflow-x:auto}
 figure img{display:block;margin:0 auto;max-width:100%;height:auto}
 .opts{display:flex;flex-direction:column;gap:8px}
-.opt{font:inherit;text-align:left;display:flex;gap:8px;align-items:baseline;width:100%;padding:10px 16px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);color:var(--ink);cursor:pointer}
+.opt{font:inherit;text-align:left;display:flex;gap:8px;align-items:baseline;width:100%;padding:10px 16px;border:1px solid var(--rule);border-radius:14px;background:var(--sheet);color:var(--ink);cursor:pointer}
 .opt:hover:not(:disabled){border-color:var(--ink)}
 .opt .n{font-family:var(--f-num);color:var(--muted);font-size:.85rem;min-width:1.2em}
 .opt:disabled{cursor:default}
@@ -103,9 +117,9 @@ figure img{display:block;margin:0 auto;max-width:100%;height:auto}
 .exp p,.exp ol{margin:0}
 .exp ol{padding-left:1.4em;display:flex;flex-direction:column;gap:4px}
 .exp b{color:var(--red);font-weight:700}
-.exp .trap{background:var(--red-soft);border-radius:6px;padding:8px 10px;font-size:.9rem}
+.exp .trap{background:var(--red-soft);border-radius:14px;padding:8px 10px;font-size:.9rem}
 .nav{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
-.btn{min-height:44px;font:inherit;font-weight:700;border:1px solid var(--ink);background:var(--sheet);color:var(--ink);border-radius:8px;padding:8px 16px;cursor:pointer}
+.btn{min-height:44px;font:inherit;font-weight:700;border:1px solid var(--ink);background:var(--sheet);color:var(--ink);border-radius:14px;padding:8px 16px;cursor:pointer}
 .btn.primary{background:var(--ink);color:var(--sheet)}
 .btn:disabled{opacity:.4;cursor:default}
 .dots{display:flex;flex-wrap:wrap;gap:4px}
@@ -119,8 +133,8 @@ figure img{display:block;margin:0 auto;max-width:100%;height:auto}
 .exp h4{margin:8px 0 0;font-size:.78rem;letter-spacing:.1em;color:var(--muted)}
 .exp ol.each li.ans::marker{color:var(--ok);font-weight:700}
 .exp ol.each li.ans{color:var(--ink);font-weight:500}
-.exp .tip{background:var(--chip);border-radius:6px;padding:8px 10px;font-size:.9rem}
-.exp .fm{font-family:var(--f-num);background:var(--chip);border-radius:6px;padding:8px 10px;text-align:center;overflow-x:auto}
+.exp .tip{background:var(--chip);border-radius:14px;padding:8px 10px;font-size:.9rem}
+.exp .fm{font-family:var(--f-num);background:var(--chip);border-radius:14px;padding:8px 10px;text-align:center;overflow-x:auto}
 .tw{overflow-x:auto}
 .tb{border-collapse:collapse;font-size:.85rem;width:100%}
 .tb th,.tb td{border:1px solid var(--rule);padding:4px 8px;text-align:left;vertical-align:top}
@@ -134,7 +148,7 @@ figure img{display:block;margin:0 auto;max-width:100%;height:auto}
 .exp .calc{border-left:3px solid var(--rule);padding:4px 10px;font-family:var(--f-num),var(--f-body);font-size:.92rem;line-height:1.8}
 .exp ol.each li.ans .mk{color:var(--ok)}
 .exp ol.each li:not(.ans) .mk{color:var(--red)}
-.exp ol.steps{font-family:var(--f-num);background:var(--chip);border-radius:6px;padding:8px 10px 8px 2em;font-size:.9rem}
+.exp ol.steps{font-family:var(--f-num);background:var(--chip);border-radius:14px;padding:8px 10px 8px 2em;font-size:.9rem}
 .exp ol.steps li{font-family:var(--f-body)}
 figure.fig{background:var(--sheet);--card:var(--sheet);--film:#c98318;--filmsoft:#f6e7cc;--dose:#2b55a6;--dosesoft:#dce5f6}
 :root[data-theme="dark"] figure.fig{--film:#e9ae4e;--filmsoft:#3a2e17;--dose:#86a8f2;--dosesoft:#1d2a47}
@@ -161,13 +175,13 @@ svg .body{fill:var(--card);stroke:var(--ink);stroke-width:2}
 svg .lung{fill:var(--grid);stroke:var(--muted);stroke-width:1}
 svg .field{fill:var(--dose);fill-opacity:.18;stroke:var(--dose);stroke-width:1.2}
 .tag.kk{border-color:var(--ok);color:var(--ok)}
-.exp .kk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--rule);border-radius:8px;padding:8px 10px;font-size:.9rem}
+.exp .kk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--rule);border-radius:14px;padding:8px 10px;font-size:.9rem}
 .exp .kk b{color:var(--ok)}
 .exp .kk .btn{padding:8px 16px;font-size:.85rem;text-decoration:none}
 .top{font-size:.85rem;color:var(--muted);text-decoration:none}.top:hover{color:var(--ink)}
 .exp .kref{font-size:.88rem;margin:0}
 .links{display:flex;flex-direction:column;gap:8px}
-.lk{display:flex;flex-direction:column;gap:4px;border:1px solid var(--rule);border-radius:8px;padding:10px 16px;text-decoration:none;color:var(--ink);background:var(--sheet)}
+.lk{display:flex;flex-direction:column;gap:4px;border:1px solid var(--rule);border-radius:14px;padding:10px 16px;text-decoration:none;color:var(--ink);background:var(--sheet)}
 .lk:hover{border-color:var(--ink)}.lk span{font-size:.8rem;color:var(--muted)}
 .tag.lv3{border-color:var(--red);color:var(--red);font-weight:700}
 .exp .ot{color:var(--ink);font-weight:700}
@@ -187,9 +201,10 @@ svg .field{fill:var(--dose);fill-opacity:.18;stroke:var(--dose);stroke-width:1.2
 
   <section class="panel" aria-label="出題の設定">
         <div class="gsel"><span class="lbl">分野</span><div id="grpRow"></div><p class="lg">バーの長さ＝解いた割合　／　％＝正答率</p></div>
-    <div class="row"><span class="lbl">種類</span><span id="srcRow" class="row"></span></div>
-    <div class="row"><span class="lbl">難しさ</span><span id="lvRow" class="row"></span></div>
-    <div class="row"><span class="lbl">形式</span><span id="typRow" class="row"></span></div>
+    <div class="flt"><span class="lbl">しぼりこみ</span>
+      <div class="sgw"><span class="sgl">種類</span><div id="srcRow" class="seg" role="group" aria-label="種類"></div></div>
+      <div class="sgw"><span class="sgl">難しさ</span><div id="lvRow" class="seg" role="group" aria-label="難しさ"></div></div>
+      <div class="sgw"><span class="sgl">形式</span><div id="typRow" class="seg" role="group" aria-label="形式"></div></div></div>
     <div class="row"><span class="lbl">項目</span><select id="catSel" aria-label="項目"></select></div>
     <div class="row"><span class="lbl">順番</span>
       <button class="chip" id="shuffleBtn" aria-pressed="false">シャッフル</button>
@@ -226,12 +241,13 @@ let order = [];
 
 const $ = id=>document.getElementById(id);
 const memo = KQMemo.mount($("card"));
-function chips(row, items, key){
+function seg(row,items,key){
   row.innerHTML="";
-  items.forEach(([val,label])=>{
-    const b=document.createElement("button");b.className="chip";b.textContent=label;
-    b.setAttribute("aria-pressed", String(st[key]===val));
-    b.onclick=()=>{st[key]=val;st.pos=0;if(key==="grp"){st.cat="all"}build()};row.appendChild(b);
+  items.forEach(([val,label,n])=>{
+    const b=document.createElement("button");b.setAttribute("aria-pressed",String(st[key]===val));
+    b.innerHTML=`<span class="a">${label}</span><span class="c">${n}問</span>`;b.setAttribute("aria-label",label+" "+n+"問");
+    if(!n&&st[key]!==val)b.disabled=true;
+    b.onclick=()=>{st[key]=val;st.pos=0;build()};row.appendChild(b);
   });
 }
 function seededShuffle(arr){ // stable per session
@@ -269,9 +285,10 @@ function grpUI(){
 function build(){
   grpUI();
   const inG=q=>st.grp==="all"||q.grp===st.grp;
-  chips($("srcRow"),[["all","すべて"],...["オリジナル","模試","過去問"].map(s=>[s,s+"（"+Q.filter(q=>inG(q)&&q.src===s).length+"）"])],"src");
-  chips($("lvRow"),[["all","すべて"],["3","★★★ 難しいだけ（"+Q.filter(q=>inG(q)&&q.lv===3).length+"）"],["12","★〜★★（"+Q.filter(q=>inG(q)&&q.lv<3).length+"）"]],"lv");
-  chips($("typRow"),[["all","すべて"],...["知識","計算"].map(s=>[s,s+"（"+Q.filter(q=>inG(q)&&q.typ===s).length+"）"])],"typ");
+  const nG=Q.filter(inG).length;
+  seg($("srcRow"),[["all","すべて",nG],...["オリジナル","模試","過去問"].map(s=>[s,s,Q.filter(q=>inG(q)&&q.src===s).length])],"src");
+  seg($("lvRow"),[["all","すべて",nG],["3","★★★だけ",Q.filter(q=>inG(q)&&q.lv===3).length],["12","★〜★★",Q.filter(q=>inG(q)&&q.lv<3).length]],"lv");
+  seg($("typRow"),[["all","すべて",nG],...["知識","計算"].map(s=>[s,s,Q.filter(q=>inG(q)&&q.typ===s).length])],"typ");
   const cats=[...new Set(Q.filter(q=>st.grp==="all"||q.grp===st.grp).map(q=>q.cat))];
   if(st.cat!=="all"&&!cats.includes(st.cat)) st.cat="all";
   $("catSel").innerHTML=`<option value="all">すべての項目</option>`+cats.map(c=>`<option${c===st.cat?" selected":""}>${c}</option>`).join("");
