@@ -52,7 +52,7 @@
 - **今日やること**（トップの一番上）：1日の目標から今日の残りを出し、苦手リストの卒業待ち → 暗記カードの期限分（最大で半分）→ 弱点分野のまだ解いていない問題 → 新しい問題 の順に組む。`kakomon/?start=today&n=問題数&c=カード枚数`、カードは解き終わったあと `kisoi/?start=due&n=` へ。
 - **今日のおすすめ**：正答率がいちばん低いテーマ（のべ5回答以上）から10問。`kakomon/?field=分野&theme=テーマ&n=10`（まだ解いていない問題→正答率の低い問題の順）。
 - 計算は `shared/plan.js`（KQPlan）。トップは `kakomon/plan.json`（`python3 tools/plan-meta.py` で questions.json と themes.json から作る）を読む。
-- **正答率の色**：40%以下＝赤、60%（合格ライン）＝黄、80%以上＝緑（`KQPlan.pcAttr` と `.pc-c` `.pc-bg`）。
+- **正答率の色**：青1色の濃淡（40%以下＝薄い、60%＝中、80%以上＝濃い。2026-12-22〜）（`KQPlan.pcAttr` と `.pc-c` `.pc-bg`）。
 - **画像の拡大**：`shared/zoom.js`。問題の画像をタップで全画面、ピンチ・ダブルタップ・＋－で拡大。
 - 試験日のはじめの値は 2027-02-18（第79回）。前に 2027-02-20 と入れていた人は自動で直る。
 - 問題ページへの組みこみは `tools/add-study.py`（mksite.py → addbm.py → fix-counts.py → fix-weak.py のあとに実行）。
