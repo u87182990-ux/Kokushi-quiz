@@ -108,7 +108,8 @@
       else { const c = JSON.parse(JSON.stringify(m)); c.id = r.nid = num(r.nid) + 1; (r.mons = r.mons || []).push(c); mine[who(c)] = c; }
     });
     const mx = (k) => { const A = isObj(r[k]) ? r[k] : (r[k] = {}), Bk = isObj(O[k]) ? O[k] : {}; for (const [n, v] of Object.entries(Bk)) if (typeof v === "number" ? v > num(A[n]) : !(n in A)) A[n] = v; };
-    ["z", "dec", "seen", "eggF", "own"].forEach(mx);
+    ["z", "dec", "seen", "eggF", "own", "rd", "ch", "vw"].forEach(mx);
+    { const rd = isObj(r.rd) ? r.rd : {}, rp = new Set([].concat(Array.isArray(r.rp) ? r.rp : [], Array.isArray(O.rp) ? O.rp : [])); r.rp = [...rp].filter(f => !(f in rd)).sort((x, y) => x - y).slice(-3); }   // 休憩所：選んだ階はどちらの端末でも選び済み
     ["qc", "gr", "ce", "top", "tq", "td"].forEach(k => { if (num(O[k]) > num(r[k])) r[k] = O[k]; });   // クエスト達成数・苦手卒業数
     const fs = isObj(r.fs) ? r.fs : (r.fs = {});
     for (const [f, v] of Object.entries(isObj(O.fs) ? O.fs : {})) if (Array.isArray(v) && (!Array.isArray(fs[f]) || v[0] > fs[f][0])) fs[f] = v;

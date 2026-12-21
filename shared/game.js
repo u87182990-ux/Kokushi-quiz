@@ -65,6 +65,13 @@
   ];
   // 基礎 / 臨床
   var BASIC = ["基礎医学大要", "放射線物理学", "放射化学", "放射線生物学", "放射線計測学", "医用工学", "医用画像情報学", "画像工学"];
+  /* ---------- ゾーンと休憩所（2026-12-21 改善案 Phase1） ----------
+     10階ごとにゾーン（名前は仮。背景の絵は Muse から届いたら差しかえ）。5・15・25…階をこえると休憩所の3択が1つたまる（3つまで保留OK） */
+  var ZONES = ["草原", "森", "洞くつ", "雪山", "砂の遺跡", "夕やけの谷", "霧の湿原", "星の湖", "天空の島", "月の神殿", "宇宙"];
+  var zoneOf = function (F) { return Math.min(ZONES.length - 1, Math.floor((Math.max(1, F) - 1) / 10)); };
+  var CHARMS = ["基礎医学大要", "放射線生物学", "放射線物理学", "放射化学", "医用工学", "放射線計測学", "画像工学", "医用画像情報学", "診療画像検査学", "核医学検査技術学", "放射線治療技術学", "放射線安全管理学"];
+  var isRest = function (F) { return F % 5 === 0 && F % 10 !== 0; };
+  var REST_COIN = 50, REST_MAX = 3;
   var APP_KIND = { kisod: "b", chiryod: "c", houka: "b", keisoku: "b", yamauchi: "b", shinohara: "b", sugiura: "b", shoken: "b", "ikou-bunya": "b", yosou79: "x" };
   var APP_FIELD = { kisod: "基礎医学大要", chiryod: "放射線治療技術学", houka: "放射化学", keisoku: "放射線計測学", yamauchi: "放射線物理学", shinohara: "画像工学", sugiura: "医用画像情報学", shoken: "医用画像情報学", "ikou-bunya": "医用工学" };
   var TITLES = ["", "塔の見習い", "雲の上の学徒", "星をつかむ者", "天空の研究者", "銀河の技師", "伝説の放射線技師"];
@@ -234,7 +241,14 @@
           if (window.KQNest) { var rw = KQNest.grantBossReward(st.fl); if (rw && rw.ok) { d.coin = (d.coin || 0) + rw.amount; ev.c = rw.amount; } }   // 巣のコイン（game/nest.js、同じ階は1回だけ）
           if (eggFloor(st.fl) && !(st.eggF || {})[st.fl]) { (st.eggF = st.eggF || {})[st.fl] = 1; st.eggs = (st.eggs || 0) + 1; d.egg = (d.egg || 0) + 1; ev.g = 1; }
           logEv(st, ev);
-        } else logEv(st, { k: "fl", f: st.fl, e: enemiesOf(st.fl).slice(), n: nwk });
+        } else {
+          logEv(st, { k: "fl", f: st.fl, e: enemiesOf(st.fl).slice(), n: nwk });
+          if (isRest(st.fl) && !(st.rd || {})[st.fl] && (st.rp = st.rp || []).indexOf(st.fl) < 0) {
+            st.rp.push(st.fl);
+            // 4つ目がたまったら、いちばん古いのはコインにして受けとっておく（選ばなくても損しない）
+            while (st.rp.length > REST_MAX && window.KQNest) restPick(st, st.rp[0], "c");
+          }
+        }
         st.fl++; st.hp = null; ensureFloor(st); if (st.fl > (st.top || 0)) st.top = st.fl;
         if (d.f1 < st.fl) d.f1 = st.fl;
         if (dmg > 0) { dmg = Math.min(dmg, floorHp(st.fl) - 1); }   // 1問で何階もとばないように
@@ -363,6 +377,31 @@
     if (d.qk !== "mock" && d.qf && field !== d.qf) return;
     d.qn = (d.qn || 0) + 1;
     if (d.qn >= qN(d)) { d.qd = 1; st.qc = (st.qc || 0) + 1; addExp(st, qX(qN(d)), d); if (window.KQNest) { var rq = KQNest.grantQuestReward(ymd() + "-" + d.qk, qN(d)); if (rq && rq.ok) d.coin = (d.coin || 0) + rq.amount; } }
+  }
+
+  // 休憩所：c=コイン50 / m=お守り（科目ごと12種・いまは見た目と図鑑だけ）/ v=次のゾーンの景色（景色図鑑）
+  function charmFor(st) {
+    var have = st.ch || {}, w = weakFields(st).concat(fieldRates(st, 1).map(function (x) { return x[0]; }));
+    var f = w.filter(function (x) { return CHARMS.indexOf(x) >= 0 && !have[x]; })[0];
+    return f || CHARMS.filter(function (x) { return !have[x]; })[0] || null;
+  }
+  function restOpts(st, F) {
+    var z = zoneOf(F) + 1, o = [{ k: "c", n: "コイン", sub: "+" + REST_COIN + "（巣で使える）" }];
+    var cf = charmFor(st); o.push(cf ? { k: "m", n: "お守り", sub: cf + "のお守り（図鑑に1つ）", f: cf } : { k: "c2", n: "コイン", sub: "お守りはぜんぶそろった：+" + REST_COIN });
+    o.push(z < ZONES.length && !(st.vw || {})[z] ? { k: "v", n: "景色", sub: "次のゾーン「" + ZONES[z] + "」をのぞく（景色図鑑に1枚）", z: z } : { k: "c3", n: "コイン", sub: "景色はもう見た：+" + REST_COIN });
+    return o;
+  }
+  function restPick(st, F, k) {
+    st = st || S; if (!st) return false;
+    var i = (st.rp || []).indexOf(F); if (i < 0) return false;
+    var o = restOpts(st, F).filter(function (x) { return x.k === k; })[0]; if (!o) return false;
+    if (o.k.charAt(0) === "c") { if (!window.KQNest) return false; KQNest.grantQuestReward("rest-" + F, REST_COIN); }
+    if (o.k === "m") (st.ch = st.ch || {})[o.f] = F;
+    if (o.k === "v") (st.vw = st.vw || {})[o.z] = F;
+    st.rp.splice(i, 1); (st.rd = st.rd || {})[F] = o.k.charAt(0);
+    logEv(st, { k: "rs", f: F, c: o.k.charAt(0) === "c" ? REST_COIN : 0, m: o.f || "", z: o.z != null ? o.z : null });
+    if (st === S) save();
+    return true;
   }
 
   /* ---------- 称号（とった記録で増える。1つえらんで名前のよこに）---------- */
@@ -614,7 +653,7 @@
     party: party, monOf: monOf, atk1: atk1, floorInfo: floorInfo, eggFloor: eggFloor,
     lvOf: lvOf, needExp: needExp, stageOf: stageOf, info: info, atk: atk, enemiesOf: enemiesOf, NEWS: NEWS, newUnlocked: newUnlocked, enemyLv: enemyLv, isBoss: isBoss, bossOf: bossOf,
     floorHp: floorHp, nEn: nEn, nextEgg: nextEgg, eggFloor: eggFloor, skyOf: skyOf, img: img, charImg: charImg, enName: enName, sozai: sozai, diary: diary, ymd: ymd,
-    bossAlert: bossAlert, bossQs: bossQs, nextBoss: nextBoss, qsFor: qsFor, quest: quest, questOpts: questOpts, SLOTS: SLOTS, THEMES: THEMES, price: price, maxF: maxF, unlockF: unlockF, trophies: trophies, shownTro: shownTro, toggleTro: toggleTro, owns: owns, coins: coins, onSale: onSale, room: room, buy: buy, place: place, questPick: questPick, QSIZES: QSIZES, badges: badges, badge: badge, setBadge: setBadge, weakFields: weakFields, esc: esc, reload: reload
+    bossAlert: bossAlert, bossQs: bossQs, nextBoss: nextBoss, qsFor: qsFor, quest: quest, questOpts: questOpts, SLOTS: SLOTS, THEMES: THEMES, price: price, maxF: maxF, unlockF: unlockF, trophies: trophies, shownTro: shownTro, toggleTro: toggleTro, owns: owns, coins: coins, onSale: onSale, room: room, buy: buy, place: place, questPick: questPick, QSIZES: QSIZES, ZONES: ZONES, zoneOf: zoneOf, CHARMS: CHARMS, isRest: isRest, restOpts: restOpts, restPick: function (F, k) { return restPick(S, F, k); }, badges: badges, badge: badge, setBadge: setBadge, weakFields: weakFields, esc: esc, reload: reload
   };
   fire();
 

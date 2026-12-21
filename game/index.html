@@ -99,6 +99,9 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
 .ret{margin:0 0 10px;padding:10px 16px;border-radius:14px;background:var(--sheet);border:1px solid var(--accent)}
 .ret p{margin:0}.ret .rh{font-size:14px}.ret .rf{font:700 20px/1.4 var(--f-disp)}.ret .rs{font-size:12px;color:var(--sub);margin-top:4px}
 .tot{margin:8px 0 0;font-size:13px;color:var(--sub)}.tot b{color:var(--ink)}
+.rest{margin:0 0 10px;padding:10px 16px;border-radius:14px;background:var(--sheet);border:1px solid var(--line)}.rest .rh{margin:0;font-size:14px}.rest .rh small{display:block;color:var(--sub);font-size:12px}
+.rest .rb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.rest .rb button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:14px;padding:8px 4px;font:inherit;cursor:pointer;min-width:0}
+.rest .rb b{display:block;font-size:14px}.rest .rb small{display:block;font-size:11px;color:var(--sub);line-height:1.3}.lg .rsi{font-size:28px}
 .bq{margin:4px 0 0;font-size:13px;text-align:center}
 .eggnext{display:flex;align-items:center;gap:8px;font-size:13px;margin:8px 0 0;border:1px dashed var(--line);border-radius:14px;padding:6px 10px}
 .eggnext img{width:32px;height:32px;object-fit:contain;flex:none}.eggnext small{display:block;color:var(--sub);font-size:11px}
@@ -173,6 +176,7 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
     else if (e.k === "bs") { ic = im(e.e); tx = "<b>" + e.f + "階のボス</b> " + esc(G.enName(e.e)) + " をたおした！" + (e.c ? " ●" + e.c + "コイン" : "") + (e.g ? " 🥚卵をゲット" : ""); }
     else if (e.k === "ht") { ic = monIc(st, e, 1); tx = "<b>" + monNm(st, e) + "</b>が孵化した！"; }
     else if (e.k === "ev") { ic = monIc(st, e, e.s); tx = "<b>" + monNm(st, e) + "</b>が進化した！（" + esc(G.STAGE[e.s] || "") + "）"; }
+    else if (e.k === "rs") { ic = '<span class="rsi">⛺</span>'; tx = "<b>" + e.f + "階の休憩所</b>で" + (e.m ? "「" + esc(e.m) + "のお守り」をもらった" : e.z != null ? "景色「" + esc(G.ZONES[e.z]) + "」をのぞいた" : "コイン +" + e.c); }
     else if (e.k === "eg") { ic = monIc(st, e, 0); tx = esc((G.TYPES[e.ty] || {}).n || "") + "の卵をむかえた"; }
     else return "";
     return '<div class="lg ' + e.k + '"><span class="ic">' + ic + '</span><span class="tx">' + (e.t > seen0 ? '<span class="new">NEW</span>' : "") + tx + '<span class="tm">' + tm(e.t) + "</span></span></div>";
@@ -192,6 +196,13 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
     h += retHtml;
     h += '<div class="sky"><canvas id="cv" width="280" height="262"></canvas><div id="lb"></div></div>';
     h += '<a class="btn nestb" href="nest.html">🏠 巣へ（飾りとなかま）</a>';
+    // 休憩所（5・15・25…階）：3つまで保留OK。選ばなくても進む
+    var rp = (st.rp || []).slice().sort(function (a, b) { return a - b; });
+    if (rp.length) {
+      var rf = rp[0];
+      h += '<div class="rest"><p class="rh">⛺ <b>' + rf + "階の休憩所</b> どれにする？ <small>あとで選んでもOK" + (rp.length > 1 ? "（ほかに" + (rp.length - 1) + "つ）" : "") + "・選ばなくても進む</small></p><div class=\"rb\">" +
+        G.restOpts(st, rf).map(function (o) { return '<button type="button" data-rf="' + rf + '" data-rk="' + o.k + '"><b>' + o.n + "</b><small>" + esc(o.sub) + "</small></button>"; }).join("") + "</div></div>";
+    }
     var al = G.bossAlert(st);
     if (al && al.left) h += '<p class="bal"><img src="' + G.img(al.boss.k) + '" alt=""><span>あと' + al.left + "階で <b>" + esc(al.boss.n) + "</b>（" + esc(al.boss.s) + "）。" + esc(al.boss.s) + "を正解すると特効がたまる：いま <b>" + al.chg * 5 + "%</b> 先に削れる（最大50%）<br>たおすまで <b>あと約" + al.qs.all + "問</b>（" + esc(al.boss.s) + "を解けば約" + al.qs.subj + "問）</span></p>";
 
@@ -226,6 +237,8 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
         (i.nextEvo ? (i.stage ? "進化" : "孵化") + "まで あとLv" + (i.nextEvo - i.lv) + "<br><small>Lv" + i.nextEvo + "で・約" + G.qsFor(st, i.toEvo) + "問</small>" : "さいごの姿<br><small>これ以上は進化しない</small>") + "</span>" +
         (i.tb != null ? '<span class="tb"><i style="width:' + i.tb + '%"></i></span><small class="tbl">基礎 ' + i.tb + "%・臨床 " + (100 - i.tb) + "% → いまのままだと<b>" + esc(G.STAGE[i.tbType]) + "</b>（Lv30で決まる）</small>" : "") + "</div>";
     }).join("") + "</div>";
+    var nch = Object.keys(st.ch || {}).length, nvw = Object.keys(st.vw || {}).length;
+    if (nch || nvw) h += '<p class="tot">⛺ 集めたもの：お守り <b>' + nch + "/" + G.CHARMS.length + "</b>" + (nch ? "（" + Object.keys(st.ch).map(esc).join("・") + "）" : "") + "・景色 <b>" + nvw + "/" + (G.ZONES.length - 1) + "</b></p>";
     h += '<p class="tot">これまでに <b>' + (st.tq || 0).toLocaleString() + "問</b>・<b>" + (st.td || 0) + "日</b> 勉強した（休んだ日があっても減らない）</p>";
     var ne = G.nextEgg(st), nth = st.mons.length + (st.eggs || 0) + 1;
     h += '<p class="eggnext"><img src="' + G.img(G.bossOf(ne).k) + '" alt=""><span>🥚 <b>' + ne + "階のボス</b>をたおすと" + nth + "体目の卵（あと" + Math.max(0, ne - F) + '階）<small>卵がもらえるボス：10階・30階、そのあと50・70・90…と20階ごと</small></span></p>';
@@ -326,6 +339,7 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
     if (b.hasAttribute("data-egg")) { window.KQGameHome && KQGameHome.pick({ hatch: true }); return; }
     if (b.dataset.z) { zTab = b.dataset.z; paint(); return; }
     if (b.dataset.lgall) { logAll = true; paint(); return; }
+    if (b.dataset.rk) { G.restPick(+b.dataset.rf, b.dataset.rk); paint(); return; }
     if (b.dataset.e) {
       var z = document.getElementById("zsel"), k = b.dataset.e, met = !!(st.z[k] || st.dec[k]), cnt = st.z[k] || st.dec[k] || 0;
       z.textContent = met ? G.enName(k) + "（" + cnt + "回たおした）" : "まだ会っていない敵";
