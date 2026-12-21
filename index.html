@@ -452,6 +452,15 @@ body{letter-spacing:.01em}
 .gm-on{text-align:center;margin:16px 0 8px}.gm-on .btn{font-size:13px;padding:6px 14px;border-radius:14px}.gm-on small{display:block;font-size:11.5px;color:var(--sub);margin-top:4px}
 .tm-row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;margin-top:10px;font-size:13px;color:var(--sub)}.tm-row b{font-size:18px;color:var(--ink);margin-left:4px}.tm-row b small{font-size:12px}.tm-tmr{font-size:12px}
 .tm-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:96px;margin-top:8px}.tm-bars span{display:grid;grid-template-rows:1fr auto auto;align-items:end;justify-items:center;min-width:0}.tm-bars i{display:block;width:60%;min-height:2px;background:var(--line);border-radius:4px 4px 0 0}.tm-bars .on i{background:var(--accent)}.tm-bars em{font-style:normal;font-size:11px;color:var(--sub);line-height:1.4}.tm-bars small{font-size:11px;color:var(--sub);line-height:1.4}
+
+/* 2026-12-22 全体刷新：押せる所は44px・角丸は14/8/999・影なし（shared/ui.css と同じルール） */
+#h-fields a.chip,#d-fields a.chip{min-height:44px;display:inline-flex;align-items:center}
+#gm-on-b,#rc-prev,#rc-next{min-height:44px;min-width:44px}
+#ex-date,#ex-goal{min-height:44px;border-radius:8px}
+#nick,#pin{border-radius:8px}
+#mode-login,#mode-new{min-height:44px;box-shadow:none!important}
+html:not([data-skin]) .tile{border-radius:14px}
+small{font-size:max(12px,.85em)}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f1b2d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="国試ドリル"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><script src="shared/update.js" defer></script><script src="shared/notice.js?v=1795700000" defer></script>
 </head>
@@ -1406,7 +1415,9 @@ body{letter-spacing:.01em}
   const newTag = id => newIds().includes(id) ? `<i class="new">NEW</i>` : "";
   /* ドリル名は「空白」と「（」の前で折り返す（「ド/リル」のようにことばの途中で切れないように）。長すぎるときだけ途中で折れる */
   const nameWrap = n => esc(n).replace(/（/g, "<wbr>（");
-  const exCard = x => `<a class="mode${newIds().includes(x.id) ? " is-new" : ""}" href="${x.id}/"><span class="ic">${x.ic}</span><b>${nameWrap(x.name)}${newTag(x.id)}</b><span>${esc(x.sub)}</span></a>`;
+  // 説明文は長いので、カードには問題数だけ（2026-12-22 りょうさん「説明長すぎ」）
+  const exN = x => { const m = String(x.sub || "").match(/([\d,]+)\s*問/); return m ? m[1] + "問" : ""; };
+  const exCard = x => `<a class="mode${newIds().includes(x.id) ? " is-new" : ""}" href="${x.id}/"><span class="ic">${x.ic}</span><b>${nameWrap(x.name)}${newTag(x.id)}</b><span class="num">${esc(exN(x))}</span></a>`;
   const exList = () => { const on = exGet(); return EXTRA.filter(x => on.includes(x.id) || newIds().includes(x.id)); };
   window.KQExtra = {
     info: id => EXTRA.find(x => x.id === id) || null,

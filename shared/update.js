@@ -95,18 +95,31 @@
       }
       return false;
     };
-    // 下の押せる物の4割以上をふさぐときだけ（横に長い選択肢の端にかかるくらいは、そのまま出しておく）
+    // 真下に押せる物・文字・画像が少しでもあれば隠す（何もない所の上でだけ出す。ページのいちばん下には余白があるので、そこで必ず出る）
+    var meet = function (r, f) { return r.right > f.left + 2 && r.left < f.right - 2 && r.bottom > f.top + 2 && r.top < f.bottom - 2; };
+    var textHit = function (el, f, deep) {
+      for (var n = el.firstChild; n; n = n.nextSibling) {
+        // 中の小さな文字（<b> の数字など）も見る
+        if (n.nodeType === 1 && !deep && /^(inline|inline-block)$/.test(getComputedStyle(n).display) && textHit(n, f, 1)) return true;
+        if (n.nodeType !== 3 || !n.textContent.trim()) continue;
+        var rg = document.createRange(); rg.selectNodeContents(n);
+        var rs = rg.getClientRects();
+        for (var q = 0; q < rs.length; q++) if (meet(rs[q], f)) return true;
+      }
+      return false;
+    };
     var under = function (x, y, f) {
       var a = document.elementsFromPoint ? document.elementsFromPoint(x, y) : [];
       for (var i = 0; i < a.length; i++) {
         var el = a[i];
         if (el === de0 || el === document.body) return false;
         if (el.closest(".kqc-fab,.kqt-mini")) continue;
+        if (fixedUp(el)) continue;
         var t = el.closest(TAP);
-        if (!t || fixedUp(t)) continue;
-        var r = t.getBoundingClientRect();
-        var ov = Math.max(0, Math.min(r.right, f.right) - Math.max(r.left, f.left)) * Math.max(0, Math.min(r.bottom, f.bottom) - Math.max(r.top, f.top));
-        return ov >= r.width * r.height * 0.4;
+        if (t) return true;
+        if (/^(IMG|SVG|CANVAS|VIDEO|svg)$/.test(el.tagName) || el.closest("svg")) return true;
+        if (textHit(el, f)) return true;
+        return false;
       }
       return false;
     };
@@ -117,8 +130,9 @@
       for (var i = 0; i < fabs.length && !hit; i++) {
         var r = fabs[i].getBoundingClientRect();
         if (!r.width || !r.height) continue;
-        var ys = [r.top + 4, r.top + r.height / 2, r.bottom - 4], xs = [r.left + 4, r.left + r.width / 2, r.right - 4];
-        for (var j = 0; j < 3 && !hit; j++) for (var k = 0; k < 3 && !hit; k++) hit = under(xs[k], ys[j], r);
+        // 10px おきに調べる（1文字の小さな字も見落とさない）
+        var nx = Math.ceil((r.width - 2) / 10), ny = Math.ceil((r.height - 2) / 10);
+        for (var j = 0; j <= ny && !hit; j++) for (var k = 0; k <= nx && !hit; k++) hit = under(r.left + 1 + (r.width - 2) * k / nx, r.top + 1 + (r.height - 2) * j / ny, r);
       }
       de0.classList.toggle("kq-fab-cover", hit);
     };

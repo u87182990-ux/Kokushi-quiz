@@ -1,0 +1,131 @@
+/* 共通の見た目（2026-12-22 全体刷新・島田さんの「標準パーツ」方針）
+   ルール：色は5系統（文字 ink・強調 accent・正解 ok・不正解 ng・注意 warn）＋紙と線のグレー
+           角丸はカード14・小部品8・チップ999の3種だけ／余白は4・8・16・24（カードの中だけ10可）
+           押せる所は44px以上（問題番号だけ36px）／影なし・グラデーションなし／赤と緑は正誤だけ
+   各ページは今の変数名（--sheet/--paper/--card など）のまま。ここで --u-* にまとめて部品に使う。
+   見た目テーマ（誌面・方眼など）は quiz-skin.js と skins.css が変数を上書きするので、そのまま効く。 */
+:root{
+  --u-ink:var(--ink,#18222f);
+  --u-muted:var(--muted,var(--sub,#5d6876));
+  --u-surface:var(--sheet,var(--card,#fff));
+  --u-line:var(--rule,var(--line,#cfd6de));
+  --u-soft:var(--chip,var(--soft,#eef2f6));
+  --u-accent:#1d6fd8; --u-accent-soft:#e7f0fc;
+  --u-ok:#1d7a4e; --u-ok-soft:#e3f3ea;
+  --u-ng:#c8322a; --u-ng-soft:#fbe9e7;
+  --u-warn:#a15c00; --u-warn-soft:#fdf1df;
+  --u-r-card:14px; --u-r-part:8px; --u-r-pill:999px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --u-accent:#7fb2ff; --u-accent-soft:#1c2a40; --u-ok:#5fd39b; --u-ok-soft:#173327;
+  --u-ng:#ff7a6e; --u-ng-soft:#3a1f1d; --u-warn:#f0b35a; --u-warn-soft:#3a2c14}}
+:root[data-theme="dark"]{
+  --u-accent:#7fb2ff; --u-accent-soft:#1c2a40; --u-ok:#5fd39b; --u-ok-soft:#173327;
+  --u-ng:#ff7a6e; --u-ng-soft:#3a1f1d; --u-warn:#f0b35a; --u-warn-soft:#3a2c14}
+/* 誌面・モノはアクセントが黒白なので、強調も文字色に合わせる */
+html[data-skin="a"],html[data-skin="c"]{--u-accent:var(--u-ink)}
+
+/* ===== 追加ドリル（先生ドリル型：.wrap/.panel/.sheet/.opt/.dot の10ページ） ===== */
+html body .wrap{gap:16px;padding-block:16px 48px}
+html body header .top{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;margin-left:-4px;color:var(--u-muted);text-decoration:none;font-size:14px}
+html body .panel{border-radius:var(--u-r-card);padding:16px;gap:8px;box-shadow:none}
+html body .sheet{border-radius:var(--u-r-card);padding:16px;gap:16px;box-shadow:none}
+html body .row{gap:8px}
+html body .lbl{font-size:12px;min-width:3.5em}
+/* チップ：見た目は36px、当たり判定は44px */
+html body .chip{position:relative;min-height:36px;padding:4px 16px;font-size:14px;border-radius:var(--u-r-pill);background:var(--u-surface);border:1px solid var(--u-line);color:var(--u-ink)}
+html body .chip::after{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
+html body .chip[aria-pressed="true"]{background:var(--u-ink);border-color:var(--u-ink);color:var(--u-surface)}
+html body .chip[aria-pressed="true"]::before{content:"✓ ";font-weight:700}
+/* 「シャッフル」「間違えた問題だけ」はトグル（スイッチ） */
+html body #shuffleBtn,html body #wrongBtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 8px 4px 16px;border-radius:var(--u-r-pill);background:var(--u-surface);border:1px solid var(--u-line);color:var(--u-ink)}
+html body #shuffleBtn::before,html body #wrongBtn::before{content:none}
+html body #shuffleBtn::after,html body #wrongBtn::after{content:"";position:static;flex:none;width:36px;height:22px;border-radius:var(--u-r-pill);background:var(--u-soft);border:1px solid var(--u-line);box-shadow:inset -14px 0 0 0 var(--u-surface);transition:background .2s,box-shadow .2s}
+html body #shuffleBtn[aria-pressed="true"],html body #wrongBtn[aria-pressed="true"]{background:var(--u-surface);color:var(--u-ink);border-color:var(--u-ink)}
+html body #shuffleBtn[aria-pressed="true"]::after,html body #wrongBtn[aria-pressed="true"]::after{background:var(--u-accent);border-color:var(--u-accent);box-shadow:inset 14px 0 0 0 var(--u-surface)}
+/* 記録を消す：文字だけのボタン（危ない操作なので赤い文字ではなく、押すと確認が出る今のまま） */
+html body #resetBtn{min-height:44px;background:none;border:0;padding:0 8px;color:var(--u-muted);text-decoration:underline;text-underline-offset:3px;border-radius:var(--u-r-part)}
+html body #resetBtn::after{content:none}
+html body select{min-height:44px;padding:4px 32px 4px 16px;border-radius:var(--u-r-part);border:1px solid var(--u-line);font-size:15px;
+  -webkit-appearance:none;appearance:none;background:var(--u-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238893a1' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 12px center}
+html body .stats{gap:16px;font-size:14px}
+html body .meta{gap:8px;font-size:12px}
+html body .tag{border-radius:var(--u-r-part);padding:2px 8px;font-size:12px;border:1px solid var(--u-line);color:var(--u-muted)}
+html body .tag.k{border-color:var(--u-accent);color:var(--u-accent);background:var(--u-accent-soft)}
+html body .tag.kk{color:var(--u-muted);border-color:var(--u-line)}
+html body .opts{gap:8px}
+html body .opt{min-height:44px;padding:10px 16px;border-radius:var(--u-r-card)}
+html body .opt.picked{box-shadow:none;border:2px solid var(--u-accent);padding:9px 15px}
+html body .exp{border-top:1px solid var(--u-line);padding-top:16px;gap:8px}
+html body .exp h3{color:var(--u-accent);font-size:13px}
+html body .exp b{color:var(--u-ink)}
+html body .exp .trap{background:var(--u-warn-soft);border-radius:var(--u-r-part);padding:8px 10px}
+html body .exp .tip,html body .exp .fm,html body .exp ol.steps{border-radius:var(--u-r-part)}
+html body .nav{gap:8px}
+html body .btn{min-height:44px;padding:8px 24px;border-radius:var(--u-r-part)}
+/* 問題番号：36px の正方形 */
+html body .dots{gap:4px}
+html body .dot{width:36px;height:36px;border-radius:var(--u-r-part);font-size:13px}
+html body .dot.cur{border-width:2px;border-color:var(--u-accent);color:var(--u-accent)}
+html body figure{border-radius:var(--u-r-part)}
+html body .foot{font-size:12px}
+html body .kq-resume .btn{min-height:44px}
+
+/* ===== 過去問型（kakomon/prep/chiryo/chiryo-quiz） ===== */
+html body header.top{background:var(--box,#0f1b2d);background-image:none;border-radius:var(--u-r-card)}
+html body header.top::before,html body header.top::after{background-image:none}
+html body nav.tabs{gap:4px;padding:4px;border-radius:var(--u-r-pill)}
+html body nav.tabs button{min-height:44px;padding:0 16px;border-radius:var(--u-r-pill)}
+html body #acct{min-height:44px;display:inline-flex;align-items:center;border-radius:var(--u-r-pill)}
+html body .tile,html body .panel,html body .stat,html body #sample-note,html body .mode,html body .list .item{border-radius:var(--u-r-card)}
+html body .chip{border-radius:var(--u-r-pill)}
+html body .btn{border-radius:var(--u-r-part)}
+html body #sheet,html body #memo,html body .sheet-card{box-shadow:none}
+html body .choice{min-height:44px;border-radius:var(--u-r-card)}
+html body .bmk,html body #q-bm{min-height:44px;border-radius:var(--u-r-part)}
+html body .prog,html body .prog i,html body .meter,html body .meter i{border-radius:var(--u-r-pill);background-image:none}
+html body .prog i,html body .meter i{background:var(--u-accent)}
+html body .wk-bar i,html body .mk-bar i{background-image:none}
+
+/* 設定パネル：見出し（範囲・順番など）を上に置き、その下に部品 */
+html body .panel>.row{flex-wrap:wrap}
+html body .panel>.row>.lbl{flex:1 1 100%;font-weight:700;letter-spacing:.04em}
+html body .panel>.row>.row{flex:1 1 100%}
+/* 選ぶ物が6つ以上のときは、チップを2列のボタンに（縦にずらっと並ばない） */
+html body .row>.row:has(>.chip:nth-child(6)){display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html body .row>.row:has(>.chip:nth-child(6))>.chip{border-radius:var(--u-r-part);min-height:44px;padding:8px 10px;text-align:left;line-height:1.35;font-size:13px}
+html body .row>.row:has(>.chip:nth-child(6))>.chip::after{content:none}
+html body .panel>.row>select{flex:1 1 100%;width:100%}
+
+/* アコーディオン（このドリルについて） */
+html body .u-acc{border:1px solid var(--u-line);border-radius:var(--u-r-card);background:var(--u-surface);margin-top:8px}
+html body .u-acc>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 16px;cursor:pointer;font-size:14px;font-weight:700;color:var(--u-ink)}
+html body .u-acc>summary::-webkit-details-marker{display:none}
+html body .u-acc>summary::after{content:"＋";color:var(--u-muted);font-weight:400}
+html body .u-acc[open]>summary::after{content:"−"}
+html body .u-acc-body{padding:0 16px 16px}
+html body .u-acc-body p{margin:0 0 8px;font-size:14px;line-height:1.7}
+/* まとめページへのリンク：リスト（行ぜんぶが押せる・右に ›） */
+html body header p:has(>a.btn){display:flex;flex-direction:column;gap:8px;margin-top:8px}
+html body header p>a.btn{display:flex!important;align-items:center;justify-content:space-between;min-height:44px;padding:8px 16px;border-radius:var(--u-r-card);background:var(--u-surface)!important;color:var(--u-ink)!important;border:1px solid var(--u-line);font-weight:700;font-size:14px;text-align:left}
+html body header p>a.btn::after{content:"›";color:var(--u-muted);font-size:20px;margin-left:8px}
+/* プログレスバー（解いた割合） */
+html body .u-prog{height:6px;border-radius:var(--u-r-pill);background:var(--u-soft);overflow:hidden;border:1px solid var(--u-line)}
+html body .u-prog>i{display:block;height:100%;width:0;background:var(--u-accent);transition:width .2s}
+
+/* 2周目：計測で残った所 */
+html body .kqm-toggle,html body #memo-toggle{min-height:44px;border-radius:var(--u-r-part)}
+html body #memo{border-radius:var(--u-r-card)}
+html body .exp,html body .verdict,html body .jres{border-radius:var(--u-r-card)}
+html body .keypt,html body .kqz-hint,html body #f-q{border-radius:var(--u-r-part)}
+html body .kiso details.k{border-radius:var(--u-r-card)}
+html body details>summary{min-height:44px;display:flex;align-items:center}
+html body .kiso details.k>summary{justify-content:space-between}
+html body .kiso details.k>summary::after{float:none}
+html body .tg-b{position:relative;min-height:36px;padding:4px 12px;border-radius:var(--u-r-pill)}
+html body .tg-b::after{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
+html body .crowd-src,html body small,html body th{font-size:max(12px,.85em)}
+/* 赤・緑は正誤だけ：先生ドリルの「過去問 ○回」や初見殺しの基礎の強調は、強調色（青）か文字色に */
+html body .kk b,html body p.kk b{color:var(--u-ink)}
+html body .kiso h4,html body .kiso b,html body .kiso sup,html body .kiso sub{color:var(--u-accent)}
+html body .tag.lv{background:var(--u-warn-soft);color:var(--u-warn)}
