@@ -98,6 +98,7 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
 .gr{flex-wrap:wrap}.gr .tb{flex:1 0 100%;height:6px;border-radius:3px;background:var(--ok);overflow:hidden;margin:2px 0 0}.gr .tb i{display:block;height:100%;background:var(--accent)}.gr .tbl{flex:1 0 100%;font-size:11px;margin-bottom:2px}
 .ret{margin:0 0 10px;padding:10px 16px;border-radius:14px;background:var(--sheet);border:1px solid var(--accent)}
 .ret p{margin:0}.ret .rh{font-size:14px}.ret .rf{font:700 20px/1.4 var(--f-disp)}.ret .rs{font-size:12px;color:var(--sub);margin-top:4px}
+.tot{margin:8px 0 0;font-size:13px;color:var(--sub)}.tot b{color:var(--ink)}
 .bq{margin:4px 0 0;font-size:13px;text-align:center}
 .eggnext{display:flex;align-items:center;gap:8px;font-size:13px;margin:8px 0 0;border:1px dashed var(--line);border-radius:14px;padding:6px 10px}
 .eggnext img{width:32px;height:32px;object-fit:contain;flex:none}.eggnext small{display:block;color:var(--sub);font-size:11px}
@@ -114,7 +115,7 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
 .lgmore{display:block;width:100%;margin-top:6px;border:0;background:none;color:var(--accent);font:700 13px/1 var(--f-disp);padding:8px;cursor:pointer}
 </style>
 <link rel="stylesheet" href="enemy-dex.css?v=1">
-<script src="../shared/config.js?v=1795000000"></script><script src="../shared/account.js?v=1798300000"></script><script src="../shared/quiz-skin.js?v=1798700000"></script><script src="../shared/stats.js?v=1799100000"></script><script src="../shared/xsync.js?v=1799600000"></script><script src="../shared/game.js?v=7"></script><script src="../shared/game-home.js?v=5"></script><link rel="stylesheet" href="../shared/tabbar.css?v=1799300000"><script src="../shared/tabbar.js?v=1799300000" data-root="../" data-tab="game"></script><script src="../shared/update.js" defer></script>
+<script src="../shared/config.js?v=1795000000"></script><script src="../shared/account.js?v=1798300000"></script><script src="../shared/quiz-skin.js?v=1798700000"></script><script src="../shared/stats.js?v=1799100000"></script><script src="../shared/xsync.js?v=1799700000"></script><script src="../shared/game.js?v=8"></script><script src="../shared/game-home.js?v=6"></script><link rel="stylesheet" href="../shared/tabbar.css?v=1799300000"><script src="../shared/tabbar.js?v=1799300000" data-root="../" data-tab="game"></script><script src="../shared/update.js" defer></script>
 </head><body>
 <div class="top"><a href="../">‹ ホーム</a><b>塔</b><a href="rules.html">あそびかた</a></div>
 <div class="wrap" id="w"></div>
@@ -137,7 +138,8 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
   function retCard(st) {
     var LG = st.log || [], nv = LG.filter(function (e) { return ret0 && e.t > ret0.t; });
     var dq = Math.max(0, qTotal(st) - (ret0.q || 0)), df = st.fl - (ret0.fl || st.fl);
-    if (!dq && !df && !nv.length) return "";
+    var rest = 0; for (var t = ret0.t + 864e5; t < Date.now() - 864e5 / 2; t += 864e5) { var dd = st.d[G.ymd(t)]; if (!dd || !dd.q) rest++; }
+    if (!dq && !df && !nv.length && !rest) return "";
     var coin = nv.reduce(function (a, e) { return a + (e.c || 0); }, 0), bs = nv.filter(function (e) { return e.k === "bs"; }).length;
     var grow = nv.filter(function (e) { return e.k === "ht" || e.k === "ev"; }).map(function (e) { return esc(e.nm || "") + (e.k === "ht" ? "が孵化" : "が進化"); });
     var egg = nv.filter(function (e) { return e.g || e.k === "eg"; }).length;
@@ -149,7 +151,8 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
       (df ? '<p class="rf">塔 ' + ret0.fl + "階 → <b>" + st.fl + "階</b></p>" : "") +
       (bits.length ? '<p class="rs">' + bits.join("・") + "</p>" : "") +
       (grow.length ? '<p class="rs">' + grow.join("、") + "した！</p>" : "") +
-      (nest ? '<p class="rs">留守のあいだ、' + nest + "</p>" : "") + "</div>";
+      (nest ? '<p class="rs">留守のあいだ、' + nest + "</p>" : "") +
+      (rest ? '<p class="rs">' + rest + "日はお休みしていたね。休んだ日も、なにも減っていないよ</p>" : "") + "</div>";
   }
   // 図鑑の説明（Muse作 game/enemy-dex*.js）の ID に合わせる
   var BOSS_ID = ["boss-gear-king", "boss-magnet-dragon", "boss-crown-slime", "boss-ct-serpent", "boss-reaper", "boss-radiation-demon"];
@@ -223,6 +226,7 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
         (i.nextEvo ? (i.stage ? "進化" : "孵化") + "まで あとLv" + (i.nextEvo - i.lv) + "<br><small>Lv" + i.nextEvo + "で・約" + G.qsFor(st, i.toEvo) + "問</small>" : "さいごの姿<br><small>これ以上は進化しない</small>") + "</span>" +
         (i.tb != null ? '<span class="tb"><i style="width:' + i.tb + '%"></i></span><small class="tbl">基礎 ' + i.tb + "%・臨床 " + (100 - i.tb) + "% → いまのままだと<b>" + esc(G.STAGE[i.tbType]) + "</b>（Lv30で決まる）</small>" : "") + "</div>";
     }).join("") + "</div>";
+    h += '<p class="tot">これまでに <b>' + (st.tq || 0).toLocaleString() + "問</b>・<b>" + (st.td || 0) + "日</b> 勉強した（休んだ日があっても減らない）</p>";
     var ne = G.nextEgg(st), nth = st.mons.length + (st.eggs || 0) + 1;
     h += '<p class="eggnext"><img src="' + G.img(G.bossOf(ne).k) + '" alt=""><span>🥚 <b>' + ne + "階のボス</b>をたおすと" + nth + "体目の卵（あと" + Math.max(0, ne - F) + '階）<small>卵がもらえるボス：10階・30階、そのあと50・70・90…と20階ごと</small></span></p>';
 

@@ -187,6 +187,7 @@
       ["type", "kind", "name", "exp", "bp", "cp", "br"].forEach(function (k) { delete st[k]; });
     }
     // コイン（2026-12-19）：前にたおしたボス・たっせいしたクエストの分も最初に入れる
+    if (st && st.tq == null) { st.tq = 0; st.td = 0; Object.keys(st.d || {}).forEach(function (k) { var q = +(st.d[k].q) || 0; st.tq += q; if (q) st.td++; }); }   // 累計の問題数・学習日（2026-12-21）
     if (st && st.ce == null) { st.ce = 0; Object.keys(st.dec || {}).forEach(function (k) { st.ce += (k.charAt(0) === "x" ? 300 : 200) * st.dec[k]; }); st.ce += (st.qc || 0) * 20; }
     return st;
   }
@@ -279,7 +280,8 @@
     var st = S, now = Date.now(), d = day(st, now);
     var app = o.app || "", qk = app + ":" + o.id, field = o.field || APP_FIELD[app] || "";
     var rate = app === "kakomon" && RATES ? (RATES[o.id] != null ? +RATES[o.id] : null) : (o.rate != null ? o.rate : null);
-    d.q++;
+    if (!d.q) st.td = (st.td || 0) + 1;
+    d.q++; st.tq = (st.tq || 0) + 1;
     questStep(st, d, o, field);
     if (field) { var fsv = st.fs[field] || (st.fs[field] = [0, 0]); fsv[0]++; if (o.ok) fsv[1]++; }
     var last = st.seen[qk];
@@ -324,25 +326,35 @@
   /* ---------- 日替わりクエスト（2026-12-19 りょうさん Phase1）----------
      苦手 / ランダム / 得意 から1つえらんで10問。未達成でも何もなし。模試を解いた日は模試がクエスト。
      記録はその日の d に（qk=種類, qf=分野, qn=解いた数, qd=達成） */
-  var QN = 10, QX = 40;
+  var QN = 10, QX = 40, QSIZES = [3, 5, 10];   // 今日の小さな目標：3・5・10問から自分で選ぶ（2026-12-21 改善案）
+  var qN = function (d) { return QSIZES.indexOf(+d.qN) >= 0 ? +d.qN : QN; };
+  var qX = function (n) { return Math.round(QX * n / QN); };   // EXP は問題数に合わせる（3問=12・5問=20・10問=40）
+  // きのうの目標がとちゅうなら、今日に持ちこせる（1回だけ）
+  function questCarry(st) {
+    var y = st.d[ymd(Date.now() - 864e5)];
+    return y && y.qk && y.qk !== "mock" && !y.qd && !y.qcar && (y.qn || 0) > 0 ? { k: y.qk, f: y.qf || "", n: y.qn, N: qN(y) } : null;
+  }
   function fieldRates(st, min) {
     return Object.keys(st.fs || {}).filter(function (f) { return st.fs[f][0] >= min; }).map(function (f) { return [f, st.fs[f][1] / st.fs[f][0]]; }).sort(function (a, b) { return a[1] - b[1]; });
   }
   function questOpts(st) {
     var r = fieldRates(st, 5), o = [];
+    var c = questCarry(st); if (c) o.push({ k: "cont", n: "続き", f: c.f, sub: "きのう あと" + (c.N - c.n) + "問" });
     o.push({ k: "weak", n: "苦手", f: r.length ? r[0][0] : "", sub: r.length ? r[0][0] : "苦手リストから" });
     o.push({ k: "rand", n: "ランダム", f: "", sub: "過去問から" });
     if (r.length >= 2 && r[r.length - 1][1] >= 0.6) o.push({ k: "good", n: "得意", f: r[r.length - 1][0], sub: r[r.length - 1][0] });
     return o;
   }
-  function questHref(k, f) {
-    return ROOT + "kakomon/?" + (f ? "field=" + encodeURIComponent(f) + "&n=" + QN : k === "weak" ? "start=weak" : "start=random");
+  function questHref(k, f, n) {
+    return ROOT + "kakomon/?" + (f ? "field=" + encodeURIComponent(f) + "&n=" + (n || QN) : k === "weak" ? "start=weak" : "start=random");
   }
-  function quest(st) { var d = st && st.d[ymd()]; return d && d.qk ? { k: d.qk, f: d.qf || "", n: Math.min(QN, d.qn || 0), N: QN, done: !!d.qd, x: QX, href: questHref(d.qk, d.qf) } : null; }
-  function questPick(k) {
-    if (!S) return null; var d = day(S); if (d.qk) return questHref(d.qk, d.qf);
+  function quest(st) { var d = st && st.d[ymd()]; if (!d || !d.qk) return null; var N = qN(d); return { k: d.qk, f: d.qf || "", n: Math.min(N, d.qn || 0), N: N, done: !!d.qd, x: qX(N), href: questHref(d.qk, d.qf, N) }; }
+  function questPick(k, size) {
+    if (!S) return null; var d = day(S); if (d.qk) return questHref(d.qk, d.qf, qN(d));
+    if (k === "cont") { var c = questCarry(S); if (!c) return null; S.d[ymd(Date.now() - 864e5)].qcar = 1; d.qk = c.k; d.qf = c.f; d.qn = c.n; d.qN = c.N; save(); return questHref(c.k, c.f, c.N); }
     var o = questOpts(S).filter(function (x) { return x.k === k; })[0]; if (!o) return null;
-    d.qk = k; d.qf = o.f; d.qn = 0; save(); return questHref(k, o.f);
+    var n = +size; if (QSIZES.indexOf(n) < 0) n = QN;
+    d.qk = k; d.qf = o.f; d.qn = 0; d.qN = n; save(); return questHref(k, o.f, n);
   }
   function questStep(st, d, o, field) {
     if (d.qd) return;
@@ -350,7 +362,7 @@
     else if (!d.qk || d.qk === "mock") return;
     if (d.qk !== "mock" && d.qf && field !== d.qf) return;
     d.qn = (d.qn || 0) + 1;
-    if (d.qn >= QN) { d.qd = 1; st.qc = (st.qc || 0) + 1; addExp(st, QX, d); if (window.KQNest) { var rq = KQNest.grantQuestReward(ymd() + "-" + d.qk, 10); if (rq && rq.ok) d.coin = (d.coin || 0) + rq.amount; } }
+    if (d.qn >= qN(d)) { d.qd = 1; st.qc = (st.qc || 0) + 1; addExp(st, qX(qN(d)), d); if (window.KQNest) { var rq = KQNest.grantQuestReward(ymd() + "-" + d.qk, qN(d)); if (rq && rq.ok) d.coin = (d.coin || 0) + rq.amount; } }
   }
 
   /* ---------- 称号（とった記録で増える。1つえらんで名前のよこに）---------- */
@@ -515,7 +527,7 @@
   function start(type, name) {
     S = fresh(type, name);
     // 選び直す前の巣（家具・コイン・トロフィー・いちばん上の階）はそのまま引きつぐ（りょうさん：罰なし）
-    try { var nb = JSON.parse(L.getItem(nKey()) || "null"); if (nb && typeof nb === "object") { if (nb.nest && typeof nb.nest === "object") S.nest = nb.nest; S.top = Math.max(1, +nb.top || 1); } } catch (e) {}
+    try { var nb = JSON.parse(L.getItem(nKey()) || "null"); if (nb && typeof nb === "object") { if (nb.nest && typeof nb.nest === "object") S.nest = nb.nest; S.top = Math.max(1, +nb.top || 1); S.tq = +nb.tq || 0; S.td = +nb.td || 0; } } catch (e) {}
     ensureFloor(S); day(S); timeExp(S); save();
   }
   var nKey = function () { return "kq-game-nest-v1" + sfx(); };
@@ -547,7 +559,7 @@
       });
       saveAlbum(a);
     }
-    if (S) try { L.setItem(nKey(), JSON.stringify({ nest: S.nest || null, top: maxF(S) })); } catch (e) {}
+    if (S) try { L.setItem(nKey(), JSON.stringify({ nest: S.nest || null, top: maxF(S), tq: S.tq || 0, td: S.td || 0 })); } catch (e) {}
     try { L.removeItem(key()); } catch (e) {} S = null; fire();
   }
   // 村へ送る（2026-12-18 りょうさん）：パーティに入っていない子を思い出アルバムへ。消さない・卵でつれもどせる。
@@ -602,13 +614,13 @@
     party: party, monOf: monOf, atk1: atk1, floorInfo: floorInfo, eggFloor: eggFloor,
     lvOf: lvOf, needExp: needExp, stageOf: stageOf, info: info, atk: atk, enemiesOf: enemiesOf, NEWS: NEWS, newUnlocked: newUnlocked, enemyLv: enemyLv, isBoss: isBoss, bossOf: bossOf,
     floorHp: floorHp, nEn: nEn, nextEgg: nextEgg, eggFloor: eggFloor, skyOf: skyOf, img: img, charImg: charImg, enName: enName, sozai: sozai, diary: diary, ymd: ymd,
-    bossAlert: bossAlert, bossQs: bossQs, nextBoss: nextBoss, qsFor: qsFor, quest: quest, questOpts: questOpts, SLOTS: SLOTS, THEMES: THEMES, price: price, maxF: maxF, unlockF: unlockF, trophies: trophies, shownTro: shownTro, toggleTro: toggleTro, owns: owns, coins: coins, onSale: onSale, room: room, buy: buy, place: place, questPick: questPick, badges: badges, badge: badge, setBadge: setBadge, weakFields: weakFields, esc: esc, reload: reload
+    bossAlert: bossAlert, bossQs: bossQs, nextBoss: nextBoss, qsFor: qsFor, quest: quest, questOpts: questOpts, SLOTS: SLOTS, THEMES: THEMES, price: price, maxF: maxF, unlockF: unlockF, trophies: trophies, shownTro: shownTro, toggleTro: toggleTro, owns: owns, coins: coins, onSale: onSale, room: room, buy: buy, place: place, questPick: questPick, QSIZES: QSIZES, badges: badges, badge: badge, setBadge: setBadge, weakFields: weakFields, esc: esc, reload: reload
   };
   fire();
 
   // ホーム（index.html）なら、カードと設定を出す
   if (document.getElementById("v-home")) {
-    var s = document.createElement("script"); s.src = ROOT + "shared/game-home.js?v=5"; document.head.appendChild(s);
+    var s = document.createElement("script"); s.src = ROOT + "shared/game-home.js?v=6"; document.head.appendChild(s);
   }
   // 巣（game/nest.js・Muse作）：ゲームをオンにした人のページだけで読む。報酬と2台のマージ（xsync）に使う
   function nestReady() {
