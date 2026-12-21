@@ -64,7 +64,7 @@
   try {
     if (localStorage.getItem("kq-game-on") === "1" && !window.KQGame && !document.querySelector('script[src*="shared/game.js"]')) {
       var gm = document.createElement("script");
-      gm.src = new URL("shared/game.js?v=9", root).href;
+      gm.src = new URL("shared/game.js?v=10", root).href;
       (document.head || document.documentElement).appendChild(gm);
     }
   } catch (_) {}
