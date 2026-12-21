@@ -14,7 +14,7 @@
   if (!window.KQ || KQ.demo) return;
   const APP = "xdrills";
   // ドリルごとの記録のキー（{s} がニックネームの印 @nick に入れかわる）。map は問題ごとにまぜる、そうでないものは丸ごと新しい方
-  const RES = { kisod: "kd", chiryod: "cd", houka: "hk", keisoku: "kei", yamauchi: "yam", shinohara: "shi", sugiura: "sug", shoken: "shk", "ikou-bunya": "ib", yosou79: "y79" };
+  const RES = { kisod: "kd", chiryod: "cd", houka: "hk", keisoku: "kei", yamauchi: "yam", shinohara: "shi", sugiura: "sug", shoken: "shk", mri: "mri", "ikou-bunya": "ib", yosou79: "y79" };
   const DEF = {};
   for (const [id, p] of Object.entries(RES)) DEF[id] = { res: [p + "-res{s}", 1], weak: [p + "-res{s}-weak", 1], st: [p + "-st{s}", 0] };
   // 育成＋塔ゲーム（shared/game.js）。3つ目は「まぜ方」：丸ごと新しい方にすると、もう1台の進みが巻きもどるので中身をまぜる

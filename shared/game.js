@@ -57,7 +57,7 @@
   // ボス：10階ごとに順番。f＝特効の分野（過去問の分野名）、a＝特効の追加ドリル
   var BOSS = [
     { k: "boss0", n: "ギアキング", s: "医用工学", f: ["医用工学"], a: ["ikou-bunya"] },
-    { k: "boss1", n: "マグネドラゴン", s: "画像検査（MRI）", f: ["診療画像検査学"], a: [] },
+    { k: "boss1", n: "マグネドラゴン", s: "画像検査（MRI）", f: ["診療画像検査学"], a: ["mri"] },
     { k: "boss2", n: "キングRIスライム", s: "放射化学", f: ["放射化学"], a: ["houka"] },
     { k: "boss3", n: "CTサーペント", s: "画像工学・画像情報", f: ["医用画像情報学", "画像工学"], a: ["shinohara", "sugiura", "shoken"] },
     { k: "boss4", n: "ヒバクの死神", s: "安全管理", f: ["放射線安全管理学", "医療安全学"], a: [] },
@@ -72,8 +72,8 @@
   var CHARMS = ["基礎医学大要", "放射線生物学", "放射線物理学", "放射化学", "医用工学", "放射線計測学", "画像工学", "医用画像情報学", "診療画像検査学", "核医学検査技術学", "放射線治療技術学", "放射線安全管理学"];
   var isRest = function (F) { return F % 5 === 0 && F % 10 !== 0; };
   var REST_COIN = 50, REST_MAX = 3;
-  var APP_KIND = { kisod: "b", chiryod: "c", houka: "b", keisoku: "b", yamauchi: "b", shinohara: "b", sugiura: "b", shoken: "b", "ikou-bunya": "b", yosou79: "x" };
-  var APP_FIELD = { kisod: "基礎医学大要", chiryod: "放射線治療技術学", houka: "放射化学", keisoku: "放射線計測学", yamauchi: "放射線物理学", shinohara: "画像工学", sugiura: "医用画像情報学", shoken: "医用画像情報学", "ikou-bunya": "医用工学" };
+  var APP_KIND = { kisod: "b", chiryod: "c", houka: "b", keisoku: "b", yamauchi: "b", shinohara: "b", sugiura: "b", shoken: "b", mri: "c", "ikou-bunya": "b", yosou79: "x" };
+  var APP_FIELD = { kisod: "基礎医学大要", chiryod: "放射線治療技術学", houka: "放射化学", keisoku: "放射線計測学", yamauchi: "放射線物理学", shinohara: "画像工学", sugiura: "医用画像情報学", shoken: "医用画像情報学", mri: "診療画像検査学", "ikou-bunya": "医用工学" };
   var TITLES = ["", "塔の見習い", "雲の上の学徒", "星をつかむ者", "天空の研究者", "銀河の技師", "伝説の放射線技師"];
   var AURA = ["", "#7fd3ff", "#ffcf4a", "#ff8ad8", "#8fff9a", "#c9a0ff"];
 

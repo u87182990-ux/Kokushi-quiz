@@ -8,6 +8,11 @@
   "body": "",
   "pop": [
     {
+      "id": "2026-12-21-mri",
+      "drill": "mri",
+      "until": "2027-01-18"
+    },
+    {
       "id": "2026-12-17-shoken",
       "drill": "shoken",
       "until": "2026-12-31"
