@@ -78,3 +78,14 @@ svg .fillb{fill:var(--blue);fill-opacity:.15}
 
 /* 図（tools/mri/figs.py） */
 .xf{margin:8px 0;padding:8px;border:1px solid var(--rule);border-radius:14px;background:var(--sheet);overflow-x:auto}.xf figcaption{font-size:.75rem;color:var(--muted);margin-top:4px}svg.zx{display:block;width:100%;max-width:520px;height:auto;margin:0 auto}svg.zx .zx-ax{stroke:var(--muted);stroke-width:1;fill:none}svg.zx .zx-l{stroke:var(--ink);stroke-width:2;fill:none}svg.zx .zx-b{stroke:var(--focus);stroke-width:2.2;fill:none}svg.zx .zx-dl{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 3;fill:none}svg.zx .zx-dash{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4;fill:none}svg.zx path.zx-r{stroke:var(--red);stroke-width:2.2;fill:none}svg.zx text.zx-r{fill:var(--red);font:700 12px var(--f-body,sans-serif)}svg.zx .zx-t{fill:var(--ink);font:700 12px var(--f-body,sans-serif)}svg.zx .zx-s{fill:var(--muted);font:11px var(--f-body,sans-serif)}svg.zx .zx-bx{fill:var(--chip);stroke:var(--rule);stroke-width:1}svg.zx .zx-hl{fill:var(--focus);fill-opacity:.16;stroke:var(--focus);stroke-width:1}
+/* スマホ：表は1行＝1カード（tbl.js が .stk と data-l を付ける） */
+@media (max-width:600px){
+  table.stk,table.stk tbody,table.stk tr,table.stk th,table.stk td{display:block;width:auto;min-width:0;max-width:none}
+  table.stk thead{display:none}
+  table.stk tr{border:1px solid var(--rule);border-radius:14px;padding:8px 16px;margin:0 0 8px;background:var(--sheet)}
+  table.stk th,table.stk td{border:0;padding:4px 0;background:none}
+  table.stk tr>:first-child{font-weight:700;font-size:1rem;padding:0 0 4px;border-bottom:1px solid var(--rule);margin-bottom:4px}
+  table.stk td[data-l]::before{content:attr(data-l);display:block;font-size:12px;font-weight:700;color:var(--muted);line-height:1.4}
+  table.stk td[data-l=""]::before{display:none}
+  .scroll:has(table.stk){overflow:visible}
+}
