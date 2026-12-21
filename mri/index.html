@@ -1,0 +1,391 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]{display:none!important}.q .tf{display:block;margin-top:8px}.q .tf u{text-decoration-thickness:2px;text-underline-offset:4px}
+.q .tf .sym{display:inline-block;vertical-align:middle;width:70px;height:26px}.q .tf .sym svg{width:100%;height:100%}
+.exp .ref{margin-top:8px;font-size:.9rem;line-height:1.9}.exp .ref a{display:inline-block;margin-right:8px}
+figure.qsvg{background:var(--sheet);--card:var(--sheet);margin-bottom:8px}figure.qsvg svg{height:auto}
+
+/* 分野選択（A案：5グループのアコーディオン＋2列カード） */
+.gsel{display:flex;flex-direction:column;gap:8px}
+.gsel .lg{font-size:.75rem;color:var(--muted);margin:0}
+.gsel #grpRow{display:flex;flex-direction:column;gap:8px}
+.gall{font:inherit;width:100%;gap:8px;display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 16px;border:1px solid var(--rule);border-radius:14px;background:var(--sheet);color:var(--ink);font-weight:700;font-size:.95rem;cursor:pointer}
+.gall .n{font-family:var(--f-num);font-weight:700;white-space:nowrap}
+.gall[aria-pressed="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.gsec+.gsec{margin-top:0}
+.sh{font:inherit;width:100%;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border:1px solid var(--rule);border-radius:14px;background:var(--sheet);color:var(--ink);cursor:pointer;text-align:left}
+.sh .t{font-weight:700;font-size:.94rem;flex:1;line-height:1.3}
+.sh .s{font-size:.75rem;color:var(--muted);white-space:nowrap}
+.sh .s b{font-family:var(--f-num);color:var(--ink);font-weight:700}
+.sh .pm{width:20px;text-align:center;color:var(--muted);font-family:var(--f-num);font-size:1.1rem}
+.sh[aria-expanded="true"]{border-color:transparent;padding-left:4px;padding-right:4px}
+.sh .cur{font-size:.68rem;font-weight:700;background:var(--ink);color:var(--sheet);border-radius:999px;padding:0 8px;line-height:1.8;white-space:nowrap}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 8px;padding-top:8px;margin:0 0 8px}
+.cd{font:inherit;position:relative;min-width:0;min-height:88px;display:flex;flex-direction:column;gap:4px;padding:8px 10px 10px;border:1px solid var(--rule);border-radius:14px;background:var(--sheet);color:var(--ink);text-align:left;cursor:pointer}
+.cd:active{background:var(--chip)}
+.cd .nm{font-weight:700;font-size:.875rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-right:8px}
+.cd .sb{font-size:.72rem;color:var(--muted);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd .m{margin-top:auto;display:flex;justify-content:space-between;gap:4px;font-size:.75rem;color:var(--muted);white-space:nowrap}
+.cd .m b{font-family:var(--f-num);color:var(--ink);font-weight:700}
+.cd .m .ok{color:var(--ok);font-weight:700}
+.cd .bar{height:6px;border-radius:3px;background:var(--chip);box-shadow:inset 0 0 0 1px var(--rule);overflow:hidden}
+.cd .bar>i{display:block;height:100%;background:var(--ink);border-radius:3px}
+.cd[aria-pressed="true"]{border:2px solid var(--ink);padding:7px 9px 9px}
+.cd[aria-pressed="true"]::after{content:"選択中";position:absolute;top:-8px;right:8px;background:var(--ink);color:var(--sheet);font-size:.65rem;font-weight:700;padding:0 8px;border-radius:999px;line-height:16px}
+.cd:disabled{opacity:.4;cursor:default}
+.cd:focus-visible,.sh:focus-visible,.gall:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.g2{animation:gfade .2s ease-out}
+@keyframes gfade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.g2{animation:none}}
+@media (max-width:359px){.g2{grid-template-columns:1fr}.cd{min-height:72px}.sgw{grid-template-columns:1fr;gap:4px}.sh{padding:0 10px}.sh .t{font-size:.88rem}}
+.empty .btn{margin-top:8px}
+
+/* しぼりこみ（横1列のセグメント） */
+.flt{display:flex;flex-direction:column;gap:8px}
+.sgw{display:grid;grid-template-columns:3.5em 1fr;gap:8px;align-items:center}
+.sgl{font-size:.75rem;color:var(--muted)}
+.seg{display:flex;border:1px solid var(--rule);border-radius:14px;overflow:hidden;background:var(--sheet)}
+.seg button{font:inherit;flex:1 1 0;min-width:0;min-height:44px;padding:4px;border:0;border-left:1px solid var(--rule);background:none;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25}
+.seg button:first-child{border-left:0}
+.seg button .a{font-size:.8rem;font-weight:700;white-space:nowrap}
+.seg button .c{font-size:.68rem;color:var(--muted);font-family:var(--f-num)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--sheet)}
+.seg button[aria-pressed="true"] .c{color:var(--sheet);opacity:.8}
+.seg button:disabled{opacity:.4;cursor:default}
+.seg button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+@media (max-width:359px){.sgw{grid-template-columns:1fr;gap:4px}}
+.now{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--rule);border-radius:14px;background:var(--chip);font-size:.8rem;color:var(--muted)}
+.now b{color:var(--ink)}
+.nclr{font:inherit;font-size:.8rem;min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:999px;background:var(--sheet);color:var(--ink);cursor:pointer}
+
+/* 解説の図（tools/mri/figs.py） */
+.xf{margin:8px 0;padding:8px;border:1px solid var(--rule);border-radius:14px;background:var(--sheet);overflow-x:auto}.xf figcaption{font-size:.75rem;color:var(--muted);margin-top:4px}svg.zx{display:block;width:100%;max-width:520px;height:auto;margin:0 auto}svg.zx .zx-ax{stroke:var(--muted);stroke-width:1;fill:none}svg.zx .zx-l{stroke:var(--ink);stroke-width:2;fill:none}svg.zx .zx-b{stroke:var(--focus);stroke-width:2.2;fill:none}svg.zx .zx-dl{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 3;fill:none}svg.zx .zx-dash{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4;fill:none}svg.zx path.zx-r{stroke:var(--red);stroke-width:2.2;fill:none}svg.zx text.zx-r{fill:var(--red);font:700 12px var(--f-body,sans-serif)}svg.zx .zx-t{fill:var(--ink);font:700 12px var(--f-body,sans-serif)}svg.zx .zx-s{fill:var(--muted);font:11px var(--f-body,sans-serif)}svg.zx .zx-bx{fill:var(--chip);stroke:var(--rule);stroke-width:1}svg.zx .zx-hl{fill:var(--focus);fill-opacity:.16;stroke:var(--focus);stroke-width:1}
+</style><script src="../shared/config.js?v=1795000000"></script><script src="../shared/account.js?v=1798300000"></script><script src="../shared/xsync.js?v=1799700000"></script><script src="../shared/quiz-skin.js?v=1798700000"></script>
+<script src="../shared/stats.js?v=1799100000"></script>
+<title>MRI完全対策ドリル</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: one question "sheet" on graph-paper ground; red-pencil marks for answers, like the lecture print */
+:root{
+  --ground:#eef1f4; --grid:#dde3ea; --sheet:#ffffff; --ink:#18222f; --muted:#5d6876;
+  --rule:#cfd6de; --red:#c8322a; --red-soft:#fbe9e7; --ok:#1d7a4e; --ok-soft:#e3f3ea;
+  --chip:#e6ebf1; --focus:#2b6cb0;
+  --f-body:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  --f-num:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --ground:#11161c; --grid:#1a222b; --sheet:#182029; --ink:#e7ecf1; --muted:#9aa6b3;
+  --rule:#3a4756; --red:#ff7a6e; --red-soft:#3a1f1d; --ok:#5fd39b; --ok-soft:#173327;
+  --chip:#232d38; --focus:#7fb2ff; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ground:#11161c; --grid:#1a222b; --sheet:#182029; --ink:#e7ecf1; --muted:#9aa6b3;
+  --rule:#3a4756; --red:#ff7a6e; --red-soft:#3a1f1d; --ok:#5fd39b; --ok-soft:#173327;
+  --chip:#232d38; --focus:#7fb2ff; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.7;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px}
+.wrap{max-width:760px;margin:0 auto;padding-block:24px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:16px}
+header h1{font-size:1.6rem;font-weight:900;margin:0;letter-spacing:.02em;text-wrap:balance}
+header p{margin:4px 0 0;color:var(--muted);font-size:.85rem}
+.panel{background:var(--sheet);border:1px solid var(--rule);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lbl{font-size:.72rem;color:var(--muted);letter-spacing:.08em;min-width:3.5em}
+.chip{font:inherit;font-size:.82rem;border:1px solid var(--rule);background:var(--chip);color:var(--ink);border-radius:999px;padding:0 16px;min-height:44px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.chip:focus-visible,.opt:focus-visible,.btn:focus-visible,.dot:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.stats{display:flex;gap:16px;font-size:.85rem;color:var(--muted)}
+.stats b{font-family:var(--f-num);color:var(--ink);font-size:1.05rem}
+.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:14px;padding:16px 16px 24px;display:flex;flex-direction:column;gap:16px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.78rem}
+.no{font-family:var(--f-num);font-weight:700;font-size:1rem}
+.tag{border:1px solid var(--rule);border-radius:4px;padding:0 8px;color:var(--muted)}
+.tag.k{border-color:var(--red);color:var(--red)}
+.q{font-weight:700;font-size:1.02rem;margin:0}
+select{min-height:44px;font:inherit;font-size:.85rem;padding:4px 8px;border-radius:14px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);max-width:100%}
+select:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+figure{margin:0;background:#fff;border:1px solid var(--rule);border-radius:14px;padding:8px;overflow-x:auto}
+figure img{display:block;margin:0 auto;max-width:100%;height:auto}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{font:inherit;text-align:left;display:flex;gap:8px;align-items:baseline;width:100%;padding:10px 16px;border:1px solid var(--rule);border-radius:14px;background:var(--sheet);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt .n{font-family:var(--f-num);color:var(--muted);font-size:.85rem;min-width:1.2em}
+.opt:disabled{cursor:default}
+.opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+.opt.correct .n{color:var(--ok)}
+.opt.wrong{border-color:var(--red);background:var(--red-soft)}
+.opt.wrong .n{color:var(--red)}
+.note{font-size:.75rem;color:var(--muted);margin:0}
+.verdict{font-weight:900;font-size:1.15rem;margin:0}
+.verdict.ok{color:var(--ok)} .verdict.ng{color:var(--red)}
+.exp{border-top:2px solid var(--red);padding-top:16px;display:flex;flex-direction:column;gap:8px}
+.exp h3{margin:0;font-size:.8rem;letter-spacing:.12em;color:var(--red)}
+.exp p,.exp ol{margin:0}
+.exp ol{padding-left:1.4em;display:flex;flex-direction:column;gap:4px}
+.exp b{color:var(--red);font-weight:700}
+.exp .trap{background:var(--red-soft);border-radius:14px;padding:8px 10px;font-size:.9rem}
+.nav{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.btn{min-height:44px;font:inherit;font-weight:700;border:1px solid var(--ink);background:var(--sheet);color:var(--ink);border-radius:14px;padding:8px 16px;cursor:pointer}
+.btn.primary{background:var(--ink);color:var(--sheet)}
+.btn:disabled{opacity:.4;cursor:default}
+.dots{display:flex;flex-wrap:wrap;gap:4px}
+.dot{font:inherit;font-family:var(--f-num);font-size:.78rem;width:36px;height:36px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);color:var(--muted);cursor:pointer;padding:0}
+.dot.cur{border-color:var(--ink);color:var(--ink);font-weight:700}
+.dot.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.dot.ng{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+.empty{text-align:center;color:var(--muted);padding:24px 0}
+.foot{font-size:.75rem;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.exp{animation:in .25s ease-out}@keyframes in{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}}
+.exp h4{margin:8px 0 0;font-size:.78rem;letter-spacing:.1em;color:var(--muted)}
+.exp ol.each li.ans::marker{color:var(--ok);font-weight:700}
+.exp ol.each li.ans{color:var(--ink);font-weight:500}
+.exp .tip{background:var(--chip);border-radius:14px;padding:8px 10px;font-size:.9rem}
+.exp .fm{font-family:var(--f-num);background:var(--chip);border-radius:14px;padding:8px 10px;text-align:center;overflow-x:auto}
+.tw{overflow-x:auto}
+.tb{border-collapse:collapse;font-size:.85rem;width:100%}
+.tb th,.tb td{border:1px solid var(--rule);padding:4px 8px;text-align:left;vertical-align:top}
+.tb th{background:var(--chip)}
+.mx{border-collapse:collapse;display:inline-table;vertical-align:middle;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:4px}
+.mx td{font-family:var(--f-num);font-size:.85rem;padding:0 8px;text-align:right}
+.mxk{font-family:var(--f-num);font-size:.85rem;margin-right:8px}
+.opt.picked{border-color:var(--focus);box-shadow:inset 0 0 0 1px var(--focus)}
+.ttl{font-weight:700}
+.exp .mk{font-weight:700}
+.exp .calc{border-left:3px solid var(--rule);padding:4px 10px;font-family:var(--f-num),var(--f-body);font-size:.92rem;line-height:1.8}
+.exp ol.each li.ans .mk{color:var(--ok)}
+.exp ol.each li:not(.ans) .mk{color:var(--red)}
+.exp ol.steps{font-family:var(--f-num);background:var(--chip);border-radius:14px;padding:8px 10px 8px 2em;font-size:.9rem}
+.exp ol.steps li{font-family:var(--f-body)}
+figure.fig{background:var(--sheet);--card:var(--sheet);--film:#c98318;--filmsoft:#f6e7cc;--dose:#2b55a6;--dosesoft:#dce5f6}
+:root[data-theme="dark"] figure.fig{--film:#e9ae4e;--filmsoft:#3a2e17;--dose:#86a8f2;--dosesoft:#1d2a47}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) figure.fig{--film:#e9ae4e;--filmsoft:#3a2e17;--dose:#86a8f2;--dosesoft:#1d2a47}}
+svg.fig{width:100%;min-width:300px;height:auto;display:block}
+svg .grid{stroke:var(--grid);stroke-width:1}
+svg .grid2{stroke:var(--grid);stroke-width:.5}
+svg .frame{fill:none;stroke:var(--muted);stroke-width:1}
+svg .tick{fill:var(--muted);font:12px var(--f-body)}
+svg .axlabel{fill:var(--ink);font:12px var(--f-body)}
+svg .kana{fill:var(--ink);font:700 15px var(--f-body)}
+svg .curve{fill:none;stroke:var(--ink);stroke-width:2}
+svg .thinish{stroke-width:1.4}
+svg .thin{fill:none;stroke:var(--muted);stroke-width:1}
+svg .shade{fill:var(--grid)}
+svg .guide{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4}
+svg .tandem{stroke:var(--film);stroke-width:5;stroke-linecap:round}
+svg .ovoid{fill:var(--filmsoft);stroke:var(--film);stroke-width:2}
+svg .dot{fill:var(--dose)}
+svg .beam{stroke:var(--dose);stroke-width:3}
+svg .solid{fill:var(--muted)}
+svg .hollow{fill:var(--dosesoft);stroke:var(--dose);stroke-width:1.5}
+svg .body{fill:var(--card);stroke:var(--ink);stroke-width:2}
+svg .lung{fill:var(--grid);stroke:var(--muted);stroke-width:1}
+svg .field{fill:var(--dose);fill-opacity:.18;stroke:var(--dose);stroke-width:1.2}
+.tag.kk{border-color:var(--ok);color:var(--ok)}
+.exp .kk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--rule);border-radius:14px;padding:8px 10px;font-size:.9rem}
+.exp .kk b{color:var(--ok)}
+.exp .kk .btn{padding:8px 16px;font-size:.85rem;text-decoration:none}
+.top{font-size:.85rem;color:var(--muted);text-decoration:none}.top:hover{color:var(--ink)}
+.exp .kref{font-size:.88rem;margin:0}
+.links{display:flex;flex-direction:column;gap:8px}
+.lk{display:flex;flex-direction:column;gap:4px;border:1px solid var(--rule);border-radius:14px;padding:10px 16px;text-decoration:none;color:var(--ink);background:var(--sheet)}
+.lk:hover{border-color:var(--ink)}.lk span{font-size:.8rem;color:var(--muted)}
+.tag.lv3{border-color:var(--red);color:var(--red);font-weight:700}
+.exp .ot{color:var(--ink);font-weight:700}
+</style>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0f1b2d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="国試ドリル"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../shared/motion.js?v=1797300000"></script><script src="../shared/update.js" defer></script></head><body>
+<div class="wrap">
+  <header>
+    <a class="top" href="../">← トップへ</a>
+    <h1>MRI完全対策ドリル</h1>
+    <p>原理（緩和・TR/TE・k空間・SNR・SAR）から、脂肪抑制・アーチファクト・装置と安全・拡散やMRA・臨床・いまのはやりまで、MRIを全部まとめました。オリジナル・模試の復習・過去問（第67〜78回のMRI）あわせて <span id="nAll"></span>問。★★★はかなり難しい問題です。解説では選択肢ごとに「なぜ違うか」を書き、「📖 原理ページ」で元の考え方にもどれます。</p>
+  </header>
+
+  <section class="panel" aria-label="読むページ">
+    <div class="links"><a class="lk" href="genri.html"><b>📖 MRIの原理を隅々まで</b><span>TR・TE から SAR・SNR まで、図と表で順番に説明</span></a>
+    <a class="lk" href="iin.html"><b>🎓 試験委員の研究から読む</b><span>圧縮センシングなど、委員の先生の研究テーマと出そうなポイント</span></a></div>
+  </section>
+
+  <section class="panel" aria-label="出題の設定">
+        <div class="gsel"><span class="lbl">分野</span><div id="grpRow"></div><p class="lg">バーの長さ＝解いた割合（解いた数÷問題数）　／　正答率＝正解÷解いた数</p></div>
+    <div class="flt"><span class="lbl">しぼりこみ</span>
+      <div class="sgw"><span class="sgl">種類</span><div id="srcRow" class="seg" role="group" aria-label="種類"></div></div>
+      <div class="sgw"><span class="sgl">難しさ</span><div id="lvRow" class="seg" role="group" aria-label="難しさ"></div></div>
+      <div class="sgw"><span class="sgl">形式</span><div id="typRow" class="seg" role="group" aria-label="形式"></div></div>
+      <div class="now" id="nowRow" aria-live="polite"></div></div>
+    <div class="row"><span class="lbl">項目</span><select id="catSel" aria-label="項目"></select></div>
+    <div class="row"><span class="lbl">順番</span>
+      <button class="chip" id="shuffleBtn" aria-pressed="false">シャッフル</button>
+      <button class="chip" id="wrongBtn" aria-pressed="false">間違えた問題だけ</button>
+      <button class="chip" id="resetBtn">記録を消す</button>
+    </div>
+    <div class="stats"><span>出題 <b id="sTotal">0</b></span><span>解答 <b id="sDone">0</b></span><span>正解 <b id="sOk">0</b></span><span>正答率 <b id="sRate">–</b></span></div>
+  </section>
+
+  <main id="card" class="sheet" aria-live="polite"></main>
+
+  <section class="panel" aria-label="問題一覧">
+    <div class="dots" id="dots"></div>
+  </section>
+  <p class="foot">MR模試（2026年12月）で「過去問にない角度」の問題が多かったのをきっかけに作りました。オリジナルは原理から臨床・最近の技術まで出題範囲をすきまなくうめた問題、「委員の研究」は第79回の試験委員の先生の研究テーマから作った予想問題です（出るとは限りません）。過去問には「過去問で解く」ボタンがつきます。記録はこの端末のブラウザに、ニックネームごとに保存されます。</p>
+</div>
+
+<script src="../shared/memo.js?v=1798100000"></script>
+<script src="../shared/zukai.js?v=1797300000"></script>
+<script src="../shared/resume.js?v=1800000000"></script><script src="../shared/srs.js?v=1796600000"></script><script src="../shared/xweak.js?v=1799100000"></script><script src="../shared/tip.js?v=1796700000"></script><script src="tips.js?v=1800300000"></script><script src="data.js?v=1800300000"></script>
+<script>
+(()=>{
+const Q = window.QUIZ || [];
+const GRPS = window.QUIZ_GRPS || [];
+const store = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+               set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const KQS = window.KQ && KQ.session();
+const SFX = KQS ? "@" + KQS.nick.toLowerCase() : "";
+/*xw*/const XW = KQXW.mount("mri", SFX);   // 苦手リスト（shared/xweak.js）
+let res = store.get("mri-res"+SFX,{});           // id -> {pick, ok}
+let st = Object.assign({grp:"all",src:"all",typ:"all",lv:"all",cat:"all",shuffle:false,wrong:false,pos:0}, store.get("mri-st"+SFX,{}));
+{const u=new URLSearchParams(location.search).get("grp");if(u&&GRPS.includes(u)){st.grp=u;st.cat="all";st.src="all";st.typ="all";st.lv="all";st.wrong=false;st.pos=0}}
+let order = [];
+
+const $ = id=>document.getElementById(id);
+const memo = KQMemo.mount($("card"));
+const list0=inG=>Q.filter(q=>inG(q)&&(st.src==="all"||q.src===st.src)&&(st.typ==="all"||q.typ===st.typ)&&(st.lv==="all"||(st.lv==="3"?q.lv===3:q.lv<3)));
+function seg(row,items,key){
+  row.innerHTML="";
+  items.forEach(([val,label,n])=>{
+    const b=document.createElement("button");b.setAttribute("aria-pressed",String(st[key]===val));
+    b.innerHTML=`<span class="a">${label}</span><span class="c">${st[key]===val?"✓ ":""}${n}問</span>`;b.setAttribute("aria-label",label+" "+n+"問");
+    if(!n&&st[key]!==val)b.disabled=true;
+    b.onclick=()=>{st[key]=val;st.pos=0;build()};row.appendChild(b);
+  });
+}
+function seededShuffle(arr){ // stable per session
+  const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;
+}
+const SECS=[
+  ["基礎・原理",["原理・緩和","TR・TE・コントラスト","パルス系列","空間エンコード・k空間","SNR・撮像パラメータ"]],
+  ["撮り方・画質",["高速撮像","脂肪抑制","アーチファクト"]],
+  ["装置・安全・機能",["装置・コイル・品質管理","安全・SAR・造影剤","拡散・灌流・機能","MRA・血流"]],
+  ["臨床・模試",[]],
+  ["委員の先生",[]]];
+GRPS.forEach(g=>{if(SECS.some(s=>s[1].includes(g)))return;(/^(委員長|副委員長|委員)：/.test(g)?SECS[4]:SECS[3])[1].push(g)});
+const secOf=g=>SECS.findIndex(s=>s[1].includes(g));
+if(st.open===undefined||new URLSearchParams(location.search).get("grp")) st.open=st.grp==="all"?-1:secOf(st.grp);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function gstat(qs){const n=qs.length;let d=0,ok=0;qs.forEach(q=>{const r=res[q.id];if(r){d++;if(r.ok)ok++}});return {n,d,ok}}
+function grpUI(){
+  const row=$("grpRow");
+  const all=gstat(Q);
+  let h=`<button class="gall" data-g="all" aria-pressed="${st.grp==="all"}"><span>すべての分野</span><span class="n">解いた ${all.d}/${all.n}</span></button>`;
+  SECS.forEach(([t,gs],k)=>{
+    if(!gs.length)return;
+    const qs=Q.filter(q=>gs.includes(q.grp)),a=gstat(qs),op=st.open===k,has=gs.includes(st.grp);
+    h+=`<div class="gsec"><button class="sh${has?" has":""}" data-s="${k}" aria-expanded="${op}"><span class="t">${t}</span>${has&&!op?`<span class="cur">選択中</span>`:""}<span class="s">${gs.length}分野・解いた <b>${a.d}</b>/${a.n}</span><span class="pm" aria-hidden="true">${op?"−":"＋"}</span></button>`;
+    if(op){h+=`<div class="g2">`;gs.forEach(g=>{
+      const m=g.replace(/^(委員長|副委員長|委員)：/,"").match(/^(.*?)(?:（(.*)）)?$/),nm=m[1],sb=m[2]||"";
+      const b=gstat(Q.filter(q=>q.grp===g)),w=b.n?Math.round(b.d/b.n*100):0,done=b.n&&b.d===b.n;
+      h+=`<button class="cd" data-g="${esc(g)}" aria-pressed="${st.grp===g}" aria-label="${esc(g)}、${b.n}問中${b.d}問解いた${b.d?"、正答率"+Math.round(b.ok/b.d*100)+"%":""}${done?"、完了":""}"><span class="nm">${esc(nm)}</span>${sb?`<span class="sb">${esc(sb)}</span>`:""}<span class="m"><span>${done?`<span class="ok">✓ 完了</span>`:`解いた <b>${b.d}</b>/${b.n}`}</span><span>正答率 <b>${b.d?Math.round(b.ok/b.d*100)+"%":"–"}</b></span></span><span class="bar"><i style="width:${w}%"></i></span></button>`});
+      h+=`</div>`}
+    h+=`</div>`});
+  row.innerHTML=h;
+  row.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{st.grp=b.dataset.g;st.pos=0;st.cat="all";build()});
+  row.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const k=+b.dataset.s;st.open=st.open===k?-1:k;grpUI();store.set("mri-st"+SFX,st)});
+}
+function build(){
+  grpUI();
+  const inG=q=>st.grp==="all"||q.grp===st.grp;
+  const nG=Q.filter(inG).length;
+  seg($("srcRow"),[["all","すべて",nG],...["オリジナル","模試","過去問"].map(s=>[s,s,Q.filter(q=>inG(q)&&q.src===s).length])],"src");
+  seg($("lvRow"),[["all","すべて",nG],["3","★★★だけ",Q.filter(q=>inG(q)&&q.lv===3).length],["12","★〜★★",Q.filter(q=>inG(q)&&q.lv<3).length]],"lv");
+  {const L={src:{"オリジナル":"オリジナル","模試":"模試","過去問":"過去問"},lv:{"3":"★★★だけ","12":"★〜★★"},typ:{"知識":"知識","計算":"計算"}};
+   const on=[st.grp!=="all"?st.grp.replace(/^(委員長|副委員長|委員)：/,""):null,...["src","lv","typ"].filter(k=>st[k]!=="all").map(k=>L[k][st[k]])].filter(Boolean);
+   $("nowRow").innerHTML=on.length?`<span>いまの条件：<b>${on.map(esc).join("・")}</b>（${list0(inG).length}問）</span><button class="nclr" id="nClr">しぼりこみを外す</button>`:`<span>いまの条件：<b>すべての問題</b></span>`;
+   if(on.length)$("nClr").onclick=()=>{st.src="all";st.lv="all";st.typ="all";st.pos=0;build()};}
+  seg($("typRow"),[["all","すべて",nG],...["知識","計算"].map(s=>[s,s,Q.filter(q=>inG(q)&&q.typ===s).length])],"typ");
+  const cats=[...new Set(Q.filter(q=>st.grp==="all"||q.grp===st.grp).map(q=>q.cat))];
+  if(st.cat!=="all"&&!cats.includes(st.cat)) st.cat="all";
+  $("catSel").innerHTML=`<option value="all">すべての項目</option>`+cats.map(c=>`<option${c===st.cat?" selected":""}>${c}</option>`).join("");
+  $("shuffleBtn").setAttribute("aria-pressed",String(st.shuffle));
+  $("wrongBtn").setAttribute("aria-pressed",String(st.wrong));
+  let list = Q.filter(q=>(st.grp==="all"||q.grp===st.grp)&&(st.src==="all"||q.src===st.src)&&(st.typ==="all"||q.typ===st.typ)&&(st.lv==="all"||(st.lv==="3"?q.lv===3:q.lv<3))&&(st.cat==="all"||q.cat===st.cat));
+  if(st.wrong) list = list.filter(q=>res[q.id]&&!res[q.id].ok);
+  /*xw*/if(XW.on){ list = XW.pick(Q); if(!XW.started){ XW.started=1; st.pos=0; st.shuffle=false; } }   // 今日の苦手の復習（はじめから・並びは固定）
+  order = st.shuffle? seededShuffle(list): list;
+  if(st.pos>=order.length) st.pos=0;
+  /*rs*/KQResume.build(st,order,XW.on);   // 分野ごとに前回の続きから（shared/resume.js）
+  render();
+}
+function stats(){
+  const ids=new Set(order.map(q=>q.id));
+  const done=Object.entries(res).filter(([k])=>ids.has(k));
+  const ok=done.filter(([,v])=>v.ok).length;
+  $("sTotal").textContent=order.length;$("sDone").textContent=done.length;$("sOk").textContent=ok;
+  $("sRate").textContent=done.length?Math.round(ok/done.length*100)+"%":"–";
+}
+function dots(){
+  const d=$("dots");d.innerHTML="";
+  order.forEach((q,i)=>{const b=document.createElement("button");b.className="dot";b.textContent=i+1;
+    if(i===st.pos)b.classList.add("cur");
+    if(res[q.id])b.classList.add(res[q.id].ok?"ok":"ng");
+    b.setAttribute("aria-label",`${i+1}問目`);b.onclick=()=>{st.pos=i;render();window.scrollTo({top:$("card").offsetTop-12})};d.appendChild(b)});
+}
+function render(){
+  /*rs*/KQResume.save(st,order,XW.on);
+  /*xw*/if(!XW.on)store.set("mri-st"+SFX,st);stats();dots();
+  const c=$("card");
+  if(!order.length){/*xw*/if(XW.empty(c))return;c.innerHTML=`<div class="empty"><p>${st.wrong?"この条件で間違えた問題はありません。よくできています。":"この条件に合う問題がありません。"}</p><button class="btn" id="emptyReset">${st.wrong?"全部の問題にもどす →":"しぼりこみを外す →"}</button></div>`;$("emptyReset").onclick=()=>{st.wrong=false;st.src="all";st.typ="all";st.lv="all";st.cat="all";st.pos=0;build()};return}
+  const q=order[st.pos], r=res[q.id];
+  memo.sync(q.id);
+  const nums="12345";
+  c.innerHTML=`
+    <div class="meta"><span class="no">${st.pos+1} / ${order.length}</span>
+      <span class="tag k">${q.id}</span><span class="tag">${q.cat}</span>${q.kk?`<span class="tag kk">${q.kk.same?"過去問":"類題"} ${q.kk.n}</span>`:`<span class="tag">${q.src}</span>`}${q.lv===3?`<span class="tag lv3">★★★</span>`:q.lv===2?`<span class="tag">★★</span>`:`<span class="tag">★</span>`}
+      ${q.a.length>1?`<span class="tag k">${q.a.length}つ選ぶ</span>`:""}</div>
+    <p class="q">${q.q}</p>
+    ${(q.img||[]).map(u=>`<figure><img src="${u}" alt="問題の図（別冊）" loading="lazy"></figure>`).join("")}
+    ${q.svg?`<figure class="qsvg">${q.svg}</figure>`:""}
+    <div class="opts">${q.o.map((t,i)=>`<button class="opt" data-i="${i}"><span class="n">${nums[i]}</span><span>${t}</span></button>`).join("")}</div>
+    <div id="after"></div>
+    <div class="nav"><button class="btn" id="prev">← 前へ</button><button class="btn primary" id="next">次へ →</button></div>`;
+  /*rs*/KQResume.banner(c,st,render);
+  let picks=[];
+  c.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+    if(q.a.length===1){answer(q,[i]);return}
+    if(picks.includes(i)){picks=picks.filter(x=>x!==i);b.classList.remove("picked")}else{picks.push(i);b.classList.add("picked")}
+    if(picks.length===q.a.length) answer(q,picks.slice());
+  });
+  $("prev").disabled=st.pos===0;$("next").disabled=st.pos===order.length-1;
+  $("prev").onclick=()=>{st.pos--;render();if(window.KQMotion)KQMotion.swap($("card"),-1)};$("next").onclick=()=>{st.pos++;render();if(window.KQMotion)KQMotion.swap($("card"),1);window.scrollTo({top:$("card").offsetTop-12})};
+  if(r&&/*xw*/XW.showOld(q.id,st.wrong)) show(q,Array.isArray(r.pick)?r.pick:[r.pick]);
+}
+const same0=(p,a)=>p.length===a.length&&p.every(x=>a.includes(x));
+const same=(p,a,q)=>same0(p,a)||!!(q&&q.acc&&q.acc.some(s=>same0(p,s)));
+function answer(q,p){
+  const xwOk=same(p,q.a,q);/*xw*/
+  if(window.KQStats) KQStats.hit(xwOk);
+  res[q.id]={pick:p,ok:same(p,q.a,q)};
+  store.set("mri-res"+SFX,res);show(q,p);if(window.KQMotion)KQMotion.judge($("card"),xwOk);stats();dots();grpUI();/*xw*/XW.hit(q.id,xwOk,$("after"));
+}
+const ok0=(q,pick)=>same(pick,q.a,q);
+function show(q,pick){
+  const c=$("card");
+  c.querySelectorAll(".opt").forEach(b=>{const i=+b.dataset.i;b.disabled=true;
+    b.classList.remove("picked");
+    if(q.a.includes(i)||(q.acc&&ok0(q,pick)&&pick.includes(i)))b.classList.add("correct");else if(pick.includes(i))b.classList.add("wrong")});
+  const ok=same(pick,q.a,q);
+  $("after").innerHTML=`<p class="verdict ${ok?"ok":"ng"}">${ok?"正解":"不正解"}　正答は ${q.a.map(i=>"12345"[i]).join("・")}${q.a.length===1?"（"+q.o[q.a[0]]+"）":""}${q.acc?"（不適問題のため "+q.acc.filter(s=>!same0(s,q.a)).map(s=>s.map(i=>"12345"[i]).join("・")).join("、")+" も正解）":""}</p>
+    <div class="exp"><h3>解説</h3>${q.e}${/*tip*/KQTip.h(q.id)}${q.dup?`<p class="note">${q.dup} と同じ問題です（スライドに2回出てきます）。</p>`:""}${q.kk?`<p class="kk"><span>${q.kk.same?`<b>過去問 ${q.kk.n}</b> と同じ問題です${q.kk.note?"（"+q.kk.note+"）":""}。`:`似た問題が <b>過去問 ${q.kk.n}</b> にあります。`}</span><a class="btn" href="../kakomon/?q=${q.kk.id}">過去問で解く →</a></p>`:""}</div>`;
+  if(window.ZukaiMount) ZukaiMount($("after").querySelector(".exp"), q.zk||q.id);   // 段階図解（計算問題だけ）
+}
+$("catSel").onchange=e=>{st.cat=e.target.value;st.pos=0;build()};
+$("nAll").textContent=Q.length;
+$("shuffleBtn").onclick=()=>{st.shuffle=!st.shuffle;st.pos=0;build()};
+$("wrongBtn").onclick=()=>{st.wrong=!st.wrong;/*xw*/XW.fresh();st.pos=0;build()};
+let armed=false;
+$("resetBtn").onclick=e=>{ if(!armed){armed=true;e.target.textContent="もう一度押すと消去";setTimeout(()=>{armed=false;e.target.textContent="記録を消す"},3000);return}
+  res={};store.set("mri-res"+SFX,res);/*xw*/XW.reset();armed=false;e.target.textContent="記録を消しました";build()};
+build();
+})();
+</script>
+
+</body></html>

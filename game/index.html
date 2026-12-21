@@ -102,6 +102,10 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
 .rest{margin:0 0 10px;padding:10px 16px;border-radius:14px;background:var(--sheet);border:1px solid var(--line)}.rest .rh{margin:0;font-size:14px}.rest .rh small{display:block;color:var(--sub);font-size:12px}
 .rest .rb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.rest .rb button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:14px;padding:8px 4px;font:inherit;cursor:pointer;min-width:0}
 .rest .rb b{display:block;font-size:14px}.rest .rb small{display:block;font-size:11px;color:var(--sub);line-height:1.3}.lg .rsi{font-size:28px}
+.rest .rb img.rc{width:40px;height:40px;image-rendering:pixelated;display:block;margin:0 auto 4px}.rest .rb img.rv{width:100%;aspect-ratio:280/262;border-radius:8px;image-rendering:pixelated;display:block;margin:0 0 4px}
+.zk.zo{grid-template-columns:repeat(6,minmax(0,1fr))}.zk.zv{grid-template-columns:repeat(5,minmax(0,1fr));margin-top:8px}.zk.zo img,.zk.zv img{image-rendering:pixelated}.zk.zv img{border-radius:8px;aspect-ratio:280/262;height:auto}
+.zk.zo span,.zk.zv span{aspect-ratio:auto;display:flex;flex-direction:column;align-items:center;gap:2px}.zk.zo small,.zk.zv small{font-size:10.5px;color:var(--sub)}
+.lg .ic img.lz{width:56px;height:auto;border-radius:8px}
 .zone{margin:-4px 0 8px;font-size:13px;color:var(--sub);text-align:center}.zone b{color:var(--ink)}
 .bq{margin:4px 0 0;font-size:13px;text-align:center}
 .eggnext{display:flex;align-items:center;gap:8px;font-size:13px;margin:8px 0 0;border:1px dashed var(--line);border-radius:14px;padding:6px 10px}
@@ -119,7 +123,7 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
 .lgmore{display:block;width:100%;margin-top:6px;border:0;background:none;color:var(--accent);font:700 13px/1 var(--f-disp);padding:8px;cursor:pointer}
 </style>
 <link rel="stylesheet" href="enemy-dex.css?v=1">
-<script src="../shared/config.js?v=1795000000"></script><script src="../shared/account.js?v=1798300000"></script><script src="../shared/quiz-skin.js?v=1798700000"></script><script src="../shared/stats.js?v=1799100000"></script><script src="../shared/xsync.js?v=1799700000"></script><script src="../shared/game.js?v=9"></script><script src="../shared/game-home.js?v=6"></script><link rel="stylesheet" href="../shared/tabbar.css?v=1799300000"><script src="../shared/tabbar.js?v=1799300000" data-root="../" data-tab="game"></script><script src="../shared/update.js" defer></script>
+<script src="../shared/config.js?v=1795000000"></script><script src="../shared/account.js?v=1798300000"></script><script src="../shared/quiz-skin.js?v=1798700000"></script><script src="../shared/stats.js?v=1799100000"></script><script src="../shared/xsync.js?v=1799700000"></script><script src="../shared/game.js?v=10"></script><script src="../shared/game-home.js?v=6"></script><link rel="stylesheet" href="../shared/tabbar.css?v=1799300000"><script src="../shared/tabbar.js?v=1799300000" data-root="../" data-tab="game"></script><script src="../shared/update.js" defer></script>
 </head><body>
 <div class="top"><a href="../">‹ ホーム</a><b>塔</b><a href="rules.html">あそびかた</a></div>
 <div class="wrap" id="w"></div>
@@ -177,7 +181,11 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
     else if (e.k === "bs") { ic = im(e.e); tx = "<b>" + e.f + "階のボス</b> " + esc(G.enName(e.e)) + " をたおした！" + (e.c ? " ●" + e.c + "コイン" : "") + (e.g ? " 🥚卵をゲット" : ""); }
     else if (e.k === "ht") { ic = monIc(st, e, 1); tx = "<b>" + monNm(st, e) + "</b>が孵化した！"; }
     else if (e.k === "ev") { ic = monIc(st, e, e.s); tx = "<b>" + monNm(st, e) + "</b>が進化した！（" + esc(G.STAGE[e.s] || "") + "）"; }
-    else if (e.k === "rs") { ic = '<span class="rsi">⛺</span>'; tx = "<b>" + e.f + "階の休憩所</b>で" + (e.m ? "「" + esc(e.m) + "のお守り」をもらった" : e.z != null ? "景色「" + esc(G.ZONES[e.z]) + "」をのぞいた" : "コイン +" + e.c); }
+    else if (e.k === "rs") {
+      var cm = e.m ? G.charmById(e.m) || (G.CHARMS.filter(function (c) { return c.f.indexOf(e.m) >= 0; })[0]) : null;
+      ic = cm ? '<img src="' + G.charmImg(cm.id) + '" alt="">' : e.z != null ? '<img src="img/zone/z' + e.z + '.webp" alt="" class="lz">' : '<img src="' + G.charmImg("coin") + '" alt="">';
+      tx = "<b>" + e.f + "階の休憩所</b>で" + (cm ? "「" + esc(cm.n) + "のお守り」をもらった" : e.z != null ? "景色「" + esc(G.ZONES[e.z] || "") + "」をのぞいた" : "コイン +" + e.c);
+    }
     else if (e.k === "eg") { ic = monIc(st, e, 0); tx = esc((G.TYPES[e.ty] || {}).n || "") + "の卵をむかえた"; }
     else return "";
     return '<div class="lg ' + e.k + '"><span class="ic">' + ic + '</span><span class="tx">' + (e.t > seen0 ? '<span class="new">NEW</span>' : "") + tx + '<span class="tm">' + tm(e.t) + "</span></span></div>";
@@ -196,15 +204,15 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
     if (retHtml === null) retHtml = ret0 && ret0.t ? retCard(st) : "";
     h += retHtml;
     h += '<div class="sky"><canvas id="cv" width="280" height="262"></canvas><div id="lb"></div></div>';
-    var zi = G.zoneOf(F), zN = G.ZONES;
-    h += '<p class="zone">ゾーン <b>' + esc(zN[zi]) + "</b>（" + (zi * 10 + 1) + (zi < zN.length - 1 ? "〜" + (zi * 10 + 10) + "階）" : "階〜）") + (zi < zN.length - 1 ? "・次は <b>" + esc(zN[zi + 1]) + "</b>（あと" + (zi * 10 + 11 - F) + "階）" : "") + "</p>";
+    var zi = G.zoneOf(F), zN = G.ZONES, z0 = Math.floor((F - 1) / 10) * 10 + 1, lap = G.lapOf(F), nz = (zi + 1) % zN.length;
+    h += '<p class="zone">ゾーン <b>' + esc(zN[zi]) + "</b>" + (lap > 1 ? "（" + lap + "周目）" : "") + "（" + z0 + "〜" + (z0 + 9) + "階）・次は <b>" + esc(zN[nz]) + "</b>（あと" + (z0 + 10 - F) + "階）</p>";
     h += '<a class="btn nestb" href="nest.html">🏠 巣へ（飾りとなかま）</a>';
     // 休憩所（5・15・25…階）：3つまで保留OK。選ばなくても進む
     var rp = (st.rp || []).slice().sort(function (a, b) { return a - b; });
     if (rp.length) {
       var rf = rp[0];
       h += '<div class="rest"><p class="rh">⛺ <b>' + rf + "階の休憩所</b> どれにする？ <small>あとで選んでもOK" + (rp.length > 1 ? "（ほかに" + (rp.length - 1) + "つ）" : "") + "・選ばなくても進む</small></p><div class=\"rb\">" +
-        G.restOpts(st, rf).map(function (o) { return '<button type="button" data-rf="' + rf + '" data-rk="' + o.k + '"><b>' + o.n + "</b><small>" + esc(o.sub) + "</small></button>"; }).join("") + "</div></div>";
+        G.restOpts(st, rf).map(function (o) { return '<button type="button" data-rf="' + rf + '" data-rk="' + o.k + '">' + (o.img ? '<img src="' + o.img + '" alt="" class="' + (o.k === "v" ? "rv" : "rc") + '">' : "") + "<b>" + o.n + "</b><small>" + esc(o.sub) + "</small></button>"; }).join("") + "</div></div>";
     }
     var al = G.bossAlert(st);
     if (al && al.left) h += '<p class="bal"><img src="' + G.img(al.boss.k) + '" alt=""><span>あと' + al.left + "階で <b>" + esc(al.boss.n) + "</b>（" + esc(al.boss.s) + "）。" + esc(al.boss.s) + "を正解すると特効がたまる：いま <b>" + al.chg * 5 + "%</b> 先に削れる（最大50%）<br>たおすまで <b>あと約" + al.qs.all + "問</b>（" + esc(al.boss.s) + "を解けば約" + al.qs.subj + "問）</span></p>";
@@ -240,8 +248,6 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
         (i.nextEvo ? (i.stage ? "進化" : "孵化") + "まで あとLv" + (i.nextEvo - i.lv) + "<br><small>Lv" + i.nextEvo + "で・約" + G.qsFor(st, i.toEvo) + "問</small>" : "さいごの姿<br><small>これ以上は進化しない</small>") + "</span>" +
         (i.tb != null ? '<span class="tb"><i style="width:' + i.tb + '%"></i></span><small class="tbl">基礎 ' + i.tb + "%・臨床 " + (100 - i.tb) + "% → いまのままだと<b>" + esc(G.STAGE[i.tbType]) + "</b>（Lv30で決まる）</small>" : "") + "</div>";
     }).join("") + "</div>";
-    var nch = Object.keys(st.ch || {}).length, nvw = Object.keys(st.vw || {}).length;
-    if (nch || nvw) h += '<p class="tot">⛺ 集めたもの：お守り <b>' + nch + "/" + G.CHARMS.length + "</b>" + (nch ? "（" + Object.keys(st.ch).map(esc).join("・") + "）" : "") + "・景色 <b>" + nvw + "/" + (G.ZONES.length - 1) + "</b></p>";
     h += '<p class="tot">これまでに <b>' + (st.tq || 0).toLocaleString() + "問</b>・<b>" + (st.td || 0) + "日</b> 勉強した（休んだ日があっても減らない）</p>";
     var ne = G.nextEgg(st), nth = st.mons.length + (st.eggs || 0) + 1;
     h += '<p class="eggnext"><img src="' + G.img(G.bossOf(ne).k) + '" alt=""><span>🥚 <b>' + ne + "階のボス</b>をたおすと" + nth + "体目の卵（あと" + Math.max(0, ne - F) + '階）<small>卵がもらえるボス：10階・30階、そのあと50・70・90…と20階ごと</small></span></p>';
@@ -289,13 +295,18 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
     // 図鑑
     var zEn = Object.keys(st.z).length, zB = G.BOSSES.filter(function (b) { return st.dec[b.k]; }).length;
     h += "<h3>図鑑</h3><div class=\"tabs\" role=\"tablist\">" +
-      [["en", "敵 " + zEn], ["boss", "ボス " + zB + "/12"], ["mate", "なかま"]].map(function (t) { return '<button type="button" role="tab" data-z="' + t[0] + '" aria-selected="' + (zTab === t[0]) + '">' + t[1] + "</button>"; }).join("") + "</div>";
+      [["en", "敵 " + zEn], ["boss", "ボス " + zB + "/12"], ["mate", "なかま"], ["omo", "お守り"]].map(function (t) { return '<button type="button" role="tab" data-z="' + t[0] + '" aria-selected="' + (zTab === t[0]) + '">' + t[1] + "</button>"; }).join("") + "</div>";
     if (zTab === "en") {
       // 36体＋いままで出てきた素材屋さんの敵（会っていない敵はかげ）
       var NW = G.NEWS.length, unl = Math.min(NW, G.newUnlocked(F) + (F > 30 ? 24 : 0)), list = G.ENS.concat(G.ENS2).concat(G.NEWS.slice(0, unl));
       h += '<div class="zk">' + list.map(function (k) { return '<span class="' + (st.z[k] ? "" : "no") + '" data-e="' + k + '">' + im(k) + "</span>"; }).join("") + (unl < NW ? '<span class="q" style="grid-column:span 2;aspect-ratio:auto">' + (unl ? "あと" + (NW - unl) + "体" : "31階から<br>" + NW + "体") + "</span>" : "") + "</div>";
     } else if (zTab === "boss") {
       h += '<div class="zk bz">' + G.BOSSES.map(function (b) { return '<span class="' + (st.dec[b.k] ? "" : "no") + '" data-e="' + b.k + '">' + im(b.k) + "</span>"; }).join("") + "</div>";
+    } else if (zTab === "omo") {
+      // お守り（休憩所でもらう・Muse の絵）と景色（休憩所でのぞいたゾーン）
+      var ch = st.ch || {}, vw = st.vw || {};
+      h += '<div class="zk zo">' + G.CHARMS.map(function (c) { return '<span class="' + (ch[c.id] ? "" : "no") + '" title="' + esc(c.n) + 'のお守り"><img src="' + G.charmImg(c.id) + '" alt=""><small>' + (ch[c.id] ? esc(c.n) : "？") + "</small></span>"; }).join("") + "</div>";
+      h += '<div class="zk zv">' + G.ZONES.map(function (n, i) { var ok = vw[i] || i <= G.zoneOf(st.top || F) || (st.top || F) > 100; return '<span class="' + (ok ? "" : "no") + '"><img src="img/zone/z' + i + '.webp" alt=""><small>' + (ok ? esc(n) : "？") + "</small></span>"; }).join("") + "</div>";
     } else {
       // なかま図鑑：系統 × 段階。まだの姿はかげ、系統ごとひみつのものは「？」
       var got = {};
@@ -313,7 +324,7 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
         return '<div class="row"><img src="' + G.charImg(x) + '" alt="" style="width:44px;height:50px;object-fit:contain;flex:none"><span class="nm" style="color:var(--ink)"><b>' + esc(x.name) + '</b><br><span style="color:var(--sub);font-size:11.5px">最高Lv ' + G.lvOf(x.exp) + "・いっしょに" + x.fl + "階まで・" + x.days + "日いっしょ</span></span></div>";
       }).join("") + "</div>";
     }
-    h += '<div class="zsel" id="zsel">' + (zTab === "mate" ? "割った卵の系統と、進化した姿が入ります" : "タップで名前") + "</div>";
+    h += '<div class="zsel" id="zsel">' + (zTab === "mate" ? "割った卵の系統と、進化した姿が入ります" : zTab === "omo" ? "お守りは5・15・25…階の休憩所でもらえます（いまは集めるだけ）。景色は行ったゾーンと、休憩所でのぞいたゾーン" : "タップで名前") + "</div>";
 
     // 称号（とった記録で増える。1つえらぶとホームの名前のよこに出る）
     var bd = G.badges(st), nGot = bd.filter(function (x) { return x.got; }).length;
@@ -377,7 +388,7 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
   paint();
 
   // ドット絵の塔（開いたときに1回だけかく）
-  var ZONE_ART = false;   // Muse のゾーン背景（game/img/zone/z0〜z10.webp）を入れたら true に
+  var ZONE_ART = true;   // Muse のゾーン背景（game/img/zone/z0〜z9.webp、2026-12-21）
   function drawTower(st) {
     var F = st.fl, c = document.getElementById("cv"); if (!c) return;
     var x = c.getContext("2d"), W2 = 280, H = 262, OX = 50; /* 引きで見せる：横を広げて、もとの塔（幅179）を真ん中に */
@@ -387,14 +398,13 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
     var band = G.skyOf(F), sk = SK[band], starry = band === "night" || band === "space";
     sk.forEach(function (col, i) { R(0, i * 44, W2, 44, col); });
     sk.forEach(function (col, i) { if (!i || band === "space") return; x.fillStyle = col; for (var k = 0; k < W2; k += 4) x.fillRect(k + (i % 2) * 2, i * 44 - 2, 2, 2); });
-    // ゾーン（10階ごと）：仮の版はコードで空の色かぶせと島の色だけ変える。Muse の背景 game/img/zone/z<番号>.webp が届いたらそれを敷く
-    var zi = G.zoneOf(F), ZT = ["", "rgba(20,70,30,.18)", "rgba(25,20,45,.38)", "rgba(235,245,255,.30)", "rgba(240,200,120,.22)", "rgba(230,110,70,.14)", "rgba(215,228,222,.42)", "rgba(40,80,200,.16)", "rgba(255,255,255,.22)", "rgba(150,130,210,.20)", ""][zi];
-    if (ZT) { x.fillStyle = ZT; x.fillRect(0, 0, W2, H); }
-    var ZIMG = drawTower.z || (drawTower.z = {}), zimg = ZIMG[zi]; if (zimg && zimg.ok) x.drawImage(zimg, 0, 0, W2, H);
+    // ゾーン（10階ごと）：Muse の背景 game/img/zone/z0〜z9.webp（140×131のドットを2倍で280×262）を敷く。読めるまでは今までの空
+    var zi = G.zoneOf(F), ZIMG = drawTower.z || (drawTower.z = {}), zimg = ZIMG[zi], art = !!(zimg && zimg.ok);
+    if (art) { x.imageSmoothingEnabled = false; x.drawImage(zimg, 0, 0, W2, H); }
     else if (!zimg && ZONE_ART) { zimg = ZIMG[zi] = new Image(); zimg.onload = function () { zimg.ok = true; drawTower(G.state); }; zimg.src = "img/zone/z" + zi + ".webp"; }
-    if (starry) { x.fillStyle = "#e6f0ff"; for (var i = 0; i < 46; i++) x.fillRect((i * 53 + 7) % W2, (i * 97 + 3) % H, 1, 1); x.fillStyle = "#fff6c8"; [[30, 20], [150, 70], [20, 150]].forEach(function (p) { x.fillRect(p[0], p[1] - 1, 1, 3); x.fillRect(p[0] - 1, p[1], 3, 1); }); }
+    if (starry && !art) { x.fillStyle = "#e6f0ff"; for (var i = 0; i < 46; i++) x.fillRect((i * 53 + 7) % W2, (i * 97 + 3) % H, 1, 1); x.fillStyle = "#fff6c8"; [[30, 20], [150, 70], [20, 150]].forEach(function (p) { x.fillRect(p[0], p[1] - 1, 1, 3); x.fillRect(p[0] - 1, p[1], 3, 1); }); }
     x.translate(OX, 0);
-    if (band === "space") { x.fillStyle = "#c96bff"; x.beginPath(); x.arc(150, 36, 9, 0, 7); x.fill(); x.fillStyle = "#e0a8ff"; x.fillRect(144, 30, 4, 3); x.fillStyle = "#ffcf5a"; x.beginPath(); x.arc(22, 120, 5, 0, 7); x.fill(); }
+    if (band === "space" && !art) { x.fillStyle = "#c96bff"; x.beginPath(); x.arc(150, 36, 9, 0, 7); x.fill(); x.fillStyle = "#e0a8ff"; x.fillRect(144, 30, 4, 3); x.fillStyle = "#ffcf5a"; x.beginPath(); x.arc(22, 120, 5, 0, 7); x.fill(); }
     var cl = band === "night" ? ["#2b4670", "#3a5a86", "#20365a"] : band === "space" ? ["#241f48", "#30296a", "#1a1638"] : band === "eve" ? ["#ffe6cc", "#f6bf98", "#e49a7a"] : ["#ffffff", "#e2f2fd", "#b8daf4"];
     function cloud(cx, cy, s) { x.fillStyle = cl[2]; x.fillRect(cx - s * 4, cy + s, s * 8, 2); x.fillStyle = cl[1]; x.fillRect(cx - s * 4, cy, s * 8, s); x.fillStyle = cl[0]; x.fillRect(cx - s * 3, cy - s, s * 6, s + 1); x.fillRect(cx - s * 2, cy - s * 2, s * 3, s + 1); x.fillRect(cx, cy - s * 2 - 2, s * 2, s * 2); }
     function isle(cx, cy, w, fall) {
@@ -403,8 +413,8 @@ h3{font:700 15px/1.3 var(--f-disp);margin:20px 0 8px;display:flex;align-items:ba
       R(cx - w / 2, cy, w, 3, IC[0]); R(cx - w / 2, cy, w, 1, IC[1]); R(cx - w / 2 + 2, cy - 3, 3, 3, IC[2]); R(cx + w / 2 - 6, cy - 4, 4, 4, IC[2]);
       if (fall) { R(cx + w / 4, cy + 3, 3, 22, "rgba(200,240,255,.85)"); R(cx + w / 4 + 1, cy + 3, 1, 22, "#ffffff"); }
     }
-    if (band !== "space") { cloud(-12, 40, 4); cloud(160, 108, 3); isle(158, 52, 26, true); isle(-40, 92, 18, false); isle(170, 176, 12, false); R(140, 128, 4, 4, "#6b4a2e"); R(24, 196, 3, 3, "#6b4a2e"); R(150, 214, 5, 4, "#5e3f25"); }
-    if (band !== "space") { cloud(-30, 170, 4); cloud(212, 30, 3); isle(-24, 140, 20, true); isle(206, 120, 16, false); }
+    if (band !== "space" && !art) { cloud(-12, 40, 4); cloud(160, 108, 3); isle(158, 52, 26, true); isle(-40, 92, 18, false); isle(170, 176, 12, false); R(140, 128, 4, 4, "#6b4a2e"); R(24, 196, 3, 3, "#6b4a2e"); R(150, 214, 5, 4, "#5e3f25"); }
+    if (band !== "space" && !art) { cloud(-30, 170, 4); cloud(212, 30, 3); isle(-24, 140, 20, true); isle(206, 120, 16, false); }
     var TX = 46, TW = 64, FH = 26, BFH = 34, lo = Math.max(1, F - 3), hi = lo + 6, pos = [], y = 34; /* 上の20は「次のボス」の札の場所 */
     for (var f = hi; f >= lo; f--) { var hh = f % 10 === 0 ? BFH : FH; pos.push([f, y, hh]); y += hh; }
     var baseY = y;

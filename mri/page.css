@@ -1,0 +1,91 @@
+/* MRI完全対策ドリルの読みものページ（genri.html・iin.html）。ドリルと同じ方眼紙＋白いシート・赤ペン */
+:root{
+  --ground:#eef1f4; --grid:#dde3ea; --sheet:#ffffff; --ink:#18222f; --muted:#5d6876;
+  --rule:#cfd6de; --red:#c8322a; --red-soft:#fbe9e7; --ok:#1d7a4e; --ok-soft:#e3f3ea;
+  --chip:#e6ebf1; --focus:#2b6cb0; --blue:#2b55a6; --amber:#b86e00;
+  --f-body:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  --f-num:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --ground:#11161c; --grid:#1a222b; --sheet:#182029; --ink:#e7ecf1; --muted:#9aa6b3;
+  --rule:#2c3743; --red:#ff7a6e; --red-soft:#3a1f1d; --ok:#5fd39b; --ok-soft:#173327;
+  --chip:#232d38; --focus:#7fb2ff; --blue:#86a8f2; --amber:#e9ae4e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ground:#11161c; --grid:#1a222b; --sheet:#182029; --ink:#e7ecf1; --muted:#9aa6b3;
+  --rule:#2c3743; --red:#ff7a6e; --red-soft:#3a1f1d; --ok:#5fd39b; --ok-soft:#173327;
+  --chip:#232d38; --focus:#7fb2ff; --blue:#86a8f2; --amber:#e9ae4e; color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.8;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{max-width:860px;margin:0 auto;padding:16px max(16px,4vw) 120px}
+.top{font-size:.85rem;color:var(--muted);text-decoration:none;margin-right:16px}
+h1{font-size:1.5rem;margin:8px 0 4px;font-weight:900;text-wrap:balance}
+h2{font-size:1.2rem;margin:0 0 8px;font-weight:900}
+h2 .no{font-family:var(--f-num);color:var(--red);margin-right:8px}
+h3{font-size:1rem;margin:16px 0 4px;font-weight:900;color:var(--red)}
+p{margin:8px 0}
+ul,ol{margin:8px 0;padding-left:1.4em}
+li{margin:4px 0}
+b{color:var(--red)}
+.lead{color:var(--muted);margin:0 0 16px}
+.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:14px;padding:16px;margin:0 0 16px}
+.toc{columns:2;column-gap:16px;font-size:.9rem;padding-left:1.6em}
+.toc a{color:var(--ink)}
+@media (max-width:520px){.toc{columns:1}}
+.scroll{overflow-x:auto;margin:8px 0;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.6}
+th,td{border:1px solid var(--rule);padding:4px 8px;text-align:left;vertical-align:top}
+thead th{background:var(--chip);white-space:nowrap}
+tbody th{background:var(--chip);font-weight:700;min-width:5em;max-width:8em}
+td{min-width:6em}
+.fm{font-family:var(--f-num);background:var(--chip);border-radius:14px;padding:8px 10px;text-align:center;overflow-x:auto;margin:8px 0;font-size:.95rem}
+.easy{background:var(--ok-soft);border-radius:14px;padding:8px 10px;margin:8px 0}
+.easy::before{content:"🔰 やさしく言うと　";font-weight:700;color:var(--ok)}
+.trap{background:var(--red-soft);border-radius:14px;padding:8px 10px;margin:8px 0}
+.trap::before{content:"⚠ ひっかけ注意　";font-weight:700;color:var(--red)}
+.ex{background:var(--chip);border-radius:14px;padding:8px 10px;margin:8px 0}
+.ex summary{cursor:pointer;font-weight:700}
+.ex[open] summary{margin-bottom:4px}
+.kk{font-size:.85rem;color:var(--muted)}
+.drill{display:inline-block;margin-top:8px;font-size:.9rem;font-weight:700;color:var(--focus);text-decoration:none}
+figure{margin:8px 0;background:var(--sheet);border:1px solid var(--rule);border-radius:14px;padding:8px;overflow-x:auto}
+figcaption{font-size:.8rem;color:var(--muted);text-align:center;margin-top:4px}
+svg.fig{display:block;width:100%;min-width:300px;max-width:640px;height:auto;margin:0 auto}
+svg .ax{stroke:var(--muted);stroke-width:1;fill:none}
+svg .g{stroke:var(--grid);stroke-width:1}
+svg .l1{stroke:var(--red);stroke-width:2.2;fill:none}
+svg .l2{stroke:var(--blue);stroke-width:2.2;fill:none}
+svg .l3{stroke:var(--ok);stroke-width:2.2;fill:none}
+svg .l4{stroke:var(--amber);stroke-width:2.2;fill:none}
+svg .dash{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4;fill:none}
+svg .bx{fill:var(--chip);stroke:var(--ink);stroke-width:1.2}
+svg .bxr{fill:var(--red-soft);stroke:var(--red);stroke-width:1.2}
+svg .bxb{fill:none;stroke:var(--blue);stroke-width:1.6}
+svg text{fill:var(--ink);font:12px var(--f-body)}
+svg text.m{fill:var(--muted);font-size:11px}
+svg text.r{fill:var(--red);font-weight:700}
+svg text.b{fill:var(--blue);font-weight:700}
+svg text.o{fill:var(--ok);font-weight:700}
+svg .dot{fill:var(--ink)}
+svg .dotr{fill:var(--red)}
+svg .fillr{fill:var(--red);fill-opacity:.15}
+svg .fillb{fill:var(--blue);fill-opacity:.15}
+.pill{display:inline-block;border:1px solid var(--rule);border-radius:999px;padding:0 8px;font-size:.78rem;color:var(--muted);margin-left:4px}
+.pill.hot{border-color:var(--red);color:var(--red)}
+.back{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--sheet);border-radius:999px;padding:8px 16px;min-height:44px;font-size:.85rem;text-decoration:none}
+
+/* 図（tools/mri/figs.py） */
+.xf{margin:8px 0;padding:8px;border:1px solid var(--rule);border-radius:14px;background:var(--sheet);overflow-x:auto}.xf figcaption{font-size:.75rem;color:var(--muted);margin-top:4px}svg.zx{display:block;width:100%;max-width:520px;height:auto;margin:0 auto}svg.zx .zx-ax{stroke:var(--muted);stroke-width:1;fill:none}svg.zx .zx-l{stroke:var(--ink);stroke-width:2;fill:none}svg.zx .zx-b{stroke:var(--focus);stroke-width:2.2;fill:none}svg.zx .zx-dl{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 3;fill:none}svg.zx .zx-dash{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4;fill:none}svg.zx path.zx-r{stroke:var(--red);stroke-width:2.2;fill:none}svg.zx text.zx-r{fill:var(--red);font:700 12px var(--f-body,sans-serif)}svg.zx .zx-t{fill:var(--ink);font:700 12px var(--f-body,sans-serif)}svg.zx .zx-s{fill:var(--muted);font:11px var(--f-body,sans-serif)}svg.zx .zx-bx{fill:var(--chip);stroke:var(--rule);stroke-width:1}svg.zx .zx-hl{fill:var(--focus);fill-opacity:.16;stroke:var(--focus);stroke-width:1}
+/* スマホ：表は1行＝1カード（tbl.js が .stk と data-l を付ける） */
+@media (max-width:600px){
+  table.stk,table.stk tbody,table.stk tr,table.stk th,table.stk td{display:block;width:auto;min-width:0;max-width:none}
+  table.stk thead{display:none}
+  table.stk tr{border:1px solid var(--rule);border-radius:14px;padding:8px 16px;margin:0 0 8px;background:var(--sheet)}
+  table.stk th,table.stk td{border:0;padding:4px 0;background:none}
+  table.stk tr>:first-child{font-weight:700;font-size:1rem;padding:0 0 4px;border-bottom:1px solid var(--rule);margin-bottom:4px}
+  table.stk td[data-l]::before{content:attr(data-l);display:block;font-size:12px;font-weight:700;color:var(--muted);line-height:1.4}
+  table.stk td[data-l=""]::before{display:none}
+  .scroll:has(table.stk){overflow:visible}
+}

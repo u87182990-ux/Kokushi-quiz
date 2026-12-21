@@ -50,6 +50,8 @@ for d, dirs, names in os.walk(ROOT):
         elif low.endswith(TEXT) and not low.endswith(".webmanifest"):
             add(rel + n, p)
         elif low.endswith(IMG):
+            if rel == "game/img/pose/":
+                continue  # 巣のペットのポーズ630枚（約4MB）は巣を開いたときだけ読む（読めなければ立ち絵）
             add(rel + n, p, img=True)
 
 out = sorted(files.values(), key=lambda f: (f.get("i", 0), f["u"]))
