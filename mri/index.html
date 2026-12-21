@@ -2,6 +2,42 @@
 .q .tf .sym{display:inline-block;vertical-align:middle;width:70px;height:26px}.q .tf .sym svg{width:100%;height:100%}
 .exp .ref{margin-top:10px;font-size:.9rem;line-height:1.9}.exp .ref a{display:inline-block;margin-right:10px}
 figure.qsvg{background:var(--sheet);--card:var(--sheet);margin-bottom:10px}figure.qsvg svg{height:auto}
+
+/* 分野選択（A案：5グループのアコーディオン＋2列カード） */
+.gsel{display:flex;flex-direction:column;gap:8px}
+.gsel .lg{font-size:.75rem;color:var(--muted);margin:0}
+.gsel #grpRow{display:flex;flex-direction:column;gap:8px}
+.gall{font:inherit;width:100%;gap:8px;display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 16px;border:1px solid var(--rule);border-radius:14px;background:var(--sheet);color:var(--ink);font-weight:700;font-size:.95rem;cursor:pointer}
+.gall .n{font-family:var(--f-num);font-weight:700;white-space:nowrap}
+.gall[aria-pressed="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.gsec+.gsec{margin-top:0}
+.sh{font:inherit;width:100%;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border:1px solid var(--rule);border-radius:14px;background:var(--sheet);color:var(--ink);cursor:pointer;text-align:left}
+.sh .t{font-weight:700;font-size:.94rem;flex:1;line-height:1.3}
+.sh .s{font-size:.75rem;color:var(--muted);white-space:nowrap}
+.sh .s b{font-family:var(--f-num);color:var(--ink);font-weight:700}
+.sh .pm{width:20px;text-align:center;color:var(--muted);font-family:var(--f-num);font-size:1.1rem}
+.sh[aria-expanded="true"]{border-color:transparent;padding-left:4px;padding-right:4px}
+.sh .cur{font-size:.68rem;font-weight:700;background:var(--ink);color:var(--sheet);border-radius:999px;padding:0 8px;line-height:1.8;white-space:nowrap}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 8px}
+.cd{font:inherit;position:relative;min-width:0;min-height:88px;display:flex;flex-direction:column;gap:4px;padding:8px 10px 10px;border:1px solid var(--rule);border-radius:14px;background:var(--sheet);color:var(--ink);text-align:left;cursor:pointer}
+.cd:active{background:var(--chip)}
+.cd .nm{font-weight:700;font-size:.875rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-right:8px}
+.cd .sb{font-size:.72rem;color:var(--muted);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd .m{margin-top:auto;display:flex;justify-content:space-between;gap:4px;font-size:.75rem;color:var(--muted);white-space:nowrap}
+.cd .m b{font-family:var(--f-num);color:var(--ink);font-weight:700}
+.cd .m .ok{color:var(--ok);font-weight:700}
+.cd .bar{height:6px;border-radius:3px;background:var(--chip);box-shadow:inset 0 0 0 1px var(--rule);overflow:hidden}
+.cd .bar>i{display:block;height:100%;background:var(--ink);border-radius:3px}
+.cd[aria-pressed="true"]{border:2px solid var(--ink);padding:7px 9px 9px}
+.cd[aria-pressed="true"]::after{content:"選択中";position:absolute;top:-1px;right:-1px;background:var(--ink);color:var(--sheet);font-size:.65rem;font-weight:700;padding:0 8px;border-radius:0 12px 0 8px;line-height:1.8}
+.cd[aria-pressed="true"] .nm{padding-right:40px}
+.cd:disabled{opacity:.4;cursor:default}
+.cd:focus-visible,.sh:focus-visible,.gall:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.g2{animation:gfade .2s ease-out}
+@keyframes gfade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.g2{animation:none}}
+@media (max-width:359px){.g2{grid-template-columns:1fr}.cd{min-height:72px}}
+.empty .btn{margin-top:8px}
 </style><script src="../shared/config.js?v=1795000000"></script><script src="../shared/account.js?v=1798300000"></script><script src="../shared/xsync.js?v=1799700000"></script><script src="../shared/quiz-skin.js?v=1798700000"></script>
 <script src="../shared/stats.js?v=1799100000"></script>
 <title>MRI完全対策ドリル</title>
@@ -18,11 +54,11 @@ figure.qsvg{background:var(--sheet);--card:var(--sheet);margin-bottom:10px}figur
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --ground:#11161c; --grid:#1a222b; --sheet:#182029; --ink:#e7ecf1; --muted:#9aa6b3;
-  --rule:#2c3743; --red:#ff7a6e; --red-soft:#3a1f1d; --ok:#5fd39b; --ok-soft:#173327;
+  --rule:#3a4756; --red:#ff7a6e; --red-soft:#3a1f1d; --ok:#5fd39b; --ok-soft:#173327;
   --chip:#232d38; --focus:#7fb2ff; color-scheme:dark}}
 :root[data-theme="dark"]{
   --ground:#11161c; --grid:#1a222b; --sheet:#182029; --ink:#e7ecf1; --muted:#9aa6b3;
-  --rule:#2c3743; --red:#ff7a6e; --red-soft:#3a1f1d; --ok:#5fd39b; --ok-soft:#173327;
+  --rule:#3a4756; --red:#ff7a6e; --red-soft:#3a1f1d; --ok:#5fd39b; --ok-soft:#173327;
   --chip:#232d38; --focus:#7fb2ff; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--ground);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.7;
@@ -33,15 +69,15 @@ body{background:var(--ground);color:var(--ink);font-family:var(--f-body);font-si
   display:flex;flex-direction:column;gap:16px}
 header h1{font-size:1.6rem;font-weight:900;margin:0;letter-spacing:.02em;text-wrap:balance}
 header p{margin:2px 0 0;color:var(--muted);font-size:.85rem}
-.panel{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
-.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.panel{background:var(--sheet);border:1px solid var(--rule);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .lbl{font-size:.72rem;color:var(--muted);letter-spacing:.08em;min-width:3.5em}
-.chip{font:inherit;font-size:.82rem;border:1px solid var(--rule);background:var(--chip);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+.chip{font:inherit;font-size:.82rem;border:1px solid var(--rule);background:var(--chip);color:var(--ink);border-radius:999px;padding:0 16px;min-height:44px;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
 .chip:focus-visible,.opt:focus-visible,.btn:focus-visible,.dot:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .stats{display:flex;gap:18px;font-size:.85rem;color:var(--muted)}
 .stats b{font-family:var(--f-num);color:var(--ink);font-size:1.05rem}
-.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:18px 18px 20px;display:flex;flex-direction:column;gap:14px}
+.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:14px;padding:16px 16px 24px;display:flex;flex-direction:column;gap:16px}
 .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.78rem}
 .no{font-family:var(--f-num);font-weight:700;font-size:1rem}
 .tag{border:1px solid var(--rule);border-radius:4px;padding:1px 8px;color:var(--muted)}
@@ -151,7 +187,7 @@ svg .field{fill:var(--dose);fill-opacity:.18;stroke:var(--dose);stroke-width:1.2
   </section>
 
   <section class="panel" aria-label="出題の設定">
-        <div class="row"><span class="lbl">分野</span><span id="grpRow" class="row"></span></div>
+        <div class="gsel"><span class="lbl">分野</span><div id="grpRow"></div><p class="lg">バーの長さ＝解いた割合　／　％＝正答率</p></div>
     <div class="row"><span class="lbl">種類</span><span id="srcRow" class="row"></span></div>
     <div class="row"><span class="lbl">難しさ</span><span id="lvRow" class="row"></span></div>
     <div class="row"><span class="lbl">形式</span><span id="typRow" class="row"></span></div>
@@ -202,8 +238,37 @@ function chips(row, items, key){
 function seededShuffle(arr){ // stable per session
   const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;
 }
+const SECS=[
+  ["基礎・原理",["原理・緩和","TR・TE・コントラスト","パルス系列","空間エンコード・k空間","SNR・撮像パラメータ"]],
+  ["撮り方・画質",["高速撮像","脂肪抑制","アーチファクト"]],
+  ["装置・安全・機能",["装置・コイル・品質管理","安全・SAR・造影剤","拡散・灌流・機能","MRA・血流"]],
+  ["臨床・模試",[]],
+  ["委員の先生",[]]];
+GRPS.forEach(g=>{if(SECS.some(s=>s[1].includes(g)))return;(/^(委員長|副委員長|委員)：/.test(g)?SECS[4]:SECS[3])[1].push(g)});
+const secOf=g=>SECS.findIndex(s=>s[1].includes(g));
+if(st.open===undefined||new URLSearchParams(location.search).get("grp")) st.open=st.grp==="all"?-1:secOf(st.grp);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function gstat(qs){const n=qs.length;let d=0,ok=0;qs.forEach(q=>{const r=res[q.id];if(r){d++;if(r.ok)ok++}});return {n,d,ok}}
+function grpUI(){
+  const row=$("grpRow");
+  const all=gstat(Q);
+  let h=`<button class="gall" data-g="all" aria-pressed="${st.grp==="all"}"><span>すべての分野</span><span class="n">${all.d}/${all.n}問</span></button>`;
+  SECS.forEach(([t,gs],k)=>{
+    if(!gs.length)return;
+    const qs=Q.filter(q=>gs.includes(q.grp)),a=gstat(qs),op=st.open===k,has=gs.includes(st.grp);
+    h+=`<div class="gsec"><button class="sh${has?" has":""}" data-s="${k}" aria-expanded="${op}"><span class="t">${t}</span>${has&&!op?`<span class="cur">選択中</span>`:""}<span class="s">${gs.length}分野・<b>${a.d}</b>/${a.n}問</span><span class="pm" aria-hidden="true">${op?"−":"＋"}</span></button>`;
+    if(op){h+=`<div class="g2">`;gs.forEach(g=>{
+      const m=g.replace(/^(委員長|副委員長|委員)：/,"").match(/^(.*?)(?:（(.*)）)?$/),nm=m[1],sb=m[2]||"";
+      const b=gstat(Q.filter(q=>q.grp===g)),w=b.n?Math.round(b.d/b.n*100):0,done=b.n&&b.d===b.n;
+      h+=`<button class="cd" data-g="${esc(g)}" aria-pressed="${st.grp===g}" aria-label="${esc(g)}、${b.n}問中${b.d}問解いた${b.d?"、正答率"+Math.round(b.ok/b.d*100)+"%":""}${done?"、完了":""}"><span class="nm">${esc(nm)}</span>${sb?`<span class="sb">${esc(sb)}</span>`:""}<span class="m"><span>${done?`<span class="ok">✓ 完了</span> `:""}<b>${b.d}</b>/${b.n}問</span><span>${b.d?`正答 <b>${Math.round(b.ok/b.d*100)}%</b>`:"未着手"}</span></span><span class="bar"><i style="width:${w}%"></i></span></button>`});
+      h+=`</div>`}
+    h+=`</div>`});
+  row.innerHTML=h;
+  row.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{st.grp=b.dataset.g;st.pos=0;st.cat="all";build()});
+  row.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const k=+b.dataset.s;st.open=st.open===k?-1:k;grpUI();store.set("mri-st"+SFX,st)});
+}
 function build(){
-  chips($("grpRow"),[["all","すべて"],...GRPS.map(g=>[g,g+"（"+Q.filter(q=>q.grp===g).length+"）"])],"grp");
+  grpUI();
   const inG=q=>st.grp==="all"||q.grp===st.grp;
   chips($("srcRow"),[["all","すべて"],...["オリジナル","模試","過去問"].map(s=>[s,s+"（"+Q.filter(q=>inG(q)&&q.src===s).length+"）"])],"src");
   chips($("lvRow"),[["all","すべて"],["3","★★★ 難しいだけ（"+Q.filter(q=>inG(q)&&q.lv===3).length+"）"],["12","★〜★★（"+Q.filter(q=>inG(q)&&q.lv<3).length+"）"]],"lv");
@@ -239,7 +304,7 @@ function render(){
   /*rs*/KQResume.save(st,order,XW.on);
   /*xw*/if(!XW.on)store.set("mri-st"+SFX,st);stats();dots();
   const c=$("card");
-  if(!order.length){/*xw*/if(XW.empty(c))return;c.innerHTML=`<p class="empty">${st.wrong?"間違えた問題はありません。":"条件に合う問題がありません。"}</p>`;return}
+  if(!order.length){/*xw*/if(XW.empty(c))return;c.innerHTML=`<div class="empty"><p>${st.wrong?"この条件で間違えた問題はありません。よくできています。":"この条件に合う問題がありません。"}</p><button class="btn" id="emptyReset">${st.wrong?"全部の問題にもどす →":"しぼりこみを外す →"}</button></div>`;$("emptyReset").onclick=()=>{st.wrong=false;st.src="all";st.typ="all";st.lv="all";st.cat="all";st.pos=0;build()};return}
   const q=order[st.pos], r=res[q.id];
   memo.sync(q.id);
   const nums="12345";
@@ -270,7 +335,7 @@ function answer(q,p){
   const xwOk=same(p,q.a,q);/*xw*/
   if(window.KQStats) KQStats.hit(xwOk);
   res[q.id]={pick:p,ok:same(p,q.a,q)};
-  store.set("mri-res"+SFX,res);show(q,p);if(window.KQMotion)KQMotion.judge($("card"),xwOk);stats();dots();/*xw*/XW.hit(q.id,xwOk,$("after"));
+  store.set("mri-res"+SFX,res);show(q,p);if(window.KQMotion)KQMotion.judge($("card"),xwOk);stats();dots();grpUI();/*xw*/XW.hit(q.id,xwOk,$("after"));
 }
 const ok0=(q,pick)=>same(pick,q.a,q);
 function show(q,pick){
