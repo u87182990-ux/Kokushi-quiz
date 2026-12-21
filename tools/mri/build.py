@@ -4,7 +4,7 @@ import json, os, random, re, sys, html
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 from qlib import Q
-import q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, qi, qi2, qm  # noqa: F401（add() で Q に入る）
+import q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, qc, qi, qi2, qm  # noqa: F401（add() で Q に入る）
 
 ORDER = ["原理・緩和", "TR・TE・コントラスト", "パルス系列", "空間エンコード・k空間", "SNR・撮像パラメータ", "高速撮像",
          "脂肪抑制", "アーチファクト", "装置・コイル・品質管理", "安全・SAR・造影剤", "拡散・灌流・機能", "MRA・血流",
