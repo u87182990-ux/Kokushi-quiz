@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive">
+<meta charset="utf-8"><script src="shared/mode.js?v=1800260000"></script>
+<meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>国試ドリル</title>
 <meta name="description" content="診療放射線技師国家試験の過去問と対策問題。ニックネームで記録を保存できます。">
@@ -9,6 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
 <script src="shared/config.js?v=1795000000"></script>
 <script src="shared/account.js?v=1798300000"></script>
+<script src="shared/palette.js?v=1800260000"></script>
 <script src="shared/xsync.js?v=1799700000"></script>
 <script src="shared/stats.js?v=1799100000"></script>
 <script src="shared/srs.js?v=1796600000"></script><script src="shared/xweak.js?v=1799100000"></script><script src="shared/plan.js?v=1800300000"></script>
@@ -462,10 +464,20 @@ body{letter-spacing:.01em}
 #mode-login,#mode-new{min-height:44px;box-shadow:none!important}
 html:not([data-skin]) .tile{border-radius:14px}
 small{font-size:max(12px,.85em)}
-/* 2026-12-22 標準の見た目＝セージ×クリーム（りょうさん・島田さん「A」）。テーマを選んだ人・「青（前の標準）」の人には当てない */
-:root:not([data-skin]){--paper:#E8F0E6;--sheet:#FFFDF8;--ink:#1d2521;--sub:#5c6660;--line:#c7d8cb;--line2:#adc5b6;--accent:#2F6B4F;--accent-ink:#ffffff;--accent-soft:#e2eae6;--box:#23503b;--glow:#C9A227;--warm:#a8841a;--h0:#d2e0d4;--h1:#c1d3ca;--h2:#8dae9e;--h3:#4e8169;--h4:#26563f;--bar:rgba(255,253,248,.9)}
-@media (prefers-color-scheme:dark){:root:not([data-skin]):not([data-theme="light"]){--paper:#15201b;--sheet:#1d2a23;--ink:#e7ece9;--sub:#a0aaa4;--line:#20362b;--line2:#223d30;--accent:#8dae9e;--accent-ink:#121614;--accent-soft:#20342a;--box:#1f3c2f;--glow:#C9A227;--warm:#e0bd4a;--h0:#1e2e26;--h1:#234133;--h2:#295440;--h3:#598972;--h4:#8dae9e;--bar:rgba(18,22,20,.88)}}
-:root:not([data-skin])[data-theme="dark"]{--paper:#15201b;--sheet:#1d2a23;--ink:#e7ece9;--sub:#a0aaa4;--line:#20362b;--line2:#223d30;--accent:#8dae9e;--accent-ink:#121614;--accent-soft:#20342a;--box:#1f3c2f;--glow:#C9A227;--warm:#e0bd4a;--h0:#1e2e26;--h1:#234133;--h2:#295440;--h3:#598972;--h4:#8dae9e;--bar:rgba(18,22,20,.88)}
+/* 色テーマの見本（2026-12-22） */
+.pal-mode{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px}
+.pal-mode button{min-height:44px;padding:8px;border:1px solid var(--line2);border-radius:8px;background:var(--sheet);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.pal-mode button[aria-pressed="true"]{border:2px solid var(--accent);padding:7px;font-weight:700;background:var(--accent-soft)}
+.pal-g{margin:8px 0 4px;font-size:13px;font-weight:700;color:var(--sub)}
+.pal-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.pal-row button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;padding:8px 4px;border:1px solid var(--line2);border-radius:8px;background:var(--sheet);color:var(--ink);font:inherit;font-size:12px;line-height:1.3;cursor:pointer}
+.pal-row button i{display:grid;place-items:center;width:32px;height:32px;border-radius:999px;border:1px solid var(--line2)}
+.pal-row button i b{width:14px;height:14px;border-radius:999px}
+.pal-row button[aria-pressed="true"]{border:2px solid var(--accent);padding:7px 3px;font-weight:700}
+.pal-row button[aria-pressed="true"] span::before{content:"✓ "}
+.pal-subj{display:flex;align-items:center;gap:8px;margin-top:16px;min-height:44px;cursor:pointer}
+.pal-subj input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--accent)}
+.pal-subj span{display:grid;gap:2px}.pal-subj small{color:var(--sub);line-height:1.5}
 
 /* 2026-12-22 第2弾：演習モード・追加ドリルは「リスト」（絵文字アイコンなし・1行＝1つ・右に件数バッジと ›） */
 html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) .modes{grid-template-columns:1fr;gap:0;background:var(--sheet);border:1px solid var(--line);border-radius:14px;overflow:hidden}
@@ -753,8 +765,7 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
       <div id="look-body" hidden>
       <p class="note">自分の好きな見た目にできます。えらんだ設定は、ログインしていればほかの端末でも同じになります。</p>
       <div class="look-pick" id="look-theme" role="group" aria-label="見た目">
-        <button type="button" data-theme=""><b>にぎやか</b><small>ふつう。セージ×クリームと科目ごとの色</small></button>
-        <button type="button" data-theme="blue"><b>青（前の標準）</b><small>2026年12月までの青い見た目</small></button>
+        <button type="button" data-theme=""><b>にぎやか</b><small>ふつう。下で色を選べる</small></button>
         <button type="button" data-theme="a"><b>誌面</b><small>雑誌みたい。明朝の大きな数字と罫線</small></button>
         <button type="button" data-theme="b"><b>方眼ノート</b><small>ノートと手書き。青ペンと赤ペン</small></button>
         <button type="button" data-theme="c"><b>モノ</b><small>白と黒だけ。静かで締まった画面</small></button>
@@ -762,6 +773,17 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
         <button type="button" data-theme="e"><b>雪とシマエナガ</b><small>白と氷色の静かな冬。雪の結晶つき</small></button>
         <button type="button" data-theme="f" hidden><b>B案</b><small>むらさきのキャラ。絵は自分で読みこむ</small></button>
         <button type="button" data-theme="simple"><b>シンプル</b><small>飾りを減らして、すっきり一覧に</small></button>
+      </div>
+      <div id="look-mode-box">
+        <p class="note" style="margin:16px 0 8px"><b>明るさ</b></p>
+        <div class="pal-mode" id="look-mode" role="group" aria-label="明るさ">
+          <button type="button" data-mode="light">ライト</button><button type="button" data-mode="dark">ダーク</button><button type="button" data-mode="auto">スマホに合わせる</button>
+        </div>
+      </div>
+      <div id="look-color">
+        <p class="note" style="margin:16px 0 8px"><b>色</b>（「にぎやか」「シンプル」のとき）</p>
+        <div id="look-pal"></div>
+        <label class="pal-subj"><input type="checkbox" id="look-subj" role="switch"><span><b>科目ごとの色</b><small>オン：ドリルはそれぞれの科目の色。選んだ色はホームと過去問に／オフ：全部のページが選んだ色</small></span></label>
       </div>
       <p class="note" style="margin-bottom:8px"><b>ホームに出すもの</b>（チェックを外すとかくれます・↑↓で順番）</p>
       <ul class="blk-list" id="look-blks"></ul>
@@ -1407,7 +1429,8 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
     const l = avGet().look || {};
     const order = (Array.isArray(l.order) ? l.order : []).filter(k => BLKS[k]);
     for (const k of BLK_DEF) if (!order.includes(k)) order.splice(BLK_DEF.indexOf(k), 0, k);
-    return { theme: ["simple", "blue", "a", "b", "c", "d", "e", "f"].includes(l.theme) ? l.theme : "", order, hide: (Array.isArray(l.hide) ? l.hide : []).filter(k => BLKS[k]) };
+    const blue = l.theme === "blue";   // 2026-12-22 の「青（前の標準）」は色の1つ（pal: old）に移した
+    return { theme: ["simple", "a", "b", "c", "d", "e", "f"].includes(l.theme) ? l.theme : "", pal: blue ? "old" : (window.KQPal && KQPal.PALS.some(p => p.id === l.pal) ? l.pal : "old"), subj: l.subj !== false, mode: ["light", "dark", "auto"].includes(l.mode) ? l.mode : (window.KQMode ? KQMode.get() : "light"), order, hide: (Array.isArray(l.hide) ? l.hide : []).filter(k => BLKS[k]) };
   }
   let lookTimer = null;
   function lookPut(l){
@@ -1419,7 +1442,8 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
   }
   function applyLook(){
     const l = lookGet(), home = $("#v-home");
-    applySkin(l.theme); if (window.KQTab) KQTab.skin();
+    if (window.KQMode && KQMode.get() !== l.mode) KQMode.set(l.mode);
+    applySkin(l.theme); if (window.KQPal) KQPal.apply(l); if (window.KQTab) KQTab.skin();
     for (const k of l.order) { const b = home.querySelector(`.blk[data-blk="${k}"]`); if (b) { home.appendChild(b); b.hidden = l.hide.includes(k); } }
     { const g = $("#gm-on"); if (g) home.appendChild(g); }   // ゲームの入口はいつもホームのいちばん下（並べかえのあと上に来ていた）
     if (window.KQShima) requestAnimationFrame(KQShima.paint);   // 雪とシマエナガのときだけ、カードの端にシマエナガ
@@ -1428,6 +1452,13 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
   function paintLook(){
     const l = lookGet();
     document.querySelectorAll("#look-theme button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.theme === l.theme)));
+    if (window.KQPal) {
+      const gs = [...new Set(KQPal.PALS.map(p => p.g))], on = l.theme === "" || l.theme === "simple";
+      $("#look-color").hidden = !on;
+      $("#look-pal").innerHTML = gs.map(g => `<p class="pal-g">${g}</p><div class="pal-row">` + KQPal.PALS.filter(p => p.g === g).map(p => `<button type="button" data-pal="${p.id}" aria-pressed="${p.id === l.pal}"><i style="background:${p.bg}"><b style="background:${p.a}"></b></i><span>${p.n}</span></button>`).join("") + "</div>").join("");
+      $("#look-subj").checked = l.subj;
+      document.querySelectorAll("#look-mode button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === l.mode)));
+    }
     const cur = document.querySelector(`#look-theme button[data-theme="${l.theme}"] b`); $("#look-now").textContent = cur ? cur.textContent : "にぎやか";
     $("#look-blks").innerHTML = l.order.map((k, i) => `<li class="${l.hide.includes(k) ? "off" : ""}"><label><input type="checkbox" data-k="${k}"${l.hide.includes(k) ? "" : " checked"}>${BLKS[k]}</label><button type="button" data-up="${k}" aria-label="${BLKS[k]}を上へ"${i ? "" : " disabled"}>↑</button><button type="button" data-down="${k}" aria-label="${BLKS[k]}を下へ"${i < l.order.length - 1 ? "" : " disabled"}>↓</button></li>`).join("");
   }
@@ -1442,6 +1473,20 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
     const l = lookGet(); l.hide = e.target.checked ? l.hide.filter(x => x !== k) : [...l.hide, k];
     lookPut(l); $("#look-msg").textContent = e.target.checked ? `「${BLKS[k]}」をホームに出します。` : `「${BLKS[k]}」をホームからかくしました。`;
   });
+  $("#look-pal").addEventListener("click", e => {
+    const b = e.target.closest("button[data-pal]"); if (!b) return;
+    const l = lookGet(); l.pal = b.dataset.pal; lookPut(l);
+    const p = KQPal.find(l.pal); $("#look-msg").textContent = `色を「${p.n}」にしました。` + (l.subj ? "ドリルは科目ごとの色のままです。" : "");
+  });
+  $("#look-mode").addEventListener("click", e => {
+    const b = e.target.closest("button[data-mode]"); if (!b) return;
+    const l = lookGet(); l.mode = b.dataset.mode; lookPut(l);
+    $("#look-msg").textContent = { light: "ライトにしました。", dark: "ダークにしました。", auto: "スマホの設定に合わせます。" }[l.mode] + (KQPal.find(l.pal).night ? "（夜の色はいつも暗い色です）" : "");
+  });
+  $("#look-subj").addEventListener("change", e => {
+    const l = lookGet(); l.subj = e.target.checked; lookPut(l);
+    $("#look-msg").textContent = l.subj ? "ドリルは科目ごとの色にします。" : "全部のページを選んだ色にします。";
+  });
   $("#look-blks").addEventListener("click", e => {
     const b = e.target.closest("button[data-up],button[data-down]"); if (!b) return;
     const l = lookGet(), k = b.dataset.up || b.dataset.down, i = l.order.indexOf(k), j = b.dataset.up ? i - 1 : i + 1;
@@ -1450,7 +1495,7 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
     lookPut(l); $("#look-msg").textContent = "";
     const nb = $(`#look-blks button[data-${b.dataset.up ? "up" : "down"}="${k}"]`); if (nb && !nb.disabled) nb.focus();
   });
-  $("#look-reset").onclick = () => { lookPut({ theme: lookGet().theme, order: [...BLK_DEF], hide: [] }); $("#look-msg").textContent = "ホームの並びをもとにもどしました（見た目はそのまま）。"; };
+  $("#look-reset").onclick = () => { lookPut(Object.assign(lookGet(), { order: [...BLK_DEF], hide: [] })); $("#look-msg").textContent = "ホームの並びをもとにもどしました（見た目はそのまま）。"; };
   window.addEventListener("kq-avatar", () => { applyLook(); paintLook(); });   // クラウドから新しい設定が来たとき
 
   /* ---------- 追加ドリル（自分で選んだものだけ出す） ---------- */
