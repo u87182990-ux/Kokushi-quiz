@@ -43,7 +43,11 @@
   function lift(A, L) { for (var w = 0; w < .9; w += .02) { var x = mix(A, "#ffffff", w); if (okL(x) >= L) return x; } return mix(A, "#ffffff", .9); }
   var DK = "#121614", DS = "#1a1f1c";
   /* p=地 s=カード i=文字 u=補足 l=線 l2=濃い線 a=強調 ai=強調の上の文字 as=強調の薄い色 b=濃いパネル g=差し色 w=温かい数字 h0-h4=カレンダー */
+  /* 白い文字をのせても読める濃さ（明暗差4.5以上）まで、強調色を少しだけ濃くする（2026-12-22：さくら・ピーチ・ミントが4.2〜4.3だった） */
+  function lumY(h) { var c = hx(h).map(function (v) { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
+  function ink45(A) { for (var w = 0; w < .5; w += .02) { var x = mix(A, "#000000", w); if (1.05 / (lumY(x) + .05) >= 4.6) return x; } return mix(A, "#000000", .5); }
   function light(B, A, S) {
+    A = ink45(A);
     return { p: B, s: "#FFFDF8", i: "#1d2521", u: "#5c6660", l: mix(A, B, .82), l2: mix(A, B, .68), a: A, ai: "#ffffff", as: mix(A, "#ffffff", .86),
       b: mix(A, "#000000", .25), g: S, w: mix(S, "#000000", .15), pb: "#1d6fd8",
       h: [mix(A, B, .88), mix(A, "#ffffff", .7), mix(A, "#ffffff", .45), mix(A, "#ffffff", .15), mix(A, "#000000", .2)], bar: "rgba(255,253,248,.92)", dark: 0 };
@@ -104,6 +108,13 @@
     if (!el) { el = document.createElement("style"); el.id = "kq-pal"; (document.head || document.documentElement).appendChild(el); }
     el.textContent = css;
   }
-  window.KQPal = { PALS: PALS, SUBJ: SUBJ, apply: apply, pick: pick, find: find };
+  /* 色えらびの見本用：その色のいまの明るさ（ライト／ダーク）での 地・カード・文字・補足・強調 */
+  function colors(id, dk) {
+    var P = find(id);
+    if (P.id === "old") return dk ? { p: "#0b111a", s: "#121b27", i: "#e6edf5", u: "#9fb0c2", a: "#7fb2ff", ai: "#0b111a", l: "#243246" } : { p: "#EEF2F6", s: "#FFFFFF", i: "#152033", u: "#5d6876", a: "#1D6FD8", ai: "#FFFFFF", l: "#d5dde6" };
+    if (P.night) return night(P.bg, P.a, P.s);
+    return dk ? dark(P.bg, P.a, P.s) : light(P.bg, P.a, P.s);
+  }
+  window.KQPal = { PALS: PALS, SUBJ: SUBJ, apply: apply, pick: pick, find: find, colors: colors };
   apply();
 })();

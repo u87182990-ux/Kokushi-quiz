@@ -468,13 +468,19 @@ small{font-size:max(12px,.85em)}
 .pal-mode{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px}
 .pal-mode button{min-height:44px;padding:8px;border:1px solid var(--line2);border-radius:8px;background:var(--sheet);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 .pal-mode button[aria-pressed="true"]{border:2px solid var(--accent);padding:7px;font-weight:700;background:var(--accent-soft)}
-.pal-g{margin:8px 0 4px;font-size:13px;font-weight:700;color:var(--sub)}
-.pal-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
-.pal-row button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;padding:8px 4px;border:1px solid var(--line2);border-radius:8px;background:var(--sheet);color:var(--ink);font:inherit;font-size:12px;line-height:1.3;cursor:pointer}
-.pal-row button i{display:grid;place-items:center;width:32px;height:32px;border-radius:999px;border:1px solid var(--line2)}
-.pal-row button i b{width:14px;height:14px;border-radius:999px}
-.pal-row button[aria-pressed="true"]{border:2px solid var(--accent);padding:7px 3px;font-weight:700}
-.pal-row button[aria-pressed="true"] span::before{content:"✓ "}
+.pal-g{margin:16px 0 8px;font-size:14px;font-weight:700;color:var(--ink)}
+.pal-g small{display:block;font-weight:400;color:var(--sub);font-size:13px;line-height:1.5}
+.pal-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pal-row button{display:grid;gap:8px;padding:8px;border:1px solid var(--line2);border-radius:8px;background:var(--sheet);color:var(--ink);font:inherit;font-size:14px;line-height:1.35;text-align:left;cursor:pointer}
+/* 見本：その色の地の上に、カード（文字2行）と強調のボタンを小さく描く */
+.pal-row .pv{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:8px;border-radius:8px;border:1px solid var(--pl)}
+.pal-row .pv i{display:grid;gap:4px;padding:8px;border-radius:8px;background:var(--ps);border:1px solid var(--pl)}
+.pal-row .pv i b{display:block;height:4px;border-radius:999px;background:var(--pi);width:90%}
+.pal-row .pv i b+b{background:var(--pu);width:60%}
+.pal-row .pv em{font-style:normal;font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;background:var(--pa);color:var(--pai)}
+.pal-row button[aria-pressed="true"]{border:2px solid var(--accent);padding:7px;font-weight:700}
+.pal-row button[aria-pressed="true"] > span:last-child::before{content:"✓ "}
+.pal-note{margin:8px 0 0;font-size:13px;line-height:1.6;color:var(--sub)}
 .pal-subj{display:flex;align-items:center;gap:8px;margin-top:16px;min-height:44px;cursor:pointer}
 .pal-subj input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--accent)}
 .pal-subj span{display:grid;gap:2px}.pal-subj small{color:var(--sub);line-height:1.5}
@@ -779,6 +785,7 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
         <div class="pal-mode" id="look-mode" role="group" aria-label="明るさ">
           <button type="button" data-mode="light">ライト</button><button type="button" data-mode="dark">ダーク</button><button type="button" data-mode="auto">スマホに合わせる</button>
         </div>
+        <p class="pal-note" id="look-mode-note" hidden>いまは「夜」の色なので、明るさの設定に関係なく暗い画面です。明るい画面にしたいときは、下で夜以外の色を選んでください。</p>
       </div>
       <div id="look-color">
         <p class="note" style="margin:16px 0 8px"><b>色</b>（「にぎやか」「シンプル」のとき）</p>
@@ -1455,7 +1462,13 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
     if (window.KQPal) {
       const gs = [...new Set(KQPal.PALS.map(p => p.g))], on = l.theme === "" || l.theme === "simple";
       $("#look-color").hidden = !on;
-      $("#look-pal").innerHTML = gs.map(g => `<p class="pal-g">${g}</p><div class="pal-row">` + KQPal.PALS.filter(p => p.g === g).map(p => `<button type="button" data-pal="${p.id}" aria-pressed="${p.id === l.pal}"><i style="background:${p.bg}"><b style="background:${p.a}"></b></i><span>${p.n}</span></button>`).join("") + "</div>").join("");
+      const md = window.KQMode ? KQMode.get() : "light", dk = md === "dark" || (md === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+      const GN = { "夜": "夜<small>明るさを「ライト」にしていても、いつも暗い画面になる色です</small>" };
+      $("#look-pal").innerHTML = gs.map(g => `<p class="pal-g">${GN[g] || g}</p><div class="pal-row">` + KQPal.PALS.filter(p => p.g === g && !p.hide).map(p => {
+        const c = KQPal.colors(p.id, dk);
+        return `<button type="button" data-pal="${p.id}" aria-pressed="${p.id === l.pal}"><span class="pv" aria-hidden="true" style="background:${c.p};--ps:${c.s};--pl:${c.l};--pi:${c.i};--pu:${c.u};--pa:${c.a};--pai:${c.ai}"><i><b></b><b></b></i><em>ボタン</em></span><span>${p.n}</span></button>`;
+      }).join("") + "</div>").join("");
+      $("#look-mode-note").hidden = !(KQPal.find(l.pal).night && on);
       $("#look-subj").checked = l.subj;
       document.querySelectorAll("#look-mode button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === l.mode)));
     }
