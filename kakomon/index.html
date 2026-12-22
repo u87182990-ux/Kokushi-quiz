@@ -220,7 +220,7 @@ body.rd-on .kqt-mini{bottom:calc(104px + env(safe-area-inset-bottom))}
 .mt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 .mt:disabled{opacity:.4;cursor:not-allowed}
 .mt .dot{width:14px;height:14px;border-radius:50%;background:currentColor}
-.mt[data-tool="ink"] .dot{background:var(--ink)} .mt[data-tool="red"] .dot{background:var(--ng)} .mt[data-tool="blue"] .dot{background:var(--accent)}
+.mt[data-tool="ink"] .dot{background:var(--ink)} .mt[data-tool="red"] .dot{background:var(--ng)} .mt[data-tool="blue"] .dot{background:var(--pen-blue,var(--accent))}
 .memo-pad{position:relative;flex:1;min-height:340px;touch-action:none;cursor:crosshair;
   background-color:var(--sheet);background-image:radial-gradient(circle,var(--line2) 1px,transparent 1.2px);background-size:24px 24px;background-position:12px 12px}
 .memo-pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
@@ -290,7 +290,7 @@ body.rd-on .kqt-mini{bottom:calc(104px + env(safe-area-inset-bottom))}
 @media (min-width:760px){
   body.memo-open #view-mock.exam{grid-template-columns:minmax(0,1fr) clamp(300px,40%,480px);align-items:start}
 }
-</style><link rel="stylesheet" href="../shared/ui.css?v=1800230000"><script src="../shared/ui.js?v=1800220000" defer></script>
+</style><link rel="stylesheet" href="../shared/ui.css?v=1800240000"><script src="../shared/ui.js?v=1800240000" defer></script>
 
 <div class="wrap">
   <header class="top">
@@ -798,7 +798,7 @@ const memo = (() => {
   let strokes = [], cur = null, penSeen = false, W = 0, H = 0, dpr = 1;
   try { indexedDB.deleteDatabase("kq-rdmemo"); } catch {}   // 2026-12-12 まで解説だけ見るで保存していたメモ（いまは保存しない）
   const savePref = () => { try { localStorage.setItem(MLS, JSON.stringify({ tool, open })); } catch {} };
-  const color = c => getComputedStyle(document.documentElement).getPropertyValue(c === "red" ? "--ng" : c === "blue" ? "--accent" : "--ink").trim() || "#000";
+  const color = c => getComputedStyle(document.documentElement).getPropertyValue(c === "red" ? "--ng" : c === "blue" ? (getComputedStyle(document.documentElement).getPropertyValue("--pen-blue").trim() ? "--pen-blue" : "--accent") : "--ink").trim() || "#000";
   const widthOf = (s, p) => s.mode === "erase" ? 26 : 2.4 * (0.35 + p * 1.3);
   function seg(s, a, b){
     ctx.globalCompositeOperation = s.mode === "erase" ? "destination-out" : "source-over";

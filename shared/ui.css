@@ -165,7 +165,6 @@ html body #f-q{min-height:44px;padding:8px 16px}
 html body .row{gap:8px}
 html body button.item{padding:8px 16px}
 html body .choice{padding:10px 16px}
-html body .bubble{padding:4px}
 html body .memo-bar{gap:8px}
 html body #memo-toggle{padding:8px 16px}
 html body #badge-review{padding:4px 8px}
@@ -190,3 +189,7 @@ html body .exp-h{margin-bottom:8px}
 html body .item{gap:4px 16px;padding:8px}
 html body .verdict{padding:16px}
 html body p.wk-note{margin-top:16px}
+/* 2026-12-22 直し：問題の見出し（第75回 午前21）がタグ札に押されて途中で折れていた → 札は下の段に */
+html body .qhead .tg-btns{order:9;flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px}
+html body .qno{white-space:nowrap}
+html body sub.u-sub{font-size:max(12px,.72em);vertical-align:-.25em;line-height:0}
