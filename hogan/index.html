@@ -1,0 +1,291 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><script src="../shared/mode.js?v=1800260000"></script>
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="../shared/config.js?v=1795000000"></script><script src="../shared/account.js?v=1798300000"></script><script src="../shared/palette.js?v=1800300000"></script><script src="../shared/quiz-skin.js?v=1800290000"></script>
+<title>方眼ツール</title>
+<style>
+/* 方眼ツール（2026-12-22 方眼⑥⑩⑪⑫）：100マス計算・白紙マス・印刷用の計算シート・グラフの下じき */
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --paper:#EEF2F6;--sheet:#fff;--ink:#152033;--sub:#5d6876;--line:#d5dde6;--line2:#c3ccd7;--accent:#1D6FD8;--accent-ink:#fff;--accent-soft:#e5effc;
+  --ok:#1d7a4e;--ok-soft:#e3f3ea;--ng:#c8322a;--ng-soft:#fbe9e7;
+  --f-body:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;--f-num:"JetBrains Mono",ui-monospace,Menlo,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0b111a;--sheet:#121b27;--ink:#e6edf5;--sub:#9fb0c2;--line:#243246;--line2:#30425a;--accent:#7fb2ff;--accent-ink:#0b111a;--accent-soft:#1a2a40;--ok:#5fd39b;--ok-soft:#173327;--ng:#ff7a6e;--ng-soft:#3a1f1d;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0b111a;--sheet:#121b27;--ink:#e6edf5;--sub:#9fb0c2;--line:#243246;--line2:#30425a;--accent:#7fb2ff;--accent-ink:#0b111a;--accent-soft:#1a2a40;--ok:#5fd39b;--ok-soft:#173327;--ng:#ff7a6e;--ng-soft:#3a1f1d;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.7}
+.wrap{max-width:760px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 48px max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+header a.top{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:700;text-decoration:none}
+h1{margin:0;font-size:22px;line-height:1.4}header p{margin:4px 0 0;color:var(--sub);font-size:14px}
+.seg{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--sheet)}
+.seg button{flex:1;min-width:0;min-height:36px;border:0;border-radius:999px;background:transparent;color:var(--sub);font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:0 4px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.tabs{position:sticky;top:8px;z-index:5}.tabs button{min-height:44px;font-size:14px}
+.panel{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.panel h2{margin:0;font-size:17px}
+.note{margin:0;font-size:13px;color:var(--sub);line-height:1.6}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:0 16px;border:1px solid var(--line2);border-radius:8px;background:var(--sheet);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select{font:inherit;font-size:16px;min-height:44px;padding:0 8px;border:1px solid var(--line2);border-radius:8px;background:var(--sheet);color:var(--ink);max-width:100%}
+/* 100マス */
+.hm-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.hm-time{font:700 28px/1 var(--f-num)}.hm-sc{font-size:13px;color:var(--sub)}
+.hk-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px}
+table.hk{border-collapse:collapse;font:500 12px/1.2 var(--f-num);margin:0 auto}
+.hk th,.hk td{border:1px solid var(--line2);text-align:center;padding:0}
+.hk th{background:var(--accent-soft);font-weight:700;padding:2px;font-family:var(--f-body);font-size:10.5px;line-height:1.25}
+.hk thead th{min-width:34px;height:34px}.hk tbody th{min-width:56px;max-width:72px;white-space:normal}
+.hk td{min-width:34px;height:34px;cursor:pointer;background:var(--sheet)}
+.hk td.cur{box-shadow:inset 0 0 0 2px var(--accent)}
+.hk td.ok{background:var(--ok-soft);color:var(--ok)}.hk td.ng{background:var(--ng-soft);color:var(--ng)}
+.hk td.ng small{display:block;font-size:9.5px;color:var(--ink)}
+.hk .corner{background:var(--sheet);font-size:9.5px;color:var(--sub)}
+.hk-in{position:sticky;bottom:8px;z-index:4;display:flex;gap:8px;align-items:center;background:var(--sheet);border:1px solid var(--line2);border-radius:14px;padding:8px}
+.hk-in label{font-size:12px;color:var(--sub);white-space:nowrap}
+.hk-in input{flex:1;min-width:0;height:44px;font:500 18px var(--f-num);padding:0 8px;border:1px solid var(--line2);border-radius:8px;background:var(--sheet);color:var(--ink)}
+.hint{font-size:12.5px;color:var(--sub)}
+/* 白紙マス */
+.bt-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.bt{border-collapse:collapse;width:100%;font-size:14px;line-height:1.5}
+.bt th,.bt td{border:1px solid var(--line2);padding:8px;text-align:left;vertical-align:top}
+.bt thead th{background:var(--accent-soft);font-size:13px}
+.bt tbody th{background:var(--paper);font-size:13px;white-space:nowrap}
+.bt td button{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;border:1px dashed var(--accent);border-radius:8px;background:var(--sheet);color:var(--accent);font:inherit;font-weight:700;cursor:pointer;
+  background-image:linear-gradient(color-mix(in srgb,var(--accent) 10%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--accent) 10%,transparent) 1px,transparent 1px);background-size:8px 8px}
+.bt td.open{background:var(--accent-soft)}
+/* 印刷シート */
+.ps{background:#fff;color:#111;border:1px solid var(--line);border-radius:8px;padding:16px;font-size:13px;line-height:1.6}
+.ps h3{margin:0 0 4px;font-size:16px}.ps .ps-meta{display:flex;gap:16px;font-size:12px;color:#444;border-bottom:1px solid #999;padding-bottom:4px;margin-bottom:8px}
+.ps-q{break-inside:avoid;page-break-inside:avoid;margin-bottom:10px}
+.ps-q p{margin:0 0 4px}.ps-q ol{margin:0 0 4px;padding-left:0;list-style:none;display:flex;flex-wrap:wrap;gap:2px 16px}
+.ps-q img{max-width:50%;max-height:26mm;display:block;margin:4px 0}
+.ps-grid{height:25mm;border:1px solid #9bb;background-color:#fff;
+  background-image:linear-gradient(#cfdede 1px,transparent 1px),linear-gradient(90deg,#cfdede 1px,transparent 1px),linear-gradient(#e7efef 1px,transparent 1px),linear-gradient(90deg,#e7efef 1px,transparent 1px);
+  background-size:25mm 25mm,25mm 25mm,5mm 5mm,5mm 5mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ps-ans{break-before:page;page-break-before:always;margin-top:16px;border-top:2px dashed #999;padding-top:8px}
+.ps-ans li{margin-bottom:6px}
+@media print{
+  @page{size:A4;margin:10mm}
+  body{background:#fff!important;background-image:none!important}
+  body>*:not(.wrap),.wrap>*:not(#t-print),#t-print>*:not(.ps){display:none!important}
+  #t-print{border:0;padding:0;background:#fff}
+  .ps{border:0;padding:0;font-size:9.5pt;line-height:1.45}
+  .ps-q{margin-bottom:6px}
+}
+</style>
+<link rel="stylesheet" href="../shared/ui.css?v=1800280000"><script src="../shared/hogan.js?v=1800300000"></script>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0f1b2d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="国試ドリル"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../shared/update.js" defer></script></head><body>
+<div class="wrap">
+  <header>
+    <a class="top" href="../">← トップへ</a>
+    <h1>方眼ツール</h1>
+    <p>方眼を「飾り」ではなく、計算ミスを減らす道具として使うページです。記録はこの端末に残ります。</p>
+  </header>
+  <div class="seg tabs" role="tablist" aria-label="ツール">
+    <button type="button" data-tab="hyaku" role="tab">100マス</button><button type="button" data-tab="blank" role="tab">白紙マス</button><button type="button" data-tab="print" role="tab">印刷シート</button><button type="button" data-tab="graph" role="tab">グラフ</button>
+  </div>
+
+  <!-- ⑩ 100マス計算 -->
+  <section class="panel" id="t-hyaku" data-t="hyaku">
+    <h2>100マス計算</h2>
+    <p class="note">左の見出し（行）と上の見出し（列）が交わるマスに答えを書きます。半減期・距離の逆二乗・単位の換算を、10×10＝100マスで速く正確に。</p>
+    <div class="seg" id="hk-mode" role="group" aria-label="種類"><button type="button" data-m="hl">半減期</button><button type="button" data-m="isq">逆二乗</button><button type="button" data-m="unit">単位換算</button></div>
+    <p class="hint" id="hk-rule"></p>
+    <div class="hm-top"><span class="hm-time" id="hk-time">0:00</span><span class="hm-sc" id="hk-sc"></span></div>
+    <div class="row"><button class="btn primary" type="button" id="hk-start">はじめる</button><button class="btn" type="button" id="hk-end" hidden>答え合わせ</button><button class="btn" type="button" id="hk-hint" hidden>半減期の表</button></div>
+    <p class="hint" id="hk-hl" hidden>⁹⁹ᵐTc 6時間・¹⁸F 110分・¹²³I 13時間・¹³¹I 8日・²⁰¹Tl 73時間・⁶⁷Ga 78時間・¹⁹²Ir 74日・⁶⁰Co 5.3年・¹³⁷Cs 30年</p>
+    <div class="hk-scroll"><table class="hk" id="hk"></table></div>
+    <div class="hk-in" id="hk-in" hidden><label for="hk-v" id="hk-lab">–</label><input id="hk-v" inputmode="decimal" autocomplete="off" enterkeyhint="next"><button class="btn primary" type="button" id="hk-next">次へ</button></div>
+  </section>
+
+  <!-- ⑪ 白紙マス -->
+  <section class="panel" id="t-blank" data-t="blank" hidden>
+    <h2>白紙マス</h2>
+    <p class="note">比較表の一部が白紙になっています。思い出してから、マスを押して答えを見ます。表の形で覚えると、ちがいがセットで頭に入ります。</p>
+    <div class="row"><select id="bt-sel" aria-label="表をえらぶ"></select></div>
+    <div class="seg" id="bt-lv" role="group" aria-label="かくす量"><button type="button" data-lv=".3">少し</button><button type="button" data-lv=".5">半分</button><button type="button" data-lv="1">全部</button></div>
+    <div class="bt-scroll"><table class="bt" id="bt"></table></div>
+    <div class="row"><span class="hint" id="bt-left"></span><button class="btn" type="button" id="bt-re">かくしなおす</button><button class="btn" type="button" id="bt-all">全部見る</button></div>
+    <p class="hint" id="bt-src"></p>
+  </section>
+
+  <!-- ⑫ 印刷用の方眼シート -->
+  <section class="panel" id="t-print" data-t="print" hidden>
+    <h2>印刷用の計算シート</h2>
+    <p class="note">過去問の計算問題（138問）から5問を、A4 1枚に方眼の計算欄つきで並べます。本番と同じく、手で書いて解く練習に。2枚目は答えと解説です。</p>
+    <div class="row"><select id="ps-f" aria-label="分野"></select><button class="btn" type="button" id="ps-new">別の5問</button><button class="btn primary" type="button" id="ps-print">印刷する</button></div>
+    <div class="ps" id="ps">読みこみ中…</div>
+  </section>
+
+  <!-- ⑥ グラフの下じき -->
+  <section class="panel" id="t-graph" data-t="graph" hidden>
+    <h2>グラフの下じき</h2>
+    <p class="note">T1回復・T2減衰・半減期・PDDの曲線を、目盛りつきの方眼に描きます。なぞると、その点の値が出ます。計算メモの「グラフ」でも同じものが使えます。</p>
+    <div id="gr"></div>
+  </section>
+</div>
+<script>
+(() => {
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const LS = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch { return d; } };
+const SV = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- タブ ---------- */
+let grBuilt = false;
+function tab(t){
+  $$(".tabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === t)));
+  $$("section[data-t]").forEach(s => s.hidden = s.dataset.t !== t);
+  if (t === "graph" && !grBuilt && window.KQHogan) { grBuilt = true; KQHogan.graph($("#gr")); }
+  if (t === "print") psInit();
+  SV("kq-hg-tab", t);
+  try { history.replaceState(null, "", "#" + t); } catch {}
+}
+$(".tabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (b) tab(b.dataset.tab); });
+
+/* ---------- ⑩ 100マス計算 ---------- */
+const NUC = [["⁹⁹ᵐTc", 6, "時間"], ["¹⁸F", 110, "分"], ["¹²³I", 13, "時間"], ["¹³¹I", 8, "日"], ["²⁰¹Tl", 73, "時間"], ["⁶⁷Ga", 78, "時間"], ["¹⁹²Ir", 74, "日"], ["⁶⁰Co", 5.3, "年"], ["¹³⁷Cs", 30, "年"]];
+const UNIT = [["Gy→mGy", 1000], ["mSv→μSv", 1000], ["keV→MeV", 0.001], ["MBq→kBq", 1000], ["GBq→MBq", 1000], ["mCi→MBq", 37], ["Ci→GBq", 37], ["時間→分", 60], ["分→秒", 60], ["cm→mm", 10]];
+const RULE = {
+  hl: "行＝核種と経過時間、列＝はじめの放射能（MBq）。マス＝残っている放射能（MBq）。経過時間÷半減期＝半分になった回数。",
+  isq: "行＝線源からの距離（m）、列＝1 mでの線量率（μSv/h）。マス＝その距離での線量率。距離が2倍なら1/4（逆二乗）。",
+  unit: "行＝数、列＝換算。マス＝換算したあとの数。1 Ci＝37 GBq、1 mCi＝37 MBq。小数もそのまま書きます（例 0.005）。"
+};
+let hk = null, hkMode = LS("kq-hg-hk-mode", "hl"), tmr = 0;
+function gen(m){
+  const ks = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  if (m === "hl") {
+    const cols = ks.map(k => 160 * k), rows = Array.from({ length: 10 }, () => { const N = NUC[Math.floor(Math.random() * NUC.length)], n = 1 + Math.floor(Math.random() * 5); return { h: `${N[0]}<br>${+(N[1] * n).toFixed(1)}${N[2]}後`, t: `${N[0]} ${+(N[1] * n).toFixed(1)}${N[2]}後`, n }; });
+    return { corner: "MBq", cols: cols.map(c => ({ h: c, v: c })), rows, f: (r, c) => c.v / Math.pow(2, r.n) };
+  }
+  if (m === "isq") {
+    const rs = shuffle([0.25, 0.5, 1, 1.25, 2, 2.5, 4, 5, 10, 20]);
+    return { corner: "μSv/h", cols: ks.map(k => ({ h: 400 * k, v: 400 * k })), rows: rs.map(r => ({ h: `${r} m`, t: `${r} m`, r })), f: (r, c) => c.v / (r.r * r.r) };
+  }
+  const vs = shuffle([2, 3, 4, 5, 6, 7, 8, 9, 12, 15]);
+  return { corner: "換算", cols: shuffle(UNIT).map(u => ({ h: u[0].replace("→", "→<br>"), t: u[0], v: u[1] })), rows: vs.map(v => ({ h: v, t: v, v })), f: (r, c) => Math.round(r.v * c.v * 1e6) / 1e6 };
+}
+const norm = s => String(s).replace(/[０-９．－]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[，,\s]/g, "").replace("ー", "-");
+function hkPaint(){
+  if (!hk) { $("#hk").innerHTML = ""; return; }
+  const { g, ans, cur, done } = hk;
+  $("#hk").innerHTML = `<thead><tr><th class="corner">${g.corner}</th>${g.cols.map(c => `<th>${c.h}</th>`).join("")}</tr></thead><tbody>${g.rows.map((r, i) => `<tr><th>${r.h}</th>${g.cols.map((c, j) => {
+    const k = i * 10 + j, a = ans[k], right = g.f(r, c), ok = a !== "" && Math.abs(+norm(a) - right) < 1e-6 * Math.max(1, Math.abs(right));
+    const cls = done ? (ok ? "ok" : "ng") : k === cur ? "cur" : "";
+    return `<td class="${cls}" data-k="${k}">${esc(a)}${done && !ok ? `<small>${+right.toFixed(4)}</small>` : ""}</td>`;
+  }).join("")}</tr>`).join("")}</tbody>`;
+}
+function hkLabel(){
+  if (!hk || hk.done) return;
+  const i = Math.floor(hk.cur / 10), j = hk.cur % 10, r = hk.g.rows[i], c = hk.g.cols[j];
+  $("#hk-lab").textContent = `${r.t} × ${String(c.t || c.h).replace(/<br>/g, "")}`;
+  $("#hk-v").value = hk.ans[hk.cur];
+}
+function tick(){ if (!hk || hk.done) return; const s = Math.floor((Date.now() - hk.t0) / 1000); $("#hk-time").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
+function hkStart(){
+  hk = { g: gen(hkMode), ans: Array(100).fill(""), cur: 0, done: false, t0: Date.now() };
+  clearInterval(tmr); tmr = setInterval(tick, 500); tick();
+  $("#hk-in").hidden = false; $("#hk-end").hidden = false; $("#hk-start").textContent = "やりなおす";
+  $("#hk-sc").textContent = "";
+  hkPaint(); hkLabel(); $("#hk-v").focus();
+}
+function hkSave(){ if (!hk || hk.done) return; hk.ans[hk.cur] = $("#hk-v").value.trim(); }
+function hkGo(k){ hkSave(); hk.cur = Math.max(0, Math.min(99, k)); hkPaint(); hkLabel(); }
+function hkEnd(){
+  hkSave(); hk.done = true; clearInterval(tmr);
+  const sec = Math.round((Date.now() - hk.t0) / 1000); let ok = 0;
+  hk.g.rows.forEach((r, i) => hk.g.cols.forEach((c, j) => { const a = hk.ans[i * 10 + j], right = hk.g.f(r, c); if (a !== "" && Math.abs(+norm(a) - right) < 1e-6 * Math.max(1, Math.abs(right))) ok++; }));
+  const best = LS("kq-hg-hk-best", {}), b = best[hkMode];
+  const nb = !b || ok > b.ok || (ok === b.ok && sec < b.sec);
+  if (nb) { best[hkMode] = { ok, sec, d: new Date().toISOString().slice(0, 10) }; SV("kq-hg-hk-best", best); }
+  $("#hk-sc").textContent = `正解 ${ok}/100・${Math.floor(sec / 60)}分${sec % 60}秒${nb ? "（自己ベスト）" : `（ベスト ${b.ok}問・${Math.floor(b.sec / 60)}分${b.sec % 60}秒）`}`;
+  $("#hk-in").hidden = true; $("#hk-end").hidden = true;
+  hkPaint();
+}
+function hkMode0(m){
+  hkMode = m; SV("kq-hg-hk-mode", m);
+  $$("#hk-mode button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === m)));
+  $("#hk-rule").textContent = RULE[m]; $("#hk-hint").hidden = m !== "hl"; $("#hk-hl").hidden = true;
+  const b = LS("kq-hg-hk-best", {})[m];
+  hk = null; clearInterval(tmr); $("#hk-time").textContent = "0:00"; $("#hk-in").hidden = true; $("#hk-end").hidden = true; $("#hk-start").textContent = "はじめる";
+  $("#hk-sc").textContent = b ? `ベスト ${b.ok}/100・${Math.floor(b.sec / 60)}分${b.sec % 60}秒` : "";
+  hk = { g: gen(m), ans: Array(100).fill(""), cur: -1, done: false, preview: true }; hkPaint(); hk = null;
+}
+$("#hk-mode").addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (b) hkMode0(b.dataset.m); });
+$("#hk-start").addEventListener("click", hkStart);
+$("#hk-end").addEventListener("click", hkEnd);
+$("#hk-hint").addEventListener("click", () => { $("#hk-hl").hidden = !$("#hk-hl").hidden; });
+$("#hk-next").addEventListener("click", () => { if (hk.cur >= 99) hkEnd(); else hkGo(hk.cur + 1); $("#hk-v").focus(); });
+$("#hk-v").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("#hk-next").click(); } });
+$("#hk").addEventListener("click", e => { const td = e.target.closest("td[data-k]"); if (td && hk && !hk.done) { hkGo(+td.dataset.k); $("#hk-v").focus(); } });
+
+/* ---------- ⑪ 白紙マス ---------- */
+const TABLES = [
+  { n: "T1強調・T2強調・プロトン密度強調（TRとTE）", h: ["", "TR", "TE"], r: [["T1強調像", "短い", "短い"], ["T2強調像", "長い", "長い"], ["プロトン密度強調像", "長い", "短い"]], s: "スピンエコー法の基本。" },
+  { n: "T1強調像とT2強調像の見え方", h: ["", "T1強調像", "T2強調像"], r: [["水（脳脊髄液）", "低信号（黒）", "高信号（白）"], ["脂肪", "高信号（白）", "やや高〜高信号"], ["白質と灰白質", "白質のほうが白い", "灰白質のほうが白い"], ["骨皮質・空気", "無信号（黒）", "無信号（黒）"]], s: "脂肪のT2強調はシーケンスで少し変わる（高速SEでは明るい）。" },
+  { n: "放射線の種類と性質", h: ["", "正体", "電荷", "止めるもの"], r: [["α線", "ヘリウムの原子核", "＋2", "紙1枚"], ["β⁻線", "電子", "−1", "数mmのアルミ・プラスチック"], ["γ線", "電磁波（光子）", "0", "鉛・厚いコンクリート"], ["中性子線", "中性子", "0", "水・コンクリート（水素が多いもの）"]], s: "" },
+  { n: "X線・γ線と物質の相互作用", h: ["", "起こりやすいエネルギー", "原子番号Zとの関係"], r: [["光電効果", "低いエネルギー", "Zの4〜5乗に比例（エネルギーの3乗に反比例）"], ["コンプトン散乱", "中くらい（診断〜治療の多く）", "Zにほぼよらない（電子密度による）"], ["電子対生成", "1.022 MeV以上", "Zの2乗に比例"]], s: "" },
+  { n: "放射線加重係数（ICRP 2007）", h: ["放射線", "放射線加重係数"], r: [["光子（X線・γ線）", "1"], ["電子・ミュー粒子", "1"], ["陽子・荷電π中間子", "2"], ["α粒子・核分裂片・重イオン", "20"], ["中性子", "エネルギーで変わる（2.5〜20くらい）"]], s: "ICRP Publication 103（2007年勧告）。" },
+  { n: "組織加重係数（ICRP 2007）", h: ["組織加重係数", "組織・臓器"], r: [["0.12", "赤色骨髄・結腸・肺・胃・乳房・残りの組織"], ["0.08", "生殖腺"], ["0.04", "膀胱・食道・肝臓・甲状腺"], ["0.01", "骨表面・脳・唾液腺・皮膚"]], s: "合計は1。ICRP Publication 103。" },
+  { n: "核医学でよく出る核種", h: ["核種", "半減期", "おもな放射線"], r: [["⁹⁹ᵐTc", "約6時間", "γ線 141 keV"], ["¹⁸F", "約110分", "β⁺（消滅放射線 511 keV）"], ["¹²³I", "約13時間", "γ線 159 keV"], ["¹³¹I", "約8日", "β⁻線・γ線 364 keV"], ["²⁰¹Tl", "約73時間", "特性X線 70 keV前後"], ["⁶⁷Ga", "約78時間", "γ線 93・185・300 keV"]], s: "" },
+  { n: "気体検出器の3つの領域", h: ["", "かける電圧", "とくちょう"], r: [["電離箱", "低い（電離箱領域）", "できたイオンをそのまま集める。線量の測定に向く"], ["比例計数管", "中くらい（比例領域）", "ガス増幅。出力が放射線のエネルギーに比例"], ["GM計数管", "高い（GM領域）", "感度が高いが、エネルギーの情報はない。不感時間が長い"]], s: "" }
+];
+let bt = null;
+function btBuild(){
+  const T = TABLES[+$("#bt-sel").value || 0], lv = +LS("kq-hg-bt-lv", .5);
+  const cells = []; T.r.forEach((row, i) => row.forEach((c, j) => { if (j > 0) cells.push(i + "-" + j); }));
+  const hide = new Set(shuffle(cells).slice(0, Math.max(1, Math.round(cells.length * lv))));
+  bt = { T, hide, open: new Set() }; btPaint();
+  $$("#bt-lv button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.lv === lv)));
+}
+function btPaint(){
+  const { T, hide, open } = bt;
+  $("#bt").innerHTML = `<thead><tr>${T.h.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${T.r.map((row, i) => `<tr>${row.map((c, j) => {
+    if (j === 0) return `<th>${esc(c)}</th>`;
+    const k = i + "-" + j;
+    if (hide.has(k) && !open.has(k)) return `<td><button type="button" data-k="${k}" aria-label="${esc(row[0])}の${esc(T.h[j] || "")}：押すと答え">？</button></td>`;
+    return `<td class="${hide.has(k) ? "open" : ""}">${esc(c)}</td>`;
+  }).join("")}</tr>`).join("")}</tbody>`;
+  const left = [...hide].filter(k => !open.has(k)).length;
+  $("#bt-left").textContent = left ? `白紙 あと${left}マス` : "全部あけました";
+  $("#bt-src").textContent = T.s;
+}
+$("#bt-sel").innerHTML = TABLES.map((t, i) => `<option value="${i}">${esc(t.n)}</option>`).join("");
+$("#bt-sel").value = String(LS("kq-hg-bt", 0));
+$("#bt-sel").addEventListener("change", () => { SV("kq-hg-bt", +$("#bt-sel").value); btBuild(); });
+$("#bt-lv").addEventListener("click", e => { const b = e.target.closest("button[data-lv]"); if (!b) return; SV("kq-hg-bt-lv", +b.dataset.lv); btBuild(); });
+$("#bt").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return; bt.open.add(b.dataset.k); btPaint(); });
+$("#bt-re").addEventListener("click", btBuild);
+$("#bt-all").addEventListener("click", () => { bt.hide.forEach(k => bt.open.add(k)); btPaint(); });
+
+/* ---------- ⑫ 印刷用の計算シート ---------- */
+let CQ = null, psP = null;
+const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/([A-Za-z])_([A-Za-z0-9]{1,3})/g, "$1<sub>$2</sub>").replace(/\n/g, "<br>");
+function psInit(){
+  if (psP) return psP;
+  return psP = fetch("../kakomon/questions.json").then(r => r.json()).then(d => {
+    CQ = d.questions.filter(q => q.exp && /【よくある間違い】/.test(q.exp.p || ""));
+    const fs = [...new Set(CQ.map(q => q.field))];
+    $("#ps-f").innerHTML = `<option value="">すべての分野（${CQ.length}問）</option>` + fs.map(f => `<option>${esc(f)}</option>`).join("");
+    psMake();
+  }).catch(() => { $("#ps").textContent = "問題を読みこめませんでした。ページを開き直してください。"; psP = null; });
+}
+function psMake(){
+  const f = $("#ps-f").value, pool = CQ.filter(q => !f || q.field === f), qs = shuffle(pool).slice(0, 5);
+  const today = new Date(), ds = `${today.getFullYear()}/${today.getMonth() + 1}/${today.getDate()}`;
+  $("#ps").innerHTML = `<h3>計算シート ${f ? "（" + esc(f) + "）" : ""}</h3><div class="ps-meta"><span>${ds}</span><span>名前：　　　　　　</span><span>時間：　　分</span><span>点数：　／5</span></div>` +
+    qs.map((q, i) => `<div class="ps-q"><p><b>${i + 1}．</b>（第${q.kai}回 ${q.session}${q.no}）${fmt(q.question)}</p>${(q.images || []).map(s => `<img src="../kakomon/${esc(s)}" alt="">`).join("")}<ol>${q.choices.map((c, j) => `<li>${j + 1}. ${fmt(c)}</li>`).join("")}</ol><div class="ps-grid" aria-label="計算欄"></div></div>`).join("") +
+    `<div class="ps-ans"><h3>答えと解説</h3><ol>${qs.map(q => `<li><b>答え ${q.answer.join("・")}</b>　${fmt((q.exp.p || "").replace(/【よくある間違い】[\s\S]*$/, "").trim())}</li>`).join("")}</ol></div>`;
+}
+$("#ps-f").addEventListener("change", psMake);
+$("#ps-new").addEventListener("click", psMake);
+$("#ps-print").addEventListener("click", () => window.print());
+
+/* ---------- はじめ ---------- */
+hkMode0(["hl", "isq", "unit"].includes(hkMode) ? hkMode : "hl");
+btBuild();
+const t0 = (location.hash || "").slice(1);
+tab(["hyaku", "blank", "print", "graph"].includes(t0) ? t0 : LS("kq-hg-tab", "hyaku"));
+})();
+</script>
+</body></html>
