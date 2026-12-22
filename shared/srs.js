@@ -125,7 +125,28 @@
     if (w.out) return `<span class="chip ok">卒業</span>`;
     const c = { ...w }; fix(c, day);
     const n = c.iv.length, due = isDue(c, day);
+    if (masuOn()) return `${masu(w, day)}<span class="srs-due${due ? " now" : ""}">${due ? "今日が復習日" + (c.due < day ? "（繰り越し）" : "") : "次回 " + dayLabel(c.due, day)}</span>`;
     return `<span class="streak srs-st" title="ステージ（期限の日以降に正解すると進む）">${Array.from({ length: n }, (_, i) => `<i class="${i < c.st - 1 ? "on" : ""}"></i>`).join("")} ステージ${c.st}/${n}</span><span class="srs-due${due ? " now" : ""}">${due ? "今日が復習日" + (c.due < day ? "（繰り越し）" : "") : "次回 " + dayLabel(c.due, day)}</span>`;
+  }
+  /* 復習マス（2026-12-22 方眼⑨）：1問ごとに「あした・3日後・7日後」のマス。すんだ所は塗る、今の所は太い枠。
+     その他の「方眼の学習ツール」で切ると、前の●の表示にもどる（localStorage kq-hg-opt-v1 の masu:0） */
+  const masuOn = () => { try { return (JSON.parse(localStorage.getItem("kq-hg-opt-v1") || "{}") || {}).masu !== 0; } catch { return true; } };
+  const MCSS = `.srs-masu{display:inline-flex;gap:0;vertical-align:middle;border:1px solid var(--line2,var(--rule,#c9d3de));border-radius:8px;overflow:hidden;background:var(--sheet,#fff)}
+.srs-masu>span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;height:36px;padding:0 4px;font-size:10.5px;line-height:1.2;color:var(--sub,var(--muted,#5d6876));font-weight:700}
+.srs-masu>span+span{border-left:1px solid var(--line2,var(--rule,#c9d3de))}
+.srs-masu>span b{font-size:13px;line-height:1;color:inherit}
+.srs-masu>span.on{background:var(--accent,var(--focus,#1d6fd8));color:var(--accent-ink,#fff)}
+.srs-masu>span.cur{box-shadow:inset 0 0 0 2px var(--accent,var(--focus,#1d6fd8));color:var(--ink,#152033)}
+.srs-masu.done>span{background:var(--accent,var(--focus,#1d6fd8));color:var(--accent-ink,#fff)}`;
+  function masuCss(){ if (typeof document === "undefined" || document.getElementById("srs-masu-css")) return; const s = document.createElement("style"); s.id = "srs-masu-css"; s.textContent = MCSS; (document.head || document.documentElement).appendChild(s); }
+  function masu(w, day = today()){
+    if (!w) return "";
+    masuCss();
+    const c = { ...w }; if (!c.out) fix(c, day);
+    const iv = Array.isArray(c.iv) && c.iv.length ? c.iv : ivFor(day), lab = iv.map((n, i) => i === 0 && n === 1 ? "あした" : `${n}日後`);
+    if (c.out) return `<span class="srs-masu done" role="img" aria-label="復習マス：ぜんぶすんで卒業">${lab.map(l => `<span><b>✓</b>${l}</span>`).join("")}</span>`;
+    const due = isDue(c, day);
+    return `<span class="srs-masu" role="img" aria-label="復習マス：${lab.map((l, i) => l + (i < c.st - 1 ? "すみ" : i === c.st - 1 ? "（今ここ）" : "")).join("・")}">${lab.map((l, i) => `<span class="${i < c.st - 1 ? "on" : i === c.st - 1 ? "cur" : ""}"><b>${i < c.st - 1 ? "✓" : i === c.st - 1 ? (due ? "今日" : "□") : "□"}</b>${l}</span>`).join("")}</span>`;
   }
   function mtag(r){ return mottainai(r) ? `<span class="chip srs-mt" title="みんなの正答率が${r}%なのにまちがえた問題">もったいない ${r}%</span>` : ""; }
   // 答えたあとのひとこと
@@ -142,5 +163,5 @@
   }
   const RULE = "まちがえた問題は苦手リストに入り、あした → 3日後 → 7日後の復習日に正解すると卒業します（復習日より前の正解ではステージは進みません。試験が近づくと間隔は短くなります）";
   const RULE_SHORT = "復習日に正解でステージが進み、3回で卒業";
-  window.KQSrs = { CAP, MOTTAINAI, today, addD, diff, exam, leftDays, ivFor, dueAfter, fix, fixAll, answer, isDue, active, score, mottainai, order, pick, todays, dueCount, nextDue, mergeRv, dayLabel, ivText, badge, mtag, note, RULE, RULE_SHORT };
+  window.KQSrs = { CAP, MOTTAINAI, today, addD, diff, exam, leftDays, ivFor, dueAfter, fix, fixAll, answer, isDue, active, score, mottainai, order, pick, todays, dueCount, nextDue, mergeRv, dayLabel, ivText, badge, masu, masuOn, mtag, note, RULE, RULE_SHORT };
 })();

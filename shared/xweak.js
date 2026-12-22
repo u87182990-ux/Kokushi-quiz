@@ -146,7 +146,7 @@
         // 育成＋塔ゲーム（有効にした人だけ shared/game.js がある）
         try { if (window.KQGame) { KQGame.answer({ app: id, id: qid, ok }); if (r && r.adv && r.w && r.w.out) KQGame.grad(); } } catch (_) {}
         if (r) { weak[qid] = r.w; save(); }
-        if (after && r) { const p = document.createElement("p"); p.className = "note xw-note"; p.style.margin = "8px 0"; p.textContent = "🔁 " + KQSrs.note(r); after.prepend(p); }
+        if (after && r) { const p = document.createElement("p"); p.className = "note xw-note"; p.style.margin = "8px 0"; p.textContent = "🔁 " + KQSrs.note(r); if (KQSrs.masuOn && KQSrs.masuOn() && r.w) { const m = document.createElement("span"); m.style.cssText = "display:block;margin-top:4px"; m.innerHTML = KQSrs.masu(r.w); p.appendChild(m); } after.prepend(p); }
         paint();
         if (on && after && today.length && today.every(i => answered.has(i))) {
           const f = document.createElement("div"); f.className = "row"; f.style.cssText = "gap:8px;flex-wrap:wrap;margin-top:10px";
