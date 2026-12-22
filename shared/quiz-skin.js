@@ -4,6 +4,8 @@
 (function () {
   var t = "";
   try { t = (((window.KQ && KQ.avatar.get()) || {}).look || {}).theme || ""; } catch (e) {}
+  /* 方眼ノートで元の色以外を選んだ人は、方眼ノート・セージと同じ作り（palette.js の kq-hogan）にするので、ここでは方眼ノートの色と書体を当てない */
+  try { if (window.KQPal) t = KQPal.eff((((window.KQ && KQ.avatar.get()) || {}).look) || {}); } catch (e) {}
   var MINCHO = '"Shippori Mincho B1","Hiragino Mincho ProN",serif', PLEX = '"IBM Plex Sans JP","Hiragino Sans",sans-serif';
   /* p=地 s=カード i=文字 u=補足 l=線 l2=濃い線 a=強調 ai=強調の上の文字 as=強調の薄い色 b=濃いパネル bi=その上の文字 g=光 */
   var SK = {
