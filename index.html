@@ -14,7 +14,7 @@
 <script src="shared/srs.js?v=1796600000"></script><script src="shared/xweak.js?v=1799100000"></script><script src="shared/plan.js?v=1800300000"></script>
 <script src="shared/guide.js?v=1796600000" defer></script>
 <link rel="stylesheet" href="shared/skins.css?v=1797200000">
-<link rel="stylesheet" href="shared/tabbar.css?v=1799300000">
+<link rel="stylesheet" href="shared/tabbar.css?v=1800250000">
 <script src="shared/tabbar.js?v=1799300000" data-root="" data-tab="home"></script>
 <script src="shared/weekly.js?v=1796100000"></script>
 <script src="shared/tags.js?v=1796100000"></script>
@@ -34,7 +34,8 @@ window.SKIN_FONTS = {
 window.applySkin = t => {
   const de = document.documentElement;
   de.classList.toggle("simple", t === "simple");
-  if (SKIN_FONTS[t]) {
+  if (t === "blue") de.dataset.skin = "blue";   // 前の標準（青）。書体はそのまま
+  else if (SKIN_FONTS[t]) {
     de.dataset.skin = t;
     if (!document.getElementById("skin-font-" + t)) {
       const l = document.createElement("link"); l.rel = "stylesheet"; l.id = "skin-font-" + t;
@@ -461,6 +462,11 @@ body{letter-spacing:.01em}
 #mode-login,#mode-new{min-height:44px;box-shadow:none!important}
 html:not([data-skin]) .tile{border-radius:14px}
 small{font-size:max(12px,.85em)}
+/* 2026-12-22 標準の見た目＝セージ×クリーム（りょうさん・島田さん「A」）。テーマを選んだ人・「青（前の標準）」の人には当てない */
+:root:not([data-skin]){--paper:#E8F0E6;--sheet:#FFFDF8;--ink:#1d2521;--sub:#5c6660;--line:#c7d8cb;--line2:#adc5b6;--accent:#2F6B4F;--accent-ink:#ffffff;--accent-soft:#e2eae6;--box:#23503b;--glow:#C9A227;--warm:#a8841a;--h0:#d2e0d4;--h1:#c1d3ca;--h2:#8dae9e;--h3:#4e8169;--h4:#26563f;--bar:rgba(255,253,248,.9)}
+@media (prefers-color-scheme:dark){:root:not([data-skin]):not([data-theme="light"]){--paper:#15201b;--sheet:#1d2a23;--ink:#e7ece9;--sub:#a0aaa4;--line:#20362b;--line2:#223d30;--accent:#8dae9e;--accent-ink:#121614;--accent-soft:#20342a;--box:#1f3c2f;--glow:#C9A227;--warm:#e0bd4a;--h0:#1e2e26;--h1:#234133;--h2:#295440;--h3:#598972;--h4:#8dae9e;--bar:rgba(18,22,20,.88)}}
+:root:not([data-skin])[data-theme="dark"]{--paper:#15201b;--sheet:#1d2a23;--ink:#e7ece9;--sub:#a0aaa4;--line:#20362b;--line2:#223d30;--accent:#8dae9e;--accent-ink:#121614;--accent-soft:#20342a;--box:#1f3c2f;--glow:#C9A227;--warm:#e0bd4a;--h0:#1e2e26;--h1:#234133;--h2:#295440;--h3:#598972;--h4:#8dae9e;--bar:rgba(18,22,20,.88)}
+
 /* 2026-12-22 第2弾：演習モード・追加ドリルは「リスト」（絵文字アイコンなし・1行＝1つ・右に件数バッジと ›） */
 html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) .modes{grid-template-columns:1fr;gap:0;background:var(--sheet);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) .mode,html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d]) .mode.wide{grid-column:auto;min-height:56px;grid-template-columns:1fr auto auto;justify-items:start;align-items:center;align-content:center;text-align:left;gap:0 8px;padding:10px 16px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
@@ -747,7 +753,8 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
       <div id="look-body" hidden>
       <p class="note">自分の好きな見た目にできます。えらんだ設定は、ログインしていればほかの端末でも同じになります。</p>
       <div class="look-pick" id="look-theme" role="group" aria-label="見た目">
-        <button type="button" data-theme=""><b>にぎやか</b><small>いまの見た目（ふつう）</small></button>
+        <button type="button" data-theme=""><b>にぎやか</b><small>ふつう。セージ×クリームと科目ごとの色</small></button>
+        <button type="button" data-theme="blue"><b>青（前の標準）</b><small>2026年12月までの青い見た目</small></button>
         <button type="button" data-theme="a"><b>誌面</b><small>雑誌みたい。明朝の大きな数字と罫線</small></button>
         <button type="button" data-theme="b"><b>方眼ノート</b><small>ノートと手書き。青ペンと赤ペン</small></button>
         <button type="button" data-theme="c"><b>モノ</b><small>白と黒だけ。静かで締まった画面</small></button>
@@ -1400,7 +1407,7 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
     const l = avGet().look || {};
     const order = (Array.isArray(l.order) ? l.order : []).filter(k => BLKS[k]);
     for (const k of BLK_DEF) if (!order.includes(k)) order.splice(BLK_DEF.indexOf(k), 0, k);
-    return { theme: ["simple", "a", "b", "c", "d", "e", "f"].includes(l.theme) ? l.theme : "", order, hide: (Array.isArray(l.hide) ? l.hide : []).filter(k => BLKS[k]) };
+    return { theme: ["simple", "blue", "a", "b", "c", "d", "e", "f"].includes(l.theme) ? l.theme : "", order, hide: (Array.isArray(l.hide) ? l.hide : []).filter(k => BLKS[k]) };
   }
   let lookTimer = null;
   function lookPut(l){

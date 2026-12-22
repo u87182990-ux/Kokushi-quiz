@@ -193,3 +193,5 @@ html body p.wk-note{margin-top:16px}
 html body .qhead .tg-btns{order:9;flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px}
 html body .qno{white-space:nowrap}
 html body sub.u-sub{font-size:max(12px,.72em);vertical-align:-.25em;line-height:0}
+/* 2026-12-22 選んでいるチップは、そのページ（科目・テーマ）の強調色 */
+html body .chip[aria-pressed="true"]{background:var(--u-accent);border-color:var(--u-accent);color:var(--accent-ink,#fff)}
