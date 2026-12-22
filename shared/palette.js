@@ -18,6 +18,8 @@
     { id: "sky", g: "青", n: "スカイミルク", bg: "#E8F3FC", a: "#2F6FAE", s: "#A8CFEF" },
     { id: "ice", g: "青", n: "アイスブルー", bg: "#EAF6FA", a: "#1F7A9B", s: "#8FD0DE" },
     { id: "royal", g: "青", n: "ロイヤルブルー", bg: "#E9ECFA", a: "#3B4FA0", s: "#9AA8E0" },
+    /* 「方眼ノート・セージ」（見た目 g）専用。色の丸には出さない */
+    { id: "hogan", g: "", n: "方眼ノート・セージ", bg: "#F7FAF3", a: "#2F6B4F", s: "#C9A227", hide: 1 },
     { id: "deep", g: "夜", n: "深緑×黄", bg: "#14342A", a: "#E9C46A", s: "#7FB69E", night: 1 },
     { id: "navy", g: "夜", n: "ネイビー×金", bg: "#16283F", a: "#E9C46A", s: "#6FA8D8", night: 1 }
   ];
@@ -73,6 +75,11 @@
   }
   function tabVars(c) { return "--kt-bg:" + rgba(c.s, .94) + ";--kt-line:" + c.l + ";--kt-sub:" + c.u + ";--kt-on:" + c.a + ";--kt-on-bg:" + c.as + ";--kt-shadow:none"; }
 
+  /* 方眼ノート・セージ（2026-12-22 りょうさん、comparison.png の1番）。柄は背景と計算メモだけ、線は見本よりうすく。問題カードは無地のまま */
+  var HOGAN = "html.kq-hogan{--hg:rgba(47,107,79,.075);--hg2:rgba(47,107,79,.14)}" +
+    'html.kq-hogan[data-theme="dark"]{--hg:rgba(255,255,255,.035);--hg2:rgba(255,255,255,.07)}' +
+    "html.kq-hogan body{background-color:var(--paper,var(--ground,var(--bg)));background-image:linear-gradient(var(--hg2) 1px,transparent 1px),linear-gradient(90deg,var(--hg2) 1px,transparent 1px),linear-gradient(var(--hg) 1px,transparent 1px),linear-gradient(90deg,var(--hg) 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-attachment:local}" +
+    "html.kq-hogan .kqm-pad,html.kq-hogan .memo-pad{background-image:linear-gradient(var(--hg2) 1px,transparent 1px),linear-gradient(90deg,var(--hg2) 1px,transparent 1px);background-size:24px 24px;background-position:0 0}";
   function look() { try { return (((window.KQ && KQ.avatar.get()) || {}).look) || {}; } catch (e) { return {}; } }
   function find(id) { for (var i = 0; i < PALS.length; i++) if (PALS[i].id === id) return PALS[i]; for (var j = 0; j < PALS.length; j++) if (PALS[j].id === "old") return PALS[j]; }
   function folder() { var seg = location.pathname.split("/").filter(Boolean); for (var k = seg.length - 1; k >= 0; k--) if (SUBJ[seg[k]] || /^(kakomon|prep|yamauchi)$/.test(seg[k])) return seg[k]; return ""; }
@@ -81,6 +88,7 @@
   function pick(l) {
     l = l || look();
     var t = l.theme || ""; if (t === "blue") { t = ""; l = Object.assign({}, l, { pal: "old" }); }
+    if (t === "g") { var H = find("hogan"); return { L: light(H.bg, H.a, H.s), D: dark(H.bg, H.a, H.s), hogan: 1 }; }
     if (t !== "" && t !== "simple") return null;
     var f = folder(), subj = l.subj !== false, sj = subj && SUBJ[f];
     if (sj) return { L: light(sj[0], sj[1], mix(sj[1], "#ffffff", .5)), D: dark(sj[0], sj[1], mix(sj[1], "#ffffff", .5)) };
@@ -96,11 +104,12 @@
     var nt = c && c.night ? 1 : 0;
     if (window.KQMode) { if (KQMode.night !== nt) { KQMode.night = nt; KQMode.apply(); } }
     else if (nt) de.dataset.theme = "dark";
+    de.classList.toggle("kq-hogan", !!(c && c.hogan));
     if (!c) { if (el) el.remove(); return; }
     var V = home ? homeVars : quizVars, r = ":root:not([data-skin])";
     var css = r + "{" + V(c.L) + "}" + r + " .kt{" + tabVars(c.L) + "}" +
       "@media (prefers-color-scheme:dark){" + r + ':not([data-theme="light"]){' + V(c.D) + "}" + r + ':not([data-theme="light"]) .kt{' + tabVars(c.D) + "}}" +
-      r + '[data-theme="dark"]{' + V(c.D) + "}" + r + '[data-theme="dark"] .kt{' + tabVars(c.D) + "}";
+      r + '[data-theme="dark"]{' + V(c.D) + "}" + r + '[data-theme="dark"] .kt{' + tabVars(c.D) + "}" + (c.hogan ? HOGAN : "");
     if (!el) { el = document.createElement("style"); el.id = "kq-pal"; (document.head || document.documentElement).appendChild(el); }
     el.textContent = css;
   }

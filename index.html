@@ -768,6 +768,7 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
         <button type="button" data-theme=""><b>にぎやか</b><small>ふつう。下で色を選べる</small></button>
         <button type="button" data-theme="a"><b>誌面</b><small>雑誌みたい。明朝の大きな数字と罫線</small></button>
         <button type="button" data-theme="b"><b>方眼ノート</b><small>ノートと手書き。青ペンと赤ペン</small></button>
+        <button type="button" data-theme="g"><b>方眼ノート・セージ</b><small>うすい方眼とセージの緑。問題は無地で読みやすく</small></button>
         <button type="button" data-theme="c"><b>モノ</b><small>白と黒だけ。静かで締まった画面</small></button>
         <button type="button" data-theme="d"><b>読影室</b><small>フィルムのように数字が光る</small></button>
         <button type="button" data-theme="e"><b>雪とシマエナガ</b><small>白と氷色の静かな冬。雪の結晶つき</small></button>
@@ -1430,7 +1431,7 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
     const order = (Array.isArray(l.order) ? l.order : []).filter(k => BLKS[k]);
     for (const k of BLK_DEF) if (!order.includes(k)) order.splice(BLK_DEF.indexOf(k), 0, k);
     const blue = l.theme === "blue";   // 2026-12-22 の「青（前の標準）」は色の1つ（pal: old）に移した
-    return { theme: ["simple", "a", "b", "c", "d", "e", "f"].includes(l.theme) ? l.theme : "", pal: blue ? "old" : (window.KQPal && KQPal.PALS.some(p => p.id === l.pal) ? l.pal : "old"), subj: l.subj !== false, mode: ["light", "dark", "auto"].includes(l.mode) ? l.mode : (window.KQMode ? KQMode.get() : "light"), order, hide: (Array.isArray(l.hide) ? l.hide : []).filter(k => BLKS[k]) };
+    return { theme: ["simple", "a", "b", "c", "d", "e", "f", "g"].includes(l.theme) ? l.theme : "", pal: blue ? "old" : (window.KQPal && KQPal.PALS.some(p => p.id === l.pal) ? l.pal : "old"), subj: l.subj !== false, mode: ["light", "dark", "auto"].includes(l.mode) ? l.mode : (window.KQMode ? KQMode.get() : "light"), order, hide: (Array.isArray(l.hide) ? l.hide : []).filter(k => BLKS[k]) };
   }
   let lookTimer = null;
   function lookPut(l){
@@ -1453,9 +1454,9 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
     const l = lookGet();
     document.querySelectorAll("#look-theme button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.theme === l.theme)));
     if (window.KQPal) {
-      const gs = [...new Set(KQPal.PALS.map(p => p.g))], on = l.theme === "" || l.theme === "simple";
+      const gs = [...new Set(KQPal.PALS.filter(p => !p.hide).map(p => p.g))], on = l.theme === "" || l.theme === "simple";
       $("#look-color").hidden = !on;
-      $("#look-pal").innerHTML = gs.map(g => `<p class="pal-g">${g}</p><div class="pal-row">` + KQPal.PALS.filter(p => p.g === g).map(p => `<button type="button" data-pal="${p.id}" aria-pressed="${p.id === l.pal}"><i style="background:${p.bg}"><b style="background:${p.a}"></b></i><span>${p.n}</span></button>`).join("") + "</div>").join("");
+      $("#look-pal").innerHTML = gs.map(g => `<p class="pal-g">${g}</p><div class="pal-row">` + KQPal.PALS.filter(p => p.g === g && !p.hide).map(p => `<button type="button" data-pal="${p.id}" aria-pressed="${p.id === l.pal}"><i style="background:${p.bg}"><b style="background:${p.a}"></b></i><span>${p.n}</span></button>`).join("") + "</div>").join("");
       $("#look-subj").checked = l.subj;
       document.querySelectorAll("#look-mode button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === l.mode)));
     }
