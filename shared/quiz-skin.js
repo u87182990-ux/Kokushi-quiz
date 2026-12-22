@@ -32,30 +32,7 @@
   var BG = t === "b" ? "" : "html body{background-image:none}";
   if (t === "e") BG = "html body{background:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d2e4f1' stroke-width='1.4' stroke-linecap='round'%3E%3Cg id='a'%3E%3Cpath d='M12 2v20M12 5.5l-2.2-2M12 5.5l2.2-2M12 18.5l-2.2 2M12 18.5l2.2 2'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(60 12 12)'/%3E%3Cuse href='%23a' transform='rotate(120 12 12)'/%3E%3C/svg%3E\") right -18px top 140px/96px no-repeat fixed,url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23dbeaf5' stroke-width='1.4' stroke-linecap='round'%3E%3Cg id='a'%3E%3Cpath d='M12 2v20M12 5.5l-2.2-2M12 5.5l2.2-2M12 18.5l-2.2 2M12 18.5l2.2 2'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(60 12 12)'/%3E%3Cuse href='%23a' transform='rotate(120 12 12)'/%3E%3C/svg%3E\") left -22px top 52%/72px no-repeat fixed,url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d2e4f1' stroke-width='1.4' stroke-linecap='round'%3E%3Cg id='a'%3E%3Cpath d='M12 2v20M12 5.5l-2.2-2M12 5.5l2.2-2M12 18.5l-2.2 2M12 18.5l2.2 2'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(60 12 12)'/%3E%3Cuse href='%23a' transform='rotate(120 12 12)'/%3E%3C/svg%3E\") right 8px bottom 120px/40px no-repeat fixed,var(--paper)}" + "@media (prefers-color-scheme:dark){:root:not([data-theme=\"light\"]) " + "body{background:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a2d40' stroke-width='1.4' stroke-linecap='round'%3E%3Cg id='a'%3E%3Cpath d='M12 2v20M12 5.5l-2.2-2M12 5.5l2.2-2M12 18.5l-2.2 2M12 18.5l2.2 2'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(60 12 12)'/%3E%3Cuse href='%23a' transform='rotate(120 12 12)'/%3E%3C/svg%3E\") right -18px top 140px/96px no-repeat fixed,url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23172838' stroke-width='1.4' stroke-linecap='round'%3E%3Cg id='a'%3E%3Cpath d='M12 2v20M12 5.5l-2.2-2M12 5.5l2.2-2M12 18.5l-2.2 2M12 18.5l2.2 2'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(60 12 12)'/%3E%3Cuse href='%23a' transform='rotate(120 12 12)'/%3E%3C/svg%3E\") left -22px top 52%/72px no-repeat fixed,url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a2d40' stroke-width='1.4' stroke-linecap='round'%3E%3Cg id='a'%3E%3Cpath d='M12 2v20M12 5.5l-2.2-2M12 5.5l2.2-2M12 18.5l-2.2 2M12 18.5l2.2 2'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(60 12 12)'/%3E%3Cuse href='%23a' transform='rotate(120 12 12)'/%3E%3C/svg%3E\") right 8px bottom 120px/40px no-repeat fixed,var(--paper)}" + "}" + ":root[data-theme=\"dark\"] " + "body{background:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a2d40' stroke-width='1.4' stroke-linecap='round'%3E%3Cg id='a'%3E%3Cpath d='M12 2v20M12 5.5l-2.2-2M12 5.5l2.2-2M12 18.5l-2.2 2M12 18.5l2.2 2'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(60 12 12)'/%3E%3Cuse href='%23a' transform='rotate(120 12 12)'/%3E%3C/svg%3E\") right -18px top 140px/96px no-repeat fixed,url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23172838' stroke-width='1.4' stroke-linecap='round'%3E%3Cg id='a'%3E%3Cpath d='M12 2v20M12 5.5l-2.2-2M12 5.5l2.2-2M12 18.5l-2.2 2M12 18.5l2.2 2'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(60 12 12)'/%3E%3Cuse href='%23a' transform='rotate(120 12 12)'/%3E%3C/svg%3E\") left -22px top 52%/72px no-repeat fixed,url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a2d40' stroke-width='1.4' stroke-linecap='round'%3E%3Cg id='a'%3E%3Cpath d='M12 2v20M12 5.5l-2.2-2M12 5.5l2.2-2M12 18.5l-2.2 2M12 18.5l2.2 2'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(60 12 12)'/%3E%3Cuse href='%23a' transform='rotate(120 12 12)'/%3E%3C/svg%3E\") right 8px bottom 120px/40px no-repeat fixed,var(--paper)}";
   if (BG) { var bs = document.createElement("style"); bs.id = "quiz-skin-bg"; bs.textContent = BG; (document.head || document.documentElement).appendChild(bs); }
-  /* 2026-12-22 標準の見た目は「科目ごとの色」（りょうさん・島田さん：過去問＝セージ×クリーム、ほかは科目の色）。
-     正解の緑・不正解の赤は変えない。テーマを選んでいる人（誌面など）と「青（前の標準）」の人には当てない */
-  if (t === "" || t === "simple") {
-    var SUBJ = {
-      kakomon: ["#E8F0E6", "#2F6B4F", "#C9A227"], prep: ["#E8F0E6", "#2F6B4F", "#C9A227"], yamauchi: ["#E8F0E6", "#2F6B4F", "#C9A227"],
-      mri: ["#ECE7F5", "#5B3E8A"], houka: ["#E0F2F0", "#0F766E"],
-      chiryo: ["#F3E8EC", "#7A3352"], "chiryo-quiz": ["#F3E8EC", "#7A3352"], chiryod: ["#F3E8EC", "#7A3352"],
-      "ikou-bunya": ["#E9ECF0", "#3D5266"], shinohara: ["#E9ECF0", "#3D5266"],
-      sugiura: ["#E6EAF7", "#3B4FA0"], shoken: ["#E6EAF7", "#3B4FA0"],
-      kisod: ["#FBEDE6", "#B85C4A"], kisoi: ["#FBEDE6", "#B85C4A"],
-      yosou79: ["#F7EDE3", "#C24B2E"], keisoku: ["#F4EEDC", "#8A6D1F"]
-    };
-    var seg = location.pathname.split("/").filter(Boolean), key = null;
-    for (var k = seg.length - 1; k >= 0 && !key; k--) if (SUBJ[seg[k]]) key = seg[k];
-    if (key) {
-      var hx = function (h) { return [1, 3, 5].map(function (i) { return parseInt(h.slice(i, i + 2), 16); }); };
-      var mix = function (a, b, w) { var x = hx(a), y = hx(b); return "#" + x.map(function (v, i) { return ("0" + Math.round(v * (1 - w) + y[i] * w).toString(16)).slice(-2); }).join(""); };
-      var B = SUBJ[key][0], A = SUBJ[key][1], G = SUBJ[key][2] || mix(A, "#ffffff", .5), DK = "#121614", DS = "#1a1f1c";
-      SK[""] = SK.simple = { pal: 1,
-        L: { pb: "#1d6fd8", p: B, s: "#FFFDF8", i: "#1d2521", u: "#5c6660", l: mix(A, B, .82), l2: mix(A, B, .68), a: A, ai: "#ffffff", as: mix(A, "#ffffff", .86), b: mix(A, "#000000", .25), bi: "#ffffff", g: G },
-        D: { pb: "#7fb2ff", p: mix(A, DK, .88), s: mix(A, DS, .86), i: "#e7ece9", u: "#a0aaa4", l: mix(A, DS, .7), l2: mix(A, DS, .6), a: mix(A, "#ffffff", .45), ai: DK, as: mix(A, DS, .72), b: mix(A, DK, .55), bi: "#ffffff", g: G }
-      };
-    }
-  }
+  /* 標準・シンプルの色（色テーマ・科目ごとの色）は shared/palette.js が当てる（このファイルの前に読む） */
   var s = SK[t];
   if (!s) return;
   function vars(c) {
