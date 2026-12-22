@@ -139,7 +139,7 @@
     let key;
     return {
       // 問題がかわったら自動で白紙にもどす
-      sync(k){ if (k !== key) { key = k; strokes = []; cur = null; redraw(); } }
+      sync(k){ if (k !== key) { key = k; strokes = []; cur = null; redraw(); try { box.dispatchEvent(new CustomEvent("kq-memo-new")); } catch {} } }
     };
   }
 

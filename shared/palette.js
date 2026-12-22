@@ -9,6 +9,7 @@
     { id: "slate", g: "落ち着き", n: "スレート×琥珀", bg: "#E9ECF0", a: "#3D5266", s: "#D99A2B" },
     { id: "kinari", g: "落ち着き", n: "生成り×茶×朱", bg: "#F7EDE3", a: "#8A5A3B", s: "#C24B2E" },
     { id: "odo", g: "落ち着き", n: "黄土×チャコール", bg: "#F4EEDC", a: "#8A6D1F", s: "#3A3A36" },
+    { id: "shu", g: "落ち着き", n: "原稿用紙の朱", bg: "#FDF6EE", a: "#C24B2E", s: "#E8B49A" },
     { id: "momo", g: "落ち着き", n: "桃×クリーム", bg: "#FBEDE6", a: "#B85C4A", s: "#8A6A4F" },
     { id: "sakura", g: "かわいい", n: "さくらミルク", bg: "#FDEEF2", a: "#C25577", s: "#F2B8C6" },
     { id: "peach", g: "かわいい", n: "ピーチソーダ", bg: "#FFF0E6", a: "#C85A38", s: "#F6C39A" },

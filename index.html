@@ -10,10 +10,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
 <script src="shared/config.js?v=1795000000"></script>
 <script src="shared/account.js?v=1798300000"></script>
-<script src="shared/palette.js?v=1800290000"></script>
+<script src="shared/palette.js?v=1800300000"></script><script src="shared/hogan.js?v=1800300000"></script>
 <script src="shared/xsync.js?v=1799700000"></script>
 <script src="shared/stats.js?v=1799100000"></script>
-<script src="shared/srs.js?v=1796600000"></script><script src="shared/xweak.js?v=1799100000"></script><script src="shared/plan.js?v=1800300000"></script>
+<script src="shared/srs.js?v=1800300000"></script><script src="shared/xweak.js?v=1800300000"></script><script src="shared/plan.js?v=1800300000"></script>
 <script src="shared/guide.js?v=1796600000" defer></script>
 <link rel="stylesheet" href="shared/skins.css?v=1797200000">
 <link rel="stylesheet" href="shared/tabbar.css?v=1800250000">
@@ -220,6 +220,42 @@ h1,h2,h3{font-family:var(--f-disp);margin:0;line-height:1.35}
 .tile .ic{font-size:22px;line-height:1.3}
 .tile b{font-family:var(--f-disp);font-size:28px;font-weight:900;color:var(--accent);line-height:1.25}
 .tile span{font-size:12px;color:var(--sub)}
+/* 方眼（2026-12-22）：紙の種類・国試までのマス・正答率マップ */
+.pp-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:600px){.pp-row{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pp-row button{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-height:44px;padding:8px;border:1px solid var(--line2);border-radius:8px;background:var(--sheet);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.pp-row button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.pp-row .hg-sw{display:block;height:48px;border-radius:8px;border:1px solid var(--line);background-color:var(--paper)}
+.pp-row b{font-size:14px}.pp-row small{font-size:12px;line-height:1.4;color:var(--sub)}
+.hm-box,.pm-box{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:16px}
+.hm-sum{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--sub);margin-bottom:8px}.hm-sum b{font-size:22px;color:var(--ink);margin-right:2px}
+.hm-wk,.hm-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.hm-wk span{text-align:center;font-size:11px;color:var(--sub);padding-bottom:4px}
+.hm-grid{border-top:1px solid var(--line2);border-left:1px solid var(--line2)}
+.hm-grid>*{position:relative;min-height:44px;margin:0;border:0;border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);background:var(--sheet);font:inherit;color:var(--ink);padding:2px 4px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;cursor:pointer;border-radius:0;text-align:left}
+.hm-grid>i{cursor:default;background:transparent}
+.hm-grid small{font-size:11px;line-height:1.2;color:var(--sub)}
+.hm-grid em{font-style:normal;font-size:12px;font-weight:700;align-self:flex-end;line-height:1.2}
+.hm-grid .m small{color:var(--ink);font-weight:700}
+.hm-grid .l1{background:var(--h1)}.hm-grid .l2{background:var(--h2)}.hm-grid .l3{background:var(--h3);color:var(--accent-ink)}.hm-grid .l4{background:var(--h4);color:var(--accent-ink)}
+.hm-grid .l3 small,.hm-grid .l4 small{color:inherit}
+.hm-grid .rest{background:repeating-linear-gradient(-45deg,var(--line) 0 2px,var(--sheet) 2px 7px)}
+.hm-grid .today{box-shadow:inset 0 0 0 2px var(--accent)}
+.hm-grid .exam{box-shadow:inset 0 0 0 2px var(--ink)}
+.hm-grid .sel{outline:2px solid var(--ink);outline-offset:-4px}
+.hm-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+.hm-lg{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0 0;font-size:12px;color:var(--sub)}.hm-lg i{display:inline-block;width:12px;height:12px;border:1px solid var(--line2);vertical-align:-2px;margin-right:4px}
+.pm-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px}
+.pm{border-collapse:separate;border-spacing:0;font-size:12px}
+.pm th,.pm td{border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);padding:0;text-align:center;white-space:nowrap}
+.pm tr:first-child>*{border-top:1px solid var(--line2)}
+.pm th:first-child{position:sticky;left:0;z-index:1;background:var(--sheet);text-align:left;padding:0 8px;min-width:76px;border-left:1px solid var(--line2);font-weight:700}
+.pm thead th{height:32px;padding:0 4px;color:var(--sub);font-weight:700;min-width:48px}
+.pm td a,.pm td span{display:flex;align-items:center;justify-content:center;min-width:48px;height:40px;color:var(--ink);text-decoration:none;font-weight:700}
+.pm td span{color:var(--sub);font-weight:400}
+.pm td a.pc-bg{color:hsl(0 0% clamp(8%,(var(--pc-t,.6) - .45) * 10000%,100%))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pm td a.pc-bg{color:hsl(0 0% clamp(8%,(.55 - var(--pc-t,.6)) * 10000%,96%))}}
+:root[data-theme="dark"] .pm td a.pc-bg{color:hsl(0 0% clamp(8%,(.55 - var(--pc-t,.6)) * 10000%,96%))}
 .cal{background:var(--sheet);border:1px solid var(--line);border-radius:18px;padding:16px 14px 12px}
 .cal-grid{display:grid;grid-template-columns:18px 1fr;gap:4px 6px}
 .cal-mon{position:relative;height:16px;font-size:11px;color:var(--sub)}
@@ -651,6 +687,7 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
     <h2 class="sec">ほかのドリル</h2>
     <div class="modes">
       <a class="mode wide" href="prep/"><span class="ic">🎯</span><b>対策問題集</b><span>よく出るポイントのオリジナル270問・22テーマ</span></a>
+      <a class="mode wide" href="hogan/"><span class="ic">📐</span><b>方眼ツール</b><span>100マス計算・白紙マス・印刷用の計算シート・グラフの下じき</span></a>
     </div>
     <div class="modes" id="d-extra" style="margin-top:10px" hidden></div>
     <p class="note" id="d-extra-note" style="margin-top:10px">追加ドリルは、ホームの「追加ドリル」→「えらぶ」で選んだものがここにも出ます。</p>
@@ -719,6 +756,21 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
       </div>
     </div>
 
+    <h2 class="sec">国試までのマス<small id="hm-sub">1日1マス</small></h2>
+    <div class="hm-box">
+      <div class="hm-sum" id="hm-sum"></div>
+      <div class="hm-wk" aria-hidden="true"><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span></div>
+      <div class="hm-grid" id="hm-grid"></div>
+      <div class="hm-foot"><span id="hm-pick" class="num">マスをタップで、その日の数</span><button class="btn" type="button" id="hm-rest" hidden>休みの日にする</button></div>
+      <p class="hm-lg"><span><i style="background:var(--h2)"></i>解いた日（濃いほど多い）</span><span><i style="background:repeating-linear-gradient(-45deg,var(--line) 0 2px,var(--sheet) 2px 7px)"></i>休みの日</span><span><i style="box-shadow:inset 0 0 0 2px var(--accent)"></i>今日</span></p>
+    </div>
+
+    <h2 class="sec">正答率マップ<small>過去問・分野×回</small></h2>
+    <div class="pm-box">
+      <div class="pm-scroll" id="pm-scroll"><table class="pm" id="pm"></table></div>
+      <p class="note" id="pm-note" style="margin:8px 0 0"></p>
+    </div>
+
     <h2 class="sec">カテゴリー別成績<small>タップで分野ごと</small></h2>
     <div class="cats" id="s-cats"></div>
     <p class="note" style="margin-top:12px">ことばの意味：<b>解いた問題</b>＝ちがう問題の数。<b>回答（のべ）</b>＝同じ問題を2回解いたら2回と数える。<b>正答率</b>＝正解した回数÷のべ回答（どの画面も同じ計算です）。<b>苦手</b>＝まちがえて苦手リストに入った問題（あした→3日後→7日後の復習日に正解するとステージが進み、3回で卒業。復習日より前の正解では進みません）。画像情報 杉浦先生ドリルは1問に1回だけ答える形（やり直すときは記録を消す）なので、解いた問題の数＝のべ回答になり、正答率の計算も同じです。</p>
@@ -781,6 +833,12 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
         <button type="button" data-theme="f" hidden><b>B案</b><small>むらさきのキャラ。絵は自分で読みこむ</small></button>
         <button type="button" data-theme="simple"><b>シンプル</b><small>飾りを減らして、すっきり一覧に</small></button>
       </div>
+      <p class="note" style="margin:16px 0 8px"><b>方眼のセット</b>（見本の6案。押すと「方眼ノート」＋紙＋色がまとめて変わります）</p>
+      <div class="pp-row" id="look-hset" role="group" aria-label="方眼のセット"></div>
+      <div id="look-paper-box" hidden>
+        <p class="note" style="margin:16px 0 8px"><b>紙の種類</b>（方眼ノートのとき。背景と計算メモの柄だけ変わります。問題カードは無地のまま・色は下で選べます）</p>
+        <div class="pp-row" id="look-paper" role="group" aria-label="紙の種類"></div>
+      </div>
       <div id="look-mode-box">
         <p class="note" style="margin:16px 0 8px"><b>明るさ</b></p>
         <div class="pal-mode" id="look-mode" role="group" aria-label="明るさ">
@@ -809,6 +867,13 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
       </div>
     </div>
 
+    <div class="panel" id="hg-box">
+      <h2>方眼の学習ツール</h2>
+      <p class="note">計算メモの「マス・3段・グラフ」と、苦手リストの「復習マス」はここで切れます。100マス計算・白紙マス・印刷用シート・グラフの下じきは「方眼ツール」のページにあります。紙の種類は「見た目」の方眼ノートで選べます。</p>
+      <label class="pal-subj"><input type="checkbox" id="hg-memo" role="switch"><span><b>計算メモのマス・3段・グラフ</b><small>オフ：手書きだけ（前と同じ）。切りかえは次に開いたページから</small></span></label>
+      <label class="pal-subj"><input type="checkbox" id="hg-masu" role="switch"><span><b>復習マス</b><small>苦手の「あした・3日後・7日後」をマスで見せる。オフ：前の●の表示</small></span></label>
+      <div class="row-btns"><a class="btn" href="hogan/">方眼ツールを開く</a></div>
+    </div>
     <div class="panel" id="calc-box">
       <h2>関数電卓</h2>
       <p class="note" id="calc-note">問題を解く画面の左下に、電卓ボタンが出ます。右上のボタンで「基本」と「関数（log・ln・eˣ・xʸ・√ など）」を切りかえられます。本番の国試では電卓は使えないので、練習用です（模試の画面には出ません）。</p>
@@ -1225,6 +1290,7 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
       }
     }
     $("#cal-cells").innerHTML = cells; $("#cal-mon").innerHTML = mons;
+    paintHM(m); paintPM();
 
     // ドリルごと
     $("#s-cats").innerHTML = list.map(d => {
@@ -1241,6 +1307,68 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
       </div>`;
     }).join("");
   }
+  /* ---------- 国試までのマス（方眼⑦）：はじめて見た日から試験日まで1日1マス。解いた日を塗る・休みの日も選べる ---------- */
+  const hmKey = () => "kq-hg-rest" + sfx();
+  const hmRest = () => { const v = lsGet(hmKey(), []); return Array.isArray(v) ? v : []; };
+  let hmSel = null;
+  function paintHM(m){
+    const ymd = KQStats.ymd, today = dayStart(Date.now()), tk = ymd(today);
+    const ex = window.KQSrs ? KQSrs.exam() : "2027-02-18", [ey, em, ed] = ex.split("-").map(Number), exD = new Date(ey, em - 1, ed);
+    let st = null; try { st = JSON.parse(localStorage.getItem("kq-hg-start") || "null"); } catch {} if (!/^\d{4}-\d{2}-\d{2}$/.test(st || "") || st > tk) { st = tk; try { localStorage.setItem("kq-hg-start", JSON.stringify(st)); } catch {} }
+    const [sy, sm, sd] = st.split("-").map(Number), s0 = new Date(sy, sm - 1, sd);
+    if (exD < today) { $("#hm-sum").textContent = "試験日がすぎています。ホームの「国試まで」で試験日を入れると、また出ます。"; $("#hm-grid").innerHTML = ""; return; }
+    const rest = new Set(hmRest()), left = Math.round((exD - today) / 864e5);
+    let html = "<i></i>".repeat((s0.getDay() + 6) % 7), did = 0, rs = 0, past = 0;
+    for (let d = s0; d <= exD; d = addDays(d, 1)) {
+      const k = ymd(d), n = (m[k] || [0])[0], lv = n === 0 ? 0 : n < 10 ? 1 : n < 20 ? 2 : n < 40 ? 3 : 4, isR = rest.has(k) && !n;
+      if (d <= today) { past++; if (n) did++; }
+      if (isR) rs++;
+      const lab = d.getDate() === 1 || +d === +s0 ? `${d.getMonth() + 1}/${d.getDate()}` : d.getDate();
+      html += `<button type="button" class="${d.getDate() === 1 || +d === +s0 ? "m " : ""}${lv ? "l" + lv : ""}${isR ? " rest" : ""}${+d === +today ? " today" : ""}${+d === +exD ? " exam" : ""}${k === hmSel ? " sel" : ""}" data-d="${k}" data-n="${n}" data-c="${(m[k] || [0, 0])[1]}" aria-label="${d.getMonth() + 1}月${d.getDate()}日 ${+d === +exD ? "試験日" : n ? n + "問" : isR ? "休み" : ""}"><small>${lab}</small><em>${+d === +exD ? "本番" : n ? "✓" : isR ? "休" : ""}</em></button>`;
+    }
+    $("#hm-grid").innerHTML = html;
+    $("#hm-sub").textContent = `${em}/${ed}まで1日1マス`;
+    $("#hm-sum").innerHTML = `<span>のこり <b class="num">${left}</b>日</span><span>解いた日 <b class="num">${did}</b>/${past}日</span><span>休みの日 <b class="num">${rs}</b>日</span>`;
+  }
+  $("#hm-grid").addEventListener("click", e => {
+    const b = e.target.closest("button[data-d]"); if (!b) return;
+    hmSel = b.dataset.d;
+    document.querySelectorAll("#hm-grid .sel").forEach(x => x.classList.remove("sel")); b.classList.add("sel");
+    const [, mo, da] = hmSel.split("-").map(Number), n = +b.dataset.n, rest = hmRest().includes(hmSel);
+    $("#hm-pick").textContent = `${mo}月${da}日：${b.classList.contains("exam") ? "試験日" : n ? `${n}問（正解 ${b.dataset.c}問）` : rest ? "休みの日" : "まだ記録なし"}`;
+    $("#hm-rest").hidden = !!n || b.classList.contains("exam");
+    $("#hm-rest").textContent = rest ? "休みの日をやめる" : "休みの日にする";
+  });
+  $("#hm-rest").addEventListener("click", () => {
+    if (!hmSel) return;
+    const r = new Set(hmRest()); r.has(hmSel) ? r.delete(hmSel) : r.add(hmSel);
+    try { localStorage.setItem(hmKey(), JSON.stringify([...r].sort())); } catch {}
+    paintHM(dayMap());
+    const b = document.querySelector(`#hm-grid button[data-d="${hmSel}"]`); if (b) b.click();
+  });
+
+  /* ---------- 正答率マップ（方眼⑧）：縦に分野、横に第78〜67回。うすいマスが苦手。スマホは直近5回が見えて、横に動かせる ---------- */
+  const FS = { "診療画像検査学": "画像検査", "診療画像機器学": "画像機器", "X線撮影技術学": "X線撮影", "核医学検査技術学": "核医学", "放射線治療技術学": "治療", "基礎医学大要": "基礎医学", "放射線物理学": "物理", "放射線計測学": "計測", "放射線生物学": "生物", "放射線安全管理学": "安全管理", "医用画像情報学": "画像情報", "放射化学": "放射化学", "医用工学": "医用工学", "画像工学": "画像工学", "医療安全学": "医療安全" };
+  function paintPM(){
+    if (!META) { $("#pm").innerHTML = `<tbody><tr><td style="padding:8px">読みこみ中…</td></tr></tbody>`; loadMeta().then(x => { if (x) paintPM(); }); return; }
+    const rec = drillData(DRILLS[0]).rec, g = {}, kais = new Set();
+    for (const q of META) {
+      const k = parseInt(q.id, 10); if (!k) continue; kais.add(k);
+      const v = g[q.f + "|" + k] || (g[q.f + "|" + k] = [0, 0, 0]); v[2]++;
+      const r = rec[q.id]; if (r) { v[0] += (r.c || 0) + (r.w || 0); v[1] += r.c || 0; }
+    }
+    const K = [...kais].sort((a, b) => b - a);
+    const head = `<thead><tr><th>分野</th>${K.map(k => `<th class="num">第${k}回</th>`).join("")}</tr></thead>`;
+    const body = FIELDS.map(([f]) => `<tr><th title="${esc(f)}">${esc(FS[f] || f)}</th>${K.map(k => {
+      const v = g[f + "|" + k]; if (!v) return `<td><span>·</span></td>`;
+      if (!v[0]) return `<td><a href="kakomon/?field=${encodeURIComponent(f)}&kai=${k}" aria-label="第${k}回 ${esc(f)} まだ解いていない（${v[2]}問）"><span>–</span></a></td>`;
+      const p = v[1] / v[0];
+      return `<td><a class="pc-bg" style="${KQPlan.pcAttr(p)}" href="kakomon/?field=${encodeURIComponent(f)}&kai=${k}" aria-label="第${k}回 ${esc(f)} 正答率${Math.round(p * 100)}%"><span class="num" style="color:inherit;font-weight:700">${Math.round(p * 100)}</span></a></td>`;
+    }).join("")}</tr>`).join("");
+    $("#pm").innerHTML = head + `<tbody>${body}</tbody>`;
+    $("#pm-note").innerHTML = `${KQPlan.legend()}<br>数字＝正答率（%・のべ回答）。「–」はまだ解いていない回。マスを押すと、その回のその分野だけ解けます。左が新しい回で、横に動かすと古い回が見えます。`;
+  }
+
   $("#cal-cells").addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
     const [y, mo, da] = b.dataset.d.split("-").map(Number), n = +b.dataset.n, c = +b.dataset.c;
@@ -1432,6 +1560,9 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
 
   /* ---------- 見た目とホームの並び（案内キャラの設定といっしょに保存＝クラウドにも入る） ---------- */
   const BLKS = { today: "今日やること・おすすめ", nums: "全問題数・連続日数", exam: "国試までのカウントダウン", study: "学習状況（ログイン日数・学習時間）", score: "演習スコア", field30: "分野別正答率（直近30日）", cal: "学習カレンダー（月）", modes: "演習モード", fields: "カテゴリー別（分野）", extra: "追加ドリル" };
+  /* 見本の6案（comparison.png）＝紙の種類×色のセット */
+  const HSET = [["s1", "方眼ノート・セージ", "", "sage"], ["s2", "ドットグリッド・生成り", "dot", "kinari"], ["s3", "コーネルノート・青", "cornell", "sky"],
+    ["s4", "原稿用紙・朱", "genko", "shu"], ["s5", "罫線ノート・さくら", "keisen", "sakura"], ["s6", "黒板チョーク", "kokuban", "deep"]];
   const BLK_DEF = Object.keys(BLKS);
   function lookGet(){
     const l = avGet().look || {};
@@ -1441,7 +1572,7 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
     const okp = id => window.KQPal && KQPal.PALS.some(p => p.id === id && !p.hide);
     const g = l.theme === "g";   // 2026-12-22 方眼ノート・セージ → 方眼ノート×セージ
     return { theme: g ? "b" : ["simple", "a", "b", "c", "d", "e", "f"].includes(l.theme) ? l.theme : "",
-      palA: okp(l.palA) ? l.palA : "orig", palB: g ? (okp(l.palB) ? l.palB : "sage") : okp(l.palB) ? l.palB : "orig", pal: blue ? "old" : (window.KQPal && KQPal.PALS.some(p => p.id === l.pal) ? l.pal : "old"), subj: l.subj !== false, mode: ["light", "dark", "auto"].includes(l.mode) ? l.mode : (window.KQMode ? KQMode.get() : "light"), order, hide: (Array.isArray(l.hide) ? l.hide : []).filter(k => BLKS[k]) };
+      palA: okp(l.palA) ? l.palA : "orig", palB: g ? (okp(l.palB) ? l.palB : "sage") : okp(l.palB) ? l.palB : "orig", paper: window.KQHogan && KQHogan.PAPERS.some(p => p[0] && p[0] === l.paper) ? l.paper : "", pal: blue ? "old" : (window.KQPal && KQPal.PALS.some(p => p.id === l.pal) ? l.pal : "old"), subj: l.subj !== false, mode: ["light", "dark", "auto"].includes(l.mode) ? l.mode : (window.KQMode ? KQMode.get() : "light"), order, hide: (Array.isArray(l.hide) ? l.hide : []).filter(k => BLKS[k]) };
   }
   let lookTimer = null;
   function lookPut(l){
@@ -1454,7 +1585,7 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
   function applyLook(){
     const l = lookGet(), home = $("#v-home");
     if (window.KQMode && KQMode.get() !== l.mode) KQMode.set(l.mode);
-    applySkin(window.KQPal ? KQPal.eff(l) : l.theme); if (window.KQPal) KQPal.apply(l); if (window.KQTab) KQTab.skin();
+    applySkin(window.KQPal ? KQPal.eff(l) : l.theme); if (window.KQPal) KQPal.apply(l); if (window.KQHogan) KQHogan.apply(l); if (window.KQTab) KQTab.skin();
     for (const k of l.order) { const b = home.querySelector(`.blk[data-blk="${k}"]`); if (b) { home.appendChild(b); b.hidden = l.hide.includes(k); } }
     { const g = $("#gm-on"); if (g) home.appendChild(g); }   // ゲームの入口はいつもホームのいちばん下（並べかえのあと上に来ていた）
     if (window.KQShima) requestAnimationFrame(KQShima.paint);   // 雪とシマエナガのときだけ、カードの端にシマエナガ
@@ -1476,6 +1607,10 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
       $("#look-subj").checked = l.subj;
       document.querySelectorAll("#look-mode button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === l.mode)));
     }
+    $("#look-paper-box").hidden = l.theme !== "b" || !window.KQHogan;
+    if (window.KQHogan) $("#look-hset").innerHTML = HSET.map(([id, n, pp, pc]) => `<button type="button" data-hset="${id}" aria-pressed="${l.theme === "b" && l.paper === pp && l.palB === pc}"><span class="hg-sw" data-p="${pp}" aria-hidden="true" style="background-color:${KQPal.colors(pc, false, "b").p};--hg-a:${KQPal.colors(pc, false, "b").a}"></span><b>${n}</b></button>`).join("");
+    $("#look-hset").parentNode && ($("#look-hset").hidden = !window.KQHogan);
+    if (window.KQHogan) $("#look-paper").innerHTML = KQHogan.PAPERS.map(([id, n, d]) => `<button type="button" data-paper="${id}" aria-pressed="${id === l.paper}"><span class="hg-sw" data-p="${id}" aria-hidden="true"></span><b>${n}</b><small>${d}</small></button>`).join("");
     const tb = document.querySelector(`#look-theme button[data-theme="${l.theme}"] b`), tn = tb ? tb.textContent : "にぎやか";
     const cp = l.theme === "a" ? l.palA : l.theme === "b" ? l.palB : l.theme === "" || l.theme === "simple" ? l.pal : "";
     $("#look-now").textContent = window.KQPal && cp ? `${tn} × ${cp === "orig" ? "元の色" : KQPal.find(cp).n}` : tn;
@@ -1486,6 +1621,21 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
     const b = e.target.closest("button[data-theme]"); if (!b) return;
     lookPut(Object.assign(lookGet(), { theme: b.dataset.theme }));
     $("#look-msg").textContent = `「${b.querySelector("b").textContent}」にしました。ホームを見てみてね。`;
+  });
+  $("#look-hset").addEventListener("click", e => {
+    const b = e.target.closest("button[data-hset]"); if (!b) return;
+    const h = HSET.find(x => x[0] === b.dataset.hset), l = lookGet();
+    l.theme = "b"; l.paper = h[2]; l.palB = h[3]; lookPut(l);
+    $("#look-msg").textContent = `「${h[1]}」にしました。紙と色は下で別々に変えられます。`;
+  });
+  $("#look-paper").addEventListener("click", e => {
+    const b = e.target.closest("button[data-paper]"); if (!b) return;
+    const l = lookGet(); l.paper = b.dataset.paper;
+    // 黒板は濃い地が合うので、夜の色でなければ「深緑×黄」にする（あとで色は変えられる）
+    const toDeep = l.paper === "kokuban" && !(window.KQPal && l.palB !== "orig" && KQPal.find(l.palB).night);
+    if (toDeep) l.palB = "deep";
+    lookPut(l);
+    $("#look-msg").textContent = `紙を「${b.querySelector("b").textContent}」にしました。` + (toDeep ? "黒板に合わせて色を「深緑×黄」にしました（下で変えられます）。" : "") + (l.paper === "cornell" ? "解説が キーワード｜解説｜1行まとめ の形になります。" : "");
   });
   $("#look-blks").addEventListener("change", e => {
     const k = e.target.dataset.k; if (!k) return;
@@ -1518,6 +1668,11 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
     const nb = $(`#look-blks button[data-${b.dataset.up ? "up" : "down"}="${k}"]`); if (nb && !nb.disabled) nb.focus();
   });
   $("#look-reset").onclick = () => { lookPut(Object.assign(lookGet(), { order: [...BLK_DEF], hide: [] })); $("#look-msg").textContent = "ホームの並びをもとにもどしました（見た目はそのまま）。"; };
+  if (window.KQHogan) {
+    $("#hg-memo").checked = KQHogan.opt("memo"); $("#hg-masu").checked = KQHogan.opt("masu");
+    $("#hg-memo").addEventListener("change", e => KQHogan.setOpt("memo", e.target.checked));
+    $("#hg-masu").addEventListener("change", e => KQHogan.setOpt("masu", e.target.checked));
+  } else $("#hg-box").hidden = true;
   window.addEventListener("kq-avatar", () => { applyLook(); paintLook(); });   // クラウドから新しい設定が来たとき
 
   /* ---------- 追加ドリル（自分で選んだものだけ出す） ---------- */
