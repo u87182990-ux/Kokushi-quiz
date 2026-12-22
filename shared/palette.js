@@ -95,7 +95,10 @@
     "html.kq-hogan .todo:not(.night):not(.done) small{opacity:1;color:var(--sub)}" +
     "html.kq-hogan .todo:not(.night):not(.done)::after{color:var(--accent);opacity:1}" +
     /* 選んだだけの選択肢は「枠だけ」（塗りは正解の緑だけにして、見分けやすく） */
-    'html.kq-hogan .choice[aria-pressed="true"]:not(.correct):not(.wrongpick){background:var(--sheet);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}' +
+    /* 選んだ選択肢：うすいセージの地（主色14%）＋枠＋左の太い線。正解の緑の塗り・不正解の赤とは、左の線と「✓正解」札の有無で見分けられる */
+    'html.kq-hogan .choice[aria-pressed="true"]:not(.correct):not(.wrongpick){background:color-mix(in srgb,var(--accent) 14%,var(--sheet));border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent),inset 6px 0 0 var(--accent)}' +
+    /* 「ひっかけ」の箱（橙・黄）もセージに。点線のわくで「注意」だと分かるように */
+    "html.kq-hogan .trap{background:var(--accent-soft);border:1px dashed var(--line2);border-left:4px solid var(--accent)}html.kq-hogan .trap b{color:var(--accent)}" +
     /* 押せないボタン：うすくせず、点線のわくと補足の色で「まだ押せない」と読めるように */
     "html.kq-hogan .btn:disabled,html.kq-hogan .mt:disabled{opacity:1;background:var(--sheet);border:1px dashed var(--line2);color:var(--sub);filter:none}";
   function look() { try { return (((window.KQ && KQ.avatar.get()) || {}).look) || {}; } catch (e) { return {}; } }

@@ -202,3 +202,6 @@ html body .jhead .jtools{display:contents}
 html body .jhead .jtools .bmk{order:2;align-self:flex-start}
 html body .jhead .jtools .tg-btns{order:9;flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px}
 }
+/* 2026-12-22 解説の「1→0.28→0.083→0.023→0.0067」のような、空白のない長い数値列・式・英数字が右で切れていた（全部の見た目）→ どこでも折り返す。表のマスは列がつぶれるので対象外 */
+html body :is(.exp,.back,.choice,.opt,.tip,.tips,.kotoku) :is(p,li,span,div,b,strong,em,small,i,a,code,dd,dt,sub,sup),
+html body :is(.exp,.back,.choice,.opt,.tip,.tips,.kotoku){overflow-wrap:anywhere}
