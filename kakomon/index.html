@@ -710,11 +710,12 @@ function renderHome(ngIds){
   const att = Object.entries(rec).filter(([id]) => byId[id]);
   const tc = att.reduce((a, [, r]) => a + r.c, 0), tw = att.reduce((a, [, r]) => a + r.w, 0);
   const wkIds = Q.filter(q => isWeak(q.id)).map(q => q.id), wkN = wkIds.length, wk1 = todayRv(false).ids.length;
+  const ld = !Q.length;   // 2026-12-22 問題を読みこむ前は「0」ではなく「…」（読みこみ中）を出す
   $("#stats").innerHTML = `
-    <div class="stat"><b>${s.n}</b><span>過去問の問題数</span></div>
-    <div class="stat"><b>${s.done}</b><span>解いた問題<br><small>ちがう問題の数</small></span></div>
+    <div class="stat"><b>${ld ? "…" : s.n}</b><span>過去問の問題数${ld ? "<br><small>読みこみ中</small>" : ""}</span></div>
+    <div class="stat"><b>${ld ? "…" : s.done}</b><span>解いた問題<br><small>ちがう問題の数</small></span></div>
     <div class="stat"><b>${tc + tw ? Math.round(tc / (tc + tw) * 100) : "–"}<small>${tc + tw ? "%" : ""}</small></b><span>正答率<br><small>のべ${tc + tw}回答で計算</small></span></div>
-    <div class="stat warn"><b>${wkN}</b><span>苦手リスト<br><small>${"今日の復習：" + wk1 + "問"}</small></span></div>`;
+    <div class="stat warn"><b>${ld ? "…" : wkN}</b><span>苦手リスト<br><small>${"今日の復習：" + wk1 + "問"}</small></span></div>`;
   $("#stats-note").textContent = "正答率は、答えた回数ぜんぶ（のべ）で計算しています。同じ問題を2回解いたら2回と数えます。苦手リストは、復習日（あした→3日後→7日後）に正解するとステージが進み、3つ進むと卒業して減ります。";
   $("#grid-kai").innerHTML = KAIS.map(k => {
     const ids = Q.filter(q => q.kai === k).map(q => q.id), s = summary(ids);
