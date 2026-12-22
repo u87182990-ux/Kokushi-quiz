@@ -18,6 +18,8 @@
     { id: "sky", g: "青", n: "スカイミルク", bg: "#E8F3FC", a: "#2F6FAE", s: "#A8CFEF" },
     { id: "ice", g: "青", n: "アイスブルー", bg: "#EAF6FA", a: "#1F7A9B", s: "#8FD0DE" },
     { id: "royal", g: "青", n: "ロイヤルブルー", bg: "#E9ECFA", a: "#3B4FA0", s: "#9AA8E0" },
+    /* 「方眼ノート・セージ」（見た目 g）専用。色の丸には出さない */
+    { id: "hogan", g: "", n: "方眼ノート・セージ", bg: "#F7FAF3", a: "#4E7D66", s: "#8DB39E", hide: 1 },
     { id: "deep", g: "夜", n: "深緑×黄", bg: "#14342A", a: "#E9C46A", s: "#7FB69E", night: 1 },
     { id: "navy", g: "夜", n: "ネイビー×金", bg: "#16283F", a: "#E9C46A", s: "#6FA8D8", night: 1 }
   ];
@@ -73,6 +75,32 @@
   }
   function tabVars(c) { return "--kt-bg:" + rgba(c.s, .94) + ";--kt-line:" + c.l + ";--kt-sub:" + c.u + ";--kt-on:" + c.a + ";--kt-on-bg:" + c.as + ";--kt-shadow:none"; }
 
+  /* 方眼ノート・セージ（見た目 g、2026-12-22 りょうさん・comparison.png の1番を直したもの）
+     色はセージだけ（主色 #4E7D66・白文字4.7:1）。金・橙は使わない。ほかに残る色は 正解の緑・不正解の赤・計算メモの赤ペン青ペン だけ。
+     柄は背景と計算メモだけで、どちらも同じ方眼（24pxマス＋5マスごとに少し濃い線）。問題カードは無地。 */
+  var HL = { p: "#F7FAF3", s: "#FFFFFF", i: "#1F2A24", u: "#56625B", l: "#D3DED5", l2: "#B5C7BA", a: "#4E7D66", ai: "#FFFFFF", as: "#E7F0E9",
+    b: "#46705B", g: "#8DB39E", w: "#4E7D66", pb: "#1d6fd8", h: ["#E4ECE5", "#C9DCCF", "#9DBFAA", "#6E9C82", "#46705B"], bar: "rgba(247,250,243,.92)", dark: 0 };
+  var HD = { p: "#141A17", s: "#1D2521", i: "#E8EEEA", u: "#B4C1B9", l: "#3A4841", l2: "#4C5D54", a: "#9CC5AE", ai: "#141A17", as: "#263630", b: "#22302A", g: "#7FA893", w: "#9CC5AE", pb: "#7fb2ff",
+    h: ["#26302B", "#2F4A3C", "#3F6A55", "#6E9C82", "#9CC5AE"], bar: "rgba(20,26,23,.92)", dark: 1 };
+  var GRID = "background-image:linear-gradient(var(--hg2) 1px,transparent 1px),linear-gradient(90deg,var(--hg2) 1px,transparent 1px),linear-gradient(var(--hg) 1px,transparent 1px),linear-gradient(90deg,var(--hg) 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:-1px -1px";
+  var HOGAN = "html.kq-hogan{--hg:rgba(78,125,102,.08);--hg2:rgba(78,125,102,.15);--lv1:#8DB39E;--lv2:#5F8C75;--lv3:#3F6A55}" +
+    'html.kq-hogan[data-theme="dark"]{--hg:rgba(156,197,174,.07);--hg2:rgba(156,197,174,.13);--lv1:#6E9C82;--lv2:#9CC5AE;--lv3:#C4DDCF}' +
+    "html.kq-hogan body{background-color:var(--paper,var(--ground,var(--bg)));" + GRID + "}" +
+    /* 計算メモ：背景と同じ方眼。案内の文字は地を敷いて読めるように */
+    "html.kq-hogan .kqm-pad,html.kq-hogan .memo-pad{background-color:var(--sheet);" + GRID + "}" +
+    "html.kq-hogan .kqm-hint,html.kq-hogan .memo-hint{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:90%;padding:4px 8px;border-radius:8px;background:var(--sheet);color:var(--sub)}" +
+    /* 今日やること：塗りつぶしをやめて、うすいセージの地＋左の線（ダークでも反転しない） */
+    "html.kq-hogan .todo:not(.night):not(.done){background:var(--accent-soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2),inset 4px 0 0 var(--accent)}" +
+    "html.kq-hogan .todo:not(.night):not(.done) .ic{background:var(--accent);color:var(--accent-ink)}" +
+    "html.kq-hogan .todo:not(.night):not(.done) small{opacity:1;color:var(--sub)}" +
+    "html.kq-hogan .todo:not(.night):not(.done)::after{color:var(--accent);opacity:1}" +
+    /* 選んだだけの選択肢は「枠だけ」（塗りは正解の緑だけにして、見分けやすく） */
+    /* 選んだ選択肢：うすいセージの地（主色14%）＋枠＋左の太い線。正解の緑の塗り・不正解の赤とは、左の線と「✓正解」札の有無で見分けられる */
+    'html.kq-hogan .choice[aria-pressed="true"]:not(.correct):not(.wrongpick){background:color-mix(in srgb,var(--accent) 14%,var(--sheet));border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent),inset 6px 0 0 var(--accent)}' +
+    /* 「ひっかけ」の箱（橙・黄）もセージに。点線のわくで「注意」だと分かるように */
+    "html.kq-hogan .trap{background:var(--accent-soft);border:1px dashed var(--line2);border-left:4px solid var(--accent)}html.kq-hogan .trap b{color:var(--accent)}" +
+    /* 押せないボタン：うすくせず、点線のわくと補足の色で「まだ押せない」と読めるように */
+    "html.kq-hogan .btn:disabled,html.kq-hogan .mt:disabled{opacity:1;background:var(--sheet);border:1px dashed var(--line2);color:var(--sub);filter:none}";
   function look() { try { return (((window.KQ && KQ.avatar.get()) || {}).look) || {}; } catch (e) { return {}; } }
   function find(id) { for (var i = 0; i < PALS.length; i++) if (PALS[i].id === id) return PALS[i]; for (var j = 0; j < PALS.length; j++) if (PALS[j].id === "old") return PALS[j]; }
   function folder() { var seg = location.pathname.split("/").filter(Boolean); for (var k = seg.length - 1; k >= 0; k--) if (SUBJ[seg[k]] || /^(kakomon|prep|yamauchi)$/.test(seg[k])) return seg[k]; return ""; }
@@ -81,6 +109,7 @@
   function pick(l) {
     l = l || look();
     var t = l.theme || ""; if (t === "blue") { t = ""; l = Object.assign({}, l, { pal: "old" }); }
+    if (t === "g") return { L: HL, D: HD, hogan: 1 };
     if (t !== "" && t !== "simple") return null;
     var f = folder(), subj = l.subj !== false, sj = subj && SUBJ[f];
     if (sj) return { L: light(sj[0], sj[1], mix(sj[1], "#ffffff", .5)), D: dark(sj[0], sj[1], mix(sj[1], "#ffffff", .5)) };
@@ -96,11 +125,12 @@
     var nt = c && c.night ? 1 : 0;
     if (window.KQMode) { if (KQMode.night !== nt) { KQMode.night = nt; KQMode.apply(); } }
     else if (nt) de.dataset.theme = "dark";
+    de.classList.toggle("kq-hogan", !!(c && c.hogan));
     if (!c) { if (el) el.remove(); return; }
     var V = home ? homeVars : quizVars, r = ":root:not([data-skin])";
     var css = r + "{" + V(c.L) + "}" + r + " .kt{" + tabVars(c.L) + "}" +
       "@media (prefers-color-scheme:dark){" + r + ':not([data-theme="light"]){' + V(c.D) + "}" + r + ':not([data-theme="light"]) .kt{' + tabVars(c.D) + "}}" +
-      r + '[data-theme="dark"]{' + V(c.D) + "}" + r + '[data-theme="dark"] .kt{' + tabVars(c.D) + "}";
+      r + '[data-theme="dark"]{' + V(c.D) + "}" + r + '[data-theme="dark"] .kt{' + tabVars(c.D) + "}" + (c.hogan ? HOGAN : "");
     if (!el) { el = document.createElement("style"); el.id = "kq-pal"; (document.head || document.documentElement).appendChild(el); }
     el.textContent = css;
   }

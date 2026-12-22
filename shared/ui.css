@@ -195,3 +195,13 @@ html body .qno{white-space:nowrap}
 html body sub.u-sub{font-size:max(12px,.72em);vertical-align:-.25em;line-height:0}
 /* 2026-12-22 選んでいるチップは、そのページ（科目・テーマ）の強調色 */
 html body .chip[aria-pressed="true"]{background:var(--u-accent);border-color:var(--u-accent);color:var(--accent-ink,#fff)}
+/* 2026-12-22 スマホ幅で、問題の上の「分野名」がタグ札に押されて「放射線治／療技術学」のように細く折れていた（全部の見た目）→ タグ札は下の段に */
+@media (max-width:480px){
+html body .jhead{flex-wrap:wrap}
+html body .jhead .jtools{display:contents}
+html body .jhead .jtools .bmk{order:2;align-self:flex-start}
+html body .jhead .jtools .tg-btns{order:9;flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px}
+}
+/* 2026-12-22 解説の「1→0.28→0.083→0.023→0.0067」のような、空白のない長い数値列・式・英数字が右で切れていた（全部の見た目）→ どこでも折り返す。表のマスは列がつぶれるので対象外 */
+html body :is(.exp,.back,.choice,.opt,.tip,.tips,.kotoku) :is(p,li,span,div,b,strong,em,small,i,a,code,dd,dt,sub,sup),
+html body :is(.exp,.back,.choice,.opt,.tip,.tips,.kotoku){overflow-wrap:anywhere}
