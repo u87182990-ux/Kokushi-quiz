@@ -52,3 +52,5 @@ body.kt-on .kqg:not(.kqg-t):not(.kqg-free){bottom:calc(80px + env(safe-area-inse
 
 @media (prefers-reduced-motion:reduce){.kt a{transition:none}}
 body.kt-on .kqc-fab{bottom:calc(80px + env(safe-area-inset-bottom))}
+/* 2026-12-22 標準＝科目ごとの色：選んでいる所はそのページの強調色（ホームはセージ） */
+.kt:not([data-skin]),.kt[data-skin="simple"]{--kt-on:var(--accent,#1d6fd8);--kt-on-bg:var(--accent-soft,#e5effc);--kt-shadow:none}
