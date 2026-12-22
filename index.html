@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
 <script src="shared/config.js?v=1795000000"></script>
 <script src="shared/account.js?v=1798300000"></script>
-<script src="shared/palette.js?v=1800260000"></script>
+<script src="shared/palette.js?v=1800290000"></script>
 <script src="shared/xsync.js?v=1799700000"></script>
 <script src="shared/stats.js?v=1799100000"></script>
 <script src="shared/srs.js?v=1796600000"></script><script src="shared/xweak.js?v=1799100000"></script><script src="shared/plan.js?v=1800300000"></script>
@@ -46,7 +46,7 @@ window.applySkin = t => {
     }
   } else delete de.dataset.skin;
 };
-try { applySkin((((window.KQ && KQ.avatar.get()) || {}).look || {}).theme || ""); } catch {}
+try { const lk = (((window.KQ && KQ.avatar.get()) || {}).look) || {}; applySkin(window.KQPal ? KQPal.eff(lk) : lk.theme || ""); } catch {}
 </script>
 <style>
 :root{
@@ -480,6 +480,7 @@ small{font-size:max(12px,.85em)}
 .pal-row .pv em{font-style:normal;font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;background:var(--pa);color:var(--pai)}
 .pal-row button[aria-pressed="true"]{border:2px solid var(--accent);padding:7px;font-weight:700}
 .pal-row button[aria-pressed="true"] > span:last-child::before{content:"✓ "}
+.pal-subj[hidden]{display:none}
 .pal-note{margin:8px 0 0;font-size:13px;line-height:1.6;color:var(--sub)}
 .pal-subj{display:flex;align-items:center;gap:8px;margin-top:16px;min-height:44px;cursor:pointer}
 .pal-subj input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--accent)}
@@ -772,9 +773,8 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
       <p class="note">自分の好きな見た目にできます。えらんだ設定は、ログインしていればほかの端末でも同じになります。</p>
       <div class="look-pick" id="look-theme" role="group" aria-label="見た目">
         <button type="button" data-theme=""><b>にぎやか</b><small>ふつう。下で色を選べる</small></button>
-        <button type="button" data-theme="a"><b>誌面</b><small>雑誌みたい。明朝の大きな数字と罫線</small></button>
-        <button type="button" data-theme="b"><b>方眼ノート</b><small>ノートと手書き。青ペンと赤ペン</small></button>
-        <button type="button" data-theme="g"><b style="word-break:keep-all">方眼ノート・<wbr>セージ</b><small>うすい方眼とセージの緑。問題は無地で読みやすく</small></button>
+        <button type="button" data-theme="a"><b>誌面</b><small>雑誌みたい。明朝の大きな数字と罫線。下で色を選べる</small></button>
+        <button type="button" data-theme="b"><b>方眼ノート</b><small>方眼のノート。下で色を選べる（元の色は手書き風）</small></button>
         <button type="button" data-theme="c"><b>モノ</b><small>白と黒だけ。静かで締まった画面</small></button>
         <button type="button" data-theme="d"><b>読影室</b><small>フィルムのように数字が光る</small></button>
         <button type="button" data-theme="e"><b>雪とシマエナガ</b><small>白と氷色の静かな冬。雪の結晶つき</small></button>
@@ -789,9 +789,9 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
         <p class="pal-note" id="look-mode-note" hidden>いまは「夜」の色なので、明るさの設定に関係なく暗い画面です。明るい画面にしたいときは、下で夜以外の色を選んでください。</p>
       </div>
       <div id="look-color">
-        <p class="note" style="margin:16px 0 8px"><b>色</b>（「にぎやか」「シンプル」のとき）</p>
+        <p class="note" style="margin:16px 0 8px"><b>色</b>（「にぎやか」「シンプル」「誌面」「方眼ノート」のとき。デザインはそのまま、色だけ変わります）</p>
         <div id="look-pal"></div>
-        <label class="pal-subj"><input type="checkbox" id="look-subj" role="switch"><span><b>科目ごとの色</b><small>オン：ドリルはそれぞれの科目の色。選んだ色はホームと過去問に／オフ：全部のページが選んだ色</small></span></label>
+        <label class="pal-subj" id="look-subj-box"><input type="checkbox" id="look-subj" role="switch"><span><b>科目ごとの色</b><small>オン：ドリルはそれぞれの科目の色。選んだ色はホームと過去問に／オフ：全部のページが選んだ色</small></span></label>
       </div>
       <p class="note" style="margin-bottom:8px"><b>ホームに出すもの</b>（チェックを外すとかくれます・↑↓で順番）</p>
       <ul class="blk-list" id="look-blks"></ul>
@@ -1438,7 +1438,10 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
     const order = (Array.isArray(l.order) ? l.order : []).filter(k => BLKS[k]);
     for (const k of BLK_DEF) if (!order.includes(k)) order.splice(BLK_DEF.indexOf(k), 0, k);
     const blue = l.theme === "blue";   // 2026-12-22 の「青（前の標準）」は色の1つ（pal: old）に移した
-    return { theme: ["simple", "a", "b", "c", "d", "e", "f", "g"].includes(l.theme) ? l.theme : "", pal: blue ? "old" : (window.KQPal && KQPal.PALS.some(p => p.id === l.pal) ? l.pal : "old"), subj: l.subj !== false, mode: ["light", "dark", "auto"].includes(l.mode) ? l.mode : (window.KQMode ? KQMode.get() : "light"), order, hide: (Array.isArray(l.hide) ? l.hide : []).filter(k => BLKS[k]) };
+    const okp = id => window.KQPal && KQPal.PALS.some(p => p.id === id && !p.hide);
+    const g = l.theme === "g";   // 2026-12-22 方眼ノート・セージ → 方眼ノート×セージ
+    return { theme: g ? "b" : ["simple", "a", "b", "c", "d", "e", "f"].includes(l.theme) ? l.theme : "",
+      palA: okp(l.palA) ? l.palA : "orig", palB: g ? (okp(l.palB) ? l.palB : "sage") : okp(l.palB) ? l.palB : "orig", pal: blue ? "old" : (window.KQPal && KQPal.PALS.some(p => p.id === l.pal) ? l.pal : "old"), subj: l.subj !== false, mode: ["light", "dark", "auto"].includes(l.mode) ? l.mode : (window.KQMode ? KQMode.get() : "light"), order, hide: (Array.isArray(l.hide) ? l.hide : []).filter(k => BLKS[k]) };
   }
   let lookTimer = null;
   function lookPut(l){
@@ -1451,7 +1454,7 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
   function applyLook(){
     const l = lookGet(), home = $("#v-home");
     if (window.KQMode && KQMode.get() !== l.mode) KQMode.set(l.mode);
-    applySkin(l.theme); if (window.KQPal) KQPal.apply(l); if (window.KQTab) KQTab.skin();
+    applySkin(window.KQPal ? KQPal.eff(l) : l.theme); if (window.KQPal) KQPal.apply(l); if (window.KQTab) KQTab.skin();
     for (const k of l.order) { const b = home.querySelector(`.blk[data-blk="${k}"]`); if (b) { home.appendChild(b); b.hidden = l.hide.includes(k); } }
     { const g = $("#gm-on"); if (g) home.appendChild(g); }   // ゲームの入口はいつもホームのいちばん下（並べかえのあと上に来ていた）
     if (window.KQShima) requestAnimationFrame(KQShima.paint);   // 雪とシマエナガのときだけ、カードの端にシマエナガ
@@ -1461,19 +1464,21 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
     const l = lookGet();
     document.querySelectorAll("#look-theme button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.theme === l.theme)));
     if (window.KQPal) {
-      const gs = [...new Set(KQPal.PALS.filter(p => !p.hide).map(p => p.g))], on = l.theme === "" || l.theme === "simple";
-      $("#look-color").hidden = !on;
+      const gs = [...new Set(KQPal.PALS.filter(p => !p.hide).map(p => p.g))], st = l.theme === "a" || l.theme === "b" ? l.theme : "", on = l.theme === "" || l.theme === "simple" || !!st;
+      const cur = st === "a" ? l.palA : st === "b" ? l.palB : l.pal;
+      $("#look-color").hidden = !on; $("#look-subj-box").hidden = !!st;
       const md = window.KQMode ? KQMode.get() : "light", dk = md === "dark" || (md === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
       const GN = { "夜": "夜<small>明るさを「ライト」にしていても、いつも暗い画面になる色です</small>" };
-      $("#look-pal").innerHTML = gs.map(g => `<p class="pal-g">${GN[g] || g}</p><div class="pal-row">` + KQPal.PALS.filter(p => p.g === g && !p.hide).map(p => {
-        const c = KQPal.colors(p.id, dk);
-        return `<button type="button" data-pal="${p.id}" aria-pressed="${p.id === l.pal}"><span class="pv" aria-hidden="true" style="background:${c.p};--ps:${c.s};--pl:${c.l};--pi:${c.i};--pu:${c.u};--pa:${c.a};--pai:${c.ai}"><i><b></b><b></b></i><em>ボタン</em></span><span>${p.n}</span></button>`;
-      }).join("") + "</div>").join("");
-      $("#look-mode-note").hidden = !(KQPal.find(l.pal).night && on);
+      const sw = (id, n) => { const c = KQPal.colors(id, dk, st); return `<button type="button" data-pal="${id}" aria-pressed="${id === cur}"><span class="pv" aria-hidden="true" style="background:${c.p};--ps:${c.s};--pl:${c.l};--pi:${c.i};--pu:${c.u};--pa:${c.a};--pai:${c.ai}"><i><b></b><b></b></i><em>ボタン</em></span><span>${n}</span></button>`; };
+      $("#look-pal").innerHTML = (st ? `<p class="pal-g">${st === "a" ? "誌面" : "方眼ノート"}の元の色<small>今までの${st === "a" ? "誌面" : "方眼ノート"}と同じ色です</small></p><div class="pal-row">${sw("orig", "元の色")}</div>` : "") +
+        gs.map(g => `<p class="pal-g">${GN[g] || g}</p><div class="pal-row">` + KQPal.PALS.filter(p => p.g === g && !p.hide).map(p => sw(p.id, p.n)).join("") + "</div>").join("");
+      $("#look-mode-note").hidden = !(on && cur !== "orig" && KQPal.find(cur).night);
       $("#look-subj").checked = l.subj;
       document.querySelectorAll("#look-mode button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === l.mode)));
     }
-    const cur = document.querySelector(`#look-theme button[data-theme="${l.theme}"] b`); $("#look-now").textContent = cur ? cur.textContent : "にぎやか";
+    const tb = document.querySelector(`#look-theme button[data-theme="${l.theme}"] b`), tn = tb ? tb.textContent : "にぎやか";
+    const cp = l.theme === "a" ? l.palA : l.theme === "b" ? l.palB : l.theme === "" || l.theme === "simple" ? l.pal : "";
+    $("#look-now").textContent = window.KQPal && cp ? `${tn} × ${cp === "orig" ? "元の色" : KQPal.find(cp).n}` : tn;
     $("#look-blks").innerHTML = l.order.map((k, i) => `<li class="${l.hide.includes(k) ? "off" : ""}"><label><input type="checkbox" data-k="${k}"${l.hide.includes(k) ? "" : " checked"}>${BLKS[k]}</label><button type="button" data-up="${k}" aria-label="${BLKS[k]}を上へ"${i ? "" : " disabled"}>↑</button><button type="button" data-down="${k}" aria-label="${BLKS[k]}を下へ"${i < l.order.length - 1 ? "" : " disabled"}>↓</button></li>`).join("");
   }
   $("#look-open").onclick = () => { const body = $("#look-body"), open = body.hidden; body.hidden = !open; $("#look-open").textContent = open ? "とじる" : "変える"; $("#look-open").setAttribute("aria-expanded", String(open)); };
@@ -1489,8 +1494,11 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
   });
   $("#look-pal").addEventListener("click", e => {
     const b = e.target.closest("button[data-pal]"); if (!b) return;
-    const l = lookGet(); l.pal = b.dataset.pal; lookPut(l);
-    const p = KQPal.find(l.pal); $("#look-msg").textContent = `色を「${p.n}」にしました。` + (l.subj ? "ドリルは科目ごとの色のままです。" : "");
+    const l = lookGet(), id = b.dataset.pal;
+    if (l.theme === "a") l.palA = id; else if (l.theme === "b") l.palB = id; else l.pal = id;
+    lookPut(l);
+    const nm = id === "orig" ? "元の色" : KQPal.find(id).n;
+    $("#look-msg").textContent = `色を「${nm}」にしました。` + ((l.theme === "" || l.theme === "simple") && l.subj ? "ドリルは科目ごとの色のままです。" : "");
   });
   $("#look-mode").addEventListener("click", e => {
     const b = e.target.closest("button[data-mode]"); if (!b) return;
