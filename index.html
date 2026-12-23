@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
 <script src="shared/config.js?v=1795000000"></script>
 <script src="shared/account.js?v=1798300000"></script>
-<script src="shared/palette.js?v=1800300000"></script><script src="shared/hogan.js?v=1800300000"></script>
+<script src="shared/palette.js?v=1800300000"></script><script src="shared/hogan.js?v=1800310000"></script>
 <script src="shared/xsync.js?v=1799700000"></script>
 <script src="shared/stats.js?v=1799100000"></script>
 <script src="shared/srs.js?v=1800300000"></script><script src="shared/xweak.js?v=1800300000"></script><script src="shared/plan.js?v=1800300000"></script>
@@ -869,8 +869,7 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
 
     <div class="panel" id="hg-box">
       <h2>方眼の学習ツール</h2>
-      <p class="note">計算メモの「マス・3段・グラフ」と、苦手リストの「復習マス」はここで切れます。100マス計算・白紙マス・印刷用シート・グラフの下じきは「方眼ツール」のページにあります。紙の種類は「見た目」の方眼ノートで選べます。</p>
-      <label class="pal-subj"><input type="checkbox" id="hg-memo" role="switch"><span><b>計算メモのマス・3段・グラフ</b><small>オフ：手書きだけ（前と同じ）。切りかえは次に開いたページから</small></span></label>
+      <p class="note">苦手リストの「復習マス」はここで切れます。100マス計算・白紙マス・印刷用シート・グラフの下じきは「方眼ツール」のページにあります。紙の種類は「見た目」の方眼ノートで選べます。</p>
       <label class="pal-subj"><input type="checkbox" id="hg-masu" role="switch"><span><b>復習マス</b><small>苦手の「あした・3日後・7日後」をマスで見せる。オフ：前の●の表示</small></span></label>
       <div class="row-btns"><a class="btn" href="hogan/">方眼ツールを開く</a></div>
     </div>
@@ -1669,8 +1668,7 @@ html:not([data-skin=a]):not([data-skin=b]):not([data-skin=c]):not([data-skin=d])
   });
   $("#look-reset").onclick = () => { lookPut(Object.assign(lookGet(), { order: [...BLK_DEF], hide: [] })); $("#look-msg").textContent = "ホームの並びをもとにもどしました（見た目はそのまま）。"; };
   if (window.KQHogan) {
-    $("#hg-memo").checked = KQHogan.opt("memo"); $("#hg-masu").checked = KQHogan.opt("masu");
-    $("#hg-memo").addEventListener("change", e => KQHogan.setOpt("memo", e.target.checked));
+    $("#hg-masu").checked = KQHogan.opt("masu");
     $("#hg-masu").addEventListener("change", e => KQHogan.setOpt("masu", e.target.checked));
   } else $("#hg-box").hidden = true;
   window.addEventListener("kq-avatar", () => { applyLook(); paintLook(); });   // クラウドから新しい設定が来たとき
