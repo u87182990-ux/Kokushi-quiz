@@ -76,6 +76,11 @@ html body header.top{background:var(--box,#0f1b2d);background-image:none;border-
 html body header.top::before,html body header.top::after{background-image:none}
 html body nav.tabs{gap:4px;padding:4px;border-radius:var(--u-r-pill)}
 html body nav.tabs button{min-height:44px;padding:0 16px;border-radius:var(--u-r-pill)}
+/* 2026-12-26 復習の数（例 327）が出るとタブが2段に落ちていた→いつも1段。せまい幅ではすき間をつめる */
+html body nav.tabs{flex-wrap:nowrap;max-width:100%}
+html body nav.tabs button{flex:1 1 auto;min-width:0;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
+@media (max-width:430px){html body nav.tabs button{padding:0 10px}}
+@media (max-width:374px){html body nav.tabs{gap:2px;padding:3px}html body nav.tabs button{padding:0 6px;font-size:13px}html body nav.tabs .badge{margin-left:3px;padding:0 4px}}
 html body #acct{min-height:44px;display:inline-flex;align-items:center;border-radius:var(--u-r-pill)}
 html body .tile,html body .panel,html body .stat,html body #sample-note,html body .mode,html body .list .item{border-radius:var(--u-r-card)}
 html body .chip{border-radius:var(--u-r-pill)}
