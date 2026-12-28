@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><script src="../shared/mode.js?v=1800260000"></script><script src="../shared/ink.js?v=1800420000"></script>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><script src="../shared/mode.js?v=1800260000"></script><script src="../shared/ink.js?v=1800430000"></script>
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]{display:none!important}.bmk{margin-left:auto;flex:none;border:1px solid var(--line);background:var(--sheet);color:var(--sub);border-radius:999px;padding:3px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;line-height:1.6}.bmk[aria-pressed="true"]{color:#d99a00;border-color:#e8b730;background:rgba(232,183,48,.12)}.choice.correct::after,.choice.wrongpick::after{margin-left:auto;flex:none;padding-left:8px;font-size:12.5px;font-weight:700;white-space:nowrap}.choice.correct::after{content:"✓ 正解";color:var(--ok)}.choice.wrongpick::after{content:"× あなたの回答";color:var(--ng)}.trap{display:block;margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(232,183,48,.14);border-left:4px solid #e8b730}.trap b{display:block;font-size:12.5px;color:#a77700}.qp-note{display:block;font-size:12px;color:var(--accent);font-weight:700}
 </style><script src="../shared/config.js?v=1795000000"></script><script src="../shared/account.js?v=1798300000"></script><script src="../shared/palette.js?v=1800300000"></script><script src="../shared/quiz-skin.js?v=1800290000"></script><script src="../shared/stats.js?v=1799100000"></script><script src="../shared/resume.js?v=1800000000"></script><script src="../shared/srs.js?v=1800300000"></script><script src="../shared/plan.js?v=1800300000"></script><script src="../shared/zoom.js?v=1795500000" defer></script><script src="../shared/guide.js?v=1796600000" defer></script><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0f1b2d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="国試ドリル"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><link rel="stylesheet" href="../shared/tabbar.css?v=1800250000"><script src="../shared/tabbar.js?v=1799300000" data-root="../" data-tab="drill"></script><script src="../shared/motion.js?v=1797300000"></script><script src="../shared/update.js" defer></script></head><body>
 <title>国試 対策問題集</title>
@@ -325,8 +325,10 @@ select,input[type=search]{border:1px solid var(--line2);background:var(--sheet);
         <button class="mt tool" data-tool="ink" aria-pressed="true" aria-label="黒ペン"><span class="dot"></span></button>
         <button class="mt tool" data-tool="red" aria-pressed="false" aria-label="赤ペン"><span class="dot"></span></button>
         <button class="mt tool" data-tool="blue" aria-pressed="false" aria-label="青ペン"><span class="dot"></span></button>
-        <button class="mt tool" data-tool="eraser" aria-pressed="false">消しゴム</button>
+        <button class="mt tool" data-tool="eraser" aria-pressed="false" title="なぞった所だけ消す">消しゴム</button>
+        <button class="mt tool" data-tool="sweep" aria-pressed="false" title="さわった線を丸ごと消す">線消し</button>
         <button class="mt tool" id="memo-undo">戻す</button>
+        <button class="mt tool" id="memo-redo">やり直す</button>
         <button class="mt tool" id="memo-clear">全部消す</button>
         <button class="mt" id="memo-toggle" aria-expanded="true">しまう</button>
         <span class="memo-br"></span>
@@ -649,7 +651,7 @@ const memo = (() => {
   const color = c => getComputedStyle(document.documentElement).getPropertyValue(c === "red" ? "--ng" : c === "blue" ? (getComputedStyle(document.documentElement).getPropertyValue("--pen-blue").trim() ? "--pen-blue" : "--accent") : "--ink").trim() || "#000";
   // 線をかく部分は shared/ink.js（なめらかな曲線・筆圧ならし・ペン先の先読み）2026-12-28
   const ink = KQInk.make({ pad, cv, colorOf: color, scaleOnResize: false,
-    onChange: n => { hint.hidden = n > 0; $("#memo-undo").disabled = $("#memo-clear").disabled = !n; } });
+    onChange: st => { hint.hidden = st.n > 0; $("#memo-clear").disabled = !st.n; $("#memo-undo").disabled = !st.canUndo; $("#memo-redo").disabled = !st.canRedo; } });
   matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", ink.redraw);
   function setTool(t){ tool = t; ink.tool = t; box.querySelectorAll("[data-tool]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tool === t)); savePref(); }
   function setOpen(o){
@@ -661,6 +663,7 @@ const memo = (() => {
     e.stopPropagation();
     if (b.dataset.tool) return setTool(b.dataset.tool);
     if (b.id === "memo-undo") ink.undo();
+    if (b.id === "memo-redo") ink.redo();
     if (b.id === "memo-clear") ink.clear();
     if (b.id === "memo-toggle") setOpen(!open);
   });
@@ -668,7 +671,7 @@ const memo = (() => {
   let key = null;
   return {
     // 問題がかわったら自動で白紙にもどす
-    sync(k){ if (k !== key) { key = k; ink.clear(); try { box.dispatchEvent(new CustomEvent("kq-memo-new")); } catch {} } }
+    sync(k){ if (k !== key) { key = k; ink.reset(); try { box.dispatchEvent(new CustomEvent("kq-memo-new")); } catch {} } }
   };
 })();
 

@@ -52,8 +52,10 @@
         <button class="kqm-b kqm-tool" data-tool="ink" aria-pressed="true" aria-label="黒ペン"><span class="kqm-dot"></span></button>
         <button class="kqm-b kqm-tool" data-tool="red" aria-pressed="false" aria-label="赤ペン"><span class="kqm-dot"></span></button>
         <button class="kqm-b kqm-tool" data-tool="blue" aria-pressed="false" aria-label="青ペン"><span class="kqm-dot"></span></button>
-        <button class="kqm-b kqm-tool" data-tool="eraser" aria-pressed="false">消しゴム</button>
+        <button class="kqm-b kqm-tool" data-tool="eraser" aria-pressed="false" title="なぞった所だけ消す">消しゴム</button>
+        <button class="kqm-b kqm-tool" data-tool="sweep" aria-pressed="false" title="さわった線を丸ごと消す">線消し</button>
         <button class="kqm-b kqm-tool" data-act="undo">戻す</button>
+        <button class="kqm-b kqm-tool" data-act="redo">やり直す</button>
         <button class="kqm-b kqm-tool" data-act="clear">全部消す</button>
         <button class="kqm-b kqm-toggle" data-act="toggle" aria-expanded="true">しまう</button>
         <span class="kqm-br"></span>
@@ -62,7 +64,7 @@
     row.appendChild(box);
 
     const pad = box.querySelector(".kqm-pad"), cv = box.querySelector("canvas"), hint = box.querySelector(".kqm-hint");
-    const undoB = box.querySelector('[data-act="undo"]'), clearB = box.querySelector('[data-act="clear"]'), togB = box.querySelector('[data-act="toggle"]');
+    const undoB = box.querySelector('[data-act="undo"]'), redoB = box.querySelector('[data-act="redo"]'), clearB = box.querySelector('[data-act="clear"]'), togB = box.querySelector('[data-act="toggle"]');
     const MLS = "kokushi-memo-v1";   // 過去問クイズと同じ設定（ペンの色・開け閉め）を使う
     let pref = {}; try { pref = JSON.parse(localStorage.getItem(MLS) || "{}") || {}; } catch {}
     let tool = pref.tool || "ink", open = pref.open === true;
@@ -71,7 +73,7 @@
       || getComputedStyle(box).color || "#000";
     // 線をかく部分は shared/ink.js（なめらかな曲線・筆圧ならし・ペン先の先読み）
     const ink = KQInk.make({ pad, cv, colorOf: c => c === "ink" ? getComputedStyle(box).color : color(c),
-      onChange: n => { hint.hidden = n > 0; undoB.disabled = clearB.disabled = !n; } });
+      onChange: st => { hint.hidden = st.n > 0; clearB.disabled = !st.n; undoB.disabled = !st.canUndo; redoB.disabled = !st.canRedo; } });
     matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", ink.redraw);
     function setTool(t){ tool = t; ink.tool = t; box.querySelectorAll("[data-tool]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tool === t)); savePref(); }
     function setOpen(o){
@@ -83,6 +85,7 @@
       e.stopPropagation();
       if (b.dataset.tool) return setTool(b.dataset.tool);
       if (b.dataset.act === "undo") ink.undo();
+      if (b.dataset.act === "redo") ink.redo();
       if (b.dataset.act === "clear") ink.clear();
       if (b.dataset.act === "toggle") setOpen(!open);
     });
@@ -90,7 +93,7 @@
     let key;
     return {
       // 問題がかわったら自動で白紙にもどす
-      sync(k){ if (k !== key) { key = k; ink.clear(); try { box.dispatchEvent(new CustomEvent("kq-memo-new")); } catch {} } }
+      sync(k){ if (k !== key) { key = k; ink.reset(); try { box.dispatchEvent(new CustomEvent("kq-memo-new")); } catch {} } }
     };
   }
 
