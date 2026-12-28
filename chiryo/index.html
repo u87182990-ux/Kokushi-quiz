@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><script src="../shared/mode.js?v=1800260000"></script>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><script src="../shared/mode.js?v=1800260000"></script><script src="../shared/ink.js?v=1800400000"></script>
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]{display:none!important}.bmk{margin-left:auto;flex:none;border:1px solid var(--line);background:var(--sheet);color:var(--sub);border-radius:999px;padding:3px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;line-height:1.6}.bmk[aria-pressed="true"]{color:#d99a00;border-color:#e8b730;background:rgba(232,183,48,.12)}.choice.correct::after,.choice.wrongpick::after{margin-left:auto;flex:none;padding-left:8px;font-size:12.5px;font-weight:700;white-space:nowrap}.choice.correct::after{content:"✓ 正解";color:var(--ok)}.choice.wrongpick::after{content:"× あなたの回答";color:var(--ng)}.trap{display:block;margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(232,183,48,.14);border-left:4px solid #e8b730}.trap b{display:block;font-size:12.5px;color:#a77700}.qp-note{display:block;font-size:12px;color:var(--accent);font-weight:700}
 </style><script src="../shared/config.js?v=1795000000"></script><script src="../shared/account.js?v=1798300000"></script><script src="../shared/palette.js?v=1800300000"></script><script src="../shared/quiz-skin.js?v=1800290000"></script><script src="../shared/stats.js?v=1799100000"></script><script src="../shared/tip.js?v=1796700000"></script><script src="tips.js?v=1796700000"></script><script src="../shared/resume.js?v=1800000000"></script><script src="../shared/srs.js?v=1800300000"></script><script src="../shared/plan.js?v=1800300000"></script><script src="../shared/zoom.js?v=1795500000" defer></script><script src="../shared/guide.js?v=1796600000" defer></script><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0f1b2d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="国試ドリル"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><link rel="stylesheet" href="../shared/tabbar.css?v=1800250000"><script src="../shared/tabbar.js?v=1799300000" data-root="../" data-tab="drill"></script><script src="../shared/motion.js?v=1797300000"></script><script src="../shared/update.js" defer></script></head><body>
 <title>放射線治療 下郷先生ドリル（授業）</title>
@@ -643,65 +643,17 @@ function renderReview(ngIds){
 
 /* ---------- 手書きメモ（Apple Pencil 対応） ---------- */
 const memo = (() => {
-  const box = $("#memo"), pad = $("#memo-pad"), cv = $("#memo-cv"), ctx = cv.getContext("2d"), hint = $("#memo-hint");
+  const box = $("#memo"), pad = $("#memo-pad"), cv = $("#memo-cv"), hint = $("#memo-hint");
   const MLS = "kokushi-memo-v1";
   let pref = {}; try { pref = JSON.parse(localStorage.getItem(MLS) || "{}") || {}; } catch {}
   let tool = pref.tool || "ink", open = pref.open === true;
-  let strokes = [], cur = null, penSeen = false, W = 0, H = 0, dpr = 1;
   const savePref = () => { try { localStorage.setItem(MLS, JSON.stringify({ tool, open })); } catch {} };
   const color = c => getComputedStyle(document.documentElement).getPropertyValue(c === "red" ? "--ng" : c === "blue" ? (getComputedStyle(document.documentElement).getPropertyValue("--pen-blue").trim() ? "--pen-blue" : "--accent") : "--ink").trim() || "#000";
-  const widthOf = (s, p) => s.mode === "erase" ? 26 : 2.4 * (0.35 + p * 1.3);
-  function seg(s, a, b){
-    ctx.globalCompositeOperation = s.mode === "erase" ? "destination-out" : "source-over";
-    ctx.strokeStyle = ctx.fillStyle = s.mode === "erase" ? "#000" : color(s.color);
-    ctx.lineWidth = widthOf(s, (a[2] + b[2]) / 2);
-    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
-  }
-  function dot(s, a){
-    ctx.globalCompositeOperation = s.mode === "erase" ? "destination-out" : "source-over";
-    ctx.fillStyle = s.mode === "erase" ? "#000" : color(s.color);
-    ctx.beginPath(); ctx.arc(a[0], a[1], widthOf(s, a[2]) / 2, 0, Math.PI * 2); ctx.fill();
-  }
-  function redraw(){
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.globalCompositeOperation = "source-over"; ctx.clearRect(0, 0, W, H);
-    ctx.lineCap = ctx.lineJoin = "round";
-    for (const s of strokes) { dot(s, s.pts[0]); for (let i = 1; i < s.pts.length; i++) seg(s, s.pts[i - 1], s.pts[i]); }
-    ctx.globalCompositeOperation = "source-over";
-    hint.hidden = strokes.length > 0;
-    $("#memo-undo").disabled = $("#memo-clear").disabled = !strokes.length;
-  }
-  function resize(){
-    const r = pad.getBoundingClientRect(); if (!r.width || !r.height) return;
-    dpr = Math.min(window.devicePixelRatio || 1, 3); W = r.width; H = r.height;
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); redraw();
-  }
-  new ResizeObserver(resize).observe(pad);
-  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", redraw);
-  const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, e.pointerType === "pen" ? (e.pressure || 0.5) : 0.5]; };
-  cv.addEventListener("pointerdown", e => {
-    if (e.pointerType === "pen") penSeen = true;
-    else if (e.pointerType === "touch" && penSeen) return;   // ペンを使ったあとは、手のひらや指は無視
-    if (cur || e.button > 0) return;
-    e.preventDefault();
-    try { cv.setPointerCapture(e.pointerId); } catch {}
-    cur = { id: e.pointerId, mode: tool === "eraser" ? "erase" : "pen", color: tool, pts: [pt(e)] };
-    strokes.push(cur);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineCap = ctx.lineJoin = "round";
-    dot(cur, cur.pts[0]); hint.hidden = true;
-  });
-  cv.addEventListener("pointermove", e => {
-    if (!cur || e.pointerId !== cur.id) return;
-    e.preventDefault();
-    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
-    for (const ev of evs.length ? evs : [e]) { const p = pt(ev), a = cur.pts[cur.pts.length - 1]; cur.pts.push(p); seg(cur, a, p); }
-    ctx.globalCompositeOperation = "source-over";
-  });
-  const end = e => { if (cur && e.pointerId === cur.id) { cur = null; redraw(); } };
-  cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
-  cv.addEventListener("touchstart", e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
-  cv.addEventListener("contextmenu", e => e.preventDefault());
-  function setTool(t){ tool = t; box.querySelectorAll("[data-tool]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tool === t)); savePref(); }
+  // 線をかく部分は shared/ink.js（なめらかな曲線・筆圧ならし・ペン先の先読み）2026-12-28
+  const ink = KQInk.make({ pad, cv, colorOf: color, scaleOnResize: false,
+    onChange: n => { hint.hidden = n > 0; $("#memo-undo").disabled = $("#memo-clear").disabled = !n; } });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", ink.redraw);
+  function setTool(t){ tool = t; ink.tool = t; box.querySelectorAll("[data-tool]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tool === t)); savePref(); }
   function setOpen(o){
     open = o; box.classList.toggle("off", !o); document.body.classList.toggle("memo-open", o);
     const b = $("#memo-toggle"); b.textContent = o ? "しまう" : "メモを開く"; b.setAttribute("aria-expanded", o); savePref();
@@ -710,15 +662,15 @@ const memo = (() => {
     const b = e.target.closest("button"); if (!b) return;
     e.stopPropagation();
     if (b.dataset.tool) return setTool(b.dataset.tool);
-    if (b.id === "memo-undo") { strokes.pop(); redraw(); }
-    if (b.id === "memo-clear") { strokes = []; redraw(); }
+    if (b.id === "memo-undo") ink.undo();
+    if (b.id === "memo-clear") ink.clear();
     if (b.id === "memo-toggle") setOpen(!open);
   });
   setTool(tool); setOpen(open);
   let key = null;
   return {
     // 問題がかわったら自動で白紙にもどす
-    sync(k){ if (k !== key) { key = k; strokes = []; cur = null; redraw(); try { box.dispatchEvent(new CustomEvent("kq-memo-new")); } catch {} } }
+    sync(k){ if (k !== key) { key = k; ink.clear(); try { box.dispatchEvent(new CustomEvent("kq-memo-new")); } catch {} } }
   };
 })();
 
