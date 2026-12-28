@@ -101,15 +101,33 @@
       P.push(p); return true;
     }
 
+    // 手のひら対策（2026-12-28 島田さん共有の記事も参考に）
+    //  ① ペンを使ったあとは、指・手のひらのタッチは無視（今まで）
+    //  ② ふれた面が大きいタッチは手のひらとして無視：radiusX が 35 より大きい（直径 70 より大きい）
+    //     目安：手のひら 40〜70、指 20〜30、Apple Pencil 0（記事の実測）
+    //  ③ 手のひらが先についてしまっても、ペンが来たらそのタッチの線は消してペンを優先する
+    const PALM_R = 35;
+    let palmAt = 0;
+    const isPalm = e => e.pointerType === "touch" && (Math.max(e.width || 0, e.height || 0) / 2 > PALM_R || Date.now() - palmAt < 60);
+    cv.addEventListener("touchstart", e => {
+      for (const t of e.changedTouches) if ((t.radiusX || 0) > PALM_R || (t.radiusY || 0) > PALM_R) palmAt = Date.now();
+      if (palmAt && Date.now() - palmAt < 60 && cur && cur.type === "touch") dropCur();
+    }, { passive: true, capture: true });
+    function dropCur(){
+      const i = strokes.indexOf(cur); if (i >= 0) strokes.splice(i, 1);
+      try { cv.releasePointerCapture(cur.id); } catch {}
+      cur = null; if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      redraw();
+    }
     cv.addEventListener("pointerdown", e => {
-      if (e.pointerType === "pen") penSeen = true;
-      else if (e.pointerType === "touch" && penSeen) return;   // ペンを使ったあとは、手のひらや指は無視
+      if (e.pointerType === "pen") { penSeen = true; if (cur && cur.type !== "pen") dropCur(); }
+      else if (e.pointerType === "touch" && (penSeen || isPalm(e))) return;
       if (cur || e.button > 0) return;
       e.preventDefault();
       try { cv.setPointerCapture(e.pointerId); } catch {}
       rect = cv.getBoundingClientRect();
       const t = api.tool;
-      cur = { id: e.pointerId, mode: t === "eraser" ? "erase" : "pen", color: t, pts: [raw(e)] };
+      cur = { id: e.pointerId, type: e.pointerType, mode: t === "eraser" ? "erase" : "pen", color: t, pts: [raw(e)] };
       strokes.push(cur);
       if (cur.mode === "erase") eraseAll(cur); else live();
       onChange && onChange(strokes.length);
@@ -117,6 +135,7 @@
     cv.addEventListener("pointermove", e => {
       if (!cur || e.pointerId !== cur.id) return;
       e.preventDefault();
+      if (isPalm(e)) return dropCur();   // 書いている途中で面が大きくなった＝手のひら
       const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
       for (const ev of evs.length ? evs : [e]) {
         const a = cur.pts[cur.pts.length - 1];
