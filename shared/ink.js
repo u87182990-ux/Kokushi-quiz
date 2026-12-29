@@ -159,6 +159,10 @@
     cv.addEventListener("pointerdown", e => {
       if (e.pointerType === "pen") { penSeen = true; if (cur && cur.type !== "pen") dropCur(); }
       else if (e.pointerType === "touch" && (penSeen || isPalm(e))) return;
+      // 前の線がまだ終わっていないまま次の線が来た（pointerup が来なかった）→ 前の線をそこで終わらせる。
+      // こうしないと、Apple Pencil は毎回同じ pointerId なので、前の線の終わりと次の線の始まりが
+      // 1本につながってしまう（「4」「3、」に余分な線が出ていた。2026-12-29 りょうさんの写真）
+      if (cur && (cur.id === e.pointerId || cur.type === e.pointerType)) finish();
       if (cur || e.button > 0) return;
       e.preventDefault();
       try { cv.setPointerCapture(e.pointerId); } catch {}
@@ -174,18 +178,22 @@
       e.preventDefault();
       if (isPalm(e)) return dropCur();   // 書いている途中で面が大きくなった＝手のひら
       const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+      let lifted = false;
       for (const ev of evs.length ? evs : [e]) {
+        // ペンが画面から離れかけた点（筆圧0・ボタンなし）は線に入れない
+        if (cur.type === "pen" && (ev.pressure === 0 || ev.buttons === 0)) { lifted = true; continue; }
         const n0 = cur.pts.length;
         if (!add(ev)) continue;
         if (cur.mode === "erase") eraseLine(ctx, cur, n0 - 1);
         else if (cur.mode === "sweep") sweep(cur.pts[n0 - 1], cur.pts[n0]);
       }
+      if (lifted && (e.pressure === 0 || e.buttons === 0)) { finish(); return; }   // ペンが離れた（pointerup が来ない時の保険）
       // 予測点（保存しない）。最後の確定点から PRED_MAX px までにおさえる
       pred = [];
       if (cur.mode === "pen" && e.getPredictedEvents) {
         try {
           const l = cur.pts[cur.pts.length - 1];
-          for (const ev of e.getPredictedEvents()) {
+          if (e.pressure > 0) for (const ev of e.getPredictedEvents()) {
             const p = raw(ev); p[2] = l[2];
             if (Math.hypot(p[0] - l[0], p[1] - l[1]) > PRED_MAX) break;
             pred.push(p);
@@ -196,18 +204,24 @@
     });
     const end = e => {
       if (!cur || e.pointerId !== cur.id) return;
-      if (e.type === "pointerup") {
+      if (e.type === "lostpointercapture" && cur.type !== "pen") return;
+      // ペンを離した瞬間（pointerup）の位置は使わない：Apple Pencil では離れたあと（宙に浮いた所）の
+      // 位置が来ることがあり、「、」をはらって書くと線が長くのびていた（2026-12-29 りょうさんの写真）
+      if (e.type === "pointerup" && cur.type !== "pen") {
         const n0 = cur.pts.length;
         if (add(e)) { if (cur.mode === "erase") eraseLine(ctx, cur, n0 - 1); else if (cur.mode === "sweep") sweep(cur.pts[n0 - 1], cur.pts[n0]); }
       }
+      finish();
+    };
+    function finish(){
       const s = cur; cur = null; pred = [];
       if (raf) { cancelAnimationFrame(raf); raf = 0; }
       clearPv();
       if (s.mode === "sweep") { if (sweepHit.length) push({ t: "del", items: sweepHit }); sweepHit = null; }
       else { if (s.mode === "pen") drawOn(ctx, s); push({ t: "add", s }); }   // 確定した点だけで本体にかく
       changed();
-    };
-    cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+    }
+    cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end); cv.addEventListener("lostpointercapture", end);
     cv.addEventListener("touchstart", e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
     cv.addEventListener("contextmenu", e => e.preventDefault());
 
