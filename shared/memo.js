@@ -53,7 +53,6 @@
         <button class="kqm-b kqm-tool" data-tool="red" aria-pressed="false" aria-label="赤ペン"><span class="kqm-dot"></span></button>
         <button class="kqm-b kqm-tool" data-tool="blue" aria-pressed="false" aria-label="青ペン"><span class="kqm-dot"></span></button>
         <button class="kqm-b kqm-tool" data-tool="eraser" aria-pressed="false" title="なぞった所だけ消す">消しゴム</button>
-        <button class="kqm-b kqm-tool" data-tool="sweep" aria-pressed="false" title="さわった線を丸ごと消す">線消し</button>
         <button class="kqm-b kqm-tool" data-act="undo">戻す</button>
         <button class="kqm-b kqm-tool" data-act="redo">やり直す</button>
         <button class="kqm-b kqm-tool" data-act="clear">全部消す</button>
@@ -67,7 +66,7 @@
     const undoB = box.querySelector('[data-act="undo"]'), redoB = box.querySelector('[data-act="redo"]'), clearB = box.querySelector('[data-act="clear"]'), togB = box.querySelector('[data-act="toggle"]');
     const MLS = "kokushi-memo-v1";   // 過去問クイズと同じ設定（ペンの色・開け閉め）を使う
     let pref = {}; try { pref = JSON.parse(localStorage.getItem(MLS) || "{}") || {}; } catch {}
-    let tool = pref.tool || "ink", open = pref.open === true;
+    let tool = pref.tool && pref.tool !== "sweep" ? pref.tool : "ink", open = pref.open === true;   // 線消しはなくした（前に選んでいた人はペンに）
     const savePref = () => { try { localStorage.setItem(MLS, JSON.stringify({ tool, open })); } catch {} };
     const color = c => getComputedStyle(box).getPropertyValue(c === "red" ? "--kqm-red" : c === "blue" ? "--kqm-blue" : "color").trim()
       || getComputedStyle(box).color || "#000";
