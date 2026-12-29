@@ -192,27 +192,47 @@
       e.preventDefault();
       try { cv.setPointerCapture(e.pointerId); } catch {}
       rect = cv.getBoundingClientRect(); pred = [];
-      const t = api.tool;
       if (LOG) { LOG.push(["d", Math.round(e.timeStamp), e.pointerType, e.pointerId, Math.round(e.width), Math.round(e.clientX - rect.left), Math.round(e.clientY - rect.top), e.pressure]); if (LOG.length > 3000) LOG.splice(0, LOG.length - 3000); }
+      begin(e);
+    });
+    function begin(e){
+      const t = api.tool;
       cur = { t: e.timeStamp, id: e.pointerId, type: e.pointerType, mode: t === "eraser" ? "erase" : t === "sweep" ? "sweep" : "pen", color: t, pts: [raw(e)] };
       if (cur.mode === "sweep") { sweepHit = []; sweep(cur.pts[0], cur.pts[0]); }
       else { strokes.push(cur); if (cur.mode === "erase") eraseLine(ctx, cur, 0); else ask(); }
       changed();
-    });
+    }
+    // ペンがいったん離れて、また付いたのに pointerup / pointerdown が来ないことがある（濁点や「、」を
+    // すばやく書いた時）。そのままだと前の画とつながるので、ここで画を分ける（2026-12-29 りょうさんの写真）
+    //  ・同じまとまりの中で「離れた点（筆圧0）」のあとにまた押した点が来た
+    //  ・前の点から 50ms 以上あいて、しかも 4px 以上はなれた所から始まった
+    const SPLIT_MS = 50, SPLIT_PX = 4;
+    function split(ev){
+      const id = cur.id;
+      finish();
+      if (LOG) LOG.push(["split", Math.round(ev.timeStamp)]);
+      begin(ev); cur.id = id;
+    }
     cv.addEventListener("pointermove", e => {
       if (!cur || e.pointerId !== cur.id) return;
       e.preventDefault();
       if (isPalm(e)) return dropCur();   // 書いている途中で面が大きくなった＝手のひら
       let evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+      const co = evs.length > 0;   // まとまりの点が来る（とぎれた時間の判定はこの時だけ使う）
       if (!evs.length) evs = [e];
       // 時間の順にならべ、前に使った点より古い・同じ時刻の点は使わない（順番の入れかわりでジグザグにならない）
       evs = evs.filter(ev => !(ev.timeStamp < cur.t)).sort((x, y) => x.timeStamp - y.timeStamp);
       if (LOG) LOG.push(["m", Math.round(e.timeStamp), e.pointerType, e.pointerId, evs.length, e.buttons].concat(evs.map(ev => [Math.round(ev.timeStamp * 10) / 10, Math.round((ev.clientX - rect.left) * 10) / 10, Math.round((ev.clientY - rect.top) * 10) / 10, Math.round(ev.pressure * 100) / 100])));
       let lifted = false;
       for (const ev of evs) {
+        const gap = ev.timeStamp - cur.t;
         cur.t = ev.timeStamp;
         // ペンが画面から離れかけた点（筆圧0・ボタンなし）は線に入れない
         if (cur.type === "pen" && (ev.pressure === 0 || ev.buttons === 0)) { lifted = true; continue; }
+        if (cur.type === "pen" && cur.mode !== "sweep") {
+          const l = cur.pts[cur.pts.length - 1], q = raw(ev);
+          if (lifted || (co && gap > SPLIT_MS && Math.hypot(q[0] - l[0], q[1] - l[1]) > SPLIT_PX)) { lifted = false; split(ev); continue; }
+        }
         const n0 = cur.pts.length;
         if (!add(ev)) continue;
         if (cur.mode === "erase") eraseLine(ctx, cur, n0 - 1);
