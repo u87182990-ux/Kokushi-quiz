@@ -1,6 +1,6 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><script src="../shared/mode.js?v=1800260000"></script><script src="../shared/ink.js?v=1800430000"></script>
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]{display:none!important}.bmk{margin-left:auto;flex:none;border:1px solid var(--line);background:var(--sheet);color:var(--sub);border-radius:999px;padding:3px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;line-height:1.6}.bmk[aria-pressed="true"]{color:#d99a00;border-color:#e8b730;background:rgba(232,183,48,.12)}.choice.correct::after,.choice.wrongpick::after{margin-left:auto;flex:none;padding-left:8px;font-size:12.5px;font-weight:700;white-space:nowrap}.choice.correct::after{content:"✓ 正解";color:var(--ok)}.choice.wrongpick::after{content:"× あなたの回答";color:var(--ng)}.trap{display:block;margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(232,183,48,.14);border-left:4px solid #e8b730}.trap b{display:block;font-size:12.5px;color:#a77700}.qp-note{display:block;font-size:12px;color:var(--accent);font-weight:700}
-</style><script src="../shared/config.js?v=1795000000"></script><script src="../shared/account.js?v=1798300000"></script><script src="../shared/palette.js?v=1800300000"></script><script src="../shared/quiz-skin.js?v=1800290000"></script><script src="../shared/stats.js?v=1799100000"></script><script src="../shared/tip.js?v=1796700000"></script><script src="tips.js?v=1796700000"></script><script src="../shared/resume.js?v=1800000000"></script><script src="../shared/srs.js?v=1800300000"></script><script src="../shared/plan.js?v=1800300000"></script><script src="../shared/zoom.js?v=1795500000" defer></script><script src="../shared/guide.js?v=1796600000" defer></script><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0f1b2d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="国試ドリル"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><link rel="stylesheet" href="../shared/tabbar.css?v=1800250000"><script src="../shared/tabbar.js?v=1799300000" data-root="../" data-tab="drill"></script><script src="../shared/motion.js?v=1797300000"></script><script src="../shared/update.js" defer></script></head><body>
+</style><script src="../shared/config.js?v=1795000000"></script><script src="../shared/account.js?v=1798300000"></script><script src="../shared/palette.js?v=1800300000"></script><script src="../shared/quiz-skin.js?v=1800290000"></script><script src="../shared/stats.js?v=1799100000"></script><script src="../shared/tip.js?v=1796700000"></script><script src="tips.js?v=1796700000"></script><script src="../shared/resume.js?v=1801000000"></script><script src="../shared/srs.js?v=1800300000"></script><script src="../shared/plan.js?v=1800300000"></script><script src="../shared/zoom.js?v=1795500000" defer></script><script src="../shared/guide.js?v=1796600000" defer></script><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0f1b2d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="国試ドリル"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><link rel="stylesheet" href="../shared/tabbar.css?v=1800250000"><script src="../shared/tabbar.js?v=1799300000" data-root="../" data-tab="drill"></script><script src="../shared/motion.js?v=1797300000"></script><script src="../shared/update.js" defer></script></head><body>
 <title>放射線治療 下郷先生ドリル（授業）</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -617,14 +617,14 @@ function streakHTML(id){
 function renderWeak(){
   const f = $("#weak-field").value;
   const list = KQSrs.order(Q.filter(q => isWeak(q.id) && (!f || q.field === f)).map(q => q.id), weak, crowdOf).map(id => byId[id]);
-  $("#weak-start").disabled = !list.length; $("#weak-start").textContent = `苦手リストを全部解く（${list.length}問）`;
+  $("#weak-start").disabled = !list.length; $("#weak-start").textContent = `苦手リストを全部解く（${list.length}問）${snapNote(list.map(q => q.id), "w:" + f)}`;
   /*srs*/{ const tv = todayRv(false), nx = KQSrs.nextDue(weak), all = Q.filter(q => isWeak(q.id)).length;
     $("#weak-today").disabled = !tv.ids.length; $("#weak-today").textContent = tv.ids.length ? `今日の復習を解く（${tv.ids.length}問）` : "今日の復習はおわり";
     $("#weak-sum").innerHTML = `今日の復習 <b class="num">${tv.ids.length}</b>問<small style="color:var(--sub)">（上限なし・苦手リスト${all}問）</small>${nx ? `<br><small style="color:var(--sub)">次の復習日：${KQSrs.dayLabel(nx.d)} ${nx.n}問</small>` : ""}`; }
   $("#weak-list").innerHTML = list.length ? list.map(q => itemHTML(q).replace(/<\/button>$/, `${streakHTML(q.id)}</button>`)).join("")
     : `<div class="empty">苦手な問題はありません。まちがえた問題がここに入ります。</div>`;
   const grad = Q.filter(q => weak[q.id]?.out && (!f || q.field === f));
-  $("#grad-n").textContent = grad.length; $("#grad-start").disabled = !grad.length;
+  $("#grad-n").textContent = grad.length; $("#grad-start").disabled = !grad.length; $("#grad-start").textContent = `卒業した問題をもう一度解く${snapNote(grad.map(q => q.id), "g:" + f)}`;
   $("#grad-list").innerHTML = grad.length ? grad.map(q => itemHTML(q).replace('<div style="text-align:right">', '<div style="text-align:right"><span class="chip ok">卒業</span><br>')).join("")
     : `<div class="empty">まだありません。</div>`;
 }
@@ -638,7 +638,7 @@ function renderList(){
 function renderReview(ngIds){
   const f = $("#review-field").value;
   const list = ngIds.map(id => byId[id]).filter(q => !f || q.field === f);
-  $("#review-start").disabled = !list.length; $("#review-start").textContent = `全部解き直す（${list.length}問）`;
+  $("#review-start").disabled = !list.length; $("#review-start").textContent = `全部解き直す（${list.length}問）${snapNote(list.map(q => q.id), "r:" + f)}`;
   $("#review-list").innerHTML = list.length ? list.map(itemHTML).join("")
     : `<div class="empty">まちがえた問題はありません。問題を解くと、まちがえた問題がここにたまります。</div>`;
 }
@@ -688,12 +688,21 @@ function qpAt(ids, key){
   const i = ids.indexOf(p.id);
   return i > 0 ? i : 0;
 }
+/*snap*/function qpSnap(ids, key){
+  const p = qpAll()[key];
+  if (!p?.id || !Array.isArray(p.ids)) return { ids, from: 0 };
+  const cur = new Set(ids), j = p.ids.indexOf(p.id);
+  if (j < 0 || !cur.has(p.id)) return { ids, from: 0 };
+  const keep = p.ids.filter(id => cur.has(id)), seen = new Set(keep);
+  return { ids: keep.concat(ids.filter(id => !seen.has(id))), from: p.ids.slice(0, j).filter(id => cur.has(id)).length };
+}
+const snapNote = (ids, key) => { const r = qpSnap(ids, key); return r.from ? `・${r.from + 1}問目から続き` : ""; };
 function qpSave(){
   if (!quiz?.pos) return;
   const at = quiz.done ? quiz.i + 1 : quiz.i, id = at > 0 && at < quiz.ids.length ? quiz.ids[at] : null;
   const all = qpAll(), old = all[quiz.pos];
   if ((old?.id || null) === id) return;
-  all[quiz.pos] = id ? { id, i: at, at: Date.now() } : { at: Date.now() };
+  all[quiz.pos] = id ? { id, i: at, at: Date.now(), ...(quiz.snap ? { ids: quiz.ids } : {}) } : { at: Date.now() };
   try { localStorage.setItem(QPOS, JSON.stringify(all)); } catch {}
   dirty.add("qp"); flush();
 }
@@ -710,8 +719,11 @@ function startQuiz(title, ids, opts = {}){
   if (opts.shuffle) ids = shuffle(ids);
   if (!ids.length) { alertBox("出題できる問題がありません。"); return; }
   // 分野・回ごと（シャッフルなし）は、前回ひらいていた問題から続ける（「初めから」でもどせる）
-  const pos = opts.pos && !opts.shuffle && !opts.unsolved ? opts.pos : null, from = pos ? qpAt(ids, pos) : 0;
-  quiz = { seq: (quiz?.seq || 0) + 1, title, ids, i: from, from, pos, picked: new Set(), done: false, results: [], weak: !!opts.weak, wk: [] };
+  let pos = opts.pos && !opts.shuffle && !opts.unsolved ? opts.pos : null, from = pos ? qpAt(ids, pos) : 0;
+  /*snap*/// 苦手リスト・復習などのしぼりこみ（並びが毎回かわる）は、前回の出題順ごと覚えて続きから（今もその条件に入る問題だけ）
+  if (!pos && !opts.snap && opts.pos && opts.shuffle && !opts.unsolved) opts.snap = "s" + opts.pos;   // シャッフルの分野・回も出題順ごと続きから
+  if (!pos && opts.snap) { pos = opts.snap; const r = qpSnap(ids, pos); ids = r.ids; from = r.from; }
+  quiz = { seq: (quiz?.seq || 0) + 1, title, ids, i: from, from, pos, snap: !!opts.snap, picked: new Set(), done: false, results: [], weak: !!opts.weak, wk: [] };
   show("quiz");
 }
 function alertBox(msg){ setSync(msg); }
@@ -818,16 +830,16 @@ document.addEventListener("click", e => {
   switch (t.id) {
     case "go-review": case "review-start": {
       const f = $("#review-field").value;
-      return startQuiz("復習", Q.filter(q => isNg(q.id) && (t.id === "go-review" || !f || q.field === f)).map(q => q.id), { shuffle: true });
+      return startQuiz("復習", Q.filter(q => isNg(q.id) && (t.id === "go-review" || !f || q.field === f)).map(q => q.id), { shuffle: true, snap: "r:" + (t.id === "go-review" ? "" : f) });
     }
     case "go-weak": case "weak-today": return startReview();
     case "weak-start": {
       const f = $("#weak-field").value;
-      return startQuiz("苦手リスト", KQSrs.order(Q.filter(q => isWeak(q.id) && (!f || q.field === f)).map(q => q.id), weak, crowdOf), { weak: true });
+      return startQuiz("苦手リスト", KQSrs.order(Q.filter(q => isWeak(q.id) && (!f || q.field === f)).map(q => q.id), weak, crowdOf), { weak: true, snap: "w:" + f });
     }
     case "grad-start": {
       const f = $("#weak-field").value;
-      return startQuiz("卒業した問題", Q.filter(q => weak[q.id]?.out && (!f || q.field === f)).map(q => q.id), { shuffle: true });
+      return startQuiz("卒業した問題", Q.filter(q => weak[q.id]?.out && (!f || q.field === f)).map(q => q.id), { shuffle: true, snap: "g:" + f });
     }
     case "go-random": return startQuiz("ランダム10問", shuffle(Q.map(q => q.id)).slice(0, 10));
     case "go-calc": return startQuiz("計算問題", shuffle(Q.filter(q => q.calc).map(q => q.id)));
