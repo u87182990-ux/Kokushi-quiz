@@ -326,7 +326,6 @@ select,input[type=search]{border:1px solid var(--line2);background:var(--sheet);
         <button class="mt tool" data-tool="red" aria-pressed="false" aria-label="赤ペン"><span class="dot"></span></button>
         <button class="mt tool" data-tool="blue" aria-pressed="false" aria-label="青ペン"><span class="dot"></span></button>
         <button class="mt tool" data-tool="eraser" aria-pressed="false" title="なぞった所だけ消す">消しゴム</button>
-        <button class="mt tool" data-tool="sweep" aria-pressed="false" title="さわった線を丸ごと消す">線消し</button>
         <button class="mt tool" id="memo-undo">戻す</button>
         <button class="mt tool" id="memo-redo">やり直す</button>
         <button class="mt tool" id="memo-clear">全部消す</button>
@@ -646,7 +645,7 @@ const memo = (() => {
   const box = $("#memo"), pad = $("#memo-pad"), cv = $("#memo-cv"), hint = $("#memo-hint");
   const MLS = "kokushi-memo-v1";
   let pref = {}; try { pref = JSON.parse(localStorage.getItem(MLS) || "{}") || {}; } catch {}
-  let tool = pref.tool || "ink", open = pref.open === true;
+  let tool = pref.tool && pref.tool !== "sweep" ? pref.tool : "ink", open = pref.open === true;   // 線消しはなくした（前に選んでいた人はペンに）
   const savePref = () => { try { localStorage.setItem(MLS, JSON.stringify({ tool, open })); } catch {} };
   const color = c => getComputedStyle(document.documentElement).getPropertyValue(c === "red" ? "--ng" : c === "blue" ? (getComputedStyle(document.documentElement).getPropertyValue("--pen-blue").trim() ? "--pen-blue" : "--accent") : "--ink").trim() || "#000";
   // 線をかく部分は shared/ink.js（なめらかな曲線・筆圧ならし・ペン先の先読み）2026-12-28
