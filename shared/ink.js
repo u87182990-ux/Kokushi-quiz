@@ -1,15 +1,16 @@
-// 手書きの線をかく共通部品（計算メモで使う）。2026-12-28
-// GoodNotes のように書けるように（りょうさん・島田さんの調査を反映）：
-//  ・線は小さな部品をつながず、1本の道として1回でなぞる（つなぎ目のざらざらも、角のかたまりも出ない）
-//  ・Apple Pencil の本当の筆圧を使う。ボールペンなので太さは線ごとに1つ（2.2〜2.8px）
-//  ・遅れ対策：getCoalescedEvents で点を取りこぼさない／getPredictedEvents の予測点で先にかく
-//    （予測点は保存しない。次のフレームで確定した点に置きかわる・予測は 14px まで）
-//    requestAnimationFrame で1フレームに1回だけかく。書いている線だけ上の板にかき、
-//    書き終わったら本体にうつす（ほかの線はかき直さない＝増分）
+// 手書きの線をかく共通部品（計算メモで使う）。2026-12-28〜、2026-12-29 に GoodNotes 寄りへ作り直し
+// 方針（島田さん「初期の方が良かった」「GoodNotes の 0.3mm ボールペンの細さ」・2025〜2026 の調査）：
+//  ・軽さ優先・ライブラリなし。輪郭をぬる方式（perfect-freehand 型）には戻さない
+//  ・ならしは1回だけ：streamline 0.2 相当（新しい点へ 8 割だけ寄せる）。急な角（60度より急）は寄せない
+//    ＝丸めない。ペン先（いちばん新しい点）は素の位置にかく。線は lineTo でつなぐだけ（曲線にしない）
+//  ・太さは 0.3mm ボールペン相当の 1.3px で固定（筆圧・速さで変えない）
+//  ・すぐかく：pointerdown でその場に点、2点目で即 lineTo。requestAnimationFrame を待たず、イベントの
+//    中でそのまま「書いている板（wet）」に増分でかく。書き終わったら本体にうつす
+//  ・getCoalescedEvents で点を取りこぼさない／getPredictedEvents の予測点は先端の板だけにかく（保存しない）
+//  ・desynchronized は「できれば低遅延に」というヒントだけ（Safari は効かないことがある）。dpr は 2 まで
 //  ・手のひら：ペン優先（ペン使用後は指を無視・手のひらが先でもペンが来たらペン）、ふれた面が大きい
 //    タッチ（radiusX>35）は無視、touch-action:none
-//  ・消しゴム2種：部分消し（なぞった所だけ）と線消し（さわった線ごと。移動の軌跡と線の交差で判定するので
-//    速く動かしても取りこぼさない）
+//  ・消しゴム2種：部分消し（なぞった所だけ）と線消し（さわった線ごと。移動の軌跡と線の交差で判定）
 //  ・戻す／やり直す：線・部分消し・線消し・全部消す、どれも戻せる
 // 使い方：const ink = KQInk.make({ pad, cv, colorOf: name => "#000", onChange: st => {} });
 //   ink.tool = "ink" | "red" | "blue" | "eraser" | "sweep" ／ ink.undo() ／ ink.redo() ／ ink.clear()（戻せる）
@@ -18,40 +19,16 @@
   if (window.KQInk) return;
 
   const ERASE_W = 26, SWEEP_R = 10, PRED_MAX = 14;
-  // 太さ：ボールペンに近づける（筆圧0→2.2px、0.5→2.5px、1→2.8px）
-  const widthOf = (s, p) => s.mode === "erase" ? ERASE_W : 2.5 * (0.88 + p * 0.24);
+  const PEN_W = 1.3;          // 0.3mm ボールペン相当。固定
+  const STREAM = 0.2;         // ならし（streamline）。0＝そのまま、1＝動かない
+  const widthOf = s => s.mode === "erase" ? ERASE_W : PEN_W;
 
-  // 線は1本の道としてなぞる（ctx.stroke を1回だけ）：
-  //  ・小さな部品に分けない → つなぎ目のざらざら（ジャミジャミ）が出ない
-  //  ・ふちの形を作ってぬる方式はやめた（2026-12-29）→ 漢字の折り返し・はねでふちが
-  //    裏返って黒いかたまりができたため。角は lineJoin:round できれいにつながる
-  //  ・太さは線ごとに1つ（その線の筆圧の平均）。ボールペンなので線の中では変えない
-  // pts をわたすと、その点（確定点＋予測点）でかく（予測点は保存しない）
-  function outline(c, s, pts){
-    const src0 = pts || s.pts, n = src0.length;
-    // 1点だけとびはねた点は、前後とのまん中の値（中央値）にもどす（ジグザグ防止）
-    const med = (a, b, c) => Math.max(Math.min(a, b), Math.min(Math.max(a, b), c));
-    const src = src0.map((p, i) => (i < 1 || i > n - 2) ? p
-      : [med(src0[i - 1][0], p[0], src0[i + 1][0]), med(src0[i - 1][1], p[1], src0[i + 1][1]), p[2]]);
-    // 位置は前後1点でならす（ふるえ取り。はしの点と、急に向きが変わる角はそのまま）
-    const P = src.map((p, i) => {
-      if (i < 1 || i > n - 2) return p;
-      const a = src[i - 1], b = src[i + 1];
-      const v1x = p[0] - a[0], v1y = p[1] - a[1], v2x = b[0] - p[0], v2y = b[1] - p[1];
-      const cos = (v1x * v2x + v1y * v2y) / ((Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y)) || 1);
-      if (cos < 0.5) return p;   // 60度より急な角は丸めない
-      return [(a[0] + 2 * p[0] + b[0]) / 4, (a[1] + 2 * p[1] + b[1]) / 4, p[2]];
-    });
-    let pr = 0; for (const p of src) pr += p[2];
-    c.lineWidth = widthOf(s, pr / n);
-    c.strokeStyle = c.fillStyle;
-    if (n === 1) { c.beginPath(); c.arc(P[0][0], P[0][1], c.lineWidth / 2, 0, Math.PI * 2); c.fill(); return; }
-    c.beginPath(); c.moveTo(P[0][0], P[0][1]);
-    if (n === 2) c.lineTo(P[1][0], P[1][1]);
-    else {
-      for (let i = 1; i < n - 1; i++) c.quadraticCurveTo(P[i][0], P[i][1], (P[i][0] + P[i + 1][0]) / 2, (P[i][1] + P[i + 1][1]) / 2);
-      c.lineTo(P[n - 1][0], P[n - 1][1]);
-    }
+  // 線は点を lineTo でつなぐだけ（ならしは点を足す時に1回だけ済んでいる）
+  function path(c, P, from){
+    const k = Math.max(0, from || 0);
+    c.beginPath(); c.moveTo(P[k][0], P[k][1]);
+    if (P.length - k === 1) c.lineTo(P[k][0] + 0.01, P[k][1]);   // 点だけ（丸いはしで点になる）
+    for (let i = k + 1; i < P.length; i++) c.lineTo(P[i][0], P[i][1]);
     c.stroke();
   }
 
@@ -74,9 +51,14 @@
     pv.setAttribute("aria-hidden", "true");
     pv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;touch-action:none;display:block";
     cv.after(pv);
-    const pctx = pv.getContext("2d");
+    // 先端の板：いちばん新しい点（素の位置）と予測点だけ。毎回消してかき直す（ここは小さい）
+    const tv = pv.cloneNode();
+    pv.after(tv);
+    // desynchronized は低遅延のヒント（効かないブラウザでもふつうにかける）
+    const ctx2 = el => { try { return el.getContext("2d", { desynchronized: true }) || el.getContext("2d"); } catch { return el.getContext("2d"); } };
+    const pctx = ctx2(pv), tctx = ctx2(tv);
 
-    let strokes = [], cur = null, penSeen = false, W = 0, H = 0, dpr = 1, raf = 0, pred = [];
+    let strokes = [], cur = null, penSeen = false, W = 0, H = 0, dpr = 1, pred = [];
     let undoS = [], redoS = [], sweepHit = null;
     // 調べる用の記録（?inkdebug=1 で開くとオン、?inkdebug=0 でオフ）。ペンから来た点をそのまま残し、
     // メモの上に出る「記録をコピー」ボタンでコピーできる（ふだんはオフ・何も残さない）
@@ -107,46 +89,62 @@
     function prep(c){ c.setTransform(dpr, 0, 0, dpr, 0, 0); c.lineCap = c.lineJoin = "round"; }
     function eraseLine(c, s, from){
       prep(c); c.globalCompositeOperation = "destination-out"; c.strokeStyle = "#000"; c.lineWidth = ERASE_W;
-      const P = s.pts, k = Math.max(0, from); c.beginPath(); c.moveTo(P[k][0], P[k][1]);
-      for (let i = k + 1; i < P.length; i++) c.lineTo(P[i][0], P[i][1]);
-      if (P.length === 1) c.lineTo(P[0][0] + 0.01, P[0][1]);
-      c.stroke(); c.globalCompositeOperation = "source-over";
+      path(c, s.pts, from); c.globalCompositeOperation = "source-over";
     }
-    function drawOn(c, s, pts){
-      if (s.mode === "erase") return eraseLine(c, s, 0);
-      prep(c); c.globalCompositeOperation = "source-over"; c.fillStyle = inkOf(s); outline(c, s, pts);
+    function drawOn(c, s, from){
+      if (s.mode === "erase") return eraseLine(c, s, from);
+      prep(c); c.globalCompositeOperation = "source-over"; c.strokeStyle = inkOf(s); c.lineWidth = PEN_W;
+      path(c, s.pts, from);
     }
-    function clearPv(){ pctx.setTransform(1, 0, 0, 1, 0, 0); pctx.clearRect(0, 0, pv.width, pv.height); }
-    // 1フレームに1回：書いている線＋予測点を上の板にかく（予測点は cur.pts に入れない）
-    function frame(){
-      raf = 0; clearPv();
+    const clear = (el, c) => { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, el.width, el.height); };
+    const clearPv = () => { clear(pv, pctx); clear(tv, tctx); };
+    // 先端：最後の確定点 → 素の位置 → 予測点（保存しない）
+    function tip(){
+      clear(tv, tctx);
       if (!cur || cur.mode !== "pen") return;
-      drawOn(pctx, cur, pred.length ? cur.pts.concat(pred) : null);
+      const P = cur.pts, l = P[P.length - 1], T = [l];
+      if (cur.raw && (cur.raw[0] !== l[0] || cur.raw[1] !== l[1])) T.push(cur.raw);
+      for (const p of pred) T.push(p);
+      if (T.length < 2) return;
+      prep(tctx); tctx.strokeStyle = inkOf(cur); tctx.lineWidth = PEN_W; path(tctx, T, 0);
     }
-    const ask = () => { if (!raf) raf = requestAnimationFrame(frame); };
+    // 書いている線：前にかいた所の続きだけをかく（増分）
+    function wet(from){
+      if (!cur || cur.mode !== "pen") return;
+      const k = from == null ? (cur.drawn || 0) : from, n = cur.pts.length;
+      if (from == null && n - 1 <= k) return;
+      drawOn(pctx, cur, k); cur.drawn = n - 1;
+    }
     function redraw(){
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalCompositeOperation = "source-over"; ctx.clearRect(0, 0, cv.width, cv.height);
       for (const s of strokes) if (s !== cur || s.mode === "erase") drawOn(ctx, s);
-      clearPv(); if (cur) ask();
+      clearPv(); if (cur && cur.mode === "pen") { wet(0); tip(); }
       changed();
     }
     function resize(){
       const r = pad.getBoundingClientRect(); if (!r.width || !r.height) return;
-      dpr = Math.min(window.devicePixelRatio || 1, 3);   // 高解像度（Retina）画面でもにじまない
+      dpr = Math.min(window.devicePixelRatio || 1, 2);   // Retina でもにじまない。3 は重いだけなので 2 まで
       if (scaleOnResize && W && r.width !== W) { const k = r.width / W; for (const s of strokes) for (const p of s.pts) { p[0] *= k; p[1] *= k; } }
       W = r.width; H = r.height;
-      cv.width = pv.width = Math.round(W * dpr); cv.height = pv.height = Math.round(H * dpr); redraw();
+      cv.width = pv.width = tv.width = Math.round(W * dpr); cv.height = pv.height = tv.height = Math.round(H * dpr); redraw();
     }
     new ResizeObserver(resize).observe(pad);
 
     let rect = null;
     const raw = e => [e.clientX - rect.left, e.clientY - rect.top, e.pointerType === "pen" ? (e.pressure || 0.5) : 0.5];
-    // 筆圧はならす（急に太くならない）。ごく近い点（1px 未満）はまとめる
+    // 点を足す（ならしはここで1回だけ）：新しい点へ 8 割寄せる。急な角は寄せずにそのまま。
+    // 0.5px 未満しか動いていない点は使わない。ペン先は cur.raw（素の位置）としてかく
     function add(e){
-      const p = raw(e), P = cur.pts, l = P[P.length - 1];
-      p[2] = l[2] * 0.8 + p[2] * 0.2;
-      if (Math.hypot(p[0] - l[0], p[1] - l[1]) < 1) { l[2] = p[2]; return false; }
+      const q = raw(e), P = cur.pts, l = P[P.length - 1];
+      cur.raw = q;
+      if (Math.hypot(q[0] - l[0], q[1] - l[1]) < 0.5) return false;
+      let p = q;
+      if (cur.mode === "pen" && P.length > 1) {
+        const a = P[P.length - 2], v1x = l[0] - a[0], v1y = l[1] - a[1], v2x = q[0] - l[0], v2y = q[1] - l[1];
+        const cos = (v1x * v2x + v1y * v2y) / ((Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y)) || 1);
+        if (cos >= 0.5) p = [l[0] + (q[0] - l[0]) * (1 - STREAM), l[1] + (q[1] - l[1]) * (1 - STREAM), q[2]];
+      }
       P.push(p); return true;
     }
     // 線消し：消しゴムの移動（a→b）と各線の線分が近ければ、その線ごと消す（交差も判定）
@@ -154,7 +152,7 @@
       let hit = false;
       for (let i = strokes.length - 1; i >= 0; i--) {
         const s = strokes[i]; if (s.mode !== "pen") continue;
-        const r = SWEEP_R + widthOf(s, 1) / 2, P = s.pts;
+        const r = SWEEP_R + widthOf(s) / 2, P = s.pts;
         let on = P.length === 1 ? dPS(P[0], a, b) <= r : false;
         for (let k = 1; !on && k < P.length; k++) on = dSS(a, b, P[k - 1], P[k]) <= r;
         if (on) { sweepHit.push([i, s]); strokes.splice(i, 1); hit = true; }
@@ -199,7 +197,7 @@
       const t = api.tool;
       cur = { t: e.timeStamp, id: e.pointerId, type: e.pointerType, mode: t === "eraser" ? "erase" : t === "sweep" ? "sweep" : "pen", color: t, pts: [raw(e)] };
       if (cur.mode === "sweep") { sweepHit = []; sweep(cur.pts[0], cur.pts[0]); }
-      else { strokes.push(cur); if (cur.mode === "erase") eraseLine(ctx, cur, 0); else ask(); }
+      else { strokes.push(cur); if (cur.mode === "erase") eraseLine(ctx, cur, 0); else wet(0); }   // 押した瞬間に点をかく
       changed();
     }
     // ペンがいったん離れて、また付いたのに pointerup / pointerdown が来ないことがある（濁点や「、」を
@@ -221,7 +219,7 @@
       const co = evs.length > 0;   // まとまりの点が来る（とぎれた時間の判定はこの時だけ使う）
       if (!evs.length) evs = [e];
       // 点はとどいた順のまま使う（時間でならべ替え・しぼりこみはしない：Safari の時刻があてにならず、
-      // 点が捨てられて「書いたのに書かれない」ことがあった 2026-12-29）。順番のずれは中央値の処理で直す
+      // 点が捨てられて「書いたのに書かれない」ことがあった 2026-12-29）。
       if (LOG) LOG.push(["m", Math.round(e.timeStamp), e.pointerType, e.pointerId, evs.length, e.buttons].concat(evs.map(ev => [Math.round(ev.timeStamp * 10) / 10, Math.round((ev.clientX - rect.left) * 10) / 10, Math.round((ev.clientY - rect.top) * 10) / 10, Math.round(ev.pressure * 100) / 100])));
       let lifted = false;
       for (const ev of evs) {
@@ -255,7 +253,7 @@
           }
         } catch { pred = []; }
       }
-      if (cur.mode === "pen") ask();
+      if (cur.mode === "pen") { wet(); tip(); }   // イベントの中ですぐかく（フレームを待たない）
     });
     const end = e => {
       if (LOG) LOG.push(["u", Math.round(e.timeStamp), e.type, e.pointerType, e.pointerId, cur ? cur.id : null]);
@@ -271,10 +269,15 @@
     };
     function finish(){
       const s = cur; cur = null; pred = [];
-      if (raf) { cancelAnimationFrame(raf); raf = 0; }
       clearPv();
       if (s.mode === "sweep") { if (sweepHit.length) push({ t: "del", items: sweepHit }); sweepHit = null; }
-      else { if (s.mode === "pen") drawOn(ctx, s); push({ t: "add", s }); }   // 確定した点だけで本体にかく
+      else {
+        // ペン先は素の位置で終わる（ならしで手前に残った分を足す）
+        const l = s.pts[s.pts.length - 1];
+        if (s.mode === "pen" && s.raw && Math.hypot(s.raw[0] - l[0], s.raw[1] - l[1]) >= 0.3) s.pts.push(s.raw);
+        delete s.raw; delete s.drawn; delete s.t;
+        if (s.mode === "pen") drawOn(ctx, s); push({ t: "add", s });
+      }   // 確定した点だけで本体にかく
       changed();
     }
     cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end); cv.addEventListener("lostpointercapture", end);
