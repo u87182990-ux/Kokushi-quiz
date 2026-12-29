@@ -28,7 +28,11 @@
   //  ・太さは線ごとに1つ（その線の筆圧の平均）。ボールペンなので線の中では変えない
   // pts をわたすと、その点（確定点＋予測点）でかく（予測点は保存しない）
   function outline(c, s, pts){
-    const src = pts || s.pts, n = src.length;
+    const src0 = pts || s.pts, n = src0.length;
+    // 1点だけとびはねた点は、前後とのまん中の値（中央値）にもどす（ジグザグ防止）
+    const med = (a, b, c) => Math.max(Math.min(a, b), Math.min(Math.max(a, b), c));
+    const src = src0.map((p, i) => (i < 1 || i > n - 2) ? p
+      : [med(src0[i - 1][0], p[0], src0[i + 1][0]), med(src0[i - 1][1], p[1], src0[i + 1][1]), p[2]]);
     // 位置は前後1点でならす（ふるえ取り。はしの点と、急に向きが変わる角はそのまま）
     const P = src.map((p, i) => {
       if (i < 1 || i > n - 2) return p;
@@ -74,6 +78,27 @@
 
     let strokes = [], cur = null, penSeen = false, W = 0, H = 0, dpr = 1, raf = 0, pred = [];
     let undoS = [], redoS = [], sweepHit = null;
+    // 調べる用の記録（?inkdebug=1 で開くとオン、?inkdebug=0 でオフ）。ペンから来た点をそのまま残し、
+    // メモの上に出る「記録をコピー」ボタンでコピーできる（ふだんはオフ・何も残さない）
+    let LOG = null;
+    try {
+      const q = new URLSearchParams(location.search).get("inkdebug");
+      if (q === "1") localStorage.setItem("kq-ink-debug", "1"); else if (q === "0") localStorage.removeItem("kq-ink-debug");
+      if (localStorage.getItem("kq-ink-debug") === "1") {
+        LOG = [["ua", navigator.userAgent, devicePixelRatio, !!window.PointerEvent && "getCoalescedEvents" in PointerEvent.prototype, !!window.PointerEvent && "getPredictedEvents" in PointerEvent.prototype]];
+        const bt = document.createElement("button");
+        bt.type = "button"; bt.textContent = "記録をコピー";
+        bt.style.cssText = "position:absolute;right:8px;bottom:8px;z-index:3;font:inherit;font-size:12px;padding:6px 10px;border-radius:8px;border:1px solid #888;background:#fff;color:#000";
+        bt.addEventListener("pointerdown", e => e.stopPropagation());
+        bt.addEventListener("click", async e => {
+          e.stopPropagation();
+          const t = JSON.stringify(LOG);
+          try { await navigator.clipboard.writeText(t); bt.textContent = "コピーした（" + Math.round(t.length / 1024) + "KB）"; }
+          catch { bt.textContent = "コピーできなかった"; }
+        });
+        pad.appendChild(bt);
+      }
+    } catch {}
     const api = { tool: "ink" };
     const inkOf = s => colorOf(s.color) || "#000";
     const changed = () => onChange && onChange({ n: strokes.length, canUndo: undoS.length > 0, canRedo: redoS.length > 0 });
@@ -168,7 +193,8 @@
       try { cv.setPointerCapture(e.pointerId); } catch {}
       rect = cv.getBoundingClientRect(); pred = [];
       const t = api.tool;
-      cur = { id: e.pointerId, type: e.pointerType, mode: t === "eraser" ? "erase" : t === "sweep" ? "sweep" : "pen", color: t, pts: [raw(e)] };
+      if (LOG) { LOG.push(["d", Math.round(e.timeStamp), e.pointerType, e.pointerId, Math.round(e.width), Math.round(e.clientX - rect.left), Math.round(e.clientY - rect.top), e.pressure]); if (LOG.length > 3000) LOG.splice(0, LOG.length - 3000); }
+      cur = { t: e.timeStamp, id: e.pointerId, type: e.pointerType, mode: t === "eraser" ? "erase" : t === "sweep" ? "sweep" : "pen", color: t, pts: [raw(e)] };
       if (cur.mode === "sweep") { sweepHit = []; sweep(cur.pts[0], cur.pts[0]); }
       else { strokes.push(cur); if (cur.mode === "erase") eraseLine(ctx, cur, 0); else ask(); }
       changed();
@@ -177,9 +203,14 @@
       if (!cur || e.pointerId !== cur.id) return;
       e.preventDefault();
       if (isPalm(e)) return dropCur();   // 書いている途中で面が大きくなった＝手のひら
-      const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+      let evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+      if (!evs.length) evs = [e];
+      // 時間の順にならべ、前に使った点より古い・同じ時刻の点は使わない（順番の入れかわりでジグザグにならない）
+      evs = evs.filter(ev => !(ev.timeStamp < cur.t)).sort((x, y) => x.timeStamp - y.timeStamp);
+      if (LOG) LOG.push(["m", Math.round(e.timeStamp), e.pointerType, e.pointerId, evs.length, e.buttons].concat(evs.map(ev => [Math.round(ev.timeStamp * 10) / 10, Math.round((ev.clientX - rect.left) * 10) / 10, Math.round((ev.clientY - rect.top) * 10) / 10, Math.round(ev.pressure * 100) / 100])));
       let lifted = false;
-      for (const ev of evs.length ? evs : [e]) {
+      for (const ev of evs) {
+        cur.t = ev.timeStamp;
         // ペンが画面から離れかけた点（筆圧0・ボタンなし）は線に入れない
         if (cur.type === "pen" && (ev.pressure === 0 || ev.buttons === 0)) { lifted = true; continue; }
         const n0 = cur.pts.length;
@@ -203,6 +234,7 @@
       if (cur.mode === "pen") ask();
     });
     const end = e => {
+      if (LOG) LOG.push(["u", Math.round(e.timeStamp), e.type, e.pointerType, e.pointerId, cur ? cur.id : null]);
       if (!cur || e.pointerId !== cur.id) return;
       if (e.type === "lostpointercapture" && cur.type !== "pen") return;
       // ペンを離した瞬間（pointerup）の位置は使わない：Apple Pencil では離れたあと（宙に浮いた所）の
