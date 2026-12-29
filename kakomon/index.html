@@ -440,7 +440,6 @@ body.rd-on .kqt-mini{bottom:calc(104px + env(safe-area-inset-bottom))}
         <button class="mt tool" data-tool="blue" aria-pressed="false" aria-label="青ペン"><span class="dot"></span></button>
         <button class="mt tool" data-tool="eraser" aria-pressed="false" title="なぞった所だけ消す">消しゴム</button>
         <button class="mt tool" id="memo-undo">戻す</button>
-        <button class="mt tool" id="memo-redo">やり直す</button>
         <button class="mt tool" id="memo-clear">全部消す</button>
         <button class="mt" id="memo-toggle" aria-expanded="true">しまう</button>
         <span class="memo-br"></span>
@@ -803,7 +802,7 @@ const memo = (() => {
   const color = c => getComputedStyle(document.documentElement).getPropertyValue(c === "red" ? "--ng" : c === "blue" ? (getComputedStyle(document.documentElement).getPropertyValue("--pen-blue").trim() ? "--pen-blue" : "--accent") : "--ink").trim() || "#000";
   // 線をかく部分は shared/ink.js（なめらかな曲線・筆圧ならし・ペン先の先読み）2026-12-28
   const ink = KQInk.make({ pad, cv, colorOf: color, scaleOnResize: true,
-    onChange: st => { hint.hidden = st.n > 0; $("#memo-clear").disabled = !st.n; $("#memo-undo").disabled = !st.canUndo; $("#memo-redo").disabled = !st.canRedo; } });
+    onChange: st => { hint.hidden = st.n > 0; $("#memo-clear").disabled = !st.n; $("#memo-undo").disabled = !st.canUndo; } });
   matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", ink.redraw);
   function setTool(t){ tool = t; ink.tool = t; box.querySelectorAll("[data-tool]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tool === t)); savePref(); }
   function setOpen(o){
@@ -815,7 +814,6 @@ const memo = (() => {
     e.stopPropagation();
     if (b.dataset.tool) return setTool(b.dataset.tool);
     if (b.id === "memo-undo") ink.undo();
-    if (b.id === "memo-redo") ink.redo();
     if (b.id === "memo-clear") ink.clear();
     if (b.id === "memo-toggle") setOpen(!open);
   });
