@@ -190,6 +190,7 @@
       e.preventDefault();
       try { cv.setPointerCapture(e.pointerId); } catch {}
       rect = cv.getBoundingClientRect(); pred = [];
+      try { const sel = getSelection(); if (sel && sel.rangeCount) sel.removeAllRanges(); } catch {}
       if (LOG) { LOG.push(["d", Math.round(e.timeStamp), e.pointerType, e.pointerId, Math.round(e.width), Math.round(e.clientX - rect.left), Math.round(e.clientY - rect.top), e.pressure]); if (LOG.length > 3000) LOG.splice(0, LOG.length - 3000); }
       begin(e); cur.t = null;   // pointerdown の時刻は使わない（書き始めの点を捨てたり分けたりしない）
     });
@@ -283,6 +284,9 @@
     cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end); cv.addEventListener("lostpointercapture", end);
     cv.addEventListener("touchstart", e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
     cv.addEventListener("contextmenu", e => e.preventDefault());
+    // 書いている間は、ページの文字が選択されないようにする（手のひら・ペンが枠の外に出ても）
+    document.addEventListener("selectstart", e => { if (cur) e.preventDefault(); });
+    pad.style.webkitUserSelect = pad.style.userSelect = "none"; pad.style.webkitTouchCallout = "none";
 
     // 戻す／やり直す
     function apply(op, back){
@@ -302,5 +306,27 @@
     return api;
   }
 
-  window.KQInk = { make };
+  // 横にならべた計算メモ（sticky）の高さを、見えている所に合わせる（2026-12-30 ももかさんの写真）。
+  // 高さが「画面の高さ」で固定だったので、メモが画面のとちゅうから始まると、下半分以上が画面の外に
+  // はみ出して書けなかった。メモの上の位置から画面の下までを高さにする（最低 280px・最大 900px）
+  function fit(box){
+    if (!box || box._kqFit) return; box._kqFit = true;
+    let q = 0;
+    const run = () => {
+      q = 0;
+      const pad = box.querySelector(".kqm-pad,.memo-pad");
+      if (getComputedStyle(box).position !== "sticky") { if (box.style.height) box.style.height = ""; if (pad) pad.style.minHeight = ""; return; }
+      const top = Math.max(12, box.getBoundingClientRect().top);
+      const h = Math.round(Math.max(280, Math.min(900, innerHeight - top - 12))) + "px";
+      if (pad) pad.style.minHeight = "160px";   // 枠の高さに合わせて書く所もちぢめる（はみ出さない）
+      if (box.style.height !== h) box.style.height = h;
+    };
+    const ask = () => { if (!q) q = requestAnimationFrame(run); };
+    addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask);
+    new MutationObserver(ask).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    new ResizeObserver(ask).observe(document.body);
+    ask();
+  }
+
+  window.KQInk = { make, fit };
 })();
