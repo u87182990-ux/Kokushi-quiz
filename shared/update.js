@@ -73,7 +73,7 @@
   //   → 下へスクロールしている間はそっと隠し、上へ少し戻す・ページの上や いちばん下に着くと また出す（ホームは下のタブがあるので対象外）
   try {
     var fst = document.createElement("style");
-    fst.textContent = "html.kq-fab-away .kqc-fab,html.kq-fab-away .kqt-mini{opacity:0;visibility:hidden;pointer-events:none}" +
+    fst.textContent = "html.kq-fab-away .kqc-fab{opacity:0;visibility:hidden;pointer-events:none}" +
       ".kqc-fab,.kqt-mini{transition:opacity .2s,visibility .2s}";
     (document.head || document.documentElement).appendChild(fst);
     var fy = window.scrollY || 0, de0 = document.documentElement;
@@ -87,7 +87,7 @@
     }, { passive: true });
 
     // 止まっているときでも、ボタンの真下に「前へ」「次へ」などの押せる物が来たら隠す（2026-12-21 MRIドリルで「← 前へ」に重なった）
-    fst.textContent += "html.kq-fab-cover .kqc-fab,html.kq-fab-cover .kqt-mini{opacity:0;visibility:hidden;pointer-events:none}";
+    fst.textContent += "html.kq-fab-cover .kqc-fab{opacity:0;visibility:hidden;pointer-events:none}";
     var TAP = "button,a[href],input,select,textarea,summary,label,[role=button],[onclick]";
     var fixedUp = function (el) {
       for (var i = 0; el && el !== document.body && i < 8; i++, el = el.parentElement) {
@@ -126,7 +126,7 @@
     var fCheck = function () {
       fRaf = 0;
       if (de0.classList.contains("kqc-open")) { de0.classList.remove("kq-fab-cover"); return; }
-      var fabs = document.querySelectorAll(".kqc-fab,.kqt-mini"), hit = false;
+      var fabs = document.querySelectorAll(".kqc-fab"), hit = false;
       for (var i = 0; i < fabs.length && !hit; i++) {
         var r = fabs[i].getBoundingClientRect();
         if (!r.width || !r.height) continue;
