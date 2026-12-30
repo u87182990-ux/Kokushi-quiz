@@ -26,6 +26,7 @@
 .kqm-b:disabled{opacity:.4;cursor:not-allowed}
 .kqm-b .kqm-dot{width:14px;height:14px;border-radius:50%;background:var(--ink,#152033)}
 .kqm-b[data-tool="red"] .kqm-dot{background:var(--kqm-red)} .kqm-b[data-tool="blue"] .kqm-dot{background:var(--kqm-blue)}
+.kqm{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .kqm-pad{position:relative;flex:1;min-height:360px;touch-action:none;cursor:crosshair;
   background-color:var(--sheet,#fff);background-image:radial-gradient(circle,var(--kqm-line2) 1px,transparent 1.2px);background-size:24px 24px;background-position:12px 12px}
 .kqm-pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
@@ -73,6 +74,7 @@
     const ink = KQInk.make({ pad, cv, colorOf: c => c === "ink" ? getComputedStyle(box).color : color(c),
       onChange: st => { hint.hidden = st.n > 0; clearB.disabled = !st.n; undoB.disabled = !st.canUndo; } });
     matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", ink.redraw);
+    KQInk.fit && KQInk.fit(box);   // 横ならびの時、メモ全体が画面に入る高さにする
     function setTool(t){ tool = t; ink.tool = t; box.querySelectorAll("[data-tool]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tool === t)); savePref(); }
     function setOpen(o){
       open = o; box.classList.toggle("off", !o); document.body.classList.toggle("kqm-open", o);
