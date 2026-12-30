@@ -171,7 +171,11 @@
     if (p && p.catch) p.catch(playNG);
     meta(); draw();
   }
+  // 飛ばしたい位置を覚えておき、流れ始めてからもう一度合わせる
+  // （iPhone はページを移ってタップで流し始めた時、先に入れた位置を無視して頭から流すことがあるため）
+  var wantT = null, wantFor = -1;
   function seek(t) {
+    wantT = t > 0.5 ? t : null; wantFor = S.cur; wantN = 0;
     var go = function () { try { au.currentTime = t; } catch (_) {} };
     if (au.readyState >= 1) go(); else au.addEventListener("loadedmetadata", go, { once: true });
   }
@@ -254,7 +258,19 @@
     else if (++skips <= 3) { fails = 0; next(); }
     else { fails = 0; skips = 0; S.on = false; save(); draw(); }   // 3曲続けて読めない（電波なし・未保存など）→ 止めておく
   });
-  au.addEventListener("playing", function () { fails = 0; skips = 0; });
+  au.addEventListener("playing", function () { fails = 0; skips = 0; fixSeek(); });
+  function fixSeek() {
+    if (wantT == null) return;
+    if (wantFor !== S.cur) { wantT = null; return; }
+    var t = wantT, c = au.currentTime || 0;
+    if (c >= t - 1.5) { if (!au.paused) wantT = null; return; }   // 合っている
+    if (++wantN > 6) { wantT = null; return; }
+    try { au.currentTime = t; } catch (_) {}
+  }
+  var wantN = 0;
+  au.addEventListener("timeupdate", function () { if (wantT != null && !au.paused) fixSeek(); });
+  au.addEventListener("loadedmetadata", fixSeek);
+  au.addEventListener("canplay", fixSeek);
   au.addEventListener("play", function () { setState("playing"); draw(); });
   au.addEventListener("playing", function () { setTimeout(prefetchNext, 3000); });
   document.addEventListener("visibilitychange", function () {   // 画面を消している間に止められていた時も
@@ -281,7 +297,7 @@
     var go = function () {
       removeEventListener("pointerdown", go, true); removeEventListener("keydown", go, true);
       waiting = false; tapNote(false);
-      if (S.on) { var p = au.play(); if (p && p.catch) p.catch(function () {}); }
+      if (S.on) { if (wantT != null && wantFor === S.cur && au.readyState >= 1) { try { au.currentTime = wantT; } catch (_) {} } var p = au.play(); if (p && p.catch) p.catch(function () {}); }
       draw();
     };
     addEventListener("pointerdown", go, true); addEventListener("keydown", go, true);
@@ -290,7 +306,7 @@
   // 位置を覚えておく（ページを移った時の続き用）
   setInterval(function () {
     if (!au.paused) {
-      S.pos = au.currentTime || 0; save();
+      if (wantT == null || (au.currentTime || 0) >= wantT - 1.5) { S.pos = au.currentTime || 0; save(); }
       // 再生中のはずなのに動かない：曲の終わりで固まった（iPhone で ended が来ないことがある）→ 次の曲へ／それ以外で8秒 → 読みこみなおす
       if (S.on && S.pos === lastT) {
         still++;
@@ -301,7 +317,7 @@
       lastT = S.pos;
     }
   }, 2000);
-  addEventListener("pagehide", function () { if (S.on) { S.pos = au.currentTime || S.pos; save(); } });
+  addEventListener("pagehide", function () { if (S.on) { var c = au.currentTime || 0; if (wantT == null || c >= wantT - 1.5) S.pos = c || S.pos; save(); } });
 
   /* ---------- ロック画面・コントロールセンター ---------- */
   var ms = navigator.mediaSession;
