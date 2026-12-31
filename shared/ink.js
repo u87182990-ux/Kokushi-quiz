@@ -18,7 +18,7 @@
 (() => {
   if (window.KQInk) return;
 
-  const ERASE_W = 26, SWEEP_R = 10, PRED_MAX = 14;
+  const ERASE_W = 26, SWEEP_R = 10, PRED_MAX = 8;
   const PEN_W = 1.3;          // 0.3mm ボールペン相当。固定
   const STREAM = 0.2;         // ならし（streamline）。0＝そのまま、1＝動かない
   const widthOf = s => s.mode === "erase" ? ERASE_W : PEN_W;
@@ -135,10 +135,29 @@
     const raw = e => [e.clientX - rect.left, e.clientY - rect.top, e.pointerType === "pen" ? (e.pressure || 0.5) : 0.5];
     // 点を足す（ならしはここで1回だけ）：新しい点へ 8 割寄せる。急な角は寄せずにそのまま。
     // 0.5px 未満しか動いていない点は使わない。ペン先は cur.raw（素の位置）としてかく
+    // ペン先が1点だけとぶ（「ペン先が暴れてジャミジャミ」2026-12-31 りょうさん）のをはじく：
+    // 点は1つ待ってから確定する。前の点から SPIKE px 以上とんで、次の点でまた元の近くにもどったら、
+    // その1点はとんだ点として捨てる。待っている間もペン先は先端の板に素の位置でかくので遅れは見えない
+    const SPIKE = 4;
     function add(e){
-      const q = raw(e), P = cur.pts, l = P[P.length - 1];
+      const q = raw(e);
       cur.raw = q;
+      if (cur.mode !== "pen") return commit(q);
+      const p = cur.pend; cur.pend = q;
+      if (!p) return false;
+      const b = cur.lastRaw || cur.pts[cur.pts.length - 1];
+      const d1 = Math.hypot(p[0] - b[0], p[1] - b[1]), d2 = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      // とんだ1点：ふだんの1歩（直前までの点の間かく）の2.5倍以上とんで、次でもどり、前後を結ぶ線から大きく外れている。
+      // 本当の折り返し（はね）は、点の間かくがふだんどおりなので消さない
+      const lim = Math.max(SPIKE, 2.5 * (cur.step || 0));
+      if (d1 > lim && d2 > lim && dPS(p, b, q) > 0.6 * Math.min(d1, d2)) return false;
+      cur.step = cur.step == null ? d1 : cur.step * 0.7 + d1 * 0.3;
+      return commit(p);
+    }
+    function commit(q){
+      const P = cur.pts, l = P[P.length - 1];
       if (Math.hypot(q[0] - l[0], q[1] - l[1]) < 0.5) return false;
+      cur.lastRaw = q;
       let p = q;
       if (cur.mode === "pen" && P.length > 1) {
         const a = P[P.length - 2], v1x = l[0] - a[0], v1y = l[1] - a[1], v2x = q[0] - l[0], v2y = q[1] - l[1];
@@ -233,8 +252,8 @@
         if (cur.type === "pen" && ev.buttons === 0) { lifted = true; continue; }
         if (cur.type === "pen" && ev.pressure === 0) continue;
         if (cur.type === "pen" && cur.mode !== "sweep") {
-          const l = cur.pts[cur.pts.length - 1], q = raw(ev);
-          if (lifted || (co && cur.pts.length > 2 && gap > SPLIT_MS && Math.hypot(q[0] - l[0], q[1] - l[1]) > SPLIT_PX)) { lifted = false; split(ev); continue; }
+          const l = cur.raw || cur.pts[cur.pts.length - 1], q = raw(ev);   // いちばん新しい素の点とくらべる
+          if (lifted || (co && cur.pts.length + (cur.pend ? 1 : 0) > 2 && gap > SPLIT_MS && Math.hypot(q[0] - l[0], q[1] - l[1]) > SPLIT_PX)) { lifted = false; split(ev); continue; }
         }
         const n0 = cur.pts.length;
         if (!add(ev)) continue;
@@ -246,10 +265,14 @@
       pred = [];
       if (cur.mode === "pen" && e.getPredictedEvents) {
         try {
-          const l = cur.pts[cur.pts.length - 1];
-          if (e.pressure > 0) for (const ev of e.getPredictedEvents()) {
-            const p = raw(ev); p[2] = l[2];
-            if (Math.hypot(p[0] - l[0], p[1] - l[1]) > PRED_MAX) break;
+          // 予測は、いまのペン先（素の位置）から PRED_MAX px まで、しかも進んでいる向きと
+          // 60度以内の時だけ（向きが合わない予測はペン先が暴れて見えるので使わない）
+          const r = cur.raw, P = cur.pts, l = P[P.length - 1];
+          const mx = r ? r[0] - l[0] : 0, my = r ? r[1] - l[1] : 0, mv = Math.hypot(mx, my);
+          if (r && mv > 0.5 && e.pressure > 0) for (const ev of e.getPredictedEvents()) {
+            const p = raw(ev); p[2] = r[2];
+            const dx = p[0] - r[0], dy = p[1] - r[1], dd = Math.hypot(dx, dy);
+            if (dd > PRED_MAX || (dd > 0.5 && (dx * mx + dy * my) / (dd * mv) < 0.5)) break;
             pred.push(p);
           }
         } catch { pred = []; }
@@ -274,9 +297,16 @@
       if (s.mode === "sweep") { if (sweepHit.length) push({ t: "del", items: sweepHit }); sweepHit = null; }
       else {
         // ペン先は素の位置で終わる（ならしで手前に残った分を足す）
-        const l = s.pts[s.pts.length - 1];
-        if (s.mode === "pen" && s.raw && Math.hypot(s.raw[0] - l[0], s.raw[1] - l[1]) >= 0.3) s.pts.push(s.raw);
-        delete s.raw; delete s.drawn; delete s.t;
+        const l = s.pts[s.pts.length - 1], P = s.pts;
+        if (s.mode === "pen" && s.raw) {
+          // 最後の1点が、それまでと逆の向きに大きくとんでいたら（ペンを離す時のぶれ）使わない
+          const a = P.length > 1 ? P[P.length - 2] : null, r = s.raw;
+          const vx = l[0] - (a ? a[0] : l[0]), vy = l[1] - (a ? a[1] : l[1]), wx = r[0] - l[0], wy = r[1] - l[1];
+          const d = Math.hypot(wx, wy), cos = (vx * wx + vy * wy) / ((Math.hypot(vx, vy) * d) || 1);
+          const jump = P.length > 3 && d > SPIKE && cos < 0;
+          if (!jump && d >= 0.3) P.push(r);
+        }
+        delete s.raw; delete s.drawn; delete s.t; delete s.pend; delete s.lastRaw; delete s.step;
         if (s.mode === "pen") drawOn(ctx, s); push({ t: "add", s });
       }   // 確定した点だけで本体にかく
       changed();
