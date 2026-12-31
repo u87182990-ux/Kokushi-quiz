@@ -73,7 +73,8 @@
   //   → 下へスクロールしている間はそっと隠し、上へ少し戻す・ページの上や いちばん下に着くと また出す（ホームは下のタブがあるので対象外）
   try {
     var fst = document.createElement("style");
-    fst.textContent = "html.kq-fab-away .kqc-fab{opacity:0;visibility:hidden;pointer-events:none}" +
+    // 苦手の復習の間（html.kq-calc-pin、shared/calc.js がつける）は電卓ボタンを隠さず常に出す（2026-12-31 りょうさん「常に」）
+    fst.textContent = "html.kq-fab-away:not(.kq-calc-pin) .kqc-fab{opacity:0;visibility:hidden;pointer-events:none}" +
       ".kqc-fab,.kqt-mini{transition:opacity .2s,visibility .2s}";
     (document.head || document.documentElement).appendChild(fst);
     var fy = window.scrollY || 0, de0 = document.documentElement;
@@ -87,7 +88,7 @@
     }, { passive: true });
 
     // 止まっているときでも、ボタンの真下に「前へ」「次へ」などの押せる物が来たら隠す（2026-12-21 MRIドリルで「← 前へ」に重なった）
-    fst.textContent += "html.kq-fab-cover .kqc-fab{opacity:0;visibility:hidden;pointer-events:none}";
+    fst.textContent += "html.kq-fab-cover:not(.kq-calc-pin) .kqc-fab{opacity:0;visibility:hidden;pointer-events:none}";
     var TAP = "button,a[href],input,select,textarea,summary,label,[role=button],[onclick]";
     var fixedUp = function (el) {
       for (var i = 0; el && el !== document.body && i < 8; i++, el = el.parentElement) {

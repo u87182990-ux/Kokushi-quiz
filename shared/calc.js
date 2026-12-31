@@ -135,6 +135,7 @@
   ".kqc-fab{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));z-index:8990;width:44px;height:44px;border-radius:14px;" +
     "border:1px solid var(--line,var(--rule,#dbe2ea));background:var(--sheet,#fff);color:var(--ink,#152033);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;" +
     "box-shadow:0 1px 2px rgba(21,32,51,.08);-webkit-tap-highlight-color:transparent;transition:transform .15s}" +
+  "body.rd-on .kqc-fab{bottom:calc(104px + env(safe-area-inset-bottom))}" +
   ".kqc-fab.kqc-r{left:auto;right:max(16px,env(safe-area-inset-right))}" +
   ".kqc-fab:active{transform:scale(.94)}" +
   ".kqc-fab[hidden],.kqc[hidden],.kqc-menu[hidden]{display:none}" +
@@ -404,6 +405,16 @@
     fab.classList.toggle("kqc-r", !!(g && g.classList.contains("kqg-l") && !g.classList.contains("kqg-t")));
     fab.hidden = !w || !box.hidden;
     document.documentElement.classList.toggle("kqc-fab-on", w);
+    // 苦手の復習の間は、スクロール中や下に文字がある時も隠さない（shared/update.js の自動で隠すしくみから外す）
+    document.documentElement.classList.toggle("kq-calc-pin", w && weakRun());
+  }
+  // 苦手の復習中か
+  //  ・過去問/対策/治療（section.view のページ）… 今日の苦手の復習を解いている（body.kq-weak）か、「解説だけ見る」（body.rd-on）
+  //  ・1ページで解くドリル … ?start=weak で開いた時（shared/xweak.js の今日の復習）
+  function weakRun() {
+    var b = document.body;
+    if (document.querySelector("section.view")) return b.classList.contains("kq-weak") || b.classList.contains("rd-on");
+    try { return new URLSearchParams(location.search).get("start") === "weak"; } catch (_) { return false; }
   }
 
   function init() {
