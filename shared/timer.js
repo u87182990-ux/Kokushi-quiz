@@ -577,13 +577,14 @@
     mini.addEventListener("pointerdown", function (e) {
       if (e.button) return;
       var r = mini.getBoundingClientRect();
-      st = { id: e.pointerId, sx: e.clientX, sy: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, h: r.height, on: false, v: [], t: Date.now(),
+      st = { id: e.pointerId, sx: e.clientX, sy: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, h: r.height, on: false, v: [], t: Date.now(), lx: e.clientX, ly: e.clientY,
         el: e.target.closest && e.target.closest(".t,.pp"), sl: mini.style.left, stp: mini.style.top, sr: mini.style.right, sb: mini.style.bottom };
       dragged = false;
       mini.style.transition = "none";
     });
     addEventListener("pointermove", function (e) {
       if (!st || e.pointerId !== st.id) return;
+      st.lx = e.clientX; st.ly = e.clientY;
       if (!st.on && Math.abs(e.clientX - st.sx) + Math.abs(e.clientY - st.sy) < 10) return;
       if (!st.on) { st.on = true; dragged = true; mini.classList.add("drag"); try { mini.setPointerCapture(st.id); } catch (_) {} }
       e.preventDefault();
@@ -594,22 +595,26 @@
     function end(e) {
       if (!st || (e && e.pointerId !== st.id)) return;
       var s = st; st = null;
-      if (!s.on) { mini.style.transition = ""; return; }   // 動かしていない＝ふつうのタップ
-      mini.classList.remove("drag");
-      // 指が少しずれただけ（iPad の指・ペンでよくある）→ 動かさずにタップとして扱う（2026-12-31 りょうさん「押しても反応しない」）
-      var ex = e && e.clientX != null ? e.clientX : s.sx, ey = e && e.clientY != null ? e.clientY : s.sy;
-      if (e && e.type === "pointerup" && Math.abs(ex - s.sx) + Math.abs(ey - s.sy) < 24 && Date.now() - s.t < 500) {
-        mini.style.left = s.sl; mini.style.top = s.stp; mini.style.right = s.sr; mini.style.bottom = s.sb; mini.style.transition = "";
+      // タップは click を待たずに、ここで自分で動かす（2026-12-31 りょうさん「押しても反応しない時がある」）
+      //  ・指が少しずれた（iPad でよくある）→ 動かしたと判定されて click が捨てられていた
+      //  ・ボタンのふち（小さい表示の余白）を押した → どのボタンにも当たらず何も起きなかった
+      //  ・iPhone/iPad が途中で pointercancel を出した → click が来なかった
+      var ex = e && e.clientX != null && e.type === "pointerup" ? e.clientX : s.lx, ey = e && e.clientY != null && e.type === "pointerup" ? e.clientY : s.ly;
+      if (Math.abs(ex - s.sx) + Math.abs(ey - s.sy) < 24 && Date.now() - s.t < 800) {
+        if (s.on) { mini.classList.remove("drag"); mini.style.left = s.sl; mini.style.top = s.stp; mini.style.right = s.sr; mini.style.bottom = s.sb; }
+        mini.style.transition = "";
         dragged = false;
         var b = s.el && !s.el.hidden ? s.el : mT;
         if (b && b.onclick) {
-          b.onclick(); tapAt = Date.now();   // このあと来る click では2回目を動かさない
-          // 開いたパネルの下じきに、このあと来る click が当たって閉じないように1回だけ止める
-          var eat = function (ev) { removeEventListener("click", eat, true); if (Date.now() - tapAt < 600) { ev.stopPropagation(); ev.preventDefault(); } };
-          addEventListener("click", eat, true); setTimeout(function () { removeEventListener("click", eat, true); }, 650);
+          b.onclick(); tapAt = Date.now();
+          // このあと来る click（開いたパネルの下じき・同じボタン）で2回目が動かないように1回だけ止める
+          var eat = function (ev) { removeEventListener("click", eat, true); if (Date.now() - tapAt < 700) { ev.stopPropagation(); ev.preventDefault(); } };
+          addEventListener("click", eat, true); setTimeout(function () { removeEventListener("click", eat, true); }, 750);
         }
         return;
       }
+      if (!s.on) { mini.style.transition = ""; return; }
+      mini.classList.remove("drag");
       setTimeout(function () { dragged = false; }, 300);
       var r = mini.getBoundingClientRect(), vx = 0, vy = 0, a = s.v[0], z = s.v[s.v.length - 1];
       if (a && z && z[0] - a[0] > 0) { vx = (z[1] - a[1]) / (z[0] - a[0]); vy = (z[2] - a[2]) / (z[0] - a[0]); }   // px/ms
