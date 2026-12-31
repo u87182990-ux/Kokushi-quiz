@@ -724,6 +724,7 @@ function startQuiz(title, ids, opts = {}){
   if (!pos && !opts.snap && opts.pos && opts.shuffle && !opts.unsolved) opts.snap = "s" + opts.pos;   // シャッフルの分野・回も出題順ごと続きから
   if (!pos && opts.snap) { pos = opts.snap; const r = qpSnap(ids, pos); ids = r.ids; from = r.from; }
   quiz = { seq: (quiz?.seq || 0) + 1, title, ids, i: from, from, pos, snap: !!opts.snap, picked: new Set(), done: false, results: [], weak: !!opts.weak, wk: [] };
+  /*cw*/document.body.classList.toggle("kq-weak", !!opts.weak);   // 苦手の復習中は電卓ボタンを常に出す（shared/calc.js）
   show("quiz");
 }
 function alertBox(msg){ setSync(msg); }
